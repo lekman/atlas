@@ -11,7 +11,7 @@
   "scripts": {
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests/",
+    "test": "bun test tests/ src/",
     "harness": "bun scripts/harness.ts",
     "check": "SIDEBAR_CONFIG=sidebar.config.example.json vite build && bun scripts/harness.ts",
     "build:console": "ATLAS_VIEW=console vite build",
@@ -28,12 +28,14 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@atlas/fixtures": "workspace:*",
+    "@atlas/starmap-scene": "workspace:*",
     "@types/bun": "^1.4",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.3.0",
+    "playwright": "^1.65.1",
     "typescript": "^6.0",
-    "vite": "^8.3.8",
-    "playwright": "^1.65.1"
+    "vite": "^8.3.8"
   }
 }

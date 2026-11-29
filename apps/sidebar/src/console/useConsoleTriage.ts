@@ -1,0 +1,90 @@
+import type { Runtime } from "@atlas/runtime";
+import { isWorklistDoc } from "@atlas/ui/sidebar";
+import { useEffect, useState } from "react";
+
+import type { Commander } from "../useCommander";
+import type { Worklist } from "../useWorklist";
+import { ConsoleStorage } from "./console-storage";
+import { FailureWords } from "./failure-words";
+import { Triage } from "./triage";
+
+/** One task's grade, as the triage pane saves it. */
+export interface Grade {
+  ref: string;
+  value: string;
+  effort: string;
+}
+
+/**
+ * Triage: Commander suggests a value and an effort for each ungraded
+ * database task; the pane opens when the suggestions arrive, and saving
+ * them closes it until something needs a triage again. The request saved
+ * is kept on this device, so its pane stays closed after a reload.
+ */
+export function useConsoleTriage(
+  runtime: Runtime,
+  worklist: Worklist,
+  commander: Commander,
+) {
+  const ungraded = Triage.ungraded(worklist.doc?.items ?? []);
+  const request = commander.latest("triage");
+  const [saved, setSaved] = useState(() =>
+    ConsoleStorage.readText(ConsoleStorage.TRIAGE_SAVED),
+  );
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const rows = Triage.rows(request, saved, ungraded);
+  const state = Triage.state(request, rows, ungraded);
+  // Open the pane once, when this page sees the suggestions arrive.
+  const [seenPending, setSeenPending] = useState<string | null>(null);
+  useEffect(() => {
+    if (state === "pending" && request) setSeenPending(request.id);
+    if (state === "ready" && request && seenPending === request.id) {
+      setSeenPending(null);
+      setFailed(null);
+      setOpen(true);
+    }
+  }, [state, request, seenPending]);
+  const save = (grades: Grade[]) => {
+    if (!request) return;
+    setSaving(true);
+    setFailed(null);
+    runtime
+      .call("host:dashboard", "task_grade_many", { grades }, { cache: false })
+      .then((answer) => {
+        const tasks = (answer as { tasks?: unknown } | null)?.tasks;
+        if (isWorklistDoc(tasks)) worklist.apply(tasks);
+        ConsoleStorage.keepText(ConsoleStorage.TRIAGE_SAVED, request.id);
+        setSaved(request.id);
+        setOpen(false);
+      })
+      .catch((err: { message?: string }) =>
+        setFailed(
+          `Not saved: ${FailureWords.refused(err)}. Your choices are kept.`,
+        ),
+      )
+      .finally(() => setSaving(false));
+  };
+  return {
+    request,
+    rows,
+    state,
+    /** Whether the pane shows, which needs suggestions to show. */
+    showing: open && rows.length > 0,
+    setOpen,
+    saving,
+    failed,
+    save,
+    /** The Triage button: opens the suggestions, or asks Commander for them. True when the pane opened. */
+    press: (): boolean => {
+      if (state === "ready") {
+        setFailed(null);
+        setOpen(true);
+        return true;
+      }
+      if (state === "send") void commander.triage(ungraded.length);
+      return false;
+    },
+  };
+}
