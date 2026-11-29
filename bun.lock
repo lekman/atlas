@@ -189,6 +189,7 @@
         "@atlas/core": "workspace:*",
       },
       "devDependencies": {
+        "@atlas/fixtures": "workspace:*",
         "@types/bun": "^1.4",
         "typescript": "^6.0",
       },

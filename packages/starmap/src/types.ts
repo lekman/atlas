@@ -33,3 +33,73 @@ export interface Trip {
   /** How far the middle of the path rises above the straight line. */
   arc: number;
 }
+
+/** The nine planet designs, each drawn procedurally by the renderer. */
+export const DESIGNS = [
+  "desert",
+  "dust",
+  "jungle",
+  "settled",
+  "ice",
+  "ocean",
+  "gas-giant",
+  "ring-habitat",
+  "belt-station",
+] as const;
+
+/** One planet design. */
+export type Design = (typeof DESIGNS)[number];
+
+/** A star and everything around it: one Atlas client. */
+export interface SystemPlace {
+  id: string;
+  name: string;
+  position: Vector;
+}
+
+/** A planet: one workstream, on its orbit around its client's star. */
+export interface PlanetPlace {
+  id: string;
+  systemId: string;
+  name: string;
+  design: Design;
+  /** The planet's keep-out radius; sphere designs draw at 0.85 of it. */
+  radius: number;
+  /** Distance from the star. */
+  orbit: number;
+  /** Angle on the orbit at time zero, in radians. */
+  phase: number;
+  /** Radians per second at pace 1. */
+  speed: number;
+}
+
+/** A task: an item, at its planet's cluster or, with no workstream, in its system's belt. */
+export interface TaskPlace {
+  id: string;
+  systemId: string;
+  /** The planet it circles, or null for the belt. */
+  planetId: string | null;
+  /** Distance from its planet's centre, or from the star in the belt. */
+  orbit: number;
+  angle: number;
+  /** Height above the orbital plane. */
+  height: number;
+  /** Rock radius at no progress. */
+  size: number;
+}
+
+/** Everything the layout places, as plain data. */
+export interface Galaxy {
+  systems: SystemPlace[];
+  planets: PlanetPlace[];
+  tasks: TaskPlace[];
+}
+
+/** The distance between neighbouring systems. */
+export const SYSTEM_SPACING = 2470;
+
+/** Where the belt starts and ends, from the star. */
+export const BELT: readonly [number, number] = [330, 385];
+
+/** The nearest and farthest planet orbits. */
+export const PLANET_ORBITS: readonly [number, number] = [150, 255];
