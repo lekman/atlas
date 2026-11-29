@@ -26,6 +26,11 @@ export class Paths {
     return /(?:^|\/)types\.ts$/.test(path);
   }
 
+  /** An app's entry or root component, which wires the app together and needs no spec or story of its own. */
+  static isWiring(path: string): boolean {
+    return /^apps\/[^/]+\/src\/(?:[^/]+\/)?(?:main|App)\.tsx?$/.test(path);
+  }
+
   /** TypeScript code that counts against the rules: not a spec, a story or a declaration file. */
   static isCode(path: string): boolean {
     return (

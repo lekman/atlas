@@ -19,6 +19,7 @@ export {
   type Shot,
   type ShotKind,
 } from "./director";
+export { DatasetChanges } from "./changes";
 export { PlanetDesigns } from "./designs";
 export {
   Fleet,

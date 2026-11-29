@@ -44,6 +44,7 @@ export class FileRules {
 
   /** A spec beside each logic file, stories beside each view. */
   static companion(path: string, exists: (path: string) => boolean): Finding[] {
+    if (Paths.isWiring(path)) return [];
     if (Paths.isLogic(path) && !exists(Paths.specFor(path)))
       return [
         {
