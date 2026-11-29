@@ -502,6 +502,7 @@ export function AgentDetail({
           </section>
           {terminals[0] ? (
             <HerdrConversation
+              key={terminals[0].address}
               entries={thread}
               address={terminals[0].address}
               note={threadNote}

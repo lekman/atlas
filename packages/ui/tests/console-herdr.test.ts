@@ -360,6 +360,21 @@ describe("herdrAsks", () => {
     expect(herdrAsks("Shall I go on?\n\nNothing for you.")).toBeNull();
   });
 
+  it("stops a section at a line that is not an item", () => {
+    expect(
+      herdrAsks("**Do**\nNone.\n\n**Completed**\n- Deployed the release."),
+    ).toBeNull();
+  });
+
+  it("does not take a denied handover for an ask", () => {
+    expect(
+      herdrAsks("Done.\n\nThe deployment no longer needs your approval."),
+    ).toBeNull();
+    expect(
+      herdrAsks("Done.\n\nThe deployment needs your approval.")?.kind,
+    ).toBe("ask");
+  });
+
   it("asks nothing of a plain report", () => {
     expect(
       herdrAsks("Moved the task to Monday. Do this again next week."),

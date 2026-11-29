@@ -49,10 +49,20 @@ export function HerdrConversation({
   const [open, setOpen] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [showTools, setShowTools] = useState(false);
-  const list = [...(entries ?? [])].reverse();
-  const tools = list.filter((e) => e.role === "tool").length;
+  // Each step's id: its time, role and how many such steps came before it,
+  // counted oldest first, so it stays the same when newer steps arrive.
+  const seen = new Map<string, number>();
+  const list = (entries ?? [])
+    .map((entry) => {
+      const base = `${entry.at}:${entry.role}`;
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      return { entry, id: `${base}:${n}` };
+    })
+    .reverse();
+  const tools = list.filter(({ entry }) => entry.role === "tool").length;
   const all = list.filter(
-    (e) => (showTools || e.role !== "tool") && e.text.trim(),
+    ({ entry }) => (showTools || entry.role !== "tool") && entry.text.trim(),
   );
   const pages = Math.max(1, Math.ceil(all.length / CONVERSATION_PAGE_SIZE));
   const at = Math.min(page, pages - 1);
@@ -91,8 +101,8 @@ export function HerdrConversation({
         <p className="console-note">Nothing said in this session yet.</p>
       ) : (
         <ul className="console-agent-feed">
-          {shown.map((entry, i) => {
-            const key = `${entry.at}:${entry.role}:${i + at * CONVERSATION_PAGE_SIZE}`;
+          {shown.map(({ entry, id }) => {
+            const key = id;
             const badge = badgeOf(entry);
             const expanded = open === key;
             return (

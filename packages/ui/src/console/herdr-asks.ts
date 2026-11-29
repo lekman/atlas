@@ -87,7 +87,9 @@ function section(lines: readonly string[], words: RegExp): string[] | null {
       if (!isRule(line)) rows.push(row.split("|").map((cell) => plain(cell)));
       continue;
     }
-    if (items.length || rows.length) break;
+    // Any other line ends the section, even before an item: "None." or the
+    // next heading means this one asks nothing more.
+    break;
   }
   // A table's first row names its columns.
   for (const cells of rows.slice(1))
@@ -118,6 +120,17 @@ function paragraphsOf(text: string): string[] {
 const NEEDS_YOU =
   /\b(you need to|you must|you'll need to|you will need to|needs? your (?:approval|go|review|decision|input|answer)|waiting (?:on|for) you|your (?:go|approval|decision|call|answer)\b)/i;
 
+/** Words that turn a handover into its opposite: "no longer needs your approval". */
+const NEGATION = /\b(?:no longer|not|never|no|without)\b|n't\b/i;
+
+/** Whether a sentence hands the next step to the reader, and does not deny it. */
+function handsOver(sentence: string): boolean {
+  const found = NEEDS_YOU.exec(sentence);
+  return (
+    !!found && !NEGATION.test(sentence.slice(0, found.index + found[0].length))
+  );
+}
+
 /** What a message asks of the reader, or null when it asks nothing. */
 export function herdrAsks(text: string | null | undefined): HerdrAsks | null {
   if (!text?.trim()) return null;
@@ -145,7 +158,7 @@ export function herdrAsks(text: string | null | undefined): HerdrAsks | null {
       .split(/(?<=[.!?])\s+/)
       .map(plain)
       .reverse()
-      .find((s) => NEEDS_YOU.test(s));
+      .find((s) => handsOver(s));
     if (sentence) return { kind: "ask", title: "Needs you", items: [sentence] };
   }
   return null;
