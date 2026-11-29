@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "none",
+      "complexity": {
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": { "maxLines": 80, "skipBlankLines": true }
+        }
+      }
+    }
+  },
+  "plugins": [
+    "./packages/architecture/rules/no-requests.grit",
+    "./packages/architecture/rules/logic-takes-now.grit",
+    "./packages/architecture/rules/logic-static-classes.grit",
+    "./packages/architecture/rules/barrel-only-reexports.grit",
+    "./packages/architecture/rules/types-hold-types.grit",
+    "./packages/architecture/rules/props-readonly.grit"
+  ],
+  "overrides": [
+    {
+      "includes": [
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/*.test.ts",
+        "**/*.stories.tsx",
+        "**/tests/**"
+      ],
+      "linter": {
+        "rules": { "complexity": { "noExcessiveLinesPerFunction": "off" } }
+      }
+    }
+  ]
+}

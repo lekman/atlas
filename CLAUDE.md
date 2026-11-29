@@ -47,6 +47,7 @@ name: `bun test -t 'substring'`.
 | `apps/plugin`          | Claude Code plugin: hooks report subagents and prompts        |
 | `apps/claude-accounts` | A command to register each Claude account in its own folder   |
 | `apps/dashboard-host`  | The `host:dashboard` MCP server the sidebar calls. Python     |
+| `packages/architecture` | The architecture rule as checks: roles, small files, Biome  |
 | `docs/`                | Architecture, worlds, contributing, repository settings       |
 
 Planned next, not yet here: Litestream in `apps/server`, the
@@ -71,6 +72,12 @@ Husky owns the hooks. `bun install` reinstalls them through `prepare`.
 
 **Never use `--no-verify`.** A hook in `.claude/hooks/` blocks it for
 agents. See [Security Gates Are Not Optional](.claude/rules/security-gates.md).
+
+## Architecture
+
+Every workspace declares a role, and any file a pull request touches follows
+[Architecture: Roles, Small Files, Logic Apart From Views](.claude/rules/architecture.md).
+`bun run architecture --changed` checks it, as do the hooks and CI.
 
 ## Designing a World
 

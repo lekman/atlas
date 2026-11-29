@@ -18,7 +18,7 @@ tasks:
       - bun install --frozen-lockfile
 
   lint:
-    desc: Lint and format-check through Trunk
+    desc: Lint and format-check through Trunk, then the architecture rule
     cmds:
       - bun run lint
 

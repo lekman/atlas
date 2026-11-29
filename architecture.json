@@ -1,0 +1,13 @@
+{
+  "adopted": ["packages/architecture/**"],
+  "known": {
+    "role-dependency": {
+      "apps/claude-accounts/package.json": 1,
+      "apps/claude-accounts/src/accounts.ts": 1,
+      "apps/server/package.json": 2,
+      "apps/server/src/main.ts": 2,
+      "packages/ui/package.json": 1,
+      "packages/ui/src/sidebar/stories/SidebarPage.stories.tsx": 1
+    }
+  }
+}

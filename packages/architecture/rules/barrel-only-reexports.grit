@@ -1,0 +1,14 @@
+// An index.ts lists what a folder exposes, and nothing else: no code of its
+// own, so a reader finds every rule in the file named for it.
+language js
+
+or {
+  `function $name($args) { $body }`,
+  `class $name { $body }`,
+  `const $name = $value`,
+  `let $name = $value`,
+  `$callee($args)`
+} as $code where {
+  $filename <: r".*/packages/[^/]+/(?:src|views)/(?:.*/)?index\.ts$",
+  register_diagnostic(span=$code, message="A barrel only re-exports; move this into a file of its own (atlas: barrel-only-reexports).", severity="error")
+}

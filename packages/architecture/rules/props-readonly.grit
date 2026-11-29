@@ -1,0 +1,12 @@
+// A view is a function of its props and never changes them, so its props
+// type says so: Readonly<{ … }>.
+language js
+
+or {
+  `interface $name { $body }`,
+  `type $name = $shape` where { not $shape <: `Readonly<$inner>` }
+} as $props where {
+  $name <: r".*Props$",
+  $filename <: r".*/packages/[^/]+/views/.*\.tsx$",
+  register_diagnostic(span=$props, message="Props are Readonly<{ … }>: write `type NameProps = Readonly<{ … }>` (atlas: props-readonly).", severity="error")
+}

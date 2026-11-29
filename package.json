@@ -17,7 +17,8 @@
   ],
   "scripts": {
     "build": "turbo build",
-    "lint": "bash scripts/trunk-check.sh",
+    "lint": "bash scripts/trunk-check.sh && bun run architecture --changed",
+    "architecture": "bun packages/architecture/src/cli.ts",
     "format": "trunk fmt",
     "typecheck": "turbo typecheck",
     "test": "bun test && bun test ./.claude/hooks && bash scripts/check-no-client-content.test.sh && python3 -m unittest discover -s apps/dashboard-host/tests",

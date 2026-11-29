@@ -1,0 +1,90 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { SettingsFile } from "./settings";
+import type { Repository, Role, Workspace } from "./types";
+
+interface Manifest {
+  name?: string;
+  architecture?: { role?: Role };
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+}
+
+/** Git's view of the repository: its tracked files, its workspaces, and what this branch changed. */
+export class GitRepository {
+  /** The lines a git command prints, run in the root. */
+  static git(root: string, ...args: string[]): string[] {
+    const run = Bun.spawnSync(["git", ...args], { cwd: root });
+    return run.exitCode === 0
+      ? run.stdout.toString().split("\n").filter(Boolean)
+      : [];
+  }
+
+  /** Files changed since the branch left main, staged or not, with deleted files left out. */
+  static changed(root: string, base = "origin/main"): string[] {
+    const fork = GitRepository.git(root, "merge-base", "HEAD", base)[0];
+    const since = fork
+      ? GitRepository.git(
+          root,
+          "diff",
+          "--name-only",
+          "--diff-filter=ACMR",
+          fork,
+        )
+      : [];
+    const untracked = GitRepository.git(
+      root,
+      "ls-files",
+      "--others",
+      "--exclude-standard",
+    );
+    return [...new Set([...since, ...untracked])];
+  }
+
+  /** Every workspace with a package.json, as the root package.json's workspaces name them. */
+  static workspaces(root: string, files: readonly string[]): Workspace[] {
+    return files
+      .filter((f) => /^(?:apps|packages)\/[^/]+\/package\.json$/.test(f))
+      .map((f) => {
+        const manifest = JSON.parse(
+          readFileSync(join(root, f), "utf8"),
+        ) as Manifest;
+        return {
+          folder: f.replace(/\/package\.json$/, ""),
+          name: manifest.name ?? f,
+          role: manifest.architecture?.role ?? null,
+          dependencies: Object.keys({
+            ...manifest.dependencies,
+            ...manifest.peerDependencies,
+          }),
+          devDependencies: Object.keys(manifest.devDependencies ?? {}),
+        };
+      });
+  }
+
+  /** The whole repository as the check reads it. `changed` adds this branch's files. */
+  static load(root: string, options: { changed: boolean }): Repository {
+    const tracked = GitRepository.git(root, "ls-files");
+    const untracked = GitRepository.git(
+      root,
+      "ls-files",
+      "--others",
+      "--exclude-standard",
+    );
+    const files = [...new Set([...tracked, ...untracked])].filter((f) =>
+      existsSync(join(root, f)),
+    );
+    const settingsPath = join(root, "architecture.json");
+    return {
+      files,
+      read: (path) => readFileSync(join(root, path), "utf8"),
+      workspaces: GitRepository.workspaces(root, files),
+      settings: SettingsFile.parse(
+        existsSync(settingsPath) ? readFileSync(settingsPath, "utf8") : null,
+      ),
+      changed: options.changed ? GitRepository.changed(root) : null,
+    };
+  }
+}

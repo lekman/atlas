@@ -1,0 +1,27 @@
+{
+  "name": "@atlas/architecture",
+  "version": "0.0.0",
+  "description": "Atlas's architecture rule as checks: roles, the dependency matrix, files that stay small and specified, and Biome rules for the code inside a file",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "atlas-architecture": "./src/cli.ts"
+  },
+  "architecture": {
+    "role": "tooling"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src/"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/bun": "^1.4",
+    "typescript": "^6.0"
+  }
+}
