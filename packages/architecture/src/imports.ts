@@ -2,27 +2,48 @@ import type { ImportUse } from "./types";
 
 const DYNAMIC = /\b(?:import|require)\(\s*["']([^"']+)["']\s*\)/g;
 
-/** The quoted text right after the last `from` in a statement, without a pattern that backtracks. */
+/** The quoted text a statement ends with, and what comes before it; null when it ends otherwise. */
+const trailing = (
+  statement: string,
+): { specifier: string; before: string } | null => {
+  let text = statement.trimEnd();
+  if (text.endsWith(";")) text = text.slice(0, -1).trimEnd();
+  // Import attributes, such as `with { type: "json" }`, come after the module.
+  const attributes = Math.max(
+    text.lastIndexOf(" with {"),
+    text.lastIndexOf(" assert {"),
+  );
+  if (attributes > 0 && text.endsWith("}"))
+    text = text.slice(0, attributes).trimEnd();
+  const quote = text.at(-1);
+  if (quote !== '"' && quote !== "'") return null;
+  const start = text.lastIndexOf(quote, text.length - 2);
+  if (start < 0) return null;
+  return {
+    specifier: text.slice(start + 1, -1),
+    before: text.slice(0, start).trimEnd(),
+  };
+};
+
+/** The module after the `from` keyword that ends a statement, never a `from` inside the quoted path. */
 const fromOf = (statement: string): string | null => {
-  const at = statement.lastIndexOf("from");
-  if (at < 0) return null;
-  const rest = statement.slice(at + 4).trimStart();
-  const quote = rest[0];
-  if (quote !== '"' && quote !== "'") return null;
-  const end = rest.indexOf(quote, 1);
-  return end > 1 ? rest.slice(1, end) : null;
+  const end = trailing(statement);
+  if (!end?.before.endsWith("from")) return null;
+  const ahead = end.before.at(-5);
+  return ahead === undefined || /[\s}*]/.test(ahead) ? end.specifier : null;
 };
 
-/** A bare `import "x"`: the quoted text right after the keyword. */
+/** A bare `import "x"`: the module right after the keyword. */
 const bareOf = (statement: string): string | null => {
-  const rest = statement.slice("import".length).trimStart();
-  const quote = rest[0];
-  if (quote !== '"' && quote !== "'") return null;
-  const end = rest.indexOf(quote, 1);
-  return end > 1 ? rest.slice(1, end) : null;
+  const end = trailing(statement);
+  return end?.before === "import" ? end.specifier : null;
 };
 
-/** Each import or export statement, joined across the lines it spans. */
+/** An export that declares something here (a const, a class, a function), which names no module. */
+const declares = (statement: string): boolean =>
+  /^export\b/.test(statement) && !/^export\s+(?:type\s+)?[{*]/.test(statement);
+
+/** Each import or export statement, joined across the lines it spans, up to 60. */
 const statements = (text: string): string[] => {
   const found: string[] = [];
   let open: string[] | null = null;
@@ -33,10 +54,10 @@ const statements = (text: string): string[] => {
     open.push(trimmed);
     const joined = open.join(" ");
     if (
-      fromOf(joined) !== null ||
-      /^import\s*["']/.test(joined) ||
+      declares(joined) ||
+      trailing(joined) ||
       joined.includes(";") ||
-      !/^(?:import|export)\s*(?:type\s*)?\{/.test(joined)
+      open.length >= 60
     ) {
       found.push(joined);
       open = null;
@@ -67,8 +88,10 @@ export class Imports {
     if (!specifier.startsWith(".")) return false;
     const parts = file.split("/").slice(0, -1);
     for (const part of specifier.split("/")) {
-      if (part === "..") parts.pop();
-      else if (part !== ".") parts.push(part);
+      if (part === "..") {
+        if (!parts.length) return true;
+        parts.pop();
+      } else if (part !== ".") parts.push(part);
     }
     return !`${parts.join("/")}/`.startsWith(`${folder}/`);
   }

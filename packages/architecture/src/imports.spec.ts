@@ -33,6 +33,37 @@ describe("Imports", () => {
     expect(performance.now() - started).toBeLessThan(200);
   });
 
+  it("finds the keyword, not a from inside the path", () => {
+    expect(Imports.of('import { value } from "./from-json";')).toEqual([
+      { specifier: "./from-json", typeOnly: false },
+    ]);
+  });
+
+  it("follows default and namespace imports across lines", () => {
+    const text =
+      'import React,\n  { useState } from "react";\nimport * as\n  three from "three";';
+    expect(Imports.of(text).map((u) => u.specifier)).toEqual([
+      "react",
+      "three",
+    ]);
+  });
+
+  it("reads past import attributes", () => {
+    expect(
+      Imports.of(
+        'import root from "../../package.json" with { type: "json" };',
+      )[0]?.specifier,
+    ).toBe("../../package.json");
+  });
+
+  it("closes an exported declaration at once", () => {
+    expect(
+      Imports.of(
+        'export const x = 1;\nexport class Y {}\nimport { z } from "./z";',
+      ),
+    ).toEqual([{ specifier: "./z", typeOnly: false }]);
+  });
+
   it("tells when a relative import leaves its workspace", () => {
     expect(Imports.leaves("packages/a/src/x.ts", "./y", "packages/a")).toBe(
       false,
