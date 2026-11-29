@@ -33,6 +33,7 @@ export {
 export {
   BEAM_LIFE,
   type BeamDraw,
+  type PlanetDraw,
   Camerawork,
   Draw,
   type SceneFrame,
@@ -47,6 +48,7 @@ export {
   type CameraMode,
   DETAIL_LEVELS,
   type Detail,
+  type DetailLevel,
   PACE,
   type Panel,
   Settings,

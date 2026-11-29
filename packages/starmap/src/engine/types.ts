@@ -18,6 +18,12 @@ export interface ShipDraw {
   laser: Vector | null;
 }
 
+/** A planet where it is on its orbit at this moment. */
+export interface PlanetDraw {
+  id: string;
+  position: Vector;
+}
+
 /** A task's rock as the renderer draws it. */
 export interface TaskDraw {
   id: string;
@@ -25,19 +31,27 @@ export interface TaskDraw {
   size: number;
 }
 
-/** A tight beam: its ends, and seconds since it was sent. */
+/** A tight beam: its ends, seconds since it was sent, how visible the line is, and where its pulse is. */
 export interface BeamDraw {
   from: Vector;
   to: Vector;
   age: number;
+  /** The line's opacity, 0 to 0.9: fades in over 0.8 s and out over the last 2. */
+  opacity: number;
+  /** How far the pulse has crossed, 0 to 1, and how bright it is. */
+  pulse: number;
+  pulseOpacity: number;
 }
 
 /** Everything the renderer draws for one moment. */
 export interface SceneFrame {
+  /** The moment this frame shows, in seconds, for pulses and other effects. */
+  time: number;
   view: View;
   reducedMotion: boolean;
   camera: Pose;
   ships: ShipDraw[];
+  planets: PlanetDraw[];
   tasks: TaskDraw[];
   beams: BeamDraw[];
   caption: CaptionFrame | null;

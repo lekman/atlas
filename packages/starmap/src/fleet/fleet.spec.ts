@@ -239,4 +239,42 @@ describe("Fleet", () => {
       ]);
     }
   });
+
+  it("launches and returns a following craft in its parent's current system", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy);
+    const parent = [...fleet.ships.values()][0]!;
+    fleet.apply(
+      {
+        type: "agent-launched",
+        agentId: "craft-4",
+        parentId: parent.id,
+        name: "Scout",
+        text: "Looking",
+      },
+      0,
+    );
+    const elsewhere = galaxy.systems.find((s) => s.id !== parent.systemId)?.id;
+    if (!elsewhere) return;
+    parent.systemId = elsewhere;
+    const launched = fleet.apply(
+      {
+        type: "agent-launched",
+        agentId: "craft-5",
+        parentId: "craft-4",
+        name: "Probe",
+        text: "Looking",
+      },
+      1,
+    )[0];
+    expect(launched && "systems" in launched ? launched.systems : []).toEqual([
+      elsewhere,
+    ]);
+    const returned = fleet.apply(
+      { type: "agent-returned", agentId: "craft-4", text: "Done" },
+      2,
+    )[0];
+    expect(returned && "systems" in returned ? returned.systems : []).toEqual([
+      elsewhere,
+    ]);
+  });
 });

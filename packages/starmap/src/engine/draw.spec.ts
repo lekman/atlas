@@ -15,6 +15,10 @@ describe("Draw", () => {
     expect(Draw.tasks(galaxy, 50, false)).toHaveLength(galaxy.tasks.length);
     expect(Draw.clock(50, true)).toBe(0);
     expect(Draw.tasks(galaxy, 50, true)).toEqual(Draw.tasks(galaxy, 0, false));
+    expect(Draw.planets(galaxy, 50, false)).toHaveLength(galaxy.planets.length);
+    expect(Draw.planets(galaxy, 50, true)).toEqual(
+      Draw.planets(galaxy, 0, false),
+    );
   });
 
   it("points a working ship's laser at its rock, and no other ship's", () => {
@@ -24,6 +28,13 @@ describe("Draw", () => {
         ship.mode === "working" &&
           fleet.ships.get(ship.id)!.target.kind === "task",
       );
+  });
+
+  it("fades a beam in, holds it, and fades it out with its pulse across", () => {
+    expect(Draw.beam(0)).toEqual({ opacity: 0, pulse: 0, pulseOpacity: 1 });
+    expect(Draw.beam(2).opacity).toBeCloseTo(0.9, 6);
+    expect(Draw.beam(4).pulse).toBe(1);
+    expect(Draw.beam(7).opacity).toBe(0);
   });
 
   it("shows a ship in flight as parked at its target under reduced motion", () => {
