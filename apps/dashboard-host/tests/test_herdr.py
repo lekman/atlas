@@ -99,6 +99,31 @@ class Entries(unittest.TestCase):
         self.assertTrue(text.endswith("…"))
 
 
+class LastSaid(unittest.TestCase):
+    def test_the_last_message_when_nothing_was_typed_after(self):
+        read = {"entries": [{"role": "user", "at": "1", "text": "go"},
+                            {"role": "assistant", "at": "2", "text": "Do: 1. merge"},
+                            {"role": "tool", "at": "3", "tool": "Bash", "text": "x"}]}
+        self.assertEqual(herdr.last_said(read), {"at": "2", "text": "Do: 1. merge"})
+
+    def test_nothing_once_the_reader_answered(self):
+        read = {"entries": [{"role": "assistant", "at": "1", "text": "Do: 1. merge"},
+                            {"role": "user", "at": "2", "text": "done"}]}
+        self.assertIsNone(herdr.last_said(read))
+
+
+class ShortEnds(unittest.TestCase):
+    def test_keeps_the_end_of_a_long_message(self):
+        text = "start " + "x" * 5000 + " Do: 1. merge it"
+        cut = herdr.short_ends(text, 400)
+        self.assertTrue(cut.startswith("start"))
+        self.assertTrue(cut.endswith("Do: 1. merge it"))
+        self.assertLessEqual(len(cut), 400)
+
+    def test_short_text_stays(self):
+        self.assertEqual(herdr.short_ends("hello", 400), "hello")
+
+
 class ThreadScript(unittest.TestCase):
     """Runs the transcript script against a made-up home folder."""
 

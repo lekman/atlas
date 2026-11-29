@@ -499,6 +499,33 @@ try {
       problems.push(`${at}: the Herdr conversation is missing`);
     if (await tab.getByText("List the alert queues").isVisible())
       problems.push(`${at}: the conversation shows tool calls by default`);
+    // A finished agent whose last message hands you a Do list is holding.
+    const backAgain = tab.locator(".console-back");
+    if (await backAgain.isVisible().catch(() => false)) await backAgain.click();
+    if (
+      !(await tab
+        .getByText(/^Holding · Do: Approve the yard queue change/)
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false))
+    )
+      problems.push(`${at}: a holding agent does not show what it hands you`);
+    // Beam lists Herdr's asks with the others: the question and the holding one.
+    await tab.getByRole("button", { name: /^Beam/ }).first().click();
+    for (const text of [/Which queue first\?/, /Approve the yard queue change/])
+      if (
+        !(await tab
+          .getByText(text)
+          .first()
+          .waitFor({ timeout: 5000 })
+          .then(() => true)
+          .catch(() => false))
+      )
+        problems.push(`${at}: Beam does not list the Herdr ask ${text}`);
+    await tab
+      .getByRole("button", { name: /^Agents/ })
+      .first()
+      .click();
     if (process.env.SHOTS)
       await tab.screenshot({
         path: join(process.env.SHOTS, `herdr-${size.width}.png`),

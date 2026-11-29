@@ -25,6 +25,7 @@ THREAD_BYTES = 512 * 1024  # how much of a transcript one call reads, at most
 THREAD_BYTES_MAX = 2 * 1024 * 1024
 THREAD_ENTRIES = 60
 TEXT_MAX = 2000
+LAST_SAID_BYTES = 256 * 1024  # how much of a transcript is read for a finished agent's last words
 
 # Finds the session record for a process and prints the session id, the transcript path and its size in
 # bytes, then the transcript from byte `after` on, at most `max` bytes, cut from the end. Run with /bin/sh on
@@ -180,7 +181,8 @@ def blocked_detail(address: str) -> dict:
 
 def agents() -> dict:
     """Every terminal Herdr knows on this computer and the machines added to it, with the waiting question
-    for each blocked one. Machines that do not answer are listed with their state."""
+    for each blocked one and the last message of each finished one. Machines that do not answer are
+    listed with their state."""
     listing = hc_json("ls") or {}
     local = local_machine()
     raw = [t for t in listing.get("terminals") or [] if isinstance(t, dict)]
@@ -195,9 +197,21 @@ def agents() -> dict:
         except HerdrError as ex:
             rec["blocked"] = {"kind": None, "message": None, "error": str(ex)}
 
-    if blocked:
-        with ThreadPoolExecutor(max_workers=min(8, len(blocked))) as pool:
-            list(pool.map(read, blocked))
+    # A finished turn can end on something for the reader to do. Its last message says so.
+    done = [(str(t.get("address")), rec) for t, rec in zip(raw, terminals)
+            if rec["status"] == "done" and rec["agent"]]
+
+    def last(item):
+        addr, rec = item
+        try:
+            rec["lastSaid"] = last_said(thread({"address": addr, "limit": 20, "maxBytes": LAST_SAID_BYTES}))
+        except (HerdrError, OSError, ValueError):
+            rec["lastSaid"] = None
+
+    jobs = [(read, b) for b in blocked] + [(last, d) for d in done]
+    if jobs:
+        with ThreadPoolExecutor(max_workers=min(8, len(jobs))) as pool:
+            list(pool.map(lambda job: job[0](job[1]), jobs))
     machines = [{"name": m.get("name"), "state": m.get("state")}
                 for m in listing.get("machines") or [] if isinstance(m, dict)]
     return {"local": local or None, "machines": machines, "terminals": terminals,
@@ -205,9 +219,29 @@ def agents() -> dict:
             "fetchedAt": datetime.now(timezone.utc).isoformat()}
 
 
+def last_said(read: dict) -> dict | None:
+    """What the agent said last, when nothing was typed to it after: {at, text}, or None."""
+    for entry in reversed(read.get("entries") or []):
+        if entry.get("role") == "user":
+            return None
+        if entry.get("role") == "assistant" and entry.get("text"):
+            return {"at": entry.get("at"), "text": entry["text"]}
+    return None
+
+
 def short(value, limit: int = TEXT_MAX) -> str:
     text = value if isinstance(value, str) else ""
     return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def short_ends(value, limit: int = TEXT_MAX) -> str:
+    """Long text with its start and its end, since an agent's message ends with what it asks of the reader
+    (a Do list, a Decide table, a question)."""
+    text = value if isinstance(value, str) else ""
+    if len(text) <= limit:
+        return text
+    head = limit // 4
+    return text[:head].rstrip() + "\n…\n" + text[-(limit - head - 3):].lstrip()
 
 
 def tool_summary(block: dict) -> str:
@@ -251,7 +285,8 @@ def entries(lines: list[str]) -> list[dict]:
             if not isinstance(block, dict):
                 continue
             if block.get("type") == "text" and str(block.get("text") or "").strip() and not rec.get("isMeta"):
-                out.append({"role": kind, "at": at, "text": short(str(block["text"]).strip())})
+                text = str(block["text"]).strip()
+                out.append({"role": kind, "at": at, "text": short_ends(text) if kind == "assistant" else short(text)})
             elif kind == "assistant" and block.get("type") == "tool_use":
                 out.append({"role": "tool", "at": at, "tool": str(block.get("name") or ""),
                             "text": tool_summary(block)})

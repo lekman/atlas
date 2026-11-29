@@ -90,8 +90,11 @@ export {
   type AgentsDoc,
   type AgentState,
 } from "./agent-state";
+export { herdrAsks, lastParagraph, type HerdrAsks } from "./herdr-asks";
 export {
   agentNote,
+  herdrDoneAsks,
+  herdrWaits,
   agentWord,
   isOrchestrator,
   HERDR_SYSTEM,

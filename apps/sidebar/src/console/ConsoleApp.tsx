@@ -9,6 +9,7 @@ import {
   readAgents,
   readHerdr,
   readHerdrThread,
+  herdrDoneAsks,
   herdrLive,
   withHerdr,
   HERDR_SYSTEM,
@@ -65,6 +66,7 @@ import {
   readJira,
   referenceText,
   syncLabel,
+  type WaitingItem,
   type WorkItem,
 } from "@atlas/ui/sidebar";
 import { useEffect, useMemo, useState } from "react";
@@ -405,7 +407,6 @@ export function ConsoleApp({
   const [askSelected, setAskSelected] = useState<string | null>(null);
   const [beamQuery, setBeamQuery] = useState("");
   const [beamShowAnswered, setBeamShowAnswered] = useState(false);
-  const askRow = beamRows?.find((r) => beamKey(r.item) === askSelected) ?? null;
   const lastAnswer = (item: Parameters<typeof askKey>[0]) => {
     const sent = commander.latest(askKey(item) ?? undefined);
     return sent?.action === "answer" ? sent : null;
@@ -491,6 +492,62 @@ export function ConsoleApp({
         : null,
     [agentsFeed.data, herdrFeed.data],
   );
+  // Beam holds every ask in one place: the waiting asks, and each Herdr
+  // terminal that waits on the reader, paused on a question or holding
+  // after its turn.
+  const herdrAsks = useMemo(
+    () =>
+      (agentsAll ?? []).flatMap((a) =>
+        herdrLive(a).flatMap(
+          (t): Array<{ item: WaitingItem; client: string | null }> => {
+            const client = a.customer === HERDR_SYSTEM ? null : a.customer;
+            const holding = herdrDoneAsks(t);
+            if (t.status === "blocked") {
+              const b = t.blocked;
+              return [
+                {
+                  client,
+                  item: {
+                    kind: "herdr",
+                    id: t.address,
+                    worker: a.name,
+                    ask: b?.question ?? b?.message ?? "Waiting in its terminal",
+                    options: (b?.options ?? []).map((label) => ({ label })),
+                    herdr: {
+                      address: t.address,
+                      mode:
+                        b?.kind === "permission" ? "permission" : "question",
+                    },
+                  },
+                },
+              ];
+            }
+            if (!holding) return [];
+            return [
+              {
+                client,
+                item: {
+                  kind: "herdr",
+                  id: t.address,
+                  worker: a.name,
+                  ask: `${holding.title}: ${holding.items.join(" · ")}`,
+                  ...(t.lastSaid?.at ? { since: t.lastSaid.at } : {}),
+                  herdr: {
+                    address: t.address,
+                    mode: "holding",
+                    items: holding.items,
+                  },
+                },
+              },
+            ];
+          },
+        ),
+      ),
+    [agentsAll],
+  );
+  const beamAll =
+    beamRows || herdrAsks.length ? [...(beamRows ?? []), ...herdrAsks] : null;
+  const askRow = beamAll?.find((r) => beamKey(r.item) === askSelected) ?? null;
   // The agent list never waits silently either.
   const [agentsLate, setAgentsLate] = useState(false);
   useEffect(() => {
@@ -887,7 +944,7 @@ export function ConsoleApp({
       />
     ) : section === "beam" ? (
       <BeamList
-        rows={beamRows}
+        rows={beamAll}
         notes={[
           ...(waiting.error ? [waiting.error.text] : []),
           ...(waiting.data?.errors ?? []).map((e) => `Not read: ${e}`),
@@ -1008,7 +1065,7 @@ export function ConsoleApp({
       section={section}
       counts={{
         shields: shieldAlerts(shieldRows(shieldData)),
-        beam: (beamRows ?? []).filter((r) => !isAnswered(r.item)).length,
+        beam: (beamAll ?? []).filter((r) => !isAnswered(r.item)).length,
       }}
       settingsOpen={settingsOpen}
       settings={

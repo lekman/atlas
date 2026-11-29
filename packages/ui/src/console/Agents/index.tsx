@@ -17,6 +17,7 @@ import {
 import {
   agentNote,
   agentWord,
+  herdrDoneAsks,
   herdrLive,
   herdrReason,
   herdrStatusWord,
@@ -579,13 +580,15 @@ export function AgentDetail({
 }
 
 /**
- * One Herdr terminal in an agent's detail: its chip, where it runs, and,
- * when it is blocked, why, with the question and its choices as Herdr read
- * them from the screen. The choices are shown, not offered: the answer is
- * given in the terminal.
+ * One Herdr terminal in an agent's detail: its chip, where it runs, and
+ * what it waits on. A Question (blocked mid-turn) shows the question and
+ * its choices as Herdr read them from the screen. A holding pattern (its
+ * turn done, its last message handing the reader something) shows each
+ * item to act on.
  */
 function HerdrTerminalCard({ terminal }: { terminal: HerdrTerminal }) {
   const blocked = terminal.status === "blocked" ? terminal.blocked : undefined;
+  const holding = herdrDoneAsks(terminal);
   const facts: Array<[string, string]> = [];
   if (terminal.where) facts.push(["Space", terminal.where]);
   if (terminal.cwd) facts.push(["Folder", terminal.cwd]);
@@ -626,7 +629,26 @@ function HerdrTerminalCard({ terminal }: { terminal: HerdrTerminal }) {
           {blocked?.error ? (
             <p className="console-note">{blocked.error}</p>
           ) : null}
-          <p className="console-note">Answer it in {terminal.address}.</p>
+          <p className="console-note">
+            Question: the agent paused mid-turn. Answer it in the prompt in{" "}
+            {terminal.address}.
+          </p>
+        </div>
+      ) : null}
+      {holding ? (
+        <div className="console-herdr-wait" role="note">
+          <p className="console-herdr-reason">
+            Holding pattern · {holding.title}
+          </p>
+          <ol className="console-herdr-asks" aria-label={holding.title}>
+            {holding.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ol>
+          <p className="console-note">
+            Holding pattern: its turn is over and it circles until you clear it.
+            Reply with a new message to {terminal.address}.
+          </p>
         </div>
       ) : null}
     </li>

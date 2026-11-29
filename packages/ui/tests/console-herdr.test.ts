@@ -4,6 +4,8 @@ import {
   agentNote,
   agentState,
   agentWord,
+  herdrAsks,
+  herdrWaits,
   isOrchestrator,
   HERDR_SYSTEM,
   herdrLive,
@@ -302,5 +304,91 @@ describe("isOrchestrator", () => {
     expect(
       isOrchestrator(agent({ name: "Ops Desk", customer: "acme" }), "Acme Co"),
     ).toBe(false);
+  });
+});
+
+describe("herdrAsks", () => {
+  it("finds a Do list under a bold heading", () => {
+    const text =
+      "Merged #12 and deployed.\n\n**Do**\n1. Approve lekman/tools#4.\n2. Restart the app.\n\nNothing else is open.";
+    expect(herdrAsks(text)).toEqual({
+      kind: "do",
+      title: "Do",
+      items: ["Approve lekman/tools#4.", "Restart the app."],
+    });
+  });
+
+  it("reads an inline Do list", () => {
+    expect(herdrAsks("Done.\n\nDo: 1. merge it, 2. deploy it")?.items).toEqual([
+      "merge it",
+      "deploy it",
+    ]);
+  });
+
+  it("takes a Decide table's rows, not its header", () => {
+    const text =
+      "**Decide**\n\n| Decide | Options |\n| --- | --- |\n| Which queue first | Depot · Yard |";
+    expect(herdrAsks(text)).toEqual({
+      kind: "decide",
+      title: "Decide",
+      items: ["Which queue first: Depot · Yard"],
+    });
+  });
+
+  it("joins Do and Decide", () => {
+    const text =
+      "**Do**\n1. Merge it.\n\n**Decide**\n| Decide | Options |\n| --- | --- |\n| Ship now | Yes · No |";
+    expect(herdrAsks(text)).toMatchObject({
+      kind: "do",
+      title: "Do and decide",
+      items: ["Merge it.", "Ship now: Yes · No"],
+    });
+  });
+
+  it("finds a closing question and a sentence that hands you the next step", () => {
+    expect(herdrAsks("All green.\n\nShall I merge it?")?.kind).toBe("question");
+    expect(
+      herdrAsks("Built it.\n\nThe deploy needs your approval before it runs.")
+        ?.kind,
+    ).toBe("ask");
+  });
+
+  it("asks nothing of a plain report", () => {
+    expect(
+      herdrAsks("Moved the task to Monday. Do this again next week."),
+    ).toBeNull();
+    expect(herdrAsks("")).toBeNull();
+  });
+});
+
+describe("a holding pattern", () => {
+  const holding = terminal({
+    status: "done",
+    lastSaid: {
+      at: "2026-11-29T06:00:00Z",
+      text: "Done.\n\n**Do**\n1. Approve #4.",
+    },
+  });
+
+  it("waits on you, reads Holding, and says what it hands you", () => {
+    const a = agent({ herdr: [holding] });
+    expect(agentState(a)).toBe("waiting");
+    expect(agentWord(a)).toEqual({ word: "Holding", tone: "blocked" });
+    expect(herdrWaitLine(holding)).toBe("Holding · Do: Approve #4.");
+    expect(herdrWaits(holding)).toBe(true);
+  });
+
+  it("is plain Done when the last message asks nothing, and shows its last paragraph", () => {
+    const done = agent({
+      note: "Session idle",
+      herdr: [
+        terminal({
+          status: "done",
+          lastSaid: { at: "", text: "Merged.\n\nAll checks are green." },
+        }),
+      ],
+    });
+    expect(agentWord(done).word).toBe("Done");
+    expect(agentNote(done)).toBe("All checks are green.");
   });
 });

@@ -1,6 +1,7 @@
 import { activities, type Activity } from "@atlas/core";
 
 import type { HerdrTerminal } from "./herdr";
+import { herdrAsks } from "./herdr-asks";
 
 /** One agent as the dashboard host's `agents` tool reads it from Atlas. */
 export interface AgentRecord {
@@ -57,7 +58,8 @@ export type AgentState = "working" | "waiting" | "idle" | "limited" | "offline";
 
 /**
  * What an agent is up to. A running Herdr terminal sees the agent live, so
- * Herdr's status decides alone: blocked waits on you, working is working,
+ * Herdr's status decides alone: blocked waits on you, and so does done when
+ * the last message asks something of you (see herdrAsks); working is working,
  * and anything else is idle, whatever Atlas last heard about its session or
  * its open questions. Without one, its live session's state, else Atlas's
  * own status.
@@ -68,7 +70,14 @@ export function agentState(agent: AgentRecord): AgentState {
     (t) => !t.state || t.state === "live",
   );
   if (terminals.length) {
-    if (terminals.some((t) => t.status === "blocked")) return "waiting";
+    if (
+      terminals.some(
+        (t) =>
+          t.status === "blocked" ||
+          (t.status === "done" && herdrAsks(t.lastSaid?.text) !== null),
+      )
+    )
+      return "waiting";
     if (terminals.some((t) => t.status === "working")) return "working";
     return "idle";
   }

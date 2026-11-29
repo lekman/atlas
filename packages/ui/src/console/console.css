@@ -1684,6 +1684,14 @@
   color: var(--text);
 }
 
+.console-herdr-asks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text);
+}
+
 .console-herdr-options {
   display: flex;
   flex-wrap: wrap;

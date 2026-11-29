@@ -24,7 +24,10 @@ export const beamKey = (item: WaitingItem): string =>
   askKey(item) ?? `ask:${item.kind}:${item.ask ?? ""}`;
 
 const whoAsks = (item: WaitingItem) =>
-  (item.kind === "commander" || item.kind === "atlas") && item.worker
+  (item.kind === "commander" ||
+    item.kind === "atlas" ||
+    item.kind === "herdr") &&
+  item.worker
     ? item.worker
     : item.kind === "task"
       ? "The task's owner"
@@ -351,171 +354,206 @@ export function BeamDetail({
         </button>
       ) : null}
 
-      <form
-        className="console-beam-form"
-        aria-label={`Answer ${from}`}
-        aria-busy={pending || undefined}
-        onSubmit={(e) => {
-          e.preventDefault();
-          send();
-        }}
-      >
-        {parts
-          ? parts.map((p, n) => (
-              <fieldset
-                key={p.question}
-                className="console-beam-choices"
-                disabled={pending}
-              >
-                <legend className="console-label">
-                  {`${n + 1} of ${parts.length}${p.header ? ` · ${p.header}` : ""}`}
-                </legend>
-                <p className="console-beam-part">{p.question}</p>
-                <div className="console-choices">
-                  {[...p.options, { label: OTHER }].map((o) => {
-                    const own = o.label === OTHER;
-                    return (
-                      <label key={o.label} className="console-choice">
-                        <input
-                          type="radio"
-                          name={`${name}-${n}`}
-                          checked={partChoice[p.question] === o.label}
-                          onChange={() =>
-                            setPartChoice({
-                              ...partChoice,
-                              [p.question]: o.label,
-                            })
-                          }
-                        />
-                        <span>
-                          <strong>
-                            {own ? "Other" : o.label}
-                            {"recommended" in o && o.recommended
-                              ? " (Recommended)"
-                              : ""}
-                          </strong>
-                          {own ? (
-                            partChoice[p.question] === OTHER ? (
-                              <input
-                                type="text"
-                                className="console-beam-own"
-                                aria-label={`Your words for part ${n + 1}`}
-                                maxLength={1000}
-                                value={partWords[p.question] ?? ""}
-                                onChange={(e) =>
-                                  setPartWords({
-                                    ...partWords,
-                                    [p.question]: e.target.value,
-                                  })
-                                }
-                              />
-                            ) : (
-                              <em>Answer in your own words.</em>
-                            )
-                          ) : "description" in o && o.description ? (
-                            <em>{o.description}</em>
-                          ) : null}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            ))
-          : null}
-        <fieldset className="console-beam-choices" disabled={pending}>
-          {parts ? null : (
-            <legend className="console-label">Your answer</legend>
-          )}
-          {parts ? null : (
-            <div className="console-choices">
-              {options.map((o) => (
-                <label key={o.label} className="console-choice">
-                  <input
-                    type="radio"
-                    name={name}
-                    checked={choice === o.label}
-                    onChange={() => setChoice(o.label)}
-                  />
-                  <span>
-                    <strong>
-                      {o.label}
-                      {o.recommended ? " (Recommended)" : ""}
-                    </strong>
-                    {o.description ? <em>{o.description}</em> : null}
-                  </span>
-                </label>
-              ))}
-              {options.length ? (
-                <label className="console-choice">
-                  <input
-                    type="radio"
-                    name={name}
-                    checked={other}
-                    onChange={() => setChoice(OTHER)}
-                  />
-                  <span>
-                    <strong>Other</strong>
-                    <em>Answer in your own words.</em>
-                  </span>
-                </label>
-              ) : null}
-            </div>
-          )}
-          <label className="console-beam-note">
-            <span className="console-visually-hidden">
-              {other ? "Your words" : "A note with your answer"}
-            </span>
-            <textarea
-              rows={3}
-              value={text}
-              maxLength={2000}
-              placeholder={
-                other ? "In your own words" : "Add a note (optional)"
-              }
-              onChange={(e) => setText(e.target.value)}
-            />
-          </label>
-        </fieldset>
-        <div
-          className="console-detail-actions console-beam-actions"
-          role="group"
-          aria-label="Answer actions"
+      {item.herdr ? (
+        <HerdrAskNote herdr={item.herdr} />
+      ) : (
+        <form
+          className="console-beam-form"
+          aria-label={`Answer ${from}`}
+          aria-busy={pending || undefined}
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
         >
-          <button
-            type="submit"
-            className="console-primary"
-            aria-disabled={!ready || pending || undefined}
+          {parts
+            ? parts.map((p, n) => (
+                <fieldset
+                  key={p.question}
+                  className="console-beam-choices"
+                  disabled={pending}
+                >
+                  <legend className="console-label">
+                    {`${n + 1} of ${parts.length}${p.header ? ` · ${p.header}` : ""}`}
+                  </legend>
+                  <p className="console-beam-part">{p.question}</p>
+                  <div className="console-choices">
+                    {[...p.options, { label: OTHER }].map((o) => {
+                      const own = o.label === OTHER;
+                      return (
+                        <label key={o.label} className="console-choice">
+                          <input
+                            type="radio"
+                            name={`${name}-${n}`}
+                            checked={partChoice[p.question] === o.label}
+                            onChange={() =>
+                              setPartChoice({
+                                ...partChoice,
+                                [p.question]: o.label,
+                              })
+                            }
+                          />
+                          <span>
+                            <strong>
+                              {own ? "Other" : o.label}
+                              {"recommended" in o && o.recommended
+                                ? " (Recommended)"
+                                : ""}
+                            </strong>
+                            {own ? (
+                              partChoice[p.question] === OTHER ? (
+                                <input
+                                  type="text"
+                                  className="console-beam-own"
+                                  aria-label={`Your words for part ${n + 1}`}
+                                  maxLength={1000}
+                                  value={partWords[p.question] ?? ""}
+                                  onChange={(e) =>
+                                    setPartWords({
+                                      ...partWords,
+                                      [p.question]: e.target.value,
+                                    })
+                                  }
+                                />
+                              ) : (
+                                <em>Answer in your own words.</em>
+                              )
+                            ) : "description" in o && o.description ? (
+                              <em>{o.description}</em>
+                            ) : null}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ))
+            : null}
+          <fieldset className="console-beam-choices" disabled={pending}>
+            {parts ? null : (
+              <legend className="console-label">Your answer</legend>
+            )}
+            {parts ? null : (
+              <div className="console-choices">
+                {options.map((o) => (
+                  <label key={o.label} className="console-choice">
+                    <input
+                      type="radio"
+                      name={name}
+                      checked={choice === o.label}
+                      onChange={() => setChoice(o.label)}
+                    />
+                    <span>
+                      <strong>
+                        {o.label}
+                        {o.recommended ? " (Recommended)" : ""}
+                      </strong>
+                      {o.description ? <em>{o.description}</em> : null}
+                    </span>
+                  </label>
+                ))}
+                {options.length ? (
+                  <label className="console-choice">
+                    <input
+                      type="radio"
+                      name={name}
+                      checked={other}
+                      onChange={() => setChoice(OTHER)}
+                    />
+                    <span>
+                      <strong>Other</strong>
+                      <em>Answer in your own words.</em>
+                    </span>
+                  </label>
+                ) : null}
+              </div>
+            )}
+            <label className="console-beam-note">
+              <span className="console-visually-hidden">
+                {other ? "Your words" : "A note with your answer"}
+              </span>
+              <textarea
+                rows={3}
+                value={text}
+                maxLength={2000}
+                placeholder={
+                  other ? "In your own words" : "Add a note (optional)"
+                }
+                onChange={(e) => setText(e.target.value)}
+              />
+            </label>
+          </fieldset>
+          <div
+            className="console-detail-actions console-beam-actions"
+            role="group"
+            aria-label="Answer actions"
           >
-            Send
-          </button>
-          {onDismiss ? (
             <button
-              type="button"
-              className="console-secondary"
-              aria-disabled={pending || undefined}
-              title="Remove the ask as redundant"
-              onClick={() => !pending && onDismiss()}
+              type="submit"
+              className="console-primary"
+              aria-disabled={!ready || pending || undefined}
             >
-              Dismiss
+              Send
             </button>
+            {onDismiss ? (
+              <button
+                type="button"
+                className="console-secondary"
+                aria-disabled={pending || undefined}
+                title="Remove the ask as redundant"
+                onClick={() => !pending && onDismiss()}
+              >
+                Dismiss
+              </button>
+            ) : null}
+            {onCopy ? (
+              <button
+                type="button"
+                className="console-secondary"
+                onClick={onCopy}
+              >
+                Copy reference
+              </button>
+            ) : null}
+          </div>
+          {failed ? (
+            <p className="console-beam-status" data-tone="bad" role="alert">
+              {failed}
+            </p>
           ) : null}
-          {onCopy ? (
-            <button
-              type="button"
-              className="console-secondary"
-              onClick={onCopy}
-            >
-              Copy reference
-            </button>
-          ) : null}
-        </div>
-        {failed ? (
-          <p className="console-beam-status" data-tone="bad" role="alert">
-            {failed}
-          </p>
-        ) : null}
-      </form>
+        </form>
+      )}
     </article>
+  );
+}
+
+/**
+ * What a Herdr ask needs, in place of the answer form, until Beam can answer
+ * a terminal: a Question is answered in its prompt, and a holding pattern
+ * with a new message, each in the terminal it names.
+ */
+function HerdrAskNote({ herdr }: { herdr: NonNullable<WaitingItem["herdr"]> }) {
+  return (
+    <div className="console-herdr-wait" role="note">
+      <p className="console-herdr-reason">
+        {herdr.mode === "holding"
+          ? "Holding pattern"
+          : herdr.mode === "permission"
+            ? "Permission prompt"
+            : "Question"}
+      </p>
+      {herdr.items?.length ? (
+        <ol className="console-herdr-asks" aria-label="What it hands you">
+          {herdr.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ol>
+      ) : null}
+      <p className="console-note">
+        {herdr.mode === "holding"
+          ? `Its turn is over and it circles until you clear it. Reply with a new message in ${herdr.address}.`
+          : `It paused mid-turn. Answer the prompt in ${herdr.address}.`}
+      </p>
+    </div>
   );
 }
