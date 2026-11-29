@@ -82,7 +82,7 @@ export class ThreeScene implements Scene {
       this.camera.fov = frame.camera.fov;
       this.camera.updateProjectionMatrix();
     }
-    this.bodies.update(frame.planets, frame.time);
+    this.bodies.update(frame.planets, frame.reducedMotion ? 0 : frame.time);
     this.rocks.update(frame.tasks);
     this.ships.update(frame.ships, frame.time, frame.reducedMotion);
     this.beams.update(frame.beams);

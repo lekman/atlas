@@ -49,4 +49,19 @@ describe("ThreeScene", () => {
     scene.dispose();
     expect(recorder.disposed).toBe(true);
   });
+
+  it("holds planets still under reduced motion", () => {
+    const scene = new ThreeScene(() => new Recorder());
+    const engine = new StarMapEngine(sampleDataset, Settings.defaults());
+    scene.setGalaxy(engine.galaxy);
+    const turns = () => {
+      let sum = 0;
+      scene["bodies"].group.traverse((o) => void (sum += o.rotation.y));
+      return sum;
+    };
+    scene.draw(engine.frame(1, 1, true));
+    const before = turns();
+    scene.draw(engine.frame(200, 1, true));
+    expect(turns()).toBe(before);
+  });
 });

@@ -32,7 +32,13 @@ export type StarMapViewProps = Readonly<{
 }>;
 
 /** The running engine, the reading it was last given, and the time it has reached. */
-type Live = { engine: StarMapEngine; dataset: Dataset; now: number };
+type Live = {
+  engine: StarMapEngine;
+  dataset: Dataset;
+  now: number;
+  /** The fixed designs and companies the engine was built with. */
+  fixed: string;
+};
 
 /**
  * The Star Map: a canvas that runs the engine on Atlas's data and hands each
@@ -97,7 +103,11 @@ export function StarMapView(props: StarMapViewProps) {
     const made = scene.current;
     if (!made) return;
     const state = live.current;
-    if (state && DatasetChanges.sameAgents(state.dataset, dataset)) {
+    const fixed = JSON.stringify([designs, companies]);
+    if (
+      state?.fixed === fixed &&
+      DatasetChanges.sameAgents(state.dataset, dataset)
+    ) {
       for (const event of DatasetChanges.events(state.dataset, dataset))
         state.engine.apply(event, state.now);
       state.dataset = dataset;
@@ -109,7 +119,7 @@ export function StarMapView(props: StarMapViewProps) {
       companies,
     );
     made.setGalaxy(engine.galaxy);
-    live.current = { engine, dataset, now: state?.now ?? 0 };
+    live.current = { engine, dataset, now: state?.now ?? 0, fixed };
   }, [dataset, settings, designs, companies]);
 
   useEffect(() => {
