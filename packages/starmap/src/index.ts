@@ -51,6 +51,8 @@ export {
   LIGHTS,
   type Look,
   LOOKS,
+  PLANET_COLOURS,
+  type PlanetColours,
   RAMPS,
   STATUS_HUES,
   STATUS_LIKE,

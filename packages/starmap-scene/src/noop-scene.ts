@@ -1,4 +1,4 @@
-import type { DetailLevel, Galaxy, SceneFrame } from "@atlas/starmap";
+import type { DetailLevel, Galaxy, SceneFrame, Vector } from "@atlas/starmap";
 
 import type { Scene, StatusPalette } from "./types";
 
@@ -38,6 +38,11 @@ export class NoopScene implements Scene {
   draw(frame: SceneFrame): void {
     this.calls.push("draw");
     this.frame = frame;
+  }
+
+  /** Every point shows at the top left. */
+  project(_position: Vector): { x: number; y: number } | null {
+    return { x: 0, y: 0 };
   }
 
   pick(x: number, y: number): string | null {

@@ -2,10 +2,15 @@ import "@atlas/ui/console/fonts";
 
 import { Runtime } from "@atlas/runtime";
 import { ThreeScene, WebGlPipeline } from "@atlas/starmap-three";
-import { StarMapScenes } from "@atlas/starmap-ui";
+import {
+  type PlanetDesign,
+  StarMapDesigns,
+  StarMapScenes,
+} from "@atlas/starmap-ui";
 import { createRoot } from "react-dom/client";
 
 import { config, withoutConnectors } from "../config";
+import { PlanetChoices } from "./planets";
 import { ConsoleApp } from "./ConsoleApp";
 
 const root = document.getElementById("console");
@@ -25,9 +30,13 @@ if (root) {
       return null;
     }
   };
+  // Planet designs the private config fixes, by client key and planet title.
+  const designs = PlanetChoices.of(pageConfig) as Record<string, PlanetDesign>;
   createRoot(root).render(
     <StarMapScenes.Provider value={scenes}>
-      <ConsoleApp runtime={runtime} config={pageConfig} />
+      <StarMapDesigns.Provider value={designs}>
+        <ConsoleApp runtime={runtime} config={pageConfig} />
+      </StarMapDesigns.Provider>
     </StarMapScenes.Provider>,
   );
 }

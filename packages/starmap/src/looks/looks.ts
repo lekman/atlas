@@ -103,3 +103,19 @@ export const LIGHTS = {
   beaconTop: 0xb48cff,
   beaconBottom: 0xdfeaff,
 } as const;
+
+/** The colours planets are painted with, as the galaxy hands them to a renderer. */
+export interface PlanetColours {
+  looks: typeof LOOKS;
+  ramps: typeof RAMPS;
+  surface: typeof SURFACE;
+  lights: typeof LIGHTS;
+}
+
+/** The colours every galaxy carries. */
+export const PLANET_COLOURS: PlanetColours = {
+  looks: LOOKS,
+  ramps: RAMPS,
+  surface: SURFACE,
+  lights: LIGHTS,
+};

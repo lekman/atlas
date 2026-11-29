@@ -6,8 +6,11 @@ import {
   StarMapEngine,
 } from "@atlas/starmap";
 import type { StatusPalette } from "@atlas/starmap-scene";
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
+import { StarMapDesigns } from "../designs";
+import { LabelOverlay } from "../LabelOverlay";
+import { LabelPlaces, type PlacedLabel } from "../labels";
 import { StarMapScenes } from "../scenes";
 
 /** Props of the Star Map's canvas. */
@@ -48,6 +51,8 @@ export function StarMapView({
     now: number;
   } | null>(null);
   const scene = useRef<ReturnType<typeof makeScene>>(null);
+  const designs = useContext(StarMapDesigns);
+  const [labels, setLabels] = useState<PlacedLabel[]>([]);
 
   useEffect(() => {
     if (!canvas.current) return;
@@ -55,22 +60,22 @@ export function StarMapView({
     scene.current = made;
     if (!made) return;
     let last = performance.now();
-    let frame = 0;
+    let request = 0;
     const tick = (at: number) => {
       const state = live.current;
       if (state) {
         state.now += ((at - last) / 1000) * state.engine.settings.pace;
         const box = canvas.current!.getBoundingClientRect();
-        made.draw(
-          state.engine.frame(
-            state.now,
-            box.width / Math.max(1, box.height),
-            reducedMotion(),
-          ),
+        const frame = state.engine.frame(
+          state.now,
+          box.width / Math.max(1, box.height),
+          reducedMotion(),
         );
+        made.draw(frame);
+        setLabels(LabelPlaces.place(frame.labels, (p) => made.project(p)));
       }
       last = at;
-      frame = requestAnimationFrame(tick);
+      request = requestAnimationFrame(tick);
     };
     const fit = new ResizeObserver(([entry]) => {
       if (entry)
@@ -81,9 +86,9 @@ export function StarMapView({
         );
     });
     fit.observe(canvas.current);
-    frame = requestAnimationFrame(tick);
+    request = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(request);
       fit.disconnect();
       made.dispose();
       scene.current = null;
@@ -101,10 +106,13 @@ export function StarMapView({
       state.dataset = dataset;
       return;
     }
-    const engine = new StarMapEngine(dataset, settings);
+    const engine = new StarMapEngine(dataset, {
+      ...settings,
+      designs: { ...designs, ...settings.designs },
+    });
     made.setGalaxy(engine.galaxy);
     live.current = { engine, dataset, now: state?.now ?? 0 };
-  }, [dataset, settings]);
+  }, [dataset, settings, designs]);
 
   useEffect(() => {
     scene.current?.setPalette(palette);
@@ -116,20 +124,23 @@ export function StarMapView({
   }, [settings]);
 
   return (
-    <canvas
-      ref={canvas}
-      className="starmap-canvas"
-      role="img"
-      aria-label={label}
-      style={{ display: "block", width: "100%", height: "100%" }}
-      onClick={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        const ship = scene.current?.pick(
-          event.clientX - box.left,
-          event.clientY - box.top,
-        );
-        if (ship) onPick?.(ship);
-      }}
-    />
+    <div style={{ position: "absolute", inset: 0 }}>
+      <canvas
+        ref={canvas}
+        className="starmap-canvas"
+        role="img"
+        aria-label={label}
+        style={{ display: "block", width: "100%", height: "100%" }}
+        onClick={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          const ship = scene.current?.pick(
+            event.clientX - box.left,
+            event.clientY - box.top,
+          );
+          if (ship) onPick?.(ship);
+        }}
+      />
+      <LabelOverlay labels={labels} />
+    </div>
   );
 }

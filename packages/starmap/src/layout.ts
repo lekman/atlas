@@ -1,6 +1,7 @@
 import type { Dataset } from "@atlas/core";
 
 import { PlanetDesigns } from "./designs";
+import { PLANET_COLOURS } from "./looks";
 import {
   BELT,
   type Design,
@@ -64,6 +65,7 @@ export class GalaxyLayout {
         systemId: workstream.clientId,
         name: workstream.title,
         design: designs.get(workstream.title)!,
+        seed: PlanetDesigns.hash(workstream.title),
         radius: 9 + unit(workstream.id, "radius") * 2.5,
         orbit,
         phase: unit(workstream.id, "phase") * TAU,
@@ -105,6 +107,7 @@ export class GalaxyLayout {
       systems: GalaxyLayout.systems(dataset),
       planets,
       tasks: GalaxyLayout.tasks(dataset, planets),
+      colours: PLANET_COLOURS,
     };
   }
 

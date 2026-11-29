@@ -17,6 +17,7 @@ import {
 } from "three";
 
 import { Colours } from "./colours";
+import { type Built, Textures, Worlds } from "./planets";
 import { Seeded } from "./random";
 
 const STAR_RADIUS = 16;
@@ -45,10 +46,14 @@ const orbit = (radius: number, opacity: number, centre: Vector3): LineLoop => {
 export class Bodies {
   /** The group that holds every body. */
   readonly group = new Group();
-  private readonly planets = new Map<string, Mesh>();
+  private readonly planets = new Map<string, Built>();
 
-  /** Builds the bodies for a galaxy with spheres of `segments` segments. */
-  build(galaxy: Galaxy, segments: number): void {
+  /** Builds the bodies for a galaxy at a level of detail. */
+  build(
+    galaxy: Galaxy,
+    detail: { segments: number; textureWidth: number },
+  ): void {
+    const { segments } = detail;
     this.group.clear();
     this.planets.clear();
     this.group.add(new AmbientLight(0x8a96ad, 1.3));
@@ -58,41 +63,31 @@ export class Bodies {
         new SphereGeometry(STAR_RADIUS, segments, segments / 2),
         new MeshBasicMaterial({ color: Colours.STAR }),
       );
-      const glow = new Mesh(
-        new SphereGeometry(STAR_RADIUS * 2.2, segments, segments / 2),
-        new MeshBasicMaterial({
-          color: Colours.STAR,
-          transparent: true,
-          opacity: 0.12,
-          depthWrite: false,
-        }),
-      );
+      const glow = Textures.glow(Colours.STAR, 130, 0.55);
+      const haze = Textures.glow(Colours.STAR, 420, 0.12);
       const light = new PointLight(Colours.STAR, 2.2, 1600, 0);
-      for (const body of [star, glow, light]) body.position.copy(at);
-      this.group.add(star, glow, light);
+      for (const body of [star, glow, haze, light]) body.position.copy(at);
+      this.group.add(star, glow, haze, light);
       for (const radius of [330, 385]) this.group.add(orbit(radius, 0.06, at));
       this.group.add(Bodies.belt(at, system.id.length * 977 + 13, 300));
     }
     for (const planet of galaxy.planets) {
-      const mesh = new Mesh(
-        new SphereGeometry(planet.radius * 0.85, segments, segments / 2),
-        new MeshStandardMaterial({
-          color: Colours.surface(planet.design),
-          roughness: 0.9,
-        }),
-      );
-      mesh.name = planet.id;
-      this.planets.set(planet.id, mesh);
+      const built = Worlds.build(planet, galaxy.colours, detail);
+      this.planets.set(planet.id, built);
+      const mesh = built.group;
       const star = galaxy.systems.find((s) => s.id === planet.systemId)
         ?.position ?? [0, 0, 0];
       this.group.add(mesh, orbit(planet.orbit, 0.16, new Vector3(...star)));
     }
   }
 
-  /** Moves each planet to where the frame says it is. */
-  update(planets: readonly PlanetDraw[]): void {
-    for (const planet of planets)
-      this.planets.get(planet.id)?.position.set(...planet.position);
+  /** Moves each planet to where the frame says it is, turned for `time`. */
+  update(planets: readonly PlanetDraw[], time: number): void {
+    for (const planet of planets) {
+      const built = this.planets.get(planet.id);
+      built?.group.position.set(...planet.position);
+      built?.spin(time);
+    }
   }
 
   /** A ring of small rocks between 330 and 385 from the star. */

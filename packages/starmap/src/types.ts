@@ -1,3 +1,5 @@
+import type { PlanetColours } from "./looks";
+
 /** A point or a direction in world units: x, y (up, out of the orbital plane) and z. */
 export type Vector = readonly [number, number, number];
 
@@ -63,6 +65,8 @@ export interface PlanetPlace {
   systemId: string;
   name: string;
   design: Design;
+  /** A number from the planet's name that seeds its painted surface. */
+  seed: number;
   /** The planet's keep-out radius; sphere designs draw at 0.85 of it. */
   radius: number;
   /** Distance from the star. */
@@ -90,11 +94,12 @@ export interface TaskPlace {
   size: number;
 }
 
-/** Everything the layout places, as plain data. */
+/** Everything the layout places, as plain data, and the colours to paint it with. */
 export interface Galaxy {
   systems: SystemPlace[];
   planets: PlanetPlace[];
   tasks: TaskPlace[];
+  colours: PlanetColours;
 }
 
 /** The distance between neighbouring systems. */

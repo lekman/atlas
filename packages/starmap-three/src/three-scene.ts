@@ -1,10 +1,11 @@
-import type { DetailLevel, Galaxy, SceneFrame } from "@atlas/starmap";
+import type { DetailLevel, Galaxy, SceneFrame, Vector } from "@atlas/starmap";
 import type { Scene, StatusPalette } from "@atlas/starmap-scene";
 import {
   PerspectiveCamera,
   Raycaster,
   Scene as ThreeWorld,
   Vector2,
+  Vector3,
 } from "three";
 
 import { Beams } from "./beams";
@@ -30,7 +31,7 @@ export class ThreeScene implements Scene {
   private readonly beams = new Beams();
   private galaxy: Galaxy | null = null;
   private size = { width: 1, height: 1, pixelRatio: 1 };
-  private segments = 64;
+  private detail = { segments: 64, textureWidth: 512 };
   private cap = 1.5;
   private readonly pipeline: Pipeline;
 
@@ -50,7 +51,7 @@ export class ThreeScene implements Scene {
 
   setGalaxy(galaxy: Galaxy): void {
     this.galaxy = galaxy;
-    this.bodies.build(galaxy, this.segments);
+    this.bodies.build(galaxy, this.detail);
   }
 
   setPalette(palette: StatusPalette): void {
@@ -58,9 +59,12 @@ export class ThreeScene implements Scene {
   }
 
   setDetail(level: DetailLevel): void {
-    this.segments = level.segments;
+    this.detail = {
+      segments: level.segments,
+      textureWidth: level.textureWidth,
+    };
     this.cap = level.pixelRatio;
-    if (this.galaxy) this.bodies.build(this.galaxy, this.segments);
+    if (this.galaxy) this.bodies.build(this.galaxy, this.detail);
     this.resize(this.size.width, this.size.height, this.size.pixelRatio);
   }
 
@@ -78,11 +82,26 @@ export class ThreeScene implements Scene {
       this.camera.fov = frame.camera.fov;
       this.camera.updateProjectionMatrix();
     }
-    this.bodies.update(frame.planets);
+    this.bodies.update(frame.planets, frame.time);
     this.rocks.update(frame.tasks);
     this.ships.update(frame.ships, frame.time, frame.reducedMotion);
     this.beams.update(frame.beams);
     this.pipeline.render(BLOOM[frame.view]);
+  }
+
+  project(position: Vector): { x: number; y: number } | null {
+    const point = new Vector3(...position).project(this.camera);
+    if (
+      point.z < -1 ||
+      point.z > 1 ||
+      Math.abs(point.x) > 1.1 ||
+      Math.abs(point.y) > 1.1
+    )
+      return null;
+    return {
+      x: (point.x * 0.5 + 0.5) * this.size.width,
+      y: (-point.y * 0.5 + 0.5) * this.size.height,
+    };
   }
 
   pick(x: number, y: number): string | null {
