@@ -1,4 +1,10 @@
-import type { BufferGeometry, Material, Object3D, Texture } from "three";
+import {
+  type BufferGeometry,
+  InstancedMesh,
+  type Material,
+  type Object3D,
+  type Texture,
+} from "three";
 
 /** Texture slots a material may fill. */
 const SLOTS = [
@@ -23,6 +29,8 @@ export class Disposal {
         material?: Material | Material[];
       };
       if (geometry && !geometry.userData.shared) geometry.dispose();
+      // An instanced mesh also holds per-instance buffers of its own.
+      if (object instanceof InstancedMesh) object.dispose();
       for (const m of Array.isArray(material)
         ? material
         : material

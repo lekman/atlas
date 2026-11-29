@@ -11,6 +11,8 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { StarMapCompanies, StarMapDesigns } from "../designs";
 import { LabelOverlay } from "../LabelOverlay";
 import { LabelPlaces, type PlacedLabel } from "../labels";
+import { Motion } from "../motion";
+import { StarMapCanvas } from "../StarMapCanvas";
 import { StarMapScenes } from "../scenes";
 
 /** Props of the Star Map's canvas. */
@@ -29,9 +31,6 @@ export type StarMapViewProps = Readonly<{
   label?: string;
 }>;
 
-const reducedMotion = () =>
-  globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-
 /** The running engine, the reading it was last given, and the time it has reached. */
 type Live = { engine: StarMapEngine; dataset: Dataset; now: number };
 
@@ -40,14 +39,8 @@ type Live = { engine: StarMapEngine; dataset: Dataset; now: number };
  * frame to the app's renderer. A new reading moves ships by its status
  * changes, or lays the galaxy out again when its shape changed.
  */
-export function StarMapView({
-  dataset,
-  palette,
-  settings,
-  onPick,
-  onUnavailable,
-  label = "Star map of agents and their work",
-}: StarMapViewProps) {
+export function StarMapView(props: StarMapViewProps) {
+  const { dataset, palette, settings, onPick, onUnavailable } = props;
   const makeScene = useContext(StarMapScenes);
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef<Live | null>(null);
@@ -55,12 +48,14 @@ export function StarMapView({
   const designs = useContext(StarMapDesigns);
   const companies = useContext(StarMapCompanies);
   const [labels, setLabels] = useState<PlacedLabel[]>([]);
+  const unavailable = useRef(onUnavailable); // the latest, so a new one keeps the scene
+  unavailable.current = onUnavailable;
 
   useEffect(() => {
     if (!canvas.current) return;
     const made = makeScene(canvas.current);
     scene.current = made;
-    if (!made) return void onUnavailable?.();
+    if (!made) return void unavailable.current?.();
     let last = performance.now();
     let request = 0;
     const tick = (at: number) => {
@@ -71,7 +66,7 @@ export function StarMapView({
         const frame = state.engine.frame(
           state.now,
           box.width / Math.max(1, box.height),
-          reducedMotion(),
+          Motion.reduced(),
         );
         made.draw(frame);
         setLabels(LabelPlaces.place(frame.labels, (p) => made.project(p)));
@@ -96,7 +91,7 @@ export function StarMapView({
       scene.current = null;
       live.current = null;
     };
-  }, [makeScene, onUnavailable]);
+  }, [makeScene]);
 
   useEffect(() => {
     const made = scene.current;
@@ -128,18 +123,11 @@ export function StarMapView({
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <canvas
-        ref={canvas}
-        className="starmap-canvas"
-        role="img"
-        aria-label={label}
-        style={{ display: "block", width: "100%", height: "100%" }}
-        onClick={(event) => {
-          const box = event.currentTarget.getBoundingClientRect();
-          const ship = scene.current?.pick(
-            event.clientX - box.left,
-            event.clientY - box.top,
-          );
+      <StarMapCanvas
+        canvasRef={canvas}
+        label={props.label ?? "Star map of agents and their work"}
+        onPoint={(x, y) => {
+          const ship = scene.current?.pick(x, y);
           if (ship) onPick?.(ship);
         }}
       />
