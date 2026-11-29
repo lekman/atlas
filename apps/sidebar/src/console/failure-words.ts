@@ -1,0 +1,45 @@
+import { describeError, type RuntimeError } from "@atlas/runtime";
+
+/** What a feed holds, as far as its words need: its data, its error in words, and the runtime's failure. */
+export interface FeedReading {
+  data: unknown;
+  error: { text: string } | null;
+  failure: { code: string } | null;
+}
+
+/** The words the console shows when a read or a request fails. */
+export class FailureWords {
+  /**
+   * Why a dashboard-host read shows nothing, in words, when it has no copy:
+   * the host's own error, or, for the errors the feed keeps quiet, what they
+   * mean here. `what` names the read: "the log", "the agent list". `late`
+   * says the read has gone unanswered too long.
+   */
+  static feed(feed: FeedReading, late: boolean, what: string): string | null {
+    if (feed.error) return feed.error.text;
+    if (feed.data) return null;
+    if (feed.failure)
+      return feed.failure.code === "server_not_connected" ||
+        feed.failure.code === "not_granted"
+        ? `${what[0]!.toUpperCase()}${what.slice(1)} comes from the dashboard server on your Mac. This device can't reach it, and no copy is stored yet; open the console on the Mac once.`
+        : describeError(feed.failure as RuntimeError, "The dashboard server");
+    return late
+      ? `The dashboard server hasn't answered yet. If this stays, its copy on this device may need updating to read ${what}.`
+      : null;
+  }
+
+  /** The host's own error, else `unreachable` when the read failed and nothing is shown. */
+  static orUnreachable(feed: FeedReading, unreachable: string): string | null {
+    return (
+      feed.error?.text ?? (feed.failure && !feed.data ? unreachable : null)
+    );
+  }
+
+  /** Why the host refused a request, without a closing full stop. */
+  static refused(error: { message?: string } | null | undefined): string {
+    return (error?.message || "the dashboard host refused it").replace(
+      /[.\s]+$/,
+      "",
+    );
+  }
+}
