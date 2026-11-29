@@ -1,3 +1,23 @@
+export {
+  CAPTION_FADE,
+  CAPTION_HOLD,
+  CAPTION_QUEUE,
+  type Caption,
+  type CaptionFrame,
+  Captions,
+} from "./captions";
+export {
+  Blend,
+  CameraDirector,
+  type Cast,
+  CUT_IN,
+  LADDER,
+  SHIP_ORBIT,
+  SHOT_EXPIRY,
+  SHOTS,
+  type Shot,
+  type ShotKind,
+} from "./director";
 export { PlanetDesigns } from "./designs";
 export { GalaxyLayout } from "./layout";
 export {
