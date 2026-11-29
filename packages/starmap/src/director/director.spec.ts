@@ -122,4 +122,17 @@ describe("CameraDirector", () => {
     for (const id of ["ship-a", "ship-b", "planet-a", "planet-b"])
       expect(subjects.has(id)).toBe(true);
   });
+
+  it("drops a queued shot whose subject left the scope before it was shown", () => {
+    const director = new CameraDirector();
+    director.ask(working("ship-a", "alpha"), 0, "alpha");
+    const moved: Cast = {
+      ...cast,
+      ships: [{ id: "ship-a", systemId: "beta" }, ...cast.ships.slice(1)],
+    };
+    expect(director.update(0, moved, "alpha")?.subject).not.toBe("ship-a");
+    const stays = new CameraDirector();
+    stays.ask(working("ship-a", "alpha"), 0, "alpha");
+    expect(stays.update(0, cast, "alpha")?.subject).toBe("ship-a");
+  });
 });

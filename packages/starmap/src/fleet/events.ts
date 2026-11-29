@@ -18,7 +18,12 @@ export class FleetEvents {
         const from = fleet.ships.get(event.from);
         const to = fleet.ships.get(event.to);
         if (!from || !to) return [];
-        const systems = [...new Set([from.systemId, to.systemId])];
+        const systems = [
+          ...new Set([
+            ShipPlaces.systemOf(fleet.ships, from),
+            ShipPlaces.systemOf(fleet.ships, to),
+          ]),
+        ];
         return [
           { kind: "beam", from: from.id, to: to.id, systems, text: event.text },
         ];
@@ -73,7 +78,18 @@ export class FleetEvents {
     now: number,
   ): Happening[] {
     ship.status = status;
-    const systems = [ship.systemId];
+    const systems = [ShipPlaces.systemOf(fleet.ships, ship)];
+    // A craft with no work of its own stays beside its parent, whatever its status.
+    if (
+      ship.parent &&
+      !ship.workingOn.length &&
+      status !== "waiting" &&
+      status !== "blocked" &&
+      status !== "error"
+    ) {
+      fleet.hold(ship, HOLD[status]);
+      return [];
+    }
     if (status === "waiting") {
       fleet.hold(ship, "waiting");
       return [{ kind: "needs", ship: ship.id, systems }];

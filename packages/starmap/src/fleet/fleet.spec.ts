@@ -4,6 +4,7 @@ import { sampleDataset, sampleScript } from "@atlas/fixtures";
 
 import { GalaxyLayout } from "../layout";
 import { Fleet } from "./fleet";
+import { ShipPlaces } from "./places";
 
 const galaxy = GalaxyLayout.build(sampleDataset);
 const someAgent = sampleDataset.agents[0]!;
@@ -197,5 +198,45 @@ describe("Fleet", () => {
     const ship = fleet.add("e", "E", elsewhere, "running", []);
     fleet.send(ship, { kind: "planet", id: planet.id }, 0);
     expect(ship.systemId).toBe(planet.systemId);
+  });
+
+  it("keeps a following craft beside its parent through its own status, and in its parent's system", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy);
+    const parent = [...fleet.ships.values()][0]!;
+    fleet.apply(
+      {
+        type: "agent-launched",
+        agentId: "craft-3",
+        parentId: parent.id,
+        name: "Scout",
+        text: "Looking",
+      },
+      0,
+    );
+    const craft = fleet.ships.get("craft-3")!;
+    expect(
+      fleet.apply(
+        {
+          type: "status-change",
+          agentId: "craft-3",
+          to: "watching",
+          text: "Watching",
+        },
+        1,
+      ),
+    ).toEqual([]);
+    expect(craft.trip).toBeNull();
+    const elsewhere = galaxy.systems.find((s) => s.id !== parent.systemId)?.id;
+    if (elsewhere) {
+      parent.systemId = elsewhere;
+      expect(ShipPlaces.systemOf(fleet.ships, craft)).toBe(elsewhere);
+      const beam = fleet.apply(
+        { type: "agent-message", from: "craft-3", to: parent.id, text: "Back" },
+        2,
+      )[0];
+      expect(beam && beam.kind === "beam" ? beam.systems : []).toEqual([
+        elsewhere,
+      ]);
+    }
   });
 });

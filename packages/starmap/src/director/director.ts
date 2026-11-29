@@ -49,7 +49,8 @@ export class CameraDirector {
   /** The shot to show at `now`. */
   update(now: number, cast: Cast, scope: string | null): Shot | null {
     this.queue = this.queue.filter(
-      (q) => now - q.at < SHOT_EXPIRY && CameraDirector.inScope(q.shot, scope),
+      (q) =>
+        now - q.at < SHOT_EXPIRY && CameraDirector.stillIn(q.shot, cast, scope),
     );
     if (this.current && !CameraDirector.stillIn(this.current.shot, cast, scope))
       this.current = null;

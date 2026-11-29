@@ -2,7 +2,7 @@ import { GalaxyLayout } from "../layout";
 import type { AgentStatus } from "@atlas/core";
 
 import type { Galaxy, Vector } from "../types";
-import { PARKING, type Target } from "./types";
+import { PARKING, type Ship, type Target } from "./types";
 
 /** Where ships hold and head: their home planet, their parking slot, and the point a target stands for. */
 export class ShipPlaces {
@@ -83,5 +83,12 @@ export class ShipPlaces {
     let slot = 0;
     while (taken.has(slot)) slot++;
     return slot;
+  }
+
+  /** The system a ship is in: its parent's, for a craft that stays beside it. */
+  static systemOf(ships: ReadonlyMap<string, Ship>, ship: Ship): string {
+    const parent =
+      ship.parent && !ship.trip ? ships.get(ship.parent) : undefined;
+    return parent ? ShipPlaces.systemOf(ships, parent) : ship.systemId;
   }
 }
