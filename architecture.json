@@ -2,6 +2,8 @@
   "adopted": [
     "packages/architecture/**",
     "packages/starmap-scene/**",
+    "packages/starmap-three/**",
+    "packages/starmap-ui/**",
     "packages/starmap/**"
   ],
   "known": {

@@ -19,6 +19,12 @@ describe("Paths", () => {
     expect(Paths.isView("packages/a/views/P/P.view.tsx")).toBe(true);
   });
 
+  it("knows an app's wiring files", () => {
+    expect(Paths.isWiring("apps/sidebar/src/console/main.tsx")).toBe(true);
+    expect(Paths.isWiring("apps/web/src/App.tsx")).toBe(true);
+    expect(Paths.isWiring("packages/ui/src/main.tsx")).toBe(false);
+  });
+
   it("finds the companion files", () => {
     expect(Paths.specFor("packages/a/src/travel.ts")).toBe(
       "packages/a/src/travel.spec.ts",

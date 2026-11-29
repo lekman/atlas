@@ -17,6 +17,7 @@
     "test": "bun test src/"
   },
   "devDependencies": {
+    "@atlas/core": "workspace:*",
     "@atlas/fixtures": "workspace:*",
     "@atlas/starmap": "workspace:*",
     "@types/bun": "^1.4",

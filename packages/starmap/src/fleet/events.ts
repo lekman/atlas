@@ -35,10 +35,11 @@ export class FleetEvents {
       case "agent-launched": {
         const parent = fleet.ships.get(event.parentId);
         if (!parent) return [];
+        const system = ShipPlaces.systemOf(fleet.ships, parent);
         const craft = fleet.add(
           event.agentId,
           event.name,
-          parent.systemId,
+          system,
           "running",
           event.workingOn ?? [],
         );
@@ -48,20 +49,21 @@ export class FleetEvents {
             kind: "launched",
             ship: craft.id,
             parent: parent.id,
-            systems: [parent.systemId],
+            systems: [system],
           },
         ];
       }
       case "agent-returned": {
         const craft = fleet.ships.get(event.agentId);
         if (!craft) return [];
+        const system = ShipPlaces.systemOf(fleet.ships, craft);
         fleet.ships.delete(craft.id);
         return [
           {
             kind: "returned",
             ship: craft.id,
             parent: null,
-            systems: [craft.systemId],
+            systems: [system],
           },
         ];
       }

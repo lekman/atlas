@@ -1,9 +1,13 @@
+import type { AgentStatus } from "@atlas/core";
 import type {
-  Detail,
+  DetailLevel,
   Galaxy,
   SceneFrame,
   StarMapSettings,
 } from "@atlas/starmap";
+
+/** The status colours the view hands the renderer, from the world's palette, as CSS colours. */
+export type StatusPalette = Readonly<Record<AgentStatus, string>>;
 
 /**
  * What a renderer does: draws the galaxy it is given, one frame at a time,
@@ -13,8 +17,10 @@ import type {
 export interface Scene {
   /** Builds the bodies for a galaxy: stars, planets, belts and rocks. */
   setGalaxy(galaxy: Galaxy): void;
+  /** The status colours to draw ships and rings in. */
+  setPalette(palette: StatusPalette): void;
   /** Rebuilds what the detail level changes: pixel ratio, textures and segments. */
-  setDetail(detail: Detail): void;
+  setDetail(level: DetailLevel): void;
   /** Fits the drawing to a size in CSS pixels and a device pixel ratio. */
   resize(width: number, height: number, pixelRatio: number): void;
   /** Draws one frame. */

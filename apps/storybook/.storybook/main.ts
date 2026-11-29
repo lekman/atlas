@@ -39,6 +39,7 @@ const configuration: StorybookConfig = {
   stories: [
     "../../../packages/ui/src/**/*.mdx",
     "../../../packages/ui/src/**/*.stories.@(ts|tsx)",
+    "../../../packages/*/views/**/*.stories.@(ts|tsx)",
   ],
   // Relative asset URLs in the production build, so the static site works
   // when GitHub Pages serves it under the repository's subpath.

@@ -53,6 +53,7 @@ export class StarMapEngine {
     const cast = Stages.cast(this.fleet, this.galaxy);
     this.director.expire(now, cast, this.settings.scope);
     return {
+      time: now,
       view: this.settings.view,
       reducedMotion,
       camera: this.camerawork.pose(
@@ -64,11 +65,21 @@ export class StarMapEngine {
         () => this.director.update(now, cast, this.settings.scope),
       ),
       ships,
+      planets: Draw.planets(this.galaxy, now, reducedMotion),
       tasks: Draw.tasks(this.galaxy, now, reducedMotion),
       beams: this.beams.flatMap((b) => {
         const from = where.get(b.from);
         const to = where.get(b.to);
-        return from && to ? [{ from, to, age: now - b.at }] : [];
+        return from && to
+          ? [
+              {
+                from,
+                to,
+                age: now - b.at,
+                ...Draw.beam(now - b.at, reducedMotion),
+              },
+            ]
+          : [];
       }),
       caption: this.captions.frame(now),
     };

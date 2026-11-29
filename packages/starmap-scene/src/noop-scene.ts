@@ -1,6 +1,6 @@
-import type { Detail, Galaxy, SceneFrame } from "@atlas/starmap";
+import type { DetailLevel, Galaxy, SceneFrame } from "@atlas/starmap";
 
-import type { Scene } from "./types";
+import type { Scene, StatusPalette } from "./types";
 
 /**
  * A renderer that draws nothing and remembers what it was asked, for tests
@@ -12,7 +12,7 @@ export class NoopScene implements Scene {
   readonly calls: string[] = [];
   /** The last galaxy, detail, size and frame it was given. */
   galaxy: Galaxy | null = null;
-  detail: Detail | null = null;
+  detail: DetailLevel | null = null;
   size: readonly [number, number, number] | null = null;
   frame: SceneFrame | null = null;
 
@@ -21,9 +21,13 @@ export class NoopScene implements Scene {
     this.galaxy = galaxy;
   }
 
-  setDetail(detail: Detail): void {
+  setPalette(_palette: StatusPalette): void {
+    this.calls.push("setPalette");
+  }
+
+  setDetail(level: DetailLevel): void {
     this.calls.push("setDetail");
-    this.detail = detail;
+    this.detail = level;
   }
 
   resize(width: number, height: number, pixelRatio: number): void {

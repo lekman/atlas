@@ -29,6 +29,13 @@ export interface StarMapSettings {
   designs: Record<string, Design>;
 }
 
+/** What one detail level costs the renderer: pixel ratio cap, planet texture width, sphere segments. */
+export interface DetailLevel {
+  pixelRatio: number;
+  textureWidth: number;
+  segments: number;
+}
+
 /** What each detail level costs the renderer: pixel ratio cap, planet texture width, sphere segments. */
 export const DETAIL_LEVELS: Readonly<
   Record<Detail, { pixelRatio: number; textureWidth: number; segments: number }>

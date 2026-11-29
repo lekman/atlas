@@ -10,7 +10,7 @@ describe("NoopScene", () => {
     const engine = new StarMapEngine(sampleDataset, Settings.defaults());
     const scene = new NoopScene();
     scene.setGalaxy(engine.galaxy);
-    scene.setDetail("high");
+    scene.setDetail({ pixelRatio: 2, textureWidth: 1024, segments: 128 });
     scene.resize(800, 600, 2);
     scene.draw(engine.frame(0, 800 / 600, false));
     scene.dispose();

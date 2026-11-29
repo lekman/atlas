@@ -19,6 +19,7 @@ export {
   type Shot,
   type ShotKind,
 } from "./director";
+export { DatasetChanges } from "./changes";
 export { PlanetDesigns } from "./designs";
 export {
   Fleet,
@@ -32,6 +33,7 @@ export {
 export {
   BEAM_LIFE,
   type BeamDraw,
+  type PlanetDraw,
   Camerawork,
   Draw,
   type SceneFrame,
@@ -46,6 +48,7 @@ export {
   type CameraMode,
   DETAIL_LEVELS,
   type Detail,
+  type DetailLevel,
   PACE,
   type Panel,
   Settings,
