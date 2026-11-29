@@ -1,16 +1,12 @@
 import type { Dataset } from "@atlas/core";
-import {
-  DatasetChanges,
-  DETAIL_LEVELS,
-  type StarMapSettings,
-  StarMapEngine,
-} from "@atlas/starmap";
+import { DETAIL_LEVELS, type StarMapSettings } from "@atlas/starmap";
 import type { StatusPalette } from "@atlas/starmap-scene";
 import { useContext, useEffect, useRef, useState } from "react";
 
 import { StarMapCompanies, StarMapDesigns } from "../designs";
 import { LabelOverlay } from "../LabelOverlay";
 import { LabelPlaces, type PlacedLabel } from "../labels";
+import { type Live, LiveEngine } from "../live";
 import { Motion } from "../motion";
 import { StarMapCanvas } from "../StarMapCanvas";
 import { StarMapScenes } from "../scenes";
@@ -30,15 +26,6 @@ export type StarMapViewProps = Readonly<{
   /** The accessible name of the picture. */
   label?: string;
 }>;
-
-/** The running engine, the reading it was last given, and the time it has reached. */
-type Live = {
-  engine: StarMapEngine;
-  dataset: Dataset;
-  now: number;
-  /** The fixed designs and companies the engine was built with. */
-  fixed: string;
-};
 
 /**
  * The Star Map: a canvas that runs the engine on Atlas's data and hands each
@@ -102,24 +89,13 @@ export function StarMapView(props: StarMapViewProps) {
   useEffect(() => {
     const made = scene.current;
     if (!made) return;
-    const state = live.current;
-    const fixed = JSON.stringify([designs, companies]);
-    if (
-      state?.fixed === fixed &&
-      DatasetChanges.sameAgents(state.dataset, dataset)
-    ) {
-      for (const event of DatasetChanges.events(state.dataset, dataset))
-        state.engine.apply(event, state.now);
-      state.dataset = dataset;
-      return;
-    }
-    const engine = new StarMapEngine(
-      dataset,
-      { ...settings, designs: { ...designs, ...settings.designs } },
+    const next = LiveEngine.next(live.current, dataset, {
+      settings,
+      designs,
       companies,
-    );
-    made.setGalaxy(engine.galaxy);
-    live.current = { engine, dataset, now: state?.now ?? 0, fixed };
+    });
+    if (next.rebuilt) made.setGalaxy(next.live.engine.galaxy);
+    live.current = next.live;
   }, [dataset, settings, designs, companies]);
 
   useEffect(() => {
