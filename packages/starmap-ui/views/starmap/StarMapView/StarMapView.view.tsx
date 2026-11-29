@@ -20,6 +20,8 @@ export type StarMapViewProps = Readonly<{
   settings: StarMapSettings;
   /** Called with the ship the reader clicked. */
   onPick?(shipId: string): void;
+  /** Called when no renderer can draw here, such as a browser with WebGL turned off. */
+  onUnavailable?(): void;
   /** The accessible name of the picture. */
   label?: string;
 }>;
@@ -38,6 +40,7 @@ export function StarMapView({
   palette,
   settings,
   onPick,
+  onUnavailable,
   label = "Star map of agents and their work",
 }: StarMapViewProps) {
   const makeScene = useContext(StarMapScenes);
@@ -53,7 +56,7 @@ export function StarMapView({
     if (!canvas.current) return;
     const made = makeScene(canvas.current);
     scene.current = made;
-    if (!made) return;
+    if (!made) return void onUnavailable?.();
     let last = performance.now();
     let frame = 0;
     const tick = (at: number) => {
@@ -89,7 +92,7 @@ export function StarMapView({
       scene.current = null;
       live.current = null;
     };
-  }, [makeScene]);
+  }, [makeScene, onUnavailable]);
 
   useEffect(() => {
     const made = scene.current;

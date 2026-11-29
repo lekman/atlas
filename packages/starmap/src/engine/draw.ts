@@ -88,12 +88,16 @@ export class Draw {
     }));
   }
 
-  /** How a beam of a given age looks: the line fades in and out, and a pulse crosses in the first 4 seconds. */
-  static beam(age: number): {
-    opacity: number;
-    pulse: number;
-    pulseOpacity: number;
-  } {
+  /**
+   * How a beam of a given age looks: the line fades in and out, and a pulse
+   * crosses in the first 4 seconds. Under reduced motion the line simply
+   * shows for its life, and no pulse moves.
+   */
+  static beam(
+    age: number,
+    reducedMotion = false,
+  ): { opacity: number; pulse: number; pulseOpacity: number } {
+    if (reducedMotion) return { opacity: 0.9, pulse: 0.5, pulseOpacity: 0 };
     const smooth = (t: number) => {
       const c = Math.min(1, Math.max(0, t));
       return c * c * (3 - 2 * c);

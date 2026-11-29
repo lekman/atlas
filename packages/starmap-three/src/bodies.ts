@@ -17,6 +17,7 @@ import {
 } from "three";
 
 import { Colours } from "./colours";
+import { Disposal } from "./disposal";
 import { Seeded } from "./random";
 
 const STAR_RADIUS = 16;
@@ -49,6 +50,7 @@ export class Bodies {
 
   /** Builds the bodies for a galaxy with spheres of `segments` segments. */
   build(galaxy: Galaxy, segments: number): void {
+    Disposal.free(this.group);
     this.group.clear();
     this.planets.clear();
     this.group.add(new AmbientLight(0x8a96ad, 1.3));

@@ -1,18 +1,24 @@
 import { sampleDataset } from "@atlas/fixtures";
 import { NoopScene } from "@atlas/starmap-scene";
-import { StarMapScenes } from "@atlas/starmap-ui";
+import { type SceneMaker, StarMapScenes } from "@atlas/starmap-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { MapView } from ".";
 
-const scene = new NoopScene();
+/** The renderers made for the story on screen, newest last, so a play checks its own mount. */
+const made: NoopScene[] = [];
+const recorder: SceneMaker = () => {
+  const scene = new NoopScene();
+  made.push(scene);
+  return scene;
+};
 
 /**
  * The console's Map: the 3D Star Map on the invented dataset. Stories draw
  * with a renderer that draws nothing, so they need no WebGL; the play
- * checks the engine hands it frames.
+ * checks the engine hands this mount's renderer frames.
  */
 const meta = {
   title: "Components/Console/Map View",
@@ -28,7 +34,7 @@ const meta = {
     onOpenTask: fn(),
   },
   render: (args) => (
-    <StarMapScenes.Provider value={() => scene}>
+    <StarMapScenes.Provider value={recorder}>
       <ConsoleComponentFrame>
         <div style={{ position: "relative", height: 560 }}>
           <MapView {...args} />
@@ -41,15 +47,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The Star Map on the sample data, the engine running. */
+/** The Star Map on the sample data, the engine running and drawing into this mount's renderer. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
     await expect(
       page.getByRole("img", { name: /Star map/ }),
     ).toBeInTheDocument();
-    await new Promise((done) => setTimeout(done, 200));
-    await expect(scene.calls).toContain("draw");
+    const mine = made[made.length - 1]!;
+    await waitFor(() => expect(mine.calls).toContain("draw"));
   },
 };
 
@@ -59,6 +65,24 @@ export const Waiting: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByText("Reading the map…"),
+    ).toBeInTheDocument();
+  },
+};
+
+/** A browser with WebGL turned off: the Map says so instead of showing a blank canvas. */
+export const NoWebGl: Story = {
+  render: (args) => (
+    <StarMapScenes.Provider value={() => null}>
+      <ConsoleComponentFrame>
+        <div style={{ position: "relative", height: 560 }}>
+          <MapView {...args} />
+        </div>
+      </ConsoleComponentFrame>
+    </StarMapScenes.Provider>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByText(/needs WebGL/),
     ).toBeInTheDocument();
   },
 };

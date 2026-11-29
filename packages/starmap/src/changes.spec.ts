@@ -26,4 +26,41 @@ describe("DatasetChanges", () => {
     const fewer = { ...sampleDataset, agents: sampleDataset.agents.slice(1) };
     expect(DatasetChanges.sameAgents(sampleDataset, fewer)).toBe(false);
   });
+
+  it("starts again when an agent moves group or task, or an item comes, goes or moves", () => {
+    const moved = (change: (d: typeof sampleDataset) => typeof sampleDataset) =>
+      DatasetChanges.sameAgents(
+        sampleDataset,
+        change(structuredClone(sampleDataset)),
+      );
+    expect(
+      moved((d) => ({
+        ...d,
+        agents: d.agents.map((a, i) => (i ? a : { ...a, workingOn: [] })),
+      })),
+    ).toBe(false);
+    expect(
+      moved((d) => ({
+        ...d,
+        agents: d.agents.map((a, i) =>
+          i ? a : { ...a, groupId: "elsewhere" },
+        ),
+      })),
+    ).toBe(false);
+    expect(moved((d) => ({ ...d, items: d.items.slice(1) }))).toBe(false);
+    expect(
+      moved((d) => ({
+        ...d,
+        items: d.items.map((it, i) =>
+          i ? it : { ...it, workstreamId: undefined },
+        ),
+      })),
+    ).toBe(false);
+    expect(
+      moved((d) => ({
+        ...d,
+        agents: d.agents.map((a) => ({ ...a, status: "idle" as const })),
+      })),
+    ).toBe(true);
+  });
 });

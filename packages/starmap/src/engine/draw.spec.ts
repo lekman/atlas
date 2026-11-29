@@ -35,6 +35,8 @@ describe("Draw", () => {
     expect(Draw.beam(2).opacity).toBeCloseTo(0.9, 6);
     expect(Draw.beam(4).pulse).toBe(1);
     expect(Draw.beam(7).opacity).toBe(0);
+    expect(Draw.beam(1, true)).toEqual(Draw.beam(3, true));
+    expect(Draw.beam(1, true).pulseOpacity).toBe(0);
   });
 
   it("shows a ship in flight as parked at its target under reduced motion", () => {

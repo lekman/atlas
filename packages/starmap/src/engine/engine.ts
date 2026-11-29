@@ -71,7 +71,14 @@ export class StarMapEngine {
         const from = where.get(b.from);
         const to = where.get(b.to);
         return from && to
-          ? [{ from, to, age: now - b.at, ...Draw.beam(now - b.at) }]
+          ? [
+              {
+                from,
+                to,
+                age: now - b.at,
+                ...Draw.beam(now - b.at, reducedMotion),
+              },
+            ]
           : [];
       }),
       caption: this.captions.frame(now),

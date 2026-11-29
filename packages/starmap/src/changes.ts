@@ -22,13 +22,23 @@ export class DatasetChanges {
       }));
   }
 
-  /** Whether both readings hold the same agents, clients and workstreams. */
+  /**
+   * Whether both readings lay out the same way: the same agents in the same
+   * groups working on the same tasks, the same clients and workstreams, and
+   * the same open items in the same places. Only status may differ.
+   */
   static sameAgents(before: Dataset, after: Dataset): boolean {
     const ids = (d: Dataset) =>
       [
-        ...d.agents.map((a) => `a:${a.id}`),
+        ...d.agents.map(
+          (a) => `a:${a.id}:${a.groupId}:${a.workingOn.join("+")}`,
+        ),
+        ...d.groups.map((g) => `g:${g.id}:${g.clientId}`),
         ...d.clients.map((c) => `c:${c.id}`),
-        ...d.workstreams.map((w) => `w:${w.id}`),
+        ...d.workstreams.map((w) => `w:${w.id}:${w.clientId}`),
+        ...d.items.map(
+          (i) => `i:${i.id}:${i.clientId}:${i.workstreamId ?? ""}`,
+        ),
       ]
         .sort()
         .join(",");

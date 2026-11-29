@@ -2,7 +2,7 @@ import type { Dataset } from "@atlas/core";
 import { Settings } from "@atlas/starmap";
 import { StarMapView } from "@atlas/starmap-ui";
 import { astronomer } from "@atlas/worlds";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 /** Props of the console's Map. */
 export interface MapViewProps {
@@ -23,6 +23,10 @@ export interface MapViewProps {
   onOpenTask(ref: string): void;
 }
 
+/** Shown when this browser cannot draw the 3D map. */
+const UNAVAILABLE =
+  "The 3D map needs WebGL, which this browser or device has turned off. The other sections work as usual.";
+
 /**
  * The Map: the Star Map of every system, its workstreams as planets, its
  * tasks as rocks and its agents as ships, in 3D on Atlas's live data. It
@@ -36,22 +40,38 @@ export function MapView({
   scope,
   onOpenAgent,
 }: MapViewProps) {
-  const scopedClient =
-    dataset?.clients.find((c) => systemOf(c.id) === scope)?.id ?? null;
+  // With no system picked, the whole galaxy is in scope.
+  const scopedClient = scope
+    ? (dataset?.clients.find((c) => systemOf(c.id) === scope)?.id ?? null)
+    : null;
+  const [unavailable, setUnavailable] = useState(false);
+  const markUnavailable = useCallback(() => setUnavailable(true), []);
   const settings = useMemo(
     () => ({ ...Settings.defaults(), scope: scopedClient }),
     [scopedClient],
   );
-  if (!dataset)
+  if (!dataset || unavailable)
     return (
       <div className="console-map">
-        <p className="console-empty">{note ?? "Reading the map…"}</p>
+        <p className="console-empty">
+          {unavailable ? UNAVAILABLE : (note ?? "Reading the map…")}
+        </p>
       </div>
     );
   return (
     <div className="console-map">
       {note ? (
-        <p className="console-note" role="status">
+        <p
+          className="console-note"
+          role="status"
+          style={{
+            position: "absolute",
+            top: 12,
+            left: 16,
+            right: 16,
+            zIndex: 1,
+          }}
+        >
           {note}
         </p>
       ) : null}
@@ -60,6 +80,7 @@ export function MapView({
         palette={astronomer.palette.status}
         settings={settings}
         onPick={onOpenAgent}
+        onUnavailable={markUnavailable}
       />
     </div>
   );
