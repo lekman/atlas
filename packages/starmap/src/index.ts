@@ -1,3 +1,4 @@
+export { CameraRig, CHART, FOV, type Pose, type Stage } from "./camera";
 export {
   CAPTION_FADE,
   CAPTION_HOLD,
