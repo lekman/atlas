@@ -41,11 +41,14 @@ for f in "$HOME"/.claude*/sessions/"$pid".json; do
   for t in "$dir"/projects/*/"$sid".jsonl; do
     [ -f "$t" ] || continue
     size=$(wc -c < "$t" | tr -d ' ')
-    printf '%s\n%s\n%s\n' "$sid" "$t" "$size"
     [ "$after" -gt "$size" ] && after=0
-    n=$((size - after))
-    [ "$n" -gt "$max" ] && n=$max
-    [ "$n" -gt 0 ] && tail -c "$n" "$t"
+    from=$after
+    [ $((size - from)) -gt "$max" ] && from=$((size - max))
+    # One byte more before a cut, so the reader can tell whether the cut fell on a line's start.
+    [ "$from" -gt 0 ] && [ "$from" -ne "$after" ] && from=$((from - 1))
+    printf '%s\n%s\n%s\n%s\n' "$sid" "$t" "$size" "$from"
+    # From byte `from` to the size measured above, even if Claude writes more meanwhile.
+    [ "$size" -gt "$from" ] && tail -c +$((from + 1)) "$t" | head -c $((size - from))
     exit 0
   done
 done
@@ -283,17 +286,28 @@ def thread(args: dict) -> dict:
     # Bytes, not text: `tail -c` can cut a character in half at the start of the read.
     out = hc_bytes("exec", *on, "--timeout", "20", "/bin/sh", "-c", THREAD_SCRIPT, "sh",
                    str(pid), str(after), str(max_bytes), timeout=30)
-    head = out.split(b"\n", 3)
-    if len(head) < 4 or not SESSION_ID.fullmatch(head[0].decode("ascii", "replace")) or not head[2].isdigit():
+    head = out.split(b"\n", 4)
+    if (len(head) < 5 or not SESSION_ID.fullmatch(head[0].decode("ascii", "replace"))
+            or not head[2].isdigit() or not head[3].isdigit()):
         raise HerdrError("no Claude transcript found for %s" % address)
-    session_id, path, size, body = head[0].decode(), head[1].decode("utf-8", "replace"), int(head[2]), head[3]
-    start = size - len(body)
-    lines = body.split(b"\n")
-    # A read that starts mid-file, and not at an earlier call's end, begins inside a line.
-    if start > 0 and start != after and lines:
-        lines = lines[1:]
-    found = entries([l.decode("utf-8", "replace") for l in lines if l.strip()])
+    session_id, path, body = head[0].decode(), head[1].decode("utf-8", "replace"), head[4]
+    size, start = int(head[2]), int(head[3])
+    complete, start, cursor = complete_lines(body, start, after)
+    found = entries([l.decode("utf-8", "replace") for l in complete.split(b"\n") if l.strip()])
     return {"address": address if "/" in address else "%s/%s" % (local, address) if local else address,
             "machine": machine, "sessionId": session_id, "transcript": os.path.basename(path),
-            "size": size, "from": start, "truncated": start > after, "entries": found[-limit:],
-            "fetchedAt": datetime.now(timezone.utc).isoformat()}
+            "size": cursor, "fileSize": size, "from": start, "truncated": start > after,
+            "entries": found[-limit:], "fetchedAt": datetime.now(timezone.utc).isoformat()}
+
+
+def complete_lines(body: bytes, start: int, after: int) -> tuple[bytes, int, int]:
+    """The whole lines in a read that began at byte `start`, where they begin, and where the next read
+    should begin. A read that did not begin at an earlier call's cursor starts one byte early, so the
+    part up to the first newline is a cut line, or only that newline. A last line without its newline is
+    still being written, so the cursor stays before it."""
+    if start > 0 and start != after:
+        cut = body.find(b"\n")
+        dropped = len(body) if cut < 0 else cut + 1
+        body, start = body[dropped:], start + dropped
+    end = body.rfind(b"\n") + 1
+    return body[:end], start, start + end

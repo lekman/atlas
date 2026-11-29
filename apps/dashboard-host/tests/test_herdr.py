@@ -120,29 +120,50 @@ class ThreadScript(unittest.TestCase):
         return subprocess.run(["/bin/sh", "-c", herdr.THREAD_SCRIPT, "sh", pid, str(after), str(most)],
                               capture_output=True, env={"HOME": self.home.name, "PATH": "/usr/bin:/bin"})
 
+    def read(self, after: int, most: int) -> list[str]:
+        return self.run_script("4242", after, most).stdout.decode().split("\n", 4)
+
     def test_reads_from_the_cursor(self):
-        out = self.run_script("4242", 6, 1000).stdout.decode().split("\n", 3)
+        out = self.read(6, 1000)
         self.assertEqual(out[0], SESSION)
         self.assertEqual(out[1], self.transcript)
-        self.assertEqual(out[2], "19")
-        self.assertEqual(out[3], "second\nthird\n")
+        self.assertEqual(out[2:4], ["19", "6"])
+        self.assertEqual(out[4], "second\nthird\n")
 
-    def test_reads_at_most_the_last_bytes(self):
-        out = self.run_script("4242", 0, 6).stdout.decode().split("\n", 3)
-        self.assertEqual(out[3], "third\n")
+    def test_a_cut_starts_one_byte_early(self):
+        # The last 6 bytes are "third\n"; the byte before them is the newline that ends "second".
+        out = self.read(0, 6)
+        self.assertEqual(out[3], "12")
+        self.assertEqual(out[4], "\nthird\n")
 
     def test_a_cursor_past_the_end_starts_again(self):
-        out = self.run_script("4242", 500, 1000).stdout.decode().split("\n", 3)
-        self.assertEqual(out[3], "first\nsecond\nthird\n")
+        out = self.read(500, 1000)
+        self.assertEqual(out[2:], ["19", "0", "first\nsecond\nthird\n"])
 
     def test_nothing_new(self):
-        out = self.run_script("4242", 19, 1000).stdout.decode().split("\n", 3)
-        self.assertEqual(out[2:], ["19", ""])
+        self.assertEqual(self.read(19, 1000)[2:], ["19", "19", ""])
 
     def test_unknown_process(self):
         run = self.run_script("1", 0, 1000)
         self.assertEqual(run.returncode, 3)
         self.assertEqual(run.stdout, b"")
+
+
+class CompleteLines(unittest.TestCase):
+    def test_from_the_cursor_keeps_every_line(self):
+        self.assertEqual(herdr.complete_lines(b"a\nb\n", 10, 10), (b"a\nb\n", 10, 14))
+
+    def test_a_cut_on_a_line_start_keeps_the_first_line(self):
+        self.assertEqual(herdr.complete_lines(b"\nthird\n", 12, 0), (b"third\n", 13, 19))
+
+    def test_a_cut_inside_a_line_drops_its_part(self):
+        self.assertEqual(herdr.complete_lines(b"ond\nthird\n", 9, 0), (b"third\n", 13, 19))
+
+    def test_a_line_still_being_written_waits_for_the_next_read(self):
+        self.assertEqual(herdr.complete_lines(b"a\n{\"half", 10, 10), (b"a\n", 10, 12))
+
+    def test_a_cut_with_no_newline_reads_nothing(self):
+        self.assertEqual(herdr.complete_lines(b"middle", 5, 0), (b"", 11, 11))
 
 
 if __name__ == "__main__":
