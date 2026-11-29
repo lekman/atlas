@@ -14,7 +14,11 @@ export type StarMapCanvasProps = Readonly<{
  * The canvas the renderer draws the Star Map on: a named picture for
  * screen readers that fills its box, and reports where it was clicked.
  */
-export function StarMapCanvas({ canvasRef, label, onPoint }: StarMapCanvasProps) {
+export function StarMapCanvas({
+  canvasRef,
+  label,
+  onPoint,
+}: StarMapCanvasProps) {
   return (
     <canvas
       ref={canvasRef}
