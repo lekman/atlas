@@ -51,12 +51,15 @@ export function StarMapView({
     now: number;
   } | null>(null);
   const scene = useRef<ReturnType<typeof makeScene>>(null);
+  // The latest callback, so a new one does not restart the scene.
+  const unavailable = useRef(onUnavailable);
+  unavailable.current = onUnavailable;
 
   useEffect(() => {
     if (!canvas.current) return;
     const made = makeScene(canvas.current);
     scene.current = made;
-    if (!made) return void onUnavailable?.();
+    if (!made) return void unavailable.current?.();
     let last = performance.now();
     let frame = 0;
     const tick = (at: number) => {
@@ -92,7 +95,7 @@ export function StarMapView({
       scene.current = null;
       live.current = null;
     };
-  }, [makeScene, onUnavailable]);
+  }, [makeScene]);
 
   useEffect(() => {
     const made = scene.current;

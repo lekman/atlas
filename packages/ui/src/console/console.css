@@ -378,9 +378,11 @@
   justify-content: safe center;
   margin: 0;
   min-width: 0;
+  /* Room for the focus outline, and a thin scrollbar a click can use. */
+  padding: 4px 3px;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
 
 .atlas-console[data-rail="bottom"] .console-rail-sections > li {

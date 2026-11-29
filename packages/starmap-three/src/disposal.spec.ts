@@ -3,6 +3,7 @@ import {
   BoxGeometry,
   DataTexture,
   Group,
+  InstancedMesh,
   Mesh,
   MeshStandardMaterial,
 } from "three";
@@ -41,5 +42,16 @@ describe("Disposal", () => {
       seen.map.freed,
       seen.shared.freed,
     ]).toEqual([true, true, true, false]);
+  });
+
+  it("frees an instanced mesh's own buffers", () => {
+    const rocks = new InstancedMesh(
+      new BoxGeometry(),
+      new MeshStandardMaterial(),
+      3,
+    );
+    const seen = watch(rocks);
+    Disposal.free(new Group().add(rocks));
+    expect(seen.freed).toBe(true);
   });
 });
