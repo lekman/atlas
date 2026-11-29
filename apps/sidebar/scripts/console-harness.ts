@@ -456,20 +456,23 @@ try {
     // agent shows on its own, with the question it waits on; a shell does not.
     if (
       !(await tab
-        .getByText("Herdr server/t8 · Working")
-        .isVisible()
+        .getByText("Herdr server · t8")
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
         .catch(() => false))
     )
       problems.push(`${at}: Ops Desk has no Herdr chip`);
     if (
       !(await tab
         .getByText("Question: Which queue first?")
-        .isVisible()
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
         .catch(() => false))
     )
       problems.push(
         `${at}: a blocked Herdr terminal does not show its question`,
       );
+    // Checked once the Herdr rows above have loaded, so a pass means hidden.
     if (await tab.getByText("Shell", { exact: true }).isVisible())
       problems.push(`${at}: a plain shell shows as an agent`);
     await tab

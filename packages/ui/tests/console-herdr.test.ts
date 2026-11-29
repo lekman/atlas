@@ -1,7 +1,10 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  agentNote,
   agentState,
+  agentWord,
+  isOrchestrator,
   HERDR_SYSTEM,
   herdrLive,
   herdrStatusWord,
@@ -90,6 +93,51 @@ describe("withHerdr", () => {
     expect(list.find((a) => a.id === "mini")!.herdr).toBeUndefined();
   });
 
+  it("picks per terminal, so one space on two machines joins two agents", () => {
+    const list = withHerdr(
+      [
+        agent({ id: "mini", name: "Ops Desk", host: "Mac mini" }),
+        agent({ id: "book", name: "Ops Desk", host: "MacBook" }),
+      ],
+      [
+        terminal({ machine: "mac-mini", address: "mac-mini/t1" }),
+        terminal({ machine: "macbook", address: "macbook/t2" }),
+      ],
+    );
+    expect(list.find((a) => a.id === "mini")!.herdr?.[0]!.address).toBe(
+      "mac-mini/t1",
+    );
+    expect(list.find((a) => a.id === "book")!.herdr?.[0]!.address).toBe(
+      "macbook/t2",
+    );
+  });
+
+  it("counts an agent offline as the console does, from its note too", () => {
+    const list = withHerdr(
+      [
+        agent({ id: "old", name: "Ops Desk", note: "Session offline" }),
+        agent({ id: "new", name: "Ops Desk" }),
+      ],
+      [terminal({})],
+    );
+    expect(list.find((a) => a.id === "new")!.herdr).toHaveLength(1);
+  });
+
+  it("keeps a Herdr-only row's id when one of its terminals closes", () => {
+    const both = withHerdr(
+      [],
+      [
+        terminal({ space: "Scratch", address: "server/t1" }),
+        terminal({ space: "Scratch", address: "laptop/t2" }),
+      ],
+    );
+    const one = withHerdr(
+      [],
+      [terminal({ space: "Scratch", address: "laptop/t2" })],
+    );
+    expect(one[0]!.id).toBe(both[0]!.id);
+  });
+
   it("else the one that is not offline", () => {
     const list = withHerdr(
       [
@@ -112,7 +160,7 @@ describe("withHerdr", () => {
     );
     expect(list).toHaveLength(2);
     expect(list[1]).toMatchObject({
-      id: "herdr:laptop/t2",
+      id: "herdr:scratch",
       name: "Scratch",
       clientId: null,
       customer: HERDR_SYSTEM,
@@ -207,5 +255,52 @@ describe("the words", () => {
       }),
     );
     expect(live.map((t) => t.address)).toEqual(["a/t2", "a/t1"]);
+  });
+});
+
+describe("Herdr's status decides", () => {
+  it("ignores Atlas's open questions and session once a terminal runs", () => {
+    const algo = agent({
+      name: "Orbit",
+      note: "Session offline",
+      openQuestions: 2,
+      session: { state: "offline", since: "" },
+      herdr: [terminal({ status: "idle" })],
+    });
+    expect(agentState(algo)).toBe("idle");
+    expect(agentWord(algo)).toEqual({ word: "Idle", tone: "waiting" });
+    expect(agentNote(algo)).toBe("");
+  });
+
+  it("reads Done for a terminal that finished its turn, and keeps a real note", () => {
+    const done = agent({
+      note: "Idle 4 h with 2 open tasks",
+      herdr: [terminal({ status: "done" })],
+    });
+    expect(agentWord(done)).toEqual({ word: "Done", tone: "done" });
+    expect(agentNote(done)).toBe("Idle 4 h with 2 open tasks");
+  });
+
+  it("keeps Atlas's words without a terminal", () => {
+    const plain = agent({ note: "Session offline", openQuestions: 1 });
+    expect(agentWord(plain).word).toBe("Waiting on you");
+    expect(agentNote(plain)).toBe("Session offline");
+  });
+});
+
+describe("isOrchestrator", () => {
+  it("marks the agent named after its group, by key or by the page's name", () => {
+    expect(
+      isOrchestrator(agent({ name: "Acme", customer: "acme" }), "Acme Co"),
+    ).toBe(true);
+    expect(
+      isOrchestrator(
+        agent({ name: "Halcyon Labs", customer: "hl" }),
+        "Halcyon Labs",
+      ),
+    ).toBe(true);
+    expect(
+      isOrchestrator(agent({ name: "Ops Desk", customer: "acme" }), "Acme Co"),
+    ).toBe(false);
   });
 });

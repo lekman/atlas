@@ -57,9 +57,10 @@ export type AgentState = "working" | "waiting" | "idle" | "limited" | "offline";
 
 /**
  * What an agent is up to. A running Herdr terminal sees the agent live, so
- * it comes first: blocked waits on you, working is working, and a terminal
- * that runs means the agent is not offline, whatever Atlas last heard. Then
- * its live session's state, else Atlas's own status.
+ * Herdr's status decides alone: blocked waits on you, working is working,
+ * and anything else is idle, whatever Atlas last heard about its session or
+ * its open questions. Without one, its live session's state, else Atlas's
+ * own status.
  */
 export function agentState(agent: AgentRecord): AgentState {
   const s = agent.session?.state;
@@ -68,10 +69,7 @@ export function agentState(agent: AgentRecord): AgentState {
   );
   if (terminals.length) {
     if (terminals.some((t) => t.status === "blocked")) return "waiting";
-    if (s === "limited") return s;
-    if ((agent.openQuestions ?? 0) > 0) return "waiting";
-    if (terminals.some((t) => t.status === "working") || s === "busy")
-      return "working";
+    if (terminals.some((t) => t.status === "working")) return "working";
     return "idle";
   }
   if (s === "offline" || s === "limited") return s;

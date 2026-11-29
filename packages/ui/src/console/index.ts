@@ -87,6 +87,9 @@ export {
   type AgentState,
 } from "./agent-state";
 export {
+  agentNote,
+  agentWord,
+  isOrchestrator,
   HERDR_SYSTEM,
   herdrLive,
   herdrReason,

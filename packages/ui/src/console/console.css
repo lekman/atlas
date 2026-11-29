@@ -1626,6 +1626,18 @@
   color: var(--coral);
 }
 
+/* The agent that speaks for its group: neutral, since status hues mean status,
+   but strong, with a thicker edge on its row. */
+.console-orchestrator {
+  --tone: var(--text);
+  font-weight: 600;
+}
+
+.console-agent[data-orchestrator] {
+  border-left-width: 3px;
+  border-left-color: var(--text);
+}
+
 /* Herdr: a terminal's chip, and in the detail its card and what it waits on. */
 .console-herdr-chip {
   max-width: 100%;

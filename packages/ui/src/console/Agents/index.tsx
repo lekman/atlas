@@ -8,19 +8,32 @@ import { SectionHeading } from "../SectionHeading";
 import { LiveMap } from "./LiveMap";
 import { AgentMessages } from "./Messages";
 import {
-  AGENT_STATE_WORDS,
   agentsBySystem,
   agentState,
   type AgentFeedItem,
   type AgentRecord,
 } from "../agent-state";
 import {
+  agentNote,
+  agentWord,
   herdrLive,
   herdrReason,
   herdrStatusWord,
   herdrWaitLine,
+  isOrchestrator,
   type HerdrTerminal,
 } from "../herdr";
+
+/** A group's agents with the one that speaks for it first. */
+function orchestratorFirst(
+  agents: readonly AgentRecord[],
+  group: string,
+): AgentRecord[] {
+  return [
+    ...agents.filter((a) => isOrchestrator(a, group)),
+    ...agents.filter((a) => !isOrchestrator(a, group)),
+  ];
+}
 
 export interface AgentsListProps {
   /** Every agent, or null before the host answered. */
@@ -51,9 +64,6 @@ export interface AgentsListProps {
   now: Date;
 }
 
-const toneOf = (state: ReturnType<typeof agentState>) =>
-  state === "working" ? "moving" : state === "waiting" ? "blocked" : "waiting";
-
 const herdrTone = (t: HerdrTerminal) =>
   t.status === "blocked"
     ? "blocked"
@@ -62,18 +72,44 @@ const herdrTone = (t: HerdrTerminal) =>
       : "waiting";
 
 /**
- * A Herdr terminal in one chip: where it runs and what Herdr sees it doing,
- * as "Herdr server/t8 · Working". The address already names the machine.
+ * A Herdr terminal in one chip: the machine and the terminal's id, as
+ * "Herdr server · t11". The agent's own badge carries Herdr's status, so a
+ * chip repeats it only when the agent runs in more than one terminal.
  */
-export function HerdrChip({ terminal }: { terminal: HerdrTerminal }) {
+export function HerdrChip({
+  terminal,
+  showStatus = false,
+}: {
+  terminal: HerdrTerminal;
+  /** Whether the chip names the terminal's own status too. */
+  showStatus?: boolean;
+}) {
   const word = herdrStatusWord(terminal);
+  const machine = terminal.machine ?? terminal.address.split("/")[0];
+  const id = terminal.terminal ?? terminal.address;
   return (
     <span
       className="console-badge console-herdr-chip"
-      data-tone={herdrTone(terminal)}
-      title={`Herdr terminal ${terminal.terminal ?? terminal.address} on ${terminal.machine ?? "this machine"}: ${word}`}
+      data-tone={showStatus ? herdrTone(terminal) : undefined}
+      title={`Herdr terminal ${terminal.address}: ${word}`}
     >
-      Herdr {terminal.address} · {word}
+      Herdr {machine} · {id}
+      {showStatus ? ` · ${word}` : ""}
+    </span>
+  );
+}
+
+/**
+ * Marks the agent that speaks for its group. Shown in the neutral tone,
+ * since status hues are kept for status.
+ */
+function OrchestratorBadge({ group }: { group: string }) {
+  return (
+    <span
+      className="console-badge console-orchestrator"
+      title={`Orchestrator: speaks for ${group}`}
+    >
+      ◆ Orchestrator
     </span>
   );
 }
@@ -191,14 +227,18 @@ export function AgentsList({
               )}
               {isFolded ? null : (
                 <ul className="console-tasks">
-                  {group.agents.map((a) => {
-                    const state = agentState(a);
+                  {orchestratorFirst(
+                    group.agents,
+                    systemName(group.system),
+                  ).map((a) => {
+                    const status = agentWord(a);
+                    const leads = isOrchestrator(a, systemName(group.system));
                     const last = a.session?.activity?.lastCallAt;
                     const terminals = herdrLive(a);
                     const waits = terminals
                       .map(herdrWaitLine)
                       .find((line): line is string => line !== null);
-                    const note = waits ?? a.note;
+                    const note = waits ?? agentNote(a);
                     const open = openTask(a);
                     const busy = pendingId === a.id;
                     const items: MenuItem[] = [
@@ -221,6 +261,7 @@ export function AgentsList({
                         key={a.id}
                         className="console-task console-agent"
                         data-selected={a.id === selectedId || undefined}
+                        data-orchestrator={leads || undefined}
                       >
                         <button
                           type="button"
@@ -232,15 +273,24 @@ export function AgentsList({
                         >
                           <span className="console-task-title">{a.name}</span>
                           <span className="console-task-meta">
+                            {leads ? (
+                              <OrchestratorBadge
+                                group={systemName(group.system)}
+                              />
+                            ) : null}
                             <span
                               className="console-badge"
-                              data-tone={toneOf(state)}
+                              data-tone={status.tone}
                             >
-                              {AGENT_STATE_WORDS[state]}
+                              {status.word}
                             </span>
                             {terminals.length ? (
                               terminals.map((t) => (
-                                <HerdrChip key={t.address} terminal={t} />
+                                <HerdrChip
+                                  key={t.address}
+                                  terminal={t}
+                                  showStatus={terminals.length > 1}
+                                />
                               ))
                             ) : (
                               <span className="console-task-fact">
@@ -342,15 +392,19 @@ export function AgentDetail({
 }: AgentDetailProps) {
   const name = useId();
   const [text, setText] = useState("");
-  const state = agentState(agent);
   const activity = agent.session?.activity;
   const terminals = herdrLive(agent);
   const machines = [
     ...new Set(terminals.map((t) => t.machine).filter((m) => m !== null)),
   ];
   const facts: Array<[string, React.ReactNode]> = [
-    ["Status", AGENT_STATE_WORDS[state]],
+    ["Status", agentWord(agent).word],
     ["System", systemName(agent.customer)],
+    ...(isOrchestrator(agent, systemName(agent.customer))
+      ? ([
+          ["Role", `Orchestrator, speaks for ${systemName(agent.customer)}`],
+        ] as Array<[string, React.ReactNode]>)
+      : []),
     ["Machine", machines.length ? machines.join(", ") : agent.host],
   ];
   if (agent.session?.since)
@@ -382,10 +436,10 @@ export function AgentDetail({
                 <dd>{value}</dd>
               </div>
             ))}
-            {agent.note ? (
+            {agentNote(agent) ? (
               <div className="console-agent-fact-wide">
                 <dt>Doing</dt>
-                <dd className="console-agent-doing">{agent.note}</dd>
+                <dd className="console-agent-doing">{agentNote(agent)}</dd>
               </div>
             ) : null}
           </dl>
@@ -519,7 +573,7 @@ function HerdrTerminalCard({ terminal }: { terminal: HerdrTerminal }) {
     facts.push(["Turns", String(terminal.turn)]);
   return (
     <li className="console-herdr-card">
-      <HerdrChip terminal={terminal} />
+      <HerdrChip terminal={terminal} showStatus />
       {facts.length ? (
         <dl className="console-facts console-herdr-facts">
           {facts.map(([term, value]) => (
