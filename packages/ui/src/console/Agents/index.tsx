@@ -6,6 +6,7 @@ import { ConsoleMenu, type MenuItem } from "../ConsoleMenu";
 import { TaskRow } from "../TaskRow";
 import { SectionHeading } from "../SectionHeading";
 import { LiveMap } from "./LiveMap";
+import { HerdrConversation } from "./Conversation";
 import { AgentMessages } from "./Messages";
 import {
   agentsBySystem,
@@ -21,6 +22,7 @@ import {
   herdrStatusWord,
   herdrWaitLine,
   isOrchestrator,
+  type HerdrEntry,
   type HerdrTerminal,
 } from "../herdr";
 
@@ -361,6 +363,13 @@ export interface AgentDetailProps {
   onShowClosed?(show: boolean): void;
   /** Opens one of its open questions in Beam. */
   onOpenQuestion?(id: string): void;
+  /**
+   * The conversation behind its first Herdr terminal, or null before the host
+   * answered. With a terminal, it shows in place of the messages.
+   */
+  thread?: readonly HerdrEntry[] | null;
+  /** Why the conversation is missing or old. */
+  threadNote?: string | null;
   now: Date;
 }
 
@@ -388,6 +397,8 @@ export function AgentDetail({
   showClosed = false,
   onShowClosed = () => {},
   onOpenQuestion,
+  thread = null,
+  threadNote = null,
   now,
 }: AgentDetailProps) {
   const name = useId();
@@ -488,14 +499,23 @@ export function AgentDetail({
             <h3 className="console-label">Live</h3>
             <LiveMap agent={agent} now={now} />
           </section>
-          <AgentMessages
-            items={feed}
-            note={feedNote}
-            showClosed={showClosed}
-            onShowClosed={onShowClosed}
-            {...(onOpenQuestion ? { onOpenQuestion } : {})}
-            now={now}
-          />
+          {terminals[0] ? (
+            <HerdrConversation
+              entries={thread}
+              address={terminals[0].address}
+              note={threadNote}
+              now={now}
+            />
+          ) : (
+            <AgentMessages
+              items={feed}
+              note={feedNote}
+              showClosed={showClosed}
+              onShowClosed={onShowClosed}
+              {...(onOpenQuestion ? { onOpenQuestion } : {})}
+              now={now}
+            />
+          )}
           <form
             className="console-detail-section console-agent-message"
             aria-label={`Message ${agent.name}`}

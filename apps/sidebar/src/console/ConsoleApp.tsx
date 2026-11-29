@@ -8,6 +8,8 @@ import {
   readAgentFeed,
   readAgents,
   readHerdr,
+  readHerdrThread,
+  herdrLive,
   withHerdr,
   HERDR_SYSTEM,
   type AgentRecord,
@@ -505,12 +507,33 @@ export function ConsoleApp({
     tone: "ok" | "bad";
   } | null>(null);
   const agentRow = agentsAll?.find((a) => a.id === agentSelected) ?? null;
-  // A terminal no Atlas agent is named after has no messages in Atlas.
-  const herdrOnly = agentSelected?.startsWith("herdr:") ?? false;
+  // An agent in a Herdr terminal shows its conversation instead of the
+  // messages it sent Atlas, read from the terminal it matters most in.
+  const threadAddress = agentRow
+    ? (herdrLive(agentRow)[0]?.address ?? null)
+    : null;
+  const inHerdr = threadAddress !== null;
+  const threadFeed = useFeed(
+    runtime,
+    threadAddress
+      ? {
+          server: "host:dashboard",
+          tool: "herdr_thread",
+          args: { address: threadAddress, limit: 200 },
+          accept: readHerdrThread,
+          watch: {
+            refetchInterval: 15000,
+            cache: { staleTime: 10000, gcTime: 600000 },
+          },
+        }
+      : null,
+    "The dashboard host",
+    threadAddress ?? "",
+  );
   // The selected agent's messages: its questions and reports, live only.
   const agentFeed = useFeed(
     runtime,
-    agentSelected && !herdrOnly
+    agentSelected && !inHerdr
       ? {
           server: "host:dashboard",
           tool: "agent_feed",
@@ -1053,7 +1076,7 @@ export function ConsoleApp({
             pending={agentPending === agentRow.id}
             result={agentResult?.id === agentRow.id ? agentResult : null}
             feed={
-              herdrOnly
+              inHerdr
                 ? []
                 : agentFeed.data?.agentId === agentRow.id
                   ? agentFeed.data.items
@@ -1064,6 +1087,19 @@ export function ConsoleApp({
             feedNote={agentFeedNote}
             showClosed={showClosed}
             onShowClosed={setShowClosed}
+            thread={
+              threadFeed.data?.address === threadAddress
+                ? threadFeed.data.entries
+                : threadFeed.failure
+                  ? []
+                  : null
+            }
+            threadNote={
+              threadFeed.error?.text ??
+              (threadFeed.failure && !threadFeed.data
+                ? "The conversation comes from the dashboard server on your Mac, and this device can't reach it."
+                : null)
+            }
             onOpenQuestion={(id) => {
               setSection("beam");
               setAskFailed(null);

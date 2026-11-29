@@ -65,6 +65,10 @@ export { ConsoleSettings, type ConsoleSettingsProps } from "./ConsoleSettings";
 export { contextWindow, LiveMap, type LiveMapProps } from "./Agents/LiveMap";
 export { AgentMessages, type AgentMessagesProps } from "./Agents/Messages";
 export {
+  HerdrConversation,
+  type HerdrConversationProps,
+} from "./Agents/Conversation";
+export {
   AgentDetail,
   AgentsList,
   type AgentDetailProps,
@@ -96,9 +100,12 @@ export {
   herdrStatusWord,
   herdrWaitLine,
   readHerdr,
+  readHerdrThread,
   withHerdr,
   type HerdrBlocked,
   type HerdrDoc,
+  type HerdrEntry,
+  type HerdrThreadDoc,
   type HerdrTerminal,
 } from "./herdr";
 export {

@@ -461,7 +461,7 @@ try {
         .then(() => true)
         .catch(() => false))
     )
-      problems.push(`${at}: Ops Desk has no Herdr chip`);
+      problems.push(`${at}: Field Laptop has no Herdr chip`);
     if (
       !(await tab
         .getByText("Question: Which queue first?")
@@ -488,6 +488,17 @@ try {
         .catch(() => false))
     )
       problems.push(`${at}: the blocked terminal's choices are missing`);
+    // Its detail shows the conversation from Herdr, tool calls hidden.
+    if (
+      !(await tab
+        .getByText("Both queues are ready; I need to know which goes first.")
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false))
+    )
+      problems.push(`${at}: the Herdr conversation is missing`);
+    if (await tab.getByText("List the alert queues").isVisible())
+      problems.push(`${at}: the conversation shows tool calls by default`);
     if (process.env.SHOTS)
       await tab.screenshot({
         path: join(process.env.SHOTS, `herdr-${size.width}.png`),

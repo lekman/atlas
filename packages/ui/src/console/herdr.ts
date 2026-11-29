@@ -39,6 +39,42 @@ export interface HerdrTerminal {
   blocked?: HerdrBlocked;
 }
 
+/** One step of the Claude conversation behind a terminal, as `herdr_thread` reads it. */
+export interface HerdrEntry {
+  /** user: what was typed; assistant: what Claude said; tool: a tool call; summary: an away summary. */
+  role: "user" | "assistant" | "tool" | "summary" | string;
+  at: string;
+  text: string;
+  /** The tool's name, for a tool call. */
+  tool?: string;
+}
+
+export interface HerdrThreadDoc {
+  address: string;
+  entries: HerdrEntry[];
+  fetchedAt?: string;
+}
+
+/** The host's answer, or null when it isn't one. */
+export function readHerdrThread(value: unknown): HerdrThreadDoc | null {
+  if (typeof value !== "object" || value === null) return null;
+  const doc = value as Partial<HerdrThreadDoc>;
+  if (typeof doc.address !== "string" || !Array.isArray(doc.entries))
+    return null;
+  return {
+    address: doc.address,
+    entries: doc.entries.filter(
+      (e): e is HerdrEntry =>
+        typeof e === "object" &&
+        e !== null &&
+        typeof (e as HerdrEntry).role === "string" &&
+        typeof (e as HerdrEntry).at === "string" &&
+        typeof (e as HerdrEntry).text === "string",
+    ),
+    ...(doc.fetchedAt ? { fetchedAt: doc.fetchedAt } : {}),
+  };
+}
+
 export interface HerdrDoc {
   /** This computer's machine name in Herdr. */
   local: string | null;

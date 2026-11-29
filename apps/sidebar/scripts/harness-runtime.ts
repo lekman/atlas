@@ -111,16 +111,20 @@ export const shim = `(() => {
       { id: "field", name: "Field Laptop", clientId: "kestrel-co", customer: "kestrel", host: "MacBook", status: "idle", note: "Idle" },
       { id: "gone", name: "Gone Agent", clientId: "kestrel-co", customer: "kestrel", host: "Mac mini", status: "idle", note: "Session offline",
         session: { state: "offline", since: new Date().toISOString() } }] } }),
-    // Herdr: Ops Desk's terminal, a blocked one no Atlas agent is named after, and a plain shell.
+    // Herdr: Field Laptop's terminal (Ops Desk keeps its Atlas messages), a blocked one no Atlas agent is named after, and a plain shell.
     "host:dashboard/herdr_agents": () => ({ structuredContent: { local: "server", fetchedAt: new Date().toISOString(),
       machines: [{ name: "laptop", state: "connected" }], hiddenFinished: 0, terminals: [
       { address: "server/t8", machine: "server", terminal: "t8", agent: "claude-code", folder: "depot", cwd: "/work/depot",
-        state: "live", status: "working", where: "Ops Desk / 1", space: "Ops Desk", session: "Ops Desk", tab: "1", turn: 12 },
+        state: "live", status: "idle", where: "Field Laptop / 1", space: "Field Laptop", session: "Field Laptop", tab: "1", turn: 12 },
       { address: "laptop/t2", machine: "laptop", terminal: "t2", agent: "claude-code", folder: "scratch", cwd: "/work/scratch",
         state: "live", status: "blocked", where: "Scratch / 1", space: "Scratch", session: "Scratch", tab: "1", turn: 3,
         blocked: { kind: "question", message: "answer: Which queue first? (Depot · Yard)", question: "Which queue first?", options: ["Depot", "Yard"] } },
       { address: "server/t9", machine: "server", terminal: "t9", agent: null, folder: "work", cwd: "/work",
         state: "live", status: "idle", where: "Shell / 1", space: "Shell", session: "Shell", tab: "1", turn: null }] } }),
+    "host:dashboard/herdr_thread": (args) => ({ structuredContent: { address: args.address, fetchedAt: new Date().toISOString(), entries: [
+      { role: "user", at: new Date(Date.now() - 300000).toISOString(), text: "Move the yard alerts to the new queue" },
+      { role: "tool", at: new Date(Date.now() - 280000).toISOString(), tool: "Bash", text: "List the alert queues" },
+      { role: "assistant", at: new Date(Date.now() - 240000).toISOString(), text: "Both queues are ready; I need to know which goes first." }] } }),
     // The Map: a small Atlas dataset, its one client the page's "kestrel" system.
     "host:dashboard/atlas_map": () => ({ structuredContent: { dataset: {"clients": [{"id": "ashgrove", "classification": "internal", "boundary": "home-server", "name": "Ashgrove Consulting", "home": true}], "accounts": [{"id": "claude-work", "label": "Claude \\u00b7 work", "runtime": "claude"}], "groups": [{"id": "upkeep", "classification": "internal", "boundary": "home-server", "clientId": "ashgrove", "name": "Upkeep"}], "agents": [{"id": "invoices", "classification": "internal", "boundary": "home-server", "groupId": "upkeep", "name": "Invoices", "accountId": "claude-personal", "host": "MacBook", "reach": "remote-control", "status": "running", "workingOn": ["send-invoices"], "note": "Drafting October invoices"}], "requirements": [], "workstreams": [{"id": "ashgrove-billing", "classification": "internal", "boundary": "home-server", "clientId": "ashgrove", "title": "Billing", "order": 1}], "items": [{"id": "send-invoices", "classification": "internal", "boundary": "home-server", "clientId": "ashgrove", "requirementId": "vat-filed", "workstreamId": "ashgrove-billing", "title": "Send October invoices", "state": "doing", "priority": "high"}, {"id": "renew-insurance", "classification": "internal", "boundary": "home-server", "clientId": "ashgrove", "workstreamId": "ashgrove-cover", "title": "Renew professional insurance", "state": "todo", "priority": "normal", "scheduledFor": "2026-10-19"}], "questions": [], "decisions": []},
       systems: { "ashgrove": "kestrel" }, fetchedAt: new Date().toISOString() } }),
