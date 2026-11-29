@@ -1,0 +1,66 @@
+import type { Runtime } from "@atlas/runtime";
+import { beamKey } from "@atlas/ui/console";
+import type { AskAnswer, WaitingItem } from "@atlas/ui/sidebar";
+import { type Dispatch, type SetStateAction, useState } from "react";
+
+import type { Commander } from "../useCommander";
+import { FailureWords } from "./failure-words";
+import { HerdrReply } from "./herdr-reply";
+
+/**
+ * Answering an ask from Beam. A Herdr ask is answered in its terminal and
+ * the terminals are read again; any other goes to Commander, and the list
+ * comes back once Commander has it. A sent answer closes its ask; a failed
+ * one says why and leaves it open.
+ */
+export function useBeamAnswer(
+  runtime: Runtime,
+  commander: Commander,
+  setSelected: Dispatch<SetStateAction<string | null>>,
+  herdrChanged: () => void,
+) {
+  const [pending, setPending] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const close = (key: string) =>
+    setSelected((open) => (open === key ? null : open));
+  const answer = (item: WaitingItem, given: AskAnswer) => {
+    const key = beamKey(item);
+    setFailed(null);
+    setPending(key);
+    const herdr = HerdrReply.call(item, given);
+    if (herdr) {
+      runtime
+        .call("host:dashboard", herdr.tool, herdr.args, { cache: false })
+        .then(() => {
+          setPending(null);
+          close(key);
+          herdrChanged();
+        })
+        .catch((err: { message?: string }) => {
+          setPending(null);
+          setFailed(`Not sent: ${FailureWords.refused(err)}.`);
+        });
+      return;
+    }
+    commander
+      .answer(item, given)
+      .then((ok) => {
+        setPending(null);
+        // Once Commander has it, the list comes back; nothing moves before.
+        if (ok) close(key);
+        else
+          setFailed(commander.error ?? "The answer was not sent. Try again.");
+      })
+      .catch(() => {
+        setPending(null);
+        setFailed("The answer was not sent. Try again.");
+      });
+  };
+  return {
+    /** The key of the ask an answer is on its way for. */
+    pending,
+    failed,
+    setFailed,
+    answer,
+  };
+}

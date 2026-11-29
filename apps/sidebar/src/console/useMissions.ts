@@ -1,0 +1,67 @@
+import type { Runtime } from "@atlas/runtime";
+import {
+  taskKey,
+  type MissionsFilter,
+  type MissionsView,
+  type Range,
+} from "@atlas/ui/console";
+import { jiraStatuses, type WorkItem } from "@atlas/ui/sidebar";
+import { useState } from "react";
+
+import type { Commander } from "../useCommander";
+import { readDetailsIndex, useDetails } from "../useDetails";
+import { usePullRequests } from "../usePullRequests";
+import { useStored } from "../useStored";
+
+/**
+ * Missions' state: the range and view shown, the search, the filter and
+ * the folded groups, and the task open with its details page, its pull
+ * requests, Jira's statuses and Commander's latest word on it.
+ */
+export function useMissions(
+  runtime: Runtime,
+  items: readonly WorkItem[],
+  commander: Commander,
+) {
+  const jira = useStored(runtime, "board/jira", jiraStatuses);
+  const detailsIndex = useStored(runtime, "board/details", readDetailsIndex);
+  const [range, setRange] = useState<Range>("today");
+  const [view, setView] = useState<MissionsView>("list");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<MissionsFilter>({
+    done: false,
+    waiting: false,
+  });
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  const task = items.find((t) => taskKey(t) === selected) ?? null;
+  const details = useDetails(runtime, task, detailsIndex?.items ?? {});
+  const pulls = usePullRequests(runtime, task);
+  const latest = task ? commander.latest(task.ref) : null;
+  return {
+    range,
+    setRange,
+    view,
+    setView,
+    /** The open task's key, from `taskKey`. */
+    selected,
+    setSelected,
+    query,
+    setQuery,
+    filter,
+    setFilter,
+    folded,
+    setFolded,
+    /** The open task, or null. */
+    task,
+    details,
+    pulls,
+    jira,
+    /** Commander's latest request about the open task, in a line. */
+    requestLine: latest
+      ? [latest.summary ?? `${latest.action} ${latest.state}`, latest.worker]
+          .filter(Boolean)
+          .join(" · ")
+      : null,
+  };
+}
