@@ -1,5 +1,9 @@
 {
-  "adopted": ["packages/architecture/**", "packages/starmap/**"],
+  "adopted": [
+    "packages/architecture/**",
+    "packages/starmap-scene/**",
+    "packages/starmap/**"
+  ],
   "known": {
     "role-dependency": {
       "apps/claude-accounts/package.json": 1,
