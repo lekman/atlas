@@ -29,6 +29,7 @@ export {
   type Target,
 } from "./fleet";
 export { GalaxyLayout } from "./layout";
+export { Narration } from "./narration";
 export {
   type CameraMode,
   DETAIL_LEVELS,
