@@ -41,7 +41,11 @@ export class WorkspaceRules {
   }
 
   /** Only a design package, or an app, holds React. */
-  static react(workspace: Workspace, files: readonly string[]): Finding[] {
+  static react(
+    workspace: Workspace,
+    files: readonly string[],
+    read?: (path: string) => string,
+  ): Finding[] {
     if (
       !workspace.role ||
       ["design", "app", "tooling"].includes(workspace.role)
@@ -49,7 +53,15 @@ export class WorkspaceRules {
       return [];
     const usesReact =
       workspace.dependencies.includes("react") ||
-      files.some((f) => Paths.isCode(f) && f.endsWith(".tsx"));
+      files.some((f) => Paths.isCode(f) && f.endsWith(".tsx")) ||
+      (read !== undefined &&
+        files.some(
+          (f) =>
+            Paths.isCode(f) &&
+            Imports.of(read(f)).some(
+              (u) => Imports.packageOf(u.specifier) === "react",
+            ),
+        ));
     return usesReact
       ? [
           {
@@ -72,7 +84,7 @@ export class WorkspaceRules {
     read: (path: string) => string,
   ): Finding[] {
     const from = workspace.role;
-    if (!from) return [];
+    if (!from || !ROLES.includes(from)) return [];
     const found: Finding[] = [];
     const judge = (
       path: string,
@@ -100,6 +112,12 @@ export class WorkspaceRules {
       for (const use of Imports.of(read(file))) {
         const name = Imports.packageOf(use.specifier);
         if (name) judge(file, name, use.typeOnly, development);
+        else if (Imports.leaves(file, use.specifier, workspace.folder))
+          found.push({
+            path: file,
+            rule: "stays-in-package",
+            message: `reaches ${use.specifier} outside ${workspace.folder}; import the other workspace by its name.`,
+          });
       }
     }
     return found;

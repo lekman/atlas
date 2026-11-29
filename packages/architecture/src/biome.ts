@@ -36,12 +36,16 @@ export class Biome {
       .filter((d) => d.severity === "error")
       .map((d) => {
         const message = d.message ?? "";
-        const named = /\(atlas: ([a-z-]+)\)\.?$/.exec(message)?.[1];
+        const at = message.lastIndexOf("(atlas: ");
+        const close = at >= 0 ? message.indexOf(")", at) : -1;
+        const named =
+          close > at && at >= 0 ? message.slice(at + 8, close) : null;
+        const text = named ? `${message.slice(0, at).trimEnd()}.` : message;
         const line = d.location?.start?.line;
         return {
           path: d.location?.path ?? "",
           rule: named ?? (d.category ?? "biome").split("/").pop() ?? "biome",
-          message: `${line ? `line ${line}: ` : ""}${message.replace(/\s*\(atlas: [a-z-]+\)\.?$/, ".")}`,
+          message: `${line ? `line ${line}: ` : ""}${text}`,
         };
       });
   }
@@ -54,6 +58,15 @@ export class Biome {
       Biome.command(`${root}/node_modules/.bin/biome`, code),
       { cwd: root },
     );
-    return Biome.findings(run.stdout.toString());
+    const report = run.stdout.toString();
+    if (report.includes("{")) return Biome.findings(report);
+    if (run.exitCode === 0) return [];
+    return [
+      {
+        path: "biome.json",
+        rule: "biome-failed",
+        message: `Biome stopped before checking: ${run.stderr.toString().trim().slice(0, 300)}`,
+      },
+    ];
   }
 }

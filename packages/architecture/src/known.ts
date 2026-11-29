@@ -6,6 +6,25 @@ import type { Finding } from "./types";
  * the count to be lowered, so it keeps up with the code.
  */
 export class Known {
+  /** A finding for every known count this branch raised or added, against the counts on main. */
+  static raised(
+    base: Readonly<Record<string, Readonly<Record<string, number>>>>,
+    now: Readonly<Record<string, Readonly<Record<string, number>>>>,
+  ): Finding[] {
+    const found: Finding[] = [];
+    for (const [rule, paths] of Object.entries(now))
+      for (const [path, count] of Object.entries(paths)) {
+        const before = base[rule]?.[path] ?? 0;
+        if (count > before)
+          found.push({
+            path,
+            rule: "known-only-shrinks",
+            message: `${rule} is known ${count} times here, up from ${before} on main; fix the finding instead of raising the count.`,
+          });
+      }
+    return found;
+  }
+
   /** The findings left once the known counts are taken off, and any count that needs lowering. */
   static apply(
     findings: readonly Finding[],

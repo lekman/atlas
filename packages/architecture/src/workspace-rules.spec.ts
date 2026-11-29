@@ -39,6 +39,15 @@ describe("WorkspaceRules", () => {
     ).toEqual([]);
   });
 
+  it("finds React imported from a .ts file", () => {
+    const found = WorkspaceRules.react(
+      workspace({}),
+      ["packages/a/src/a.ts"],
+      () => 'import { useState } from "react";',
+    );
+    expect(found[0]?.rule).toBe("react-only-in-design");
+  });
+
   it("judges dependencies and imports by the matrix", () => {
     const core = workspace({
       folder: "packages/core",

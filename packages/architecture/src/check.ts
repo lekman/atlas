@@ -34,7 +34,7 @@ export class ArchitectureCheck {
       );
       findings.push(
         ...WorkspaceRules.role(workspace),
-        ...WorkspaceRules.react(workspace, files),
+        ...WorkspaceRules.react(workspace, files, repository.read),
         ...WorkspaceRules.dependencies(
           workspace,
           byName,

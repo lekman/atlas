@@ -41,7 +41,7 @@ jobs:
       # rule, so the check needs main to compare with.
       - name: Architecture rule
         run: |
-          git fetch --no-tags --depth=200 origin main
+          git fetch --no-tags --unshallow origin main || git fetch --no-tags origin main
           bun run architecture --changed
 
       - name: Typecheck every workspace

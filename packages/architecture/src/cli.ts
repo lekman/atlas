@@ -3,6 +3,7 @@ import { Biome } from "./biome";
 import { ArchitectureCheck } from "./check";
 import { Known } from "./known";
 import { GitRepository } from "./repository";
+import { SettingsFile } from "./settings";
 import type { Finding } from "./types";
 
 /**
@@ -19,7 +20,28 @@ export class Cli {
       settings: { ...repository.settings, known: {} },
     });
     const biome = Biome.run(root, ArchitectureCheck.subjects(repository));
-    return Known.apply([...own, ...biome], repository.settings.known);
+    const found = Known.apply([...own, ...biome], repository.settings.known);
+    if (!changed) return found;
+    if (repository.changed === null)
+      return [
+        ...found,
+        {
+          path: ".",
+          rule: "no-base",
+          message:
+            "cannot find where this branch left origin/main, so touched files are not checked; run git fetch origin main.",
+        },
+      ];
+    const base = GitRepository.baseSettings(root);
+    return [
+      ...found,
+      ...(base === null
+        ? []
+        : Known.raised(
+            SettingsFile.parse(base).known,
+            repository.settings.known,
+          )),
+    ];
   }
 
   /** One line for a finding, naming its rule so a reader can find it in the rule file. */

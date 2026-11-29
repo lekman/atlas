@@ -1,6 +1,7 @@
 import { Paths } from "./paths";
 import { type Finding, LINE_CAP } from "./types";
 
+const DEFAULT_EXPORT = /^export\s+default\b/;
 const EXPORTED =
   /^export\s+(?:declare\s+)?(?:default\s+)?(?:async\s+)?(?:abstract\s+)?(?:function\*?|class|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*)/;
 
@@ -67,7 +68,9 @@ export class FileRules {
     const lines = text.split("\n");
     const found: Finding[] = [];
     lines.forEach((line, i) => {
-      const name = EXPORTED.exec(line)?.[1];
+      const name =
+        EXPORTED.exec(line)?.[1] ??
+        (DEFAULT_EXPORT.test(line) ? "its default" : undefined);
       if (!name) return;
       let above = i - 1;
       while (above >= 0 && /^\s*@/.test(lines[above]!)) above--;

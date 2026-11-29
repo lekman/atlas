@@ -6,7 +6,11 @@ export class SettingsFile {
   static parse(text: string | null): Settings {
     if (!text) return { adopted: [], known: {} };
     const raw = JSON.parse(text) as Partial<Settings>;
-    const adopted = Array.isArray(raw.adopted) ? raw.adopted : [];
+    if (raw.adopted !== undefined && !Array.isArray(raw.adopted))
+      throw new Error(
+        "architecture.json: adopted must be a list of folder globs",
+      );
+    const adopted = raw.adopted ?? [];
     if (!adopted.every((glob) => typeof glob === "string"))
       throw new Error(
         "architecture.json: adopted must be a list of folder globs",

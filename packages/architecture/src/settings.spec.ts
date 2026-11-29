@@ -22,5 +22,8 @@ describe("SettingsFile", () => {
     expect(() =>
       SettingsFile.parse(JSON.stringify({ adopted: [1] })),
     ).toThrow();
+    expect(() =>
+      SettingsFile.parse(JSON.stringify({ adopted: "packages/**" })),
+    ).toThrow();
   });
 });

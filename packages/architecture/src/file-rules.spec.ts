@@ -36,9 +36,11 @@ describe("FileRules", () => {
       "@sealed",
       "export class Marked {}",
       'export { x } from "./x";',
+      "export default { a: 1 };",
     ].join("\n");
     expect(FileRules.documented("a.ts", text).map((f) => f.message)).toEqual([
       "exports bare without a /** … */ comment saying what it is for.",
+      "exports its default without a /** … */ comment saying what it is for.",
     ]);
   });
 });

@@ -29,18 +29,22 @@ export class GitRepository {
       : [];
   }
 
-  /** Files changed since the branch left main, staged or not, with deleted files left out. */
-  static changed(root: string, base = "origin/main"): string[] {
-    const fork = GitRepository.git(root, "merge-base", "HEAD", base)[0];
-    const since = fork
-      ? GitRepository.git(
-          root,
-          "diff",
-          "--name-only",
-          "--diff-filter=ACMR",
-          fork,
-        )
-      : [];
+  /** Where this branch left main, or null when main is not there to compare with. */
+  static fork(root: string, base = "origin/main"): string | null {
+    return GitRepository.git(root, "merge-base", "HEAD", base)[0] ?? null;
+  }
+
+  /** Files changed since the branch left main, staged or not, with deleted files left out; null without a base. */
+  static changed(root: string): string[] | null {
+    const fork = GitRepository.fork(root);
+    if (!fork) return null;
+    const since = GitRepository.git(
+      root,
+      "diff",
+      "--name-only",
+      "--diff-filter=ACMR",
+      fork,
+    );
     const untracked = GitRepository.git(
       root,
       "ls-files",
@@ -48,6 +52,14 @@ export class GitRepository {
       "--exclude-standard",
     );
     return [...new Set([...since, ...untracked])];
+  }
+
+  /** architecture.json as it was where this branch left main, or null. */
+  static baseSettings(root: string): string | null {
+    const fork = GitRepository.fork(root);
+    if (!fork) return null;
+    const lines = GitRepository.git(root, "show", `${fork}:architecture.json`);
+    return lines.length ? lines.join("\n") : null;
   }
 
   /** Every workspace with a package.json, as the root package.json's workspaces name them. */

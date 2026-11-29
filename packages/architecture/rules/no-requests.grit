@@ -1,5 +1,6 @@
 // A package works on what it is given. It never makes a request itself: the
-// app or service passes it `fetch`, or the data. A client or adapter package
+// app or service passes it the data, or a request function named for its job,
+// such as `load`, so a call to `fetch` here is always the global one. A client or adapter package
 // that exists to make requests (runtime, collector) is left out.
 language js
 
@@ -12,5 +13,5 @@ or {
   $filename <: r".*/packages/[^/]+/(?:src|views)/.*\.tsx?$",
   not $filename <: r".*/packages/(?:runtime|collector)/.*",
   not $filename <: r".*\.(?:spec|test|stories)\.tsx?$",
-  register_diagnostic(span=$call, message="A package never makes a request; take fetch, or the data, as an argument (atlas: no-requests).", severity="error")
+  register_diagnostic(span=$call, message="A package never makes a request; take the data, or a request function named for its job (such as `load`), as an argument (atlas: no-requests).", severity="error")
 }

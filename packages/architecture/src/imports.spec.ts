@@ -19,11 +19,27 @@ describe("Imports", () => {
       { specifier: "@atlas/core", typeOnly: false },
       { specifier: "@atlas/worlds/look", typeOnly: true },
       { specifier: "./c", typeOnly: false },
-      { specifier: "@atlas/ui", typeOnly: false },
       { specifier: "./style.css", typeOnly: false },
+      { specifier: "@atlas/ui", typeOnly: false },
       { specifier: "three", typeOnly: false },
       { specifier: "zod", typeOnly: false },
     ]);
+  });
+
+  it("reads long runs of spaces quickly", () => {
+    const started = performance.now();
+    Imports.of(`export ${" ".repeat(100_000)}x`);
+    Imports.of(`import ${" ".repeat(100_000)}from`);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
+  it("tells when a relative import leaves its workspace", () => {
+    expect(Imports.leaves("packages/a/src/x.ts", "./y", "packages/a")).toBe(
+      false,
+    );
+    expect(
+      Imports.leaves("packages/a/src/x.ts", "../../b/src/y", "packages/a"),
+    ).toBe(true);
   });
 
   it("names the package a specifier belongs to", () => {

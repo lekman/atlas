@@ -8,6 +8,9 @@
       "apps/server/src/main.ts": 2,
       "packages/ui/package.json": 1,
       "packages/ui/src/sidebar/stories/SidebarPage.stories.tsx": 1
+    },
+    "stays-in-package": {
+      "apps/server/src/main.ts": 1
     }
   }
 }

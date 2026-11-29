@@ -7,6 +7,7 @@ or {
   `class $name { $body }`,
   `const $name = $value`,
   `let $name = $value`,
+  `export default $value`,
   `$callee($args)`
 } as $code where {
   $filename <: r".*/packages/[^/]+/(?:src|views)/(?:.*/)?index\.ts$",
