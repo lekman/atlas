@@ -1,8 +1,8 @@
 import type { Dataset } from "@atlas/core";
 import { Settings } from "@atlas/starmap";
-import { StarMapView } from "@atlas/starmap-ui";
+import { StarMapCompanies, StarMapView } from "@atlas/starmap-ui";
 import { astronomer } from "@atlas/worlds";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useContext, useMemo, useState } from "react";
 
 /** Props of the console's Map. */
 export interface MapViewProps {
@@ -46,6 +46,18 @@ export function MapView({
     : null;
   const [unavailable, setUnavailable] = useState(false);
   const markUnavailable = useCallback(() => setUnavailable(true), []);
+  // Companies are named by page key; the map needs client ids.
+  const ownKeys = useContext(StarMapCompanies);
+  const companies = useMemo(
+    () =>
+      (dataset?.clients ?? [])
+        .filter(
+          (c) =>
+            ownKeys.includes(c.id) || ownKeys.includes(systemOf(c.id) ?? ""),
+        )
+        .map((c) => c.id),
+    [dataset, ownKeys, systemOf],
+  );
   const settings = useMemo(
     () => ({ ...Settings.defaults(), scope: scopedClient }),
     [scopedClient],
@@ -75,13 +87,15 @@ export function MapView({
           {note}
         </p>
       ) : null}
-      <StarMapView
-        dataset={dataset}
-        palette={astronomer.palette.status}
-        settings={settings}
-        onPick={onOpenAgent}
-        onUnavailable={markUnavailable}
-      />
+      <StarMapCompanies.Provider value={companies}>
+        <StarMapView
+          dataset={dataset}
+          palette={astronomer.palette.status}
+          settings={settings}
+          onPick={onOpenAgent}
+          onUnavailable={markUnavailable}
+        />
+      </StarMapCompanies.Provider>
     </div>
   );
 }

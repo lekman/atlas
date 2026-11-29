@@ -62,5 +62,16 @@ describe("DatasetChanges", () => {
         agents: d.agents.map((a) => ({ ...a, status: "idle" as const })),
       })),
     ).toBe(true);
+    const renamed = <T>(list: T[], key: keyof T) =>
+      list.map((x, i) => (i ? x : { ...x, [key]: "Renamed" }));
+    expect(moved((d) => ({ ...d, items: renamed(d.items, "title") }))).toBe(
+      false,
+    );
+    expect(
+      moved((d) => ({ ...d, workstreams: renamed(d.workstreams, "title") })),
+    ).toBe(false);
+    expect(moved((d) => ({ ...d, clients: renamed(d.clients, "name") }))).toBe(
+      false,
+    );
   });
 });

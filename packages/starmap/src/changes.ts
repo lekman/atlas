@@ -23,9 +23,10 @@ export class DatasetChanges {
   }
 
   /**
-   * Whether both readings lay out the same way: the same agents in the same
-   * groups working on the same tasks, the same clients and workstreams, and
-   * the same open items in the same places. Only status may differ.
+   * Whether both readings lay out and name things the same way: the same
+   * agents in the same groups working on the same tasks, the same clients
+   * and workstreams by the same names, and the same open items, titled and
+   * placed the same. Status may differ, and moves ships by events.
    */
   static sameAgents(before: Dataset, after: Dataset): boolean {
     const ids = (d: Dataset) =>
@@ -34,10 +35,10 @@ export class DatasetChanges {
           (a) => `a:${a.id}:${a.groupId}:${a.workingOn.join("+")}`,
         ),
         ...d.groups.map((g) => `g:${g.id}:${g.clientId}`),
-        ...d.clients.map((c) => `c:${c.id}`),
-        ...d.workstreams.map((w) => `w:${w.id}:${w.clientId}`),
+        ...d.clients.map((c) => `c:${c.id}:${c.name}`),
+        ...d.workstreams.map((w) => `w:${w.id}:${w.clientId}:${w.title}`),
         ...d.items.map(
-          (i) => `i:${i.id}:${i.clientId}:${i.workstreamId ?? ""}`,
+          (i) => `i:${i.id}:${i.clientId}:${i.workstreamId ?? ""}:${i.title}`,
         ),
       ]
         .sort()

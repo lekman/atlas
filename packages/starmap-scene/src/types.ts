@@ -4,6 +4,7 @@ import type {
   Galaxy,
   SceneFrame,
   StarMapSettings,
+  Vector,
 } from "@atlas/starmap";
 
 /** The status colours the view hands the renderer, from the world's palette, as CSS colours. */
@@ -27,6 +28,8 @@ export interface Scene {
   draw(frame: SceneFrame): void;
   /** The ship under a point in CSS pixels, or null. */
   pick(x: number, y: number): string | null;
+  /** Where a point in the world shows on the canvas, in pixels from its top left, or null when it is off screen or behind the camera. */
+  project(position: Vector): { x: number; y: number } | null;
   /** Frees everything the renderer holds. */
   dispose(): void;
 }
