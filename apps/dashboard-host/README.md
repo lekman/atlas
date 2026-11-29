@@ -120,7 +120,9 @@ Atlas server's `/sidebar` asks the Mac mini's.
 `herdr_thread` reads at most 512 KB from the end of the transcript, and
 returns `size`, the end of the last whole line it read. Pass that back as
 `after` to read only what was written since. A line Claude is still writing
-is left for the next read. It runs `tail` through `hc exec`, because
+is left for the next read. A single line longer than the read window (a
+large tool result) cannot be read whole, so it is skipped, finished or not,
+and the cursor moves past it. It runs `tail` through `hc exec`, because
 `hc file read` refuses files over 64 MB and long transcripts are larger.
 It searches every account folder in the home folder (`~/.claude`,
 `~/.claude-*`), so a session started with a `CLAUDE_CONFIG_DIR` elsewhere is
