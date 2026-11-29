@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Local MCP server for the Dashboard artifact (stdio, standard library only).
 
-Tools: release_status (the release check in the configuration folder's release_state.py, read-only `gh api` calls), worklist (Dashboard.md
+Tools: release_status (the release check in the configuration folder's release_state.py, read-only `gh api` calls),
+herdr_agents and herdr_thread (Herdr's terminals and the Claude transcripts behind them, see herdr.py), worklist (Dashboard.md
 merged with the clients that live in the task database, see tasks_source.py), task_done and task_move
 (edit Dashboard.md, or the task database for its items), commander_send and commander_requests, and
 sync_now (the Refresh button).
@@ -945,6 +946,28 @@ def agent_message(args: dict) -> dict:
 
 
 TOOLS = [{
+    "name": "herdr_agents",
+    "title": "Herdr agents",
+    "description": "Every terminal Herdr runs on this computer and on the machines added to it: address (server/t8), "
+                   "machine, agent, folder, state, status (working, blocked, done, idle, error) and where (space and "
+                   "tab; the space is the session name). A blocked terminal carries blocked: {kind, message, question, "
+                   "options}. Read-only.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "herdr_thread",
+    "title": "A Herdr agent's conversation",
+    "description": "The newer part of the Claude transcript behind one Herdr terminal: what was typed, what Claude "
+                   "wrote, its tool calls and away summaries, oldest first. Pass the size from the previous call as "
+                   "after to read only what is new. Read-only.",
+    "inputSchema": {"type": "object", "properties": {
+        "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
+        "after": {"type": "integer", "minimum": 0, "description": "The size an earlier call returned"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 500, "description": "At most this many entries, newest kept"},
+        "maxBytes": {"type": "integer", "minimum": 4096, "maximum": 2097152, "description": "At most this much of the transcript"},
+    }, "required": ["address"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
     "name": "release_status",
     "title": "Release status",
     "description": "Which release-matrix repositories have drifted: development not on main's head, or "
@@ -1263,6 +1286,14 @@ def handle(msg: dict):
                       "agents": agents, "agent_message": agent_message,
                       "agent_feed": agent_feed}[name]
                 result = fn(params.get("arguments") or {})
+                return {"content": [{"type": "text", "text": json.dumps(result)}], "structuredContent": result, "isError": False}
+            except Exception as ex:
+                log(name, "failed:", ex)
+                return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
+        if name in ("herdr_agents", "herdr_thread"):
+            try:
+                import herdr
+                result = herdr.agents() if name == "herdr_agents" else herdr.thread(params.get("arguments") or {})
                 return {"content": [{"type": "text", "text": json.dumps(result)}], "structuredContent": result, "isError": False}
             except Exception as ex:
                 log(name, "failed:", ex)
