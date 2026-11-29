@@ -195,6 +195,16 @@
         "typescript": "^6.0",
       },
     },
+    "packages/starmap-scene": {
+      "name": "@atlas/starmap-scene",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@atlas/fixtures": "workspace:*",
+        "@atlas/starmap": "workspace:*",
+        "@types/bun": "^1.4",
+        "typescript": "^6.0",
+      },
+    },
     "packages/ui": {
       "name": "@atlas/ui",
       "version": "0.0.0",
@@ -280,6 +290,8 @@
     "@atlas/sidebar": ["@atlas/sidebar@workspace:apps/sidebar"],
 
     "@atlas/starmap": ["@atlas/starmap@workspace:packages/starmap"],
+
+    "@atlas/starmap-scene": ["@atlas/starmap-scene@workspace:packages/starmap-scene"],
 
     "@atlas/storybook": ["@atlas/storybook@workspace:apps/storybook"],
 

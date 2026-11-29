@@ -1,0 +1,68 @@
+import { describe, expect, it } from "bun:test";
+
+import { sampleDataset } from "@atlas/fixtures";
+
+import { Fleet } from "../fleet";
+import { GalaxyLayout } from "../layout";
+import { Draw } from "./draw";
+
+const galaxy = GalaxyLayout.build(sampleDataset);
+
+describe("Draw", () => {
+  it("draws every ship and task, and stops the clock under reduced motion", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy);
+    expect(Draw.ships(fleet, galaxy, 50, false)).toHaveLength(fleet.ships.size);
+    expect(Draw.tasks(galaxy, 50, false)).toHaveLength(galaxy.tasks.length);
+    expect(Draw.clock(50, true)).toBe(0);
+    expect(Draw.tasks(galaxy, 50, true)).toEqual(Draw.tasks(galaxy, 0, false));
+  });
+
+  it("points a working ship's laser at its rock, and no other ship's", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy);
+    for (const ship of Draw.ships(fleet, galaxy, 0, false))
+      expect(ship.laser !== null).toBe(
+        ship.mode === "working" &&
+          fleet.ships.get(ship.id)!.target.kind === "task",
+      );
+  });
+
+  it("shows a ship in flight as parked at its target under reduced motion", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy);
+    const ship = [...fleet.ships.values()][0]!;
+    fleet.apply(
+      {
+        type: "status-change",
+        agentId: ship.id,
+        to: ship.status === "watching" ? "idle" : "watching",
+        text: "x",
+      },
+      0,
+    );
+    const drawn = Draw.ships(fleet, galaxy, 1, true).find(
+      (s) => s.id === ship.id,
+    )!;
+    expect(drawn.mode).toBe("parked");
+  });
+
+  it("keeps a craft with no work beside its parent, and in its parent's system", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy);
+    const parent = [...fleet.ships.values()][0]!;
+    fleet.apply(
+      {
+        type: "agent-launched",
+        agentId: "craft",
+        parentId: parent.id,
+        name: "Probe",
+        text: "x",
+      },
+      0,
+    );
+    const elsewhere = galaxy.systems.find((s) => s.id !== parent.systemId)!.id;
+    parent.systemId = elsewhere;
+    const drawn = Draw.ships(fleet, galaxy, 1, true);
+    const at = drawn.find((s) => s.id === parent.id)!.position;
+    const craft = drawn.find((s) => s.id === "craft")!;
+    expect(craft.position).toEqual([at[0] + 3, at[1] + 1, at[2] + 3]);
+    expect(craft.systemId).toBe(elsewhere);
+  });
+});

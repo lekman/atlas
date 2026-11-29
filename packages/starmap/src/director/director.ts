@@ -46,12 +46,22 @@ export class CameraDirector {
     if (CameraDirector.inScope(shot, scope)) this.queue.push({ shot, at: now });
   }
 
-  /** The shot to show at `now`. */
-  update(now: number, cast: Cast, scope: string | null): Shot | null {
+  /** Drops queued shots that have expired or left the scope; runs every frame, whatever the view. */
+  expire(now: number, cast: Cast, scope: string | null): void {
     this.queue = this.queue.filter(
       (q) =>
         now - q.at < SHOT_EXPIRY && CameraDirector.stillIn(q.shot, cast, scope),
     );
+  }
+
+  /** How many shots wait. */
+  get waiting(): number {
+    return this.queue.length;
+  }
+
+  /** The shot to show at `now`. */
+  update(now: number, cast: Cast, scope: string | null): Shot | null {
+    this.expire(now, cast, scope);
     if (this.current && !CameraDirector.stillIn(this.current.shot, cast, scope))
       this.current = null;
     const held = this.current

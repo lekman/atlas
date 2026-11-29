@@ -1,3 +1,4 @@
+export { CameraRig, CHART, FOV, type Pose, type Stage } from "./camera";
 export {
   CAPTION_FADE,
   CAPTION_HOLD,
@@ -28,6 +29,17 @@ export {
   ShipPlaces,
   type Target,
 } from "./fleet";
+export {
+  BEAM_LIFE,
+  type BeamDraw,
+  Camerawork,
+  Draw,
+  type SceneFrame,
+  type ShipDraw,
+  Stages,
+  StarMapEngine,
+  type TaskDraw,
+} from "./engine";
 export { GalaxyLayout } from "./layout";
 export { Narration } from "./narration";
 export {
