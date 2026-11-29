@@ -50,6 +50,8 @@ export class StarMapEngine {
     const stage = Stages.stage(this.fleet, this.galaxy, now, reducedMotion);
     const ships = Draw.ships(this.fleet, this.galaxy, now, reducedMotion);
     const where = new Map(ships.map((s) => [s.id, s.position]));
+    const cast = Stages.cast(this.fleet, this.galaxy);
+    this.director.expire(now, cast, this.settings.scope);
     return {
       view: this.settings.view,
       reducedMotion,
@@ -59,12 +61,7 @@ export class StarMapEngine {
         reducedMotion,
         stage,
         this.settings,
-        () =>
-          this.director.update(
-            now,
-            Stages.cast(this.fleet, this.galaxy),
-            this.settings.scope,
-          ),
+        () => this.director.update(now, cast, this.settings.scope),
       ),
       ships,
       tasks: Draw.tasks(this.galaxy, now, reducedMotion),

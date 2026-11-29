@@ -43,4 +43,26 @@ describe("Draw", () => {
     )!;
     expect(drawn.mode).toBe("parked");
   });
+
+  it("keeps a craft with no work beside its parent, and in its parent's system", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy);
+    const parent = [...fleet.ships.values()][0]!;
+    fleet.apply(
+      {
+        type: "agent-launched",
+        agentId: "craft",
+        parentId: parent.id,
+        name: "Probe",
+        text: "x",
+      },
+      0,
+    );
+    const elsewhere = galaxy.systems.find((s) => s.id !== parent.systemId)!.id;
+    parent.systemId = elsewhere;
+    const drawn = Draw.ships(fleet, galaxy, 1, true);
+    const at = drawn.find((s) => s.id === parent.id)!.position;
+    const craft = drawn.find((s) => s.id === "craft")!;
+    expect(craft.position).toEqual([at[0] + 3, at[1] + 1, at[2] + 3]);
+    expect(craft.systemId).toBe(elsewhere);
+  });
 });

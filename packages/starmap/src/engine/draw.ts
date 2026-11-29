@@ -1,7 +1,7 @@
-import type { Fleet } from "../fleet";
+import type { Fleet, Ship } from "../fleet";
 import { ShipPlaces } from "../fleet";
 import { GalaxyLayout } from "../layout";
-import type { Galaxy } from "../types";
+import type { Galaxy, Vector } from "../types";
 import type { ShipDraw, TaskDraw } from "./types";
 
 /**
@@ -25,7 +25,7 @@ export class Draw {
     const at = Draw.clock(now, reducedMotion);
     return [...fleet.ships.values()].map((ship) => {
       const position = reducedMotion
-        ? ShipPlaces.at(galaxy, ship.target, ship.systemId, ship.slot, at)
+        ? Draw.still(fleet, galaxy, ship, at)
         : (fleet.position(ship.id, now) ?? [0, 0, 0]);
       const task =
         ship.mode === "working" && ship.target.kind === "task"
@@ -34,13 +34,26 @@ export class Draw {
       return {
         id: ship.id,
         name: ship.name,
-        systemId: ship.systemId,
+        systemId: ShipPlaces.systemOf(fleet.ships, ship),
         position,
         mode: reducedMotion && ship.trip ? "parked" : ship.mode,
         status: ship.status,
         laser: task ? GalaxyLayout.taskAt(galaxy, task, at) : null,
       };
     });
+  }
+
+  /** Where a ship sits under reduced motion: at its target, or beside its parent for a craft with no work of its own. */
+  static still(fleet: Fleet, galaxy: Galaxy, ship: Ship, at: number): Vector {
+    const parent =
+      ship.parent && !ship.workingOn.length
+        ? fleet.ships.get(ship.parent)
+        : undefined;
+    if (parent) {
+      const beside = Draw.still(fleet, galaxy, parent, at);
+      return [beside[0] + 3, beside[1] + 1, beside[2] + 3];
+    }
+    return ShipPlaces.at(galaxy, ship.target, ship.systemId, ship.slot, at);
   }
 
   /** Every task's rock. */
