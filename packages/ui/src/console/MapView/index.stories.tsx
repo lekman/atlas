@@ -1,13 +1,18 @@
 import { sampleDataset } from "@atlas/fixtures";
+import { NoopScene } from "@atlas/starmap-scene";
+import { StarMapScenes } from "@atlas/starmap-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { MapView } from ".";
 
+const scene = new NoopScene();
+
 /**
- * The Map is not in the rail until it has a clear use; this story keeps the
- * component drawn and checked meanwhile.
+ * The console's Map: the 3D Star Map on the invented dataset. Stories draw
+ * with a renderer that draws nothing, so they need no WebGL; the play
+ * checks the engine hands it frames.
  */
 const meta = {
   title: "Components/Console/Map View",
@@ -23,27 +28,32 @@ const meta = {
     onOpenTask: fn(),
   },
   render: (args) => (
-    <ConsoleComponentFrame>
-      <div style={{ position: "relative", height: 560 }}>
-        <MapView {...args} />
-      </div>
-    </ConsoleComponentFrame>
+    <StarMapScenes.Provider value={() => scene}>
+      <ConsoleComponentFrame>
+        <div style={{ position: "relative", height: 560 }}>
+          <MapView {...args} />
+        </div>
+      </ConsoleComponentFrame>
+    </StarMapScenes.Provider>
   ),
 } satisfies Meta<typeof MapView>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** The Star Map on the sample data, the engine running. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
     await expect(
-      page.getByRole("img", { name: /Star map of \d+ systems/ }),
+      page.getByRole("img", { name: /Star map/ }),
     ).toBeInTheDocument();
-    await expect(page.getByRole("status")).toHaveTextContent(/systems/);
+    await new Promise((done) => setTimeout(done, 200));
+    await expect(scene.calls).toContain("draw");
   },
 };
 
+/** Before Atlas answers: a plain line instead of an empty canvas. */
 export const Waiting: Story = {
   args: { dataset: null },
   play: async ({ canvasElement }) => {

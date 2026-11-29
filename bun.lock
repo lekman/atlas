@@ -70,6 +70,8 @@
       "version": "0.0.0",
       "dependencies": {
         "@atlas/runtime": "workspace:*",
+        "@atlas/starmap-three": "workspace:*",
+        "@atlas/starmap-ui": "workspace:*",
         "@atlas/ui": "workspace:*",
         "@atlas/worlds": "workspace:*",
         "react": "^19.2.8",
@@ -222,11 +224,35 @@
         "typescript": "^6.0",
       },
     },
+    "packages/starmap-ui": {
+      "name": "@atlas/starmap-ui",
+      "version": "0.0.0",
+      "dependencies": {
+        "@atlas/starmap": "workspace:*",
+        "@atlas/starmap-scene": "workspace:*",
+      },
+      "devDependencies": {
+        "@atlas/core": "workspace:*",
+        "@atlas/fixtures": "workspace:*",
+        "@types/bun": "^1.4",
+        "@types/react": "^19.2.18",
+        "@types/react-dom": "^19.2.7",
+        "react": "^19.2.8",
+        "react-dom": "^19.2.8",
+        "typescript": "^6.0",
+      },
+      "peerDependencies": {
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0",
+      },
+    },
     "packages/ui": {
       "name": "@atlas/ui",
       "version": "0.0.0",
       "dependencies": {
         "@atlas/core": "workspace:*",
+        "@atlas/starmap": "workspace:*",
+        "@atlas/starmap-ui": "workspace:*",
         "@atlas/worlds": "workspace:*",
         "@fontsource/architects-daughter": "^5.2.0",
         "@fontsource/atkinson-hyperlegible-mono": "^5.2.0",
@@ -247,6 +273,7 @@
       "devDependencies": {
         "@atlas/fixtures": "workspace:*",
         "@atlas/runtime": "workspace:*",
+        "@atlas/starmap-scene": "workspace:*",
         "@types/bun": "^1.4",
         "@types/react": "^19.2.18",
         "@types/react-dom": "^19.2.7",
@@ -311,6 +338,8 @@
     "@atlas/starmap-scene": ["@atlas/starmap-scene@workspace:packages/starmap-scene"],
 
     "@atlas/starmap-three": ["@atlas/starmap-three@workspace:packages/starmap-three"],
+
+    "@atlas/starmap-ui": ["@atlas/starmap-ui@workspace:packages/starmap-ui"],
 
     "@atlas/storybook": ["@atlas/storybook@workspace:apps/storybook"],
 

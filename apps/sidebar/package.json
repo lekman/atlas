@@ -20,6 +20,8 @@
   },
   "dependencies": {
     "@atlas/runtime": "workspace:*",
+    "@atlas/starmap-three": "workspace:*",
+    "@atlas/starmap-ui": "workspace:*",
     "@atlas/ui": "workspace:*",
     "@atlas/worlds": "workspace:*",
     "react": "^19.2.8",
