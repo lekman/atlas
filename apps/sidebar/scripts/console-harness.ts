@@ -452,6 +452,46 @@ try {
       )) as Calls
     ).some((c) => c.tool === "agent_message" && c.args.nudge === true);
     if (!nudged) problems.push(`${at}: Nudge did not reach agent_message`);
+    // Herdr: an agent's terminal shows as a chip; a terminal with no Atlas
+    // agent shows on its own, with the question it waits on; a shell does not.
+    if (
+      !(await tab
+        .getByText("Herdr server/t8 · Working")
+        .isVisible()
+        .catch(() => false))
+    )
+      problems.push(`${at}: Ops Desk has no Herdr chip`);
+    if (
+      !(await tab
+        .getByText("Question: Which queue first?")
+        .isVisible()
+        .catch(() => false))
+    )
+      problems.push(
+        `${at}: a blocked Herdr terminal does not show its question`,
+      );
+    if (await tab.getByText("Shell", { exact: true }).isVisible())
+      problems.push(`${at}: a plain shell shows as an agent`);
+    await tab
+      .getByRole("button", { name: /^Scratch/ })
+      .first()
+      .click();
+    if (
+      !(await tab
+        .getByRole("list", { name: "Choices" })
+        .getByText("Yard", { exact: true })
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false))
+    )
+      problems.push(`${at}: the blocked terminal's choices are missing`);
+    if (process.env.SHOTS)
+      await tab.screenshot({
+        path: join(process.env.SHOTS, `herdr-${size.width}.png`),
+      });
+    // On one pane the detail hides the list; back returns to it.
+    const back = tab.locator(".console-back");
+    if (await back.isVisible().catch(() => false)) await back.click();
     // The agent's detail shows its live view and its open messages.
     await tab
       .getByRole("button", { name: /^Ops Desk/ })
@@ -637,5 +677,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `✓ one file, ${Math.round(source.length / 1024)} KB; sidebar, folding phone closed and open, and laptop render with no errors; Status to Done, Grade, Move, Radar's Plan, a Triage round trip, a Beam answer, an Agents nudge, an agent's live view and messages, the Log (and without one), the task detail with its page and pull request, Shields and an offline move work`,
+  `✓ one file, ${Math.round(source.length / 1024)} KB; sidebar, folding phone closed and open, and laptop render with no errors; Status to Done, Grade, Move, Radar's Plan, a Triage round trip, a Beam answer, an Agents nudge, Herdr terminals with a blocked one's question, an agent's live view and messages, the Log (and without one), the task detail with its page and pull request, Shields and an offline move work`,
 );

@@ -14,6 +14,13 @@ import {
   type AgentFeedItem,
   type AgentRecord,
 } from "../agent-state";
+import {
+  herdrLive,
+  herdrReason,
+  herdrStatusWord,
+  herdrWaitLine,
+  type HerdrTerminal,
+} from "../herdr";
 
 export interface AgentsListProps {
   /** Every agent, or null before the host answered. */
@@ -46,6 +53,30 @@ export interface AgentsListProps {
 
 const toneOf = (state: ReturnType<typeof agentState>) =>
   state === "working" ? "moving" : state === "waiting" ? "blocked" : "waiting";
+
+const herdrTone = (t: HerdrTerminal) =>
+  t.status === "blocked"
+    ? "blocked"
+    : t.status === "working"
+      ? "moving"
+      : "waiting";
+
+/**
+ * A Herdr terminal in one chip: where it runs and what Herdr sees it doing,
+ * as "Herdr server/t8 · Working". The address already names the machine.
+ */
+export function HerdrChip({ terminal }: { terminal: HerdrTerminal }) {
+  const word = herdrStatusWord(terminal);
+  return (
+    <span
+      className="console-badge console-herdr-chip"
+      data-tone={herdrTone(terminal)}
+      title={`Herdr terminal ${terminal.terminal ?? terminal.address} on ${terminal.machine ?? "this machine"}: ${word}`}
+    >
+      Herdr {terminal.address} · {word}
+    </span>
+  );
+}
 
 /**
  * Agents: every agent by system, busiest first, each with the machine it
@@ -163,18 +194,23 @@ export function AgentsList({
                   {group.agents.map((a) => {
                     const state = agentState(a);
                     const last = a.session?.activity?.lastCallAt;
+                    const terminals = herdrLive(a);
+                    const waits = terminals
+                      .map(herdrWaitLine)
+                      .find((line): line is string => line !== null);
+                    const note = waits ?? a.note;
                     const open = openTask(a);
                     const busy = pendingId === a.id;
                     const items: MenuItem[] = [
                       {
                         label: "Message",
                         onSelect: () => onMessage(a),
-                        disabled: busy,
+                        disabled: busy || !a.clientId,
                       },
                       {
                         label: "Nudge",
                         onSelect: () => onNudge(a),
-                        disabled: busy,
+                        disabled: busy || !a.clientId,
                       },
                       ...(open
                         ? [{ label: "Open its task", onSelect: open }]
@@ -202,19 +238,28 @@ export function AgentsList({
                             >
                               {AGENT_STATE_WORDS[state]}
                             </span>
-                            <span className="console-task-fact">{a.host}</span>
+                            {terminals.length ? (
+                              terminals.map((t) => (
+                                <HerdrChip key={t.address} terminal={t} />
+                              ))
+                            ) : (
+                              <span className="console-task-fact">
+                                {a.host}
+                              </span>
+                            )}
                             {last ? (
                               <span className="console-task-fact">
                                 last call {formatAgo(new Date(last), now)}
                               </span>
                             ) : null}
                           </span>
-                          {a.note ? (
+                          {note ? (
                             <span
                               className="console-agent-note console-clip"
-                              title={a.note}
+                              data-waits={waits ? true : undefined}
+                              title={note}
                             >
-                              {a.note}
+                              {note}
                             </span>
                           ) : null}
                         </button>
@@ -299,10 +344,14 @@ export function AgentDetail({
   const [text, setText] = useState("");
   const state = agentState(agent);
   const activity = agent.session?.activity;
+  const terminals = herdrLive(agent);
+  const machines = [
+    ...new Set(terminals.map((t) => t.machine).filter((m) => m !== null)),
+  ];
   const facts: Array<[string, React.ReactNode]> = [
     ["Status", AGENT_STATE_WORDS[state]],
     ["System", systemName(agent.customer)],
-    ["Machine", agent.host],
+    ["Machine", machines.length ? machines.join(", ") : agent.host],
   ];
   if (agent.session?.since)
     facts.push(["Since", formatAgo(new Date(agent.session.since), now)]);
@@ -340,6 +389,17 @@ export function AgentDetail({
               </div>
             ) : null}
           </dl>
+
+          {terminals.length ? (
+            <section className="console-detail-section" aria-label="Herdr">
+              <h3 className="console-label">Herdr</h3>
+              <ul className="console-herdr-list">
+                {terminals.map((t) => (
+                  <HerdrTerminalCard key={t.address} terminal={t} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {agent.refs?.length ? (
             <section className="console-detail-section" aria-label="Working on">
@@ -441,5 +501,60 @@ export function AgentDetail({
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * One Herdr terminal in an agent's detail: its chip, where it runs, and,
+ * when it is blocked, why, with the question and its choices as Herdr read
+ * them from the screen. The choices are shown, not offered: the answer is
+ * given in the terminal.
+ */
+function HerdrTerminalCard({ terminal }: { terminal: HerdrTerminal }) {
+  const blocked = terminal.status === "blocked" ? terminal.blocked : undefined;
+  const facts: Array<[string, string]> = [];
+  if (terminal.where) facts.push(["Space", terminal.where]);
+  if (terminal.cwd) facts.push(["Folder", terminal.cwd]);
+  if (typeof terminal.turn === "number")
+    facts.push(["Turns", String(terminal.turn)]);
+  return (
+    <li className="console-herdr-card">
+      <HerdrChip terminal={terminal} />
+      {facts.length ? (
+        <dl className="console-facts console-herdr-facts">
+          {facts.map(([term, value]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd className="console-clip" title={value}>
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {terminal.status === "blocked" ? (
+        <div className="console-herdr-wait" role="note">
+          <p className="console-herdr-reason">
+            {herdrReason(blocked ?? { kind: null, message: null })}
+          </p>
+          {(blocked?.question ?? blocked?.message) ? (
+            <p className="console-herdr-question">
+              {blocked.question ?? blocked.message}
+            </p>
+          ) : null}
+          {blocked?.options?.length ? (
+            <ul className="console-herdr-options" aria-label="Choices">
+              {blocked.options.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
+            </ul>
+          ) : null}
+          {blocked?.error ? (
+            <p className="console-note">{blocked.error}</p>
+          ) : null}
+          <p className="console-note">Answer it in {terminal.address}.</p>
+        </div>
+      ) : null}
+    </li>
   );
 }

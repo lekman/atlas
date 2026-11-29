@@ -7,6 +7,9 @@ import {
   AgentsList,
   readAgentFeed,
   readAgents,
+  readHerdr,
+  withHerdr,
+  HERDR_SYSTEM,
   type AgentRecord,
   BeamDetail,
   BeamList,
@@ -454,6 +457,38 @@ export function ConsoleApp({
     "The dashboard host",
     agentsFast ? "fast" : "slow",
   );
+  // Herdr's terminals on every machine, through the same host and as often,
+  // joined to the agents by space name.
+  const herdrFeed = useFeed(
+    runtime,
+    {
+      server: "host:dashboard",
+      tool: "herdr_agents",
+      path: "board/herdr",
+      accept: readHerdr,
+      watch: agentsFast
+        ? {
+            refetchInterval: 15000,
+            cache: { staleTime: 10000, gcTime: 86400000 },
+          }
+        : {
+            refetchInterval: 60000,
+            cache: { staleTime: 30000, gcTime: 86400000 },
+          },
+    },
+    "The dashboard host",
+    agentsFast ? "fast" : "slow",
+  );
+  const agentsAll = useMemo(
+    () =>
+      agentsFeed.data || herdrFeed.data
+        ? withHerdr(
+            agentsFeed.data?.agents ?? [],
+            herdrFeed.data?.terminals ?? [],
+          )
+        : null,
+    [agentsFeed.data, herdrFeed.data],
+  );
   // The agent list never waits silently either.
   const [agentsLate, setAgentsLate] = useState(false);
   useEffect(() => {
@@ -469,12 +504,13 @@ export function ConsoleApp({
     text: string;
     tone: "ok" | "bad";
   } | null>(null);
-  const agentRow =
-    agentsFeed.data?.agents.find((a) => a.id === agentSelected) ?? null;
+  const agentRow = agentsAll?.find((a) => a.id === agentSelected) ?? null;
+  // A terminal no Atlas agent is named after has no messages in Atlas.
+  const herdrOnly = agentSelected?.startsWith("herdr:") ?? false;
   // The selected agent's messages: its questions and reports, live only.
   const agentFeed = useFeed(
     runtime,
-    agentSelected
+    agentSelected && !herdrOnly
       ? {
           server: "host:dashboard",
           tool: "agent_feed",
@@ -550,7 +586,7 @@ export function ConsoleApp({
     const key = claim.trim().toLowerCase();
     const slug = key.replace(/[^a-z0-9]+/g, "-");
     return (
-      agentsFeed.data?.agents.find(
+      agentsAll?.find(
         (a) =>
           a.id === key ||
           a.id === slug ||
@@ -792,13 +828,13 @@ export function ConsoleApp({
       </>
     ) : section === "agents" ? (
       <AgentsList
-        agents={
-          agentsFeed.data?.agents ??
-          (agentsFeed.failure || agentsLate ? [] : null)
-        }
-        notes={[feedNote(agentsFeed, agentsLate, "the agent list")].filter(
-          (n): n is string => Boolean(n),
-        )}
+        agents={agentsAll ?? (agentsFeed.failure || agentsLate ? [] : null)}
+        notes={[
+          feedNote(agentsFeed, agentsLate, "the agent list"),
+          herdrFeed.error && !herdrFeed.data
+            ? `Herdr's terminals are not shown: ${herdrFeed.error.text}`
+            : null,
+        ].filter((n): n is string => Boolean(n))}
         systemName={systemName}
         scope={scope}
         onScope={() => setPicking(true)}
@@ -811,7 +847,7 @@ export function ConsoleApp({
         onShowOffline={setShowOffline}
         hideIdle={hideIdle}
         onHideIdle={setHideIdle}
-        clientOrder={config.clients.map((c) => c.key)}
+        clientOrder={[...config.clients.map((c) => c.key), HERDR_SYSTEM]}
         folded={agentsFolded}
         onFold={setAgentsFolded}
         onMessage={(a) => {
@@ -1017,11 +1053,13 @@ export function ConsoleApp({
             pending={agentPending === agentRow.id}
             result={agentResult?.id === agentRow.id ? agentResult : null}
             feed={
-              agentFeed.data?.agentId === agentRow.id
-                ? agentFeed.data.items
-                : agentFeed.failure
-                  ? []
-                  : null
+              herdrOnly
+                ? []
+                : agentFeed.data?.agentId === agentRow.id
+                  ? agentFeed.data.items
+                  : agentFeed.failure
+                    ? []
+                    : null
             }
             feedNote={agentFeedNote}
             showClosed={showClosed}

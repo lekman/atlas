@@ -87,6 +87,18 @@ export {
   type AgentState,
 } from "./agent-state";
 export {
+  HERDR_SYSTEM,
+  herdrLive,
+  herdrReason,
+  herdrStatusWord,
+  herdrWaitLine,
+  readHerdr,
+  withHerdr,
+  type HerdrBlocked,
+  type HerdrDoc,
+  type HerdrTerminal,
+} from "./herdr";
+export {
   BeamDetail,
   beamKey,
   BeamList,
