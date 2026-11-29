@@ -34,6 +34,7 @@ const GLOW = (() => {
     }
   const texture = new DataTexture(data, size, size);
   texture.needsUpdate = true;
+  texture.userData.shared = true;
   return texture;
 })();
 

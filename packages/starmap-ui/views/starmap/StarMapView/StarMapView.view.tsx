@@ -23,6 +23,8 @@ export type StarMapViewProps = Readonly<{
   settings: StarMapSettings;
   /** Called with the ship the reader clicked. */
   onPick?(shipId: string): void;
+  /** Called when no renderer can draw here, such as a browser with WebGL turned off. */
+  onUnavailable?(): void;
   /** The accessible name of the picture. */
   label?: string;
 }>;
@@ -34,16 +36,16 @@ const reducedMotion = () =>
 type Live = { engine: StarMapEngine; dataset: Dataset; now: number };
 
 /**
- * The Star Map: a canvas that runs the engine on Atlas's data and hands
- * every frame to the renderer the app provides. A new reading of the data
- * moves the ships its status changes send; new agents or workstreams lay
- * the galaxy out again. Time runs at the reader's pace.
+ * The Star Map: a canvas that runs the engine on Atlas's data and hands each
+ * frame to the app's renderer. A new reading moves ships by its status
+ * changes, or lays the galaxy out again when its shape changed.
  */
 export function StarMapView({
   dataset,
   palette,
   settings,
   onPick,
+  onUnavailable,
   label = "Star map of agents and their work",
 }: StarMapViewProps) {
   const makeScene = useContext(StarMapScenes);
@@ -58,7 +60,7 @@ export function StarMapView({
     if (!canvas.current) return;
     const made = makeScene(canvas.current);
     scene.current = made;
-    if (!made) return;
+    if (!made) return void onUnavailable?.();
     let last = performance.now();
     let request = 0;
     const tick = (at: number) => {
@@ -94,7 +96,7 @@ export function StarMapView({
       scene.current = null;
       live.current = null;
     };
-  }, [makeScene]);
+  }, [makeScene, onUnavailable]);
 
   useEffect(() => {
     const made = scene.current;

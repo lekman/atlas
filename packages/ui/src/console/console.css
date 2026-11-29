@@ -374,9 +374,13 @@
 .atlas-console[data-rail="bottom"] .console-rail-sections {
   flex: 1;
   flex-direction: row;
-  justify-content: center;
+  /* Centred when the tabs fit; from the first tab, scrolling, when they do not. */
+  justify-content: safe center;
   margin: 0;
   min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
 
 .atlas-console[data-rail="bottom"] .console-rail-sections > li {
@@ -393,10 +397,6 @@
 
 /* A narrow tab bar keeps the icons and drops the words; the names stay for screen readers. */
 @container console-tabbar (max-width: 440px) {
-  .console-rail-sections > li {
-    min-width: 36px;
-  }
-
   .console-rail-sound,
   .console-rail-settings {
     flex-basis: 34px;

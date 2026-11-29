@@ -30,6 +30,7 @@ export class Rocks {
     for (const [id, rock] of this.rocks)
       if (!seen.has(id)) {
         this.group.remove(rock);
+        rock.geometry.dispose();
         this.rocks.delete(id);
       }
   }

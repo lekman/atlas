@@ -17,6 +17,7 @@ import {
 } from "three";
 
 import { Colours } from "./colours";
+import { Disposal } from "./disposal";
 import { type Built, Textures, Worlds } from "./planets";
 import { Seeded } from "./random";
 
@@ -54,6 +55,7 @@ export class Bodies {
     detail: { segments: number; textureWidth: number },
   ): void {
     const { segments } = detail;
+    Disposal.free(this.group);
     this.group.clear();
     this.planets.clear();
     this.group.add(new AmbientLight(0x8a96ad, 1.3));

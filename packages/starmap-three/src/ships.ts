@@ -16,6 +16,7 @@ import {
 } from "three";
 
 import { Colours } from "./colours";
+import { Disposal } from "./disposal";
 
 /** Grey metal, as in the first sketch; the status colour is on the band. */
 const HULL = new MeshStandardMaterial({
@@ -23,6 +24,7 @@ const HULL = new MeshStandardMaterial({
   metalness: 0.15,
   roughness: 0.6,
 });
+HULL.userData.shared = true;
 
 interface ShipParts {
   hull: Group;
@@ -86,6 +88,8 @@ export class Ships {
     for (const [id, parts] of this.parts)
       if (!seen.has(id)) {
         this.group.remove(parts.hull, parts.ring, parts.laser);
+        for (const part of [parts.hull, parts.ring, parts.laser])
+          Disposal.free(part);
         this.parts.delete(id);
       }
   }
