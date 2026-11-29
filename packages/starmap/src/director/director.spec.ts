@@ -102,4 +102,24 @@ describe("CameraDirector", () => {
       true,
     );
   });
+
+  it("ends a scoped shot once its subject leaves the scope", () => {
+    const director = new CameraDirector();
+    director.ask(working("ship-a", "alpha"), 0, "alpha");
+    expect(director.update(0, cast, "alpha")?.subject).toBe("ship-a");
+    const moved: Cast = {
+      ...cast,
+      ships: [{ id: "ship-a", systemId: "beta" }, ...cast.ships.slice(1)],
+    };
+    expect(director.update(1, moved, "alpha")?.subject).not.toBe("ship-a");
+  });
+
+  it("takes turns through every ship and planet on the ladder", () => {
+    const director = new CameraDirector();
+    const subjects = new Set<string>();
+    for (let t = 0; t < 2000; t += 50)
+      subjects.add(director.update(t, cast, null)?.subject ?? "");
+    for (const id of ["ship-a", "ship-b", "planet-a", "planet-b"])
+      expect(subjects.has(id)).toBe(true);
+  });
 });

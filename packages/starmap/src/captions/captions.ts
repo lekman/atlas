@@ -44,8 +44,14 @@ export class Captions {
         hold: this.waiting.length ? CAPTION_HOLD[1] : CAPTION_HOLD[0],
       };
     }
-    if (this.waiting.length)
-      this.current.hold = Math.min(this.current.hold, CAPTION_HOLD[1]);
+    // Another waits: shorten the hold to 2.6 s, but never so far that the
+    // fade-out would already be over or skipped.
+    const elapsed = now - this.current.since;
+    if (this.waiting.length && elapsed < CAPTION_FADE + this.current.hold)
+      this.current.hold = Math.min(
+        this.current.hold,
+        Math.max(CAPTION_HOLD[1], elapsed - CAPTION_FADE),
+      );
     return Captions.at(
       this.current.caption,
       now - this.current.since,

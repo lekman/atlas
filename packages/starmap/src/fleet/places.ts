@@ -12,9 +12,9 @@ export class ShipPlaces {
     systemId: string,
     workingOn: readonly string[],
   ): string | null {
-    const task = galaxy.tasks.find(
-      (t) => workingOn.includes(t.id) && t.planetId,
-    );
+    const task = workingOn
+      .map((id) => galaxy.tasks.find((t) => t.id === id))
+      .find((t) => t?.planetId);
     if (task?.planetId) return task.planetId;
     return galaxy.planets.find((p) => p.systemId === systemId)?.id ?? null;
   }
@@ -70,5 +70,18 @@ export class ShipPlaces {
     if (status === "running" && task) return { kind: "task", id: task };
     if (status === "watching" || !home) return { kind: "star", id: "" };
     return { kind: "planet", id: home };
+  }
+
+  /** The lowest parking slot at a home that no ship holds. */
+  static freeSlot(
+    ships: Iterable<{ home: string | null; slot: number }>,
+    home: string | null,
+  ): number {
+    const taken = new Set(
+      [...ships].filter((s) => s.home === home).map((s) => s.slot),
+    );
+    let slot = 0;
+    while (taken.has(slot)) slot++;
+    return slot;
   }
 }

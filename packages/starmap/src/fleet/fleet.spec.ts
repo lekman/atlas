@@ -126,4 +126,76 @@ describe("Fleet", () => {
     }
     expect(fleet.ships.size).toBeGreaterThan(0);
   });
+
+  it("keeps an unassigned craft beside its parent, even in flight", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy);
+    const parent = [...fleet.ships.values()][0]!;
+    fleet.apply(
+      {
+        type: "agent-launched",
+        agentId: "craft-2",
+        parentId: parent.id,
+        name: "Scout",
+        text: "Looking",
+      },
+      0,
+    );
+    fleet.apply(
+      {
+        type: "status-change",
+        agentId: parent.id,
+        to: parent.status === "idle" ? "watching" : "idle",
+        text: "Moving",
+      },
+      0,
+    );
+    const mid = (parent.trip?.plan.duration ?? 20) / 2;
+    const at = fleet.position(parent.id, mid)!;
+    const craft = fleet.position("craft-2", mid)!;
+    expect(Math.hypot(craft[0] - at[0], craft[2] - at[2])).toBeLessThan(10);
+  });
+
+  it("keeps a trip under way when the same status repeats", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy);
+    const ship =
+      [...fleet.ships.values()].find((s) => s.status !== "idle") ??
+      [...fleet.ships.values()][0]!;
+    fleet.apply(
+      { type: "status-change", agentId: ship.id, to: "watching", text: "Out" },
+      0,
+    );
+    const started = ship.trip?.startedAt;
+    expect(
+      fleet.apply(
+        {
+          type: "status-change",
+          agentId: ship.id,
+          to: "watching",
+          text: "Still out",
+        },
+        5,
+      ),
+    ).toEqual([]);
+    expect(ship.trip?.startedAt).toBe(started);
+  });
+
+  it("parks a new ship in a free slot", () => {
+    const fleet = new Fleet(galaxy);
+    const system = galaxy.planets[0]!.systemId;
+    fleet.add("a", "A", system, "idle", []);
+    fleet.add("b", "B", system, "idle", []);
+    fleet.add("c", "C", system, "idle", []);
+    fleet.ships.delete("b");
+    expect(fleet.add("d", "D", system, "idle", []).slot).toBe(1);
+  });
+
+  it("takes a ship's system with it when it flies home to another system's planet", () => {
+    const fleet = new Fleet(galaxy);
+    const planet = galaxy.planets[0]!;
+    const elsewhere =
+      galaxy.systems.find((s) => s.id !== planet.systemId)?.id ?? "elsewhere";
+    const ship = fleet.add("e", "E", elsewhere, "running", []);
+    fleet.send(ship, { kind: "planet", id: planet.id }, 0);
+    expect(ship.systemId).toBe(planet.systemId);
+  });
 });

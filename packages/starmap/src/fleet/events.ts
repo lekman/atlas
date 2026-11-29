@@ -37,7 +37,7 @@ export class FleetEvents {
           "running",
           event.workingOn ?? [],
         );
-        if (!event.workingOn?.length) craft.target = parent.target;
+        if (!event.workingOn?.length) craft.parent = parent.id;
         return [
           {
             kind: "launched",
@@ -90,7 +90,7 @@ export class FleetEvents {
     );
     const same =
       target.kind === ship.target.kind && target.id === ship.target.id;
-    if (same && !ship.trip) {
+    if (same) {
       fleet.hold(ship, HOLD[status]);
       return [];
     }

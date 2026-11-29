@@ -47,4 +47,12 @@ describe("ShipPlaces", () => {
     );
     expect(Vectors.distance(at, rock)).toBeGreaterThan(task.size);
   });
+
+  it("homes a ship at the planet of the first item in its own order", () => {
+    const withPlanets = galaxy.tasks.filter((t) => t.planetId);
+    const a = withPlanets[0]!;
+    const b = withPlanets.find((t) => t.planetId !== a.planetId);
+    if (!b) return;
+    expect(ShipPlaces.home(galaxy, b.systemId, [b.id, a.id])).toBe(b.planetId);
+  });
 });

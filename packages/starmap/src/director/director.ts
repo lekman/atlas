@@ -19,7 +19,7 @@ export class CameraDirector {
   private queue: Array<{ shot: Shot; at: number }> = [];
   private current: { shot: Shot; since: number } | null = null;
   private rung = 0;
-  private turn = 0;
+  private readonly turns = new Map<string, number>();
 
   /** Whether a shot stays inside the scope: one system, and never the whole galaxy. */
   static inScope(shot: Shot, scope: string | null): boolean {
@@ -29,6 +29,16 @@ export class CameraDirector {
       shot.systems.length > 0 &&
       shot.systems.every((s) => s === scope)
     );
+  }
+
+  /** Whether a shot is still in scope, by where its subject is now when the cast knows it. */
+  static stillIn(shot: Shot, cast: Cast, scope: string | null): boolean {
+    if (!CameraDirector.inScope(shot, scope)) return false;
+    if (!scope) return true;
+    const now = [...cast.ships, ...cast.planets].find(
+      (s) => s.id === shot.subject,
+    );
+    return !now || now.systemId === scope;
   }
 
   /** Asks for a shot; one outside the scope is dropped at once. */
@@ -41,7 +51,7 @@ export class CameraDirector {
     this.queue = this.queue.filter(
       (q) => now - q.at < SHOT_EXPIRY && CameraDirector.inScope(q.shot, scope),
     );
-    if (this.current && !CameraDirector.inScope(this.current.shot, scope))
+    if (this.current && !CameraDirector.stillIn(this.current.shot, cast, scope))
       this.current = null;
     const held = this.current
       ? now - this.current.since
@@ -100,7 +110,9 @@ export class CameraDirector {
           : cast.planets;
     const choices = pool.filter((p) => !scope || p.systemId === scope);
     if (!choices.length) return null;
-    const chosen = choices[this.turn++ % choices.length]!;
+    const turn = this.turns.get(rung) ?? 0;
+    this.turns.set(rung, turn + 1);
+    const chosen = choices[turn % choices.length]!;
     const kind = rung === "ship" ? "ship-working" : rung;
     return { kind, subject: chosen.id, systems: [chosen.systemId] };
   }

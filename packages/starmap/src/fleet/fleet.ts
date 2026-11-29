@@ -47,7 +47,7 @@ export class Fleet {
     workingOn: string[],
   ): Ship {
     const home = ShipPlaces.home(this.galaxy, systemId, workingOn);
-    const slot = [...this.ships.values()].filter((s) => s.home === home).length;
+    const slot = ShipPlaces.freeSlot(this.ships.values(), home);
     const target = ShipPlaces.target(this.galaxy, status, workingOn, home);
     const ship: Ship = {
       id,
@@ -60,6 +60,7 @@ export class Fleet {
       slot,
       target,
       trip: null,
+      parent: null,
     };
     this.ships.set(id, ship);
     return ship;
@@ -91,6 +92,10 @@ export class Fleet {
   position(id: string, now: number): Vector | null {
     const ship = this.ships.get(id);
     if (!ship) return null;
+    if (ship.parent && !ship.trip) {
+      const beside = this.position(ship.parent, now);
+      if (beside) return [beside[0] + 3, beside[1] + 1, beside[2] + 3];
+    }
     const there = ShipPlaces.at(
       this.galaxy,
       ship.target,
@@ -117,7 +122,11 @@ export class Fleet {
       target.kind === "task"
         ? this.galaxy.tasks.find((t) => t.id === target.id)
         : undefined;
-    const into = task?.systemId ?? ship.systemId;
+    const planet =
+      target.kind === "planet"
+        ? this.galaxy.planets.find((p) => p.id === target.id)
+        : undefined;
+    const into = task?.systemId ?? planet?.systemId ?? ship.systemId;
     const systems = [...new Set([ship.systemId, into])];
     ship.systemId = into;
     ship.target = target;

@@ -29,6 +29,8 @@ export interface Ship {
   target: Target;
   /** The trip under way, and when it started. */
   trip: { plan: Trip; startedAt: number } | null;
+  /** The ship a craft stays beside when it has no work of its own. */
+  parent: string | null;
 }
 
 /** Something that happened, for the camera, the captions and the log. */

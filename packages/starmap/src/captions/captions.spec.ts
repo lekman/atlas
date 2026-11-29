@@ -36,4 +36,16 @@ describe("Captions", () => {
     expect(captions.queued).toBe(3);
     expect(captions.frame(0)?.caption.text).toBe("c");
   });
+
+  it("keeps the fade-out when another caption arrives late", () => {
+    const captions = new Captions();
+    captions.announce({ text: "First" });
+    captions.frame(0);
+    captions.announce({ text: "Second" });
+    expect(captions.frame(4.51)?.opacity).toBeCloseTo(1, 2);
+    const fading = captions.frame(4.51 + 0.45);
+    expect(fading?.caption.text).toBe("First");
+    expect(fading?.phase).toBe("out");
+    expect(fading?.opacity).toBeGreaterThan(0.3);
+  });
 });
