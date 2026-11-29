@@ -354,9 +354,8 @@ export function BeamDetail({
         </button>
       ) : null}
 
-      {item.herdr ? (
-        <HerdrAskNote herdr={item.herdr} />
-      ) : (
+      {item.herdr ? <HerdrAskNote herdr={item.herdr} /> : null}
+      {item.herdr?.mode === "permission" ? null : (
         <form
           className="console-beam-form"
           aria-label={`Answer ${from}`}
@@ -528,9 +527,11 @@ export function BeamDetail({
 }
 
 /**
- * What a Herdr ask needs, in place of the answer form, until Beam can answer
- * a terminal: a Question is answered in its prompt, and a holding pattern
- * with a new message, each in the terminal it names.
+ * What a Herdr ask is, above its answer form. A Question is answered here:
+ * the answer goes into its prompt, once the host has read that the same
+ * question still waits. A holding pattern gets a reply here, sent to the
+ * agent as a new message. A permission prompt is never answered from
+ * Atlas, so it has no form.
  */
 function HerdrAskNote({ herdr }: { herdr: NonNullable<WaitingItem["herdr"]> }) {
   return (
@@ -551,8 +552,10 @@ function HerdrAskNote({ herdr }: { herdr: NonNullable<WaitingItem["herdr"]> }) {
       ) : null}
       <p className="console-note">
         {herdr.mode === "holding"
-          ? `Its turn is over and it circles until you clear it. Reply with a new message in ${herdr.address}.`
-          : `It paused mid-turn. Answer the prompt in ${herdr.address}.`}
+          ? `Its turn is over and it circles until you clear it. Your reply goes to ${herdr.address} as a new message.`
+          : herdr.mode === "permission"
+            ? `Atlas never answers a permission prompt. Answer it in ${herdr.address}.`
+            : `It paused mid-turn. Your answer goes into its prompt in ${herdr.address}.`}
       </p>
     </div>
   );

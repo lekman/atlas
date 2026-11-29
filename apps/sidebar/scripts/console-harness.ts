@@ -544,6 +544,31 @@ try {
           .catch(() => false))
       )
         problems.push(`${at}: Beam does not list the Herdr ask ${text}`);
+    // A Herdr question is answered from Beam: the choice goes to herdr_answer.
+    await tab
+      .getByRole("button", { name: /Which queue first\?/ })
+      .first()
+      .click();
+    await tab.getByRole("radio", { name: /^Yard/ }).check();
+    await tab.getByRole("button", { name: "Send", exact: true }).click();
+    await tab.waitForTimeout(300);
+    const herdrAnswered = (
+      (await tab.evaluate(
+        () => (window as unknown as { __calls?: Calls }).__calls ?? [],
+      )) as Calls
+    ).some(
+      (c) =>
+        c.tool === "herdr_answer" &&
+        c.args.choice === "Yard" &&
+        c.args.question === "Which queue first?",
+    );
+    if (!herdrAnswered)
+      problems.push(
+        `${at}: Beam's answer to a Herdr question did not reach herdr_answer`,
+      );
+    const backFromBeam = tab.locator(".console-back");
+    if (await backFromBeam.isVisible().catch(() => false))
+      await backFromBeam.click();
     await tab
       .getByRole("button", { name: /^Agents/ })
       .first()

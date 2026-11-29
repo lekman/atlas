@@ -12,6 +12,8 @@ import json
 import os
 import re
 import subprocess
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -346,3 +348,192 @@ def complete_lines(body: bytes, start: int, after: int) -> tuple[bytes, int, int
         body, start = body[dropped:], start + dropped
     end = body.rfind(b"\n") + 1
     return body[:end], start, start + end
+
+
+OPTION_ROW = re.compile(r"^\s*(❯)?\s*(\d+)\.\s+(.+?)\s*$")
+OTHER_ROW = re.compile(r"^type something", re.I)
+
+
+def option_rows(screen: str, question: str) -> list[tuple[int, str, bool]]:
+    """The numbered choices under the question on the screen: (number, label, has the cursor), in order."""
+    lines = screen.splitlines()
+    start = max((i for i, line in enumerate(lines) if line.strip() == question.strip()), default=-1)
+    rows: list[tuple[int, str, bool]] = []
+    for line in lines[start + 1:]:
+        found = OPTION_ROW.match(line)
+        if found:
+            rows.append((int(found.group(2)), found.group(3), bool(found.group(1))))
+    return rows
+
+
+def answer_keys(rows: list[tuple[int, str, bool]], choice: str | None, own_words: bool) -> list[str]:
+    """The keys that move the cursor from where it is to the choice (or to "Type something."), then
+    select it. Raises HerdrError when the choice isn't on the screen."""
+    if not rows:
+        raise HerdrError("no choices on the screen")
+    labels = [label for _, label, _ in rows]
+    if own_words:
+        target = next((i for i, label in enumerate(labels) if OTHER_ROW.match(label)), -1)
+        if target < 0:
+            raise HerdrError("the question takes no answer in your own words")
+    else:
+        target = next((i for i, label in enumerate(labels) if label.strip().lower() == (choice or "").strip().lower()), -1)
+        if target < 0:
+            raise HerdrError("%r is not one of the choices on the screen" % choice)
+    at = next((i for i, (_, _, cursor) in enumerate(rows) if cursor), 0)
+    moves = target - at
+    keys = ["down"] * moves if moves > 0 else ["up"] * -moves
+    return keys if own_words else keys + ["enter"]
+
+
+def answer(args: dict) -> dict:
+    """Answers the question a terminal waits on: picks a choice, or types an answer in your own words.
+    The question is read again first, and nothing is pressed unless the same question is still waiting.
+    Permission prompts are never answered."""
+    address = str(args.get("address") or "")
+    question = str(args.get("question") or "").strip()
+    choice = args.get("choice") if isinstance(args.get("choice"), str) and args["choice"].strip() else None
+    text = args.get("text") if isinstance(args.get("text"), str) and args["text"].strip() else None
+    if not ADDRESS.fullmatch(address):
+        raise HerdrError("no terminal address")
+    if not question:
+        raise HerdrError("say which question you answer")
+    if not choice and not text:
+        raise HerdrError("give a choice or an answer in your own words")
+    got = hc_json("get", address, timeout=10) or {}
+    status = got.get("status") or {}
+    if status.get("state") != "blocked":
+        raise HerdrError("%s no longer waits on a question" % address)
+    if status.get("kind") == "permission":
+        raise HerdrError("%s waits on a permission prompt, which Atlas never answers" % address)
+    asked = parse_question(str(status.get("msg") or ""))
+    if not asked or asked["question"] != question:
+        raise HerdrError("the question in %s changed; read it again" % address)
+    rows = option_rows(hc("read", address, timeout=10), question)
+    keys = answer_keys(rows, choice, own_words=not choice)
+    if keys:
+        hc("keys", address, *keys, timeout=10)
+    if not choice:
+        hc("send", "--force", address, text[:2000], timeout=15)
+    return {"address": address, "question": question, "answered": True,
+            **({"choice": choice} if choice else {"text": text[:2000]}),
+            "at": datetime.now(timezone.utc).isoformat()}
+
+
+def send(args: dict) -> dict:
+    """Sends a message to the agent in a terminal, as if typed, when its turn is over: for an agent in a
+    holding pattern, whose last message handed you something. Refused while it works or waits on a prompt."""
+    address = str(args.get("address") or "")
+    text = args.get("text") if isinstance(args.get("text"), str) else ""
+    if not ADDRESS.fullmatch(address):
+        raise HerdrError("no terminal address")
+    if not text.strip():
+        raise HerdrError("nothing to send")
+    got = hc_json("get", address, timeout=10) or {}
+    state = (got.get("status") or {}).get("state")
+    if state not in ("idle", "done"):
+        raise HerdrError("%s is %s; a message goes only to an agent whose turn is over" % (address, state or "not ready"))
+    hc("send", address, text.strip()[:4000], timeout=15)
+    return {"address": address, "sent": True, "at": datetime.now(timezone.utc).isoformat()}
+
+
+# Herdr's own events, followed in the background, so the console hears a change at once instead of on
+# its next poll. Only what the console shows counts as a change: a terminal's state, its status, and
+# what a blocked one asks.
+_watch = {"seq": 0, "digest": None, "at": None, "thread": None}
+_watch_cond = threading.Condition()
+CHANGES_WAIT_MAX = 25
+
+
+def status_digest(terminals: list) -> tuple:
+    """What the console shows of each terminal, to tell a change worth a new read from a screen update."""
+    rows = []
+    for t in terminals:
+        if not isinstance(t, dict):
+            continue
+        status = t.get("status") if isinstance(t.get("status"), dict) else {}
+        blocked = status.get("state") == "blocked"
+        rows.append((str(t.get("address")), t.get("state"), status.get("state"),
+                     status.get("msg") if blocked else None))
+    return tuple(sorted(rows, key=lambda row: row[0]))
+
+
+_seen: dict = {}
+
+
+def _note_change(terminals: list) -> None:
+    digest = status_digest(terminals)
+    with _watch_cond:
+        if digest != _watch["digest"]:
+            _watch["digest"] = digest
+            _watch["seq"] += 1
+            _watch["at"] = datetime.now(timezone.utc).isoformat()
+            _watch_cond.notify_all()
+
+
+def apply_event(event: dict, seen: dict) -> bool:
+    """Brings `seen` (address -> terminal facts) up to date with one line of `hc events`: the snapshot it
+    starts with ({terminals: [...]}), or a change ({method: "event", params: {terminal, type, data}}).
+    Returns whether it was one of the two."""
+    if isinstance(event.get("terminals"), list):
+        seen.clear()
+        for t in event["terminals"]:
+            if isinstance(t, dict) and t.get("address"):
+                seen[str(t["address"])] = dict(t)
+        return True
+    params = event.get("params") if event.get("method") == "event" else None
+    if not isinstance(params, dict) or not params.get("terminal"):
+        return False
+    address = str(params["terminal"])
+    data = params.get("data") if isinstance(params.get("data"), dict) else {}
+    terminal = seen.setdefault(address, {"address": address})
+    if isinstance(data.get("status"), dict):
+        terminal["status"] = data["status"]
+    if isinstance(data.get("state"), str) and params.get("type") != "turn":
+        terminal["state"] = data["state"]
+    return True
+
+
+def _follow() -> None:
+    """Reads `hc events` for as long as the host runs, and starts it again when it stops."""
+    while True:
+        try:
+            proc = subprocess.Popen([HC, "events", "--json"], stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, text=True)
+            for line in proc.stdout or []:
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(event, dict) and apply_event(event, _seen):
+                    _note_change(list(_seen.values()))
+            proc.wait()
+        except OSError:
+            pass
+        time.sleep(5)
+
+
+def _ensure_following() -> bool:
+    with _watch_cond:
+        thread = _watch["thread"]
+        if thread is None or not thread.is_alive():
+            if not os.path.exists(HC):
+                return False
+            thread = threading.Thread(target=_follow, name="herdr-events", daemon=True)
+            thread.start()
+            _watch["thread"] = thread
+        return True
+
+
+def changes(args: dict) -> dict:
+    """Waits until Herdr's terminals change from what `since` saw, or up to `wait` seconds, then says
+    where things stand: {seq, changedAt, following}. A caller passes back the seq it got, so each answer
+    means "something changed" or "nothing did"."""
+    since = args.get("since") if isinstance(args.get("since"), int) else -1
+    wait = args.get("wait") if isinstance(args.get("wait"), (int, float)) else 0
+    wait = max(0.0, min(float(wait), CHANGES_WAIT_MAX))
+    following = _ensure_following()
+    with _watch_cond:
+        if following and wait:
+            _watch_cond.wait_for(lambda: _watch["seq"] != since, timeout=wait)
+        return {"seq": _watch["seq"], "changedAt": _watch["at"], "following": following}

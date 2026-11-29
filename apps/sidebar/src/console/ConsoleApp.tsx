@@ -463,8 +463,41 @@ export function ConsoleApp({
     "The dashboard host",
     agentsFast ? "fast" : "slow",
   );
-  // Herdr's terminals on every machine, through the same host and as often,
-  // joined to the agents by space name.
+  // Herdr's terminals on every machine, through the same host, joined to the
+  // agents by space name. Herdr's own events come first: herdr_changes
+  // answers as soon as a terminal's status changes, and each answer reads
+  // the terminals again. The timed read below stays as the backup.
+  const [herdrTick, setHerdrTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    let seq = -1;
+    void (async () => {
+      while (alive) {
+        try {
+          const got = (await runtime.call(
+            "host:dashboard",
+            "herdr_changes",
+            { since: seq, wait: 20 },
+            { cache: false },
+          )) as { seq?: unknown; following?: unknown } | null;
+          if (!alive) return;
+          if (typeof got?.seq !== "number" || got.following === false) {
+            // No events here: the timed read carries on alone.
+            await new Promise((done) => setTimeout(done, 60000));
+            continue;
+          }
+          if (seq !== -1 && got.seq !== seq) setHerdrTick((n) => n + 1);
+          seq = got.seq;
+        } catch {
+          // An older host without herdr_changes, or none reachable.
+          await new Promise((done) => setTimeout(done, 60000));
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [runtime]);
   const herdrFeed = useFeed(
     runtime,
     {
@@ -475,15 +508,15 @@ export function ConsoleApp({
       watch: agentsFast
         ? {
             refetchInterval: 15000,
-            cache: { staleTime: 10000, gcTime: 86400000 },
+            cache: { staleTime: 2000, gcTime: 86400000 },
           }
         : {
             refetchInterval: 60000,
-            cache: { staleTime: 30000, gcTime: 86400000 },
+            cache: { staleTime: 2000, gcTime: 86400000 },
           },
     },
     "The dashboard host",
-    agentsFast ? "fast" : "slow",
+    `${agentsFast ? "fast" : "slow"}:${herdrTick}`,
   );
   const agentsAll = useMemo(
     () =>
@@ -703,6 +736,48 @@ export function ConsoleApp({
     const key = beamKey(item);
     setAskFailed(null);
     setAskPending(key);
+    // A Herdr ask is answered in its terminal: a question in its prompt, a
+    // holding agent with a new message.
+    if (item.kind === "herdr" && item.herdr) {
+      const { address, mode } = item.herdr;
+      const words = answer.text?.trim();
+      const call =
+        mode === "question"
+          ? runtime.call(
+              "host:dashboard",
+              "herdr_answer",
+              {
+                address,
+                question: item.ask ?? "",
+                ...(answer.choice
+                  ? { choice: answer.choice }
+                  : { text: words ?? "" }),
+              },
+              { cache: false },
+            )
+          : runtime.call(
+              "host:dashboard",
+              "herdr_send",
+              {
+                address,
+                text: [answer.choice, words].filter(Boolean).join("\n\n"),
+              },
+              { cache: false },
+            );
+      call
+        .then(() => {
+          setAskPending(null);
+          setAskSelected((open) => (open === key ? null : open));
+          setHerdrTick((n) => n + 1);
+        })
+        .catch((err: { message?: string }) => {
+          setAskPending(null);
+          setAskFailed(
+            `Not sent: ${(err?.message || "the dashboard host refused it").replace(/[.\s]+$/, "")}.`,
+          );
+        });
+      return;
+    }
     commander
       .answer(item, answer)
       .then((ok) => {
@@ -1182,7 +1257,12 @@ export function ConsoleApp({
             pending={askPending === beamKey(askRow.item)}
             failed={askFailed}
             onSend={(answer) => answerAsk(askRow.item, answer)}
-            onDismiss={() => answerAsk(askRow.item, { choice: DISMISS_CHOICE })}
+            {...(askRow.item.kind === "herdr"
+              ? {}
+              : {
+                  onDismiss: () =>
+                    answerAsk(askRow.item, { choice: DISMISS_CHOICE }),
+                })}
             onCopy={() => void copyText(askReference(askRow.item, operator))}
             {...(askRow.item.kind === "task" && askRow.item.ref
               ? {

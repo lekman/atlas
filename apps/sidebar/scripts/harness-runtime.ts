@@ -124,6 +124,10 @@ export const shim = `(() => {
         lastSaid: { at: new Date(Date.now() - 900000).toISOString(), text: "Moved the yard alerts.\\n\\n**To do**\\n1. Approve the yard queue change.\\n2. Restart the yard monitor." } },
       { address: "server/t9", machine: "server", terminal: "t9", agent: null, folder: "work", cwd: "/work",
         state: "live", status: "idle", where: "Shell / 1", space: "Shell", session: "Shell", tab: "1", turn: null }] } }),
+    // No Herdr events in the harness: the console falls back to its timed read.
+    "host:dashboard/herdr_changes": () => ({ structuredContent: { seq: 1, changedAt: null, following: false } }),
+    "host:dashboard/herdr_answer": (args) => ({ structuredContent: { address: args.address, question: args.question, answered: true } }),
+    "host:dashboard/herdr_send": (args) => ({ structuredContent: { address: args.address, sent: true } }),
     "host:dashboard/herdr_thread": (args) => ({ structuredContent: { address: args.address, fetchedAt: new Date().toISOString(), entries: [
       { role: "user", at: new Date(Date.now() - 300000).toISOString(), text: "Move the yard alerts to the new queue" },
       { role: "tool", at: new Date(Date.now() - 280000).toISOString(), tool: "Bash", text: "List the alert queues" },
