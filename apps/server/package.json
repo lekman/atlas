@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "service"
+  },
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",

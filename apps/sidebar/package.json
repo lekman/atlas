@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "app"
+  },
   "scripts": {
     "build": "vite build",
     "typecheck": "tsc --noEmit",

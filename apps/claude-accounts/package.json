@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "service"
+  },
   "bin": {
     "claude-accounts": "./dist/claude-accounts.js"
   },

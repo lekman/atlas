@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "app"
+  },
   "scripts": {
     "storybook": "bun scripts/free-port.ts 6006 && storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",

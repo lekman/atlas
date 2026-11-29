@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "app"
+  },
   "exports": {
     "./index.html": "./index.html"
   },
