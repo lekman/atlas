@@ -37,24 +37,30 @@ const recorder = () => {
 };
 
 describe("ConsoleNavigation", () => {
-  it("opens an agent's task on its range in Missions, and closes the agent", () => {
+  it("opens an agent's task on its range in Missions, in front of triage, and closes the agent", () => {
     const { did, go } = recorder();
     go.openTask("db:1");
     expect(did).toEqual([
+      "close triage",
       "range tomorrow",
       "section missions",
       "task db:1",
       "agent null",
     ]);
     go.openTask("db:404");
-    expect(did).toHaveLength(4);
+    expect(did).toHaveLength(5);
   });
 
   it("opens a ticket's task, and nothing for a ticket without one", () => {
     const { did, go } = recorder();
     go.openTicketTask(null);
     go.openTicketTask(tasks[0]);
-    expect(did).toEqual(["range tomorrow", "section missions", "task db:1"]);
+    expect(did).toEqual([
+      "close triage",
+      "range tomorrow",
+      "section missions",
+      "task db:1",
+    ]);
   });
 
   it("opens an agent from the Map fresh, and from a task keeping its last result", () => {
@@ -77,6 +83,7 @@ describe("ConsoleNavigation", () => {
     expect(did).toEqual([
       "section beam",
       "open ask ask:atlas:q-open",
+      "close triage",
       "section missions",
       "task db:1",
       "ask null",

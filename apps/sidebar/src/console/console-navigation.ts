@@ -33,8 +33,9 @@ export interface NavigationTargets {
 export class ConsoleNavigation {
   /** The moves, bound to the state they change. */
   static of(to: NavigationTargets) {
-    /** Missions on the range that shows the task, with the task open. */
+    /** Missions on the range that shows the task, with the task open in front of triage. */
     const showTask = (task: WorkItem) => {
+      to.closeTriage();
       to.setRange(TaskMenu.rangeOf(task.band));
       to.setSection("missions");
       to.setTask(taskKey(task));
@@ -69,6 +70,7 @@ export class ConsoleNavigation {
       },
       /** From an ask to its task; the ask closes. */
       openTaskOfAsk: (ref: string) => {
+        to.closeTriage();
         to.setSection("missions");
         to.setTask(ref);
         to.setAsk(null);

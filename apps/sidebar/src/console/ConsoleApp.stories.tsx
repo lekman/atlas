@@ -4,6 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import "@atlas/ui/console/fonts";
 
 import { ConsoleApp } from "./ConsoleApp";
+import { ConsoleStorage } from "./console-storage";
 import { STORY_NOW, storyConfig, storyRuntime } from "./stories/story-runtime";
 
 const meta = {
@@ -13,6 +14,10 @@ const meta = {
   parameters: { layout: "fullscreen" },
   args: { config: storyConfig, now: STORY_NOW, section: "missions" },
   argTypes: { runtime: { control: false }, config: { control: false } },
+  // Every story starts with no system picked, whatever an earlier story kept.
+  beforeEach: () => {
+    globalThis.localStorage?.removeItem(ConsoleStorage.SCOPE);
+  },
 } satisfies Meta<typeof ConsoleApp>;
 
 export default meta;
