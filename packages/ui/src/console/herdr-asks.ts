@@ -2,12 +2,14 @@
  * What a finished agent's last message asks of the reader. Herdr reports a
  * turn as done whether or not it ended on something for the reader to do;
  * the message itself says which. These are the shapes the house rules ask
- * agents to use: a Do list, a Decide table, a closing question, or a
- * sentence that names the reader's part.
+ * agents to use: a To do list (or the older Do), a Decide table, a closing
+ * question, or a sentence that names the reader's part. The closing
+ * "Nothing for you." says it asks nothing. In a Herdr terminal the commander
+ * plugin's Stop hook makes every turn end with one of the two.
  */
 export interface HerdrAsks {
   kind: "do" | "decide" | "question" | "ask";
-  /** The heading shown above the items: Do, Decide, Question, Needs you. */
+  /** The heading shown above the items: To do, Decide, Question, Needs you. */
   title: string;
   /** Each action, decision or question, as one line. */
   items: string[];
@@ -92,12 +94,15 @@ const NEEDS_YOU =
 export function herdrAsks(text: string | null | undefined): HerdrAsks | null {
   if (!text?.trim()) return null;
   const lines = text.split("\n");
+  // The closing the house rules ask for when nothing waits on the reader.
+  if (lines.some((line) => /^nothing for you\.?$/i.test(plain(line))))
+    return null;
   const doing = section(lines, /do|to do|your actions|actions for you/);
   const deciding = section(lines, /decide|decisions?/);
   if (doing?.length)
     return {
       kind: "do",
-      title: deciding?.length ? "Do and decide" : "Do",
+      title: deciding?.length ? "To do and decide" : "To do",
       items: [...doing, ...(deciding ?? [])],
     };
   if (deciding?.length)

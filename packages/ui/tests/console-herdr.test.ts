@@ -313,7 +313,7 @@ describe("herdrAsks", () => {
       "Merged #12 and deployed.\n\n**Do**\n1. Approve lekman/tools#4.\n2. Restart the app.\n\nNothing else is open.";
     expect(herdrAsks(text)).toEqual({
       kind: "do",
-      title: "Do",
+      title: "To do",
       items: ["Approve lekman/tools#4.", "Restart the app."],
     });
   });
@@ -340,7 +340,7 @@ describe("herdrAsks", () => {
       "**Do**\n1. Merge it.\n\n**Decide**\n| Decide | Options |\n| --- | --- |\n| Ship now | Yes · No |";
     expect(herdrAsks(text)).toMatchObject({
       kind: "do",
-      title: "Do and decide",
+      title: "To do and decide",
       items: ["Merge it.", "Ship now: Yes · No"],
     });
   });
@@ -351,6 +351,13 @@ describe("herdrAsks", () => {
       herdrAsks("Built it.\n\nThe deploy needs your approval before it runs.")
         ?.kind,
     ).toBe("ask");
+  });
+
+  it("reads a To do heading, and asks nothing after Nothing for you", () => {
+    expect(herdrAsks("Merged.\n\n**To do**\n1. Approve #4.")?.items).toEqual([
+      "Approve #4.",
+    ]);
+    expect(herdrAsks("Shall I go on?\n\nNothing for you.")).toBeNull();
   });
 
   it("asks nothing of a plain report", () => {
@@ -374,7 +381,7 @@ describe("a holding pattern", () => {
     const a = agent({ herdr: [holding] });
     expect(agentState(a)).toBe("waiting");
     expect(agentWord(a)).toEqual({ word: "Holding", tone: "blocked" });
-    expect(herdrWaitLine(holding)).toBe("Holding · Do: Approve #4.");
+    expect(herdrWaitLine(holding)).toBe("Holding · To do: Approve #4.");
     expect(herdrWaits(holding)).toBe(true);
   });
 

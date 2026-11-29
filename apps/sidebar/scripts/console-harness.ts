@@ -504,7 +504,7 @@ try {
     if (await backAgain.isVisible().catch(() => false)) await backAgain.click();
     if (
       !(await tab
-        .getByText(/^Holding · Do: Approve the yard queue change/)
+        .getByText(/^Holding · To do: Approve the yard queue change/)
         .waitFor({ timeout: 5000 })
         .then(() => true)
         .catch(() => false))

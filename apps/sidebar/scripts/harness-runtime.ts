@@ -121,7 +121,7 @@ export const shim = `(() => {
         blocked: { kind: "question", message: "answer: Which queue first? (Depot · Yard)", question: "Which queue first?", options: ["Depot", "Yard"] } },
       { address: "laptop/t5", machine: "laptop", terminal: "t5", agent: "claude-code", folder: "yard", cwd: "/work/yard",
         state: "live", status: "done", where: "Yard Crew / 1", space: "Yard Crew", session: "Yard Crew", tab: "1", turn: 7,
-        lastSaid: { at: new Date(Date.now() - 900000).toISOString(), text: "Moved the yard alerts.\\n\\n**Do**\\n1. Approve the yard queue change.\\n2. Restart the yard monitor." } },
+        lastSaid: { at: new Date(Date.now() - 900000).toISOString(), text: "Moved the yard alerts.\\n\\n**To do**\\n1. Approve the yard queue change.\\n2. Restart the yard monitor." } },
       { address: "server/t9", machine: "server", terminal: "t9", agent: null, folder: "work", cwd: "/work",
         state: "live", status: "idle", where: "Shell / 1", space: "Shell", session: "Shell", tab: "1", turn: null }] } }),
     "host:dashboard/herdr_thread": (args) => ({ structuredContent: { address: args.address, fetchedAt: new Date().toISOString(), entries: [
