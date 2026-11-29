@@ -33,6 +33,9 @@ export {
 export {
   BEAM_LIFE,
   type BeamDraw,
+  type LabelDraw,
+  LABEL_REACH,
+  Labels,
   type PlanetDraw,
   Camerawork,
   Draw,
@@ -43,6 +46,17 @@ export {
   type TaskDraw,
 } from "./engine";
 export { GalaxyLayout } from "./layout";
+export {
+  Hues,
+  LIGHTS,
+  type Look,
+  LOOKS,
+  RAMPS,
+  STATUS_HUES,
+  STATUS_LIKE,
+  type Stop,
+  SURFACE,
+} from "./looks";
 export { Narration } from "./narration";
 export {
   type CameraMode,

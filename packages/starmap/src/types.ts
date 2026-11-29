@@ -76,6 +76,8 @@ export interface PlanetPlace {
 /** A task: an item, at its planet's cluster or, with no workstream, in its system's belt. */
 export interface TaskPlace {
   id: string;
+  /** The item's title. */
+  name: string;
   systemId: string;
   /** The planet it circles, or null for the belt. */
   planetId: string | null;

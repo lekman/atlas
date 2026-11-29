@@ -48,10 +48,7 @@ export class GalaxyLayout {
     const ordered = [...dataset.workstreams].sort(
       (a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id),
     );
-    const designs = PlanetDesigns.assign(
-      ordered.map((w) => w.title),
-      fixed,
-    );
+    const designs = PlanetDesigns.forWorkstreams(ordered, fixed);
     return ordered.map((workstream) => {
       const siblings = ordered.filter(
         (w) => w.clientId === workstream.clientId,
@@ -87,6 +84,7 @@ export class GalaxyLayout {
         : BELT[0] + unit(item.id, "orbit") * (BELT[1] - BELT[0]);
       return {
         id: item.id,
+        name: item.title,
         systemId: item.clientId,
         planetId: planet?.id ?? null,
         orbit,

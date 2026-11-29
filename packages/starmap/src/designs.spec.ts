@@ -32,4 +32,22 @@ describe("PlanetDesigns", () => {
     expect(chosen.get("Fixed")).toBe("desert");
     expect([...chosen.values()].filter((d) => d === "desert")).toHaveLength(1);
   });
+
+  it("fixes a design by title, workstream id or client id, the title first", () => {
+    const workstreams = [
+      { id: "w1", title: "Ledger", clientId: "c1" },
+      { id: "w2", title: "Depot", clientId: "c1" },
+      { id: "w3", title: "Harbour", clientId: "c2" },
+    ];
+    const designs = PlanetDesigns.forWorkstreams(workstreams, {
+      c1: "ocean",
+      Ledger: "ring-habitat",
+      w3: "belt-station",
+    });
+    expect(Object.fromEntries(designs)).toEqual({
+      Ledger: "ring-habitat",
+      Depot: "ocean",
+      Harbour: "belt-station",
+    });
+  });
 });

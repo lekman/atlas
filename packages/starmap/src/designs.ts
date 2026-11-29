@@ -1,3 +1,5 @@
+import type { Workstream } from "@atlas/core";
+
 import { DESIGNS, type Design } from "./types";
 
 /**
@@ -40,5 +42,25 @@ export class PlanetDesigns {
       used.add(design);
     }
     return chosen;
+  }
+
+  /**
+   * A design for each workstream, by title. One is fixed by its title, its
+   * id, or its client's id, so a deployment can give a whole client one
+   * look; the rest are picked by `assign`.
+   */
+  static forWorkstreams(
+    workstreams: readonly Pick<Workstream, "id" | "title" | "clientId">[],
+    fixed: Readonly<Record<string, Design>> = {},
+  ): Map<string, Design> {
+    const byTitle: Record<string, Design> = {};
+    for (const w of workstreams) {
+      const design = fixed[w.title] ?? fixed[w.id] ?? fixed[w.clientId];
+      if (design) byTitle[w.title] = design;
+    }
+    return PlanetDesigns.assign(
+      workstreams.map((w) => w.title),
+      byTitle,
+    );
   }
 }
