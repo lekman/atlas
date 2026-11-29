@@ -14,9 +14,16 @@ interface Manifest {
 
 /** Git's view of the repository: its tracked files, its workspaces, and what this branch changed. */
 export class GitRepository {
-  /** The lines a git command prints, run in the root. */
+  /**
+   * The lines a git command prints, run in the root. A git hook sets GIT_DIR
+   * and friends, which would point git elsewhere; without them git finds the
+   * repository from the folder.
+   */
   static git(root: string, ...args: string[]): string[] {
-    const run = Bun.spawnSync(["git", ...args], { cwd: root });
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
+    );
+    const run = Bun.spawnSync(["git", ...args], { cwd: root, env });
     return run.exitCode === 0
       ? run.stdout.toString().split("\n").filter(Boolean)
       : [];
