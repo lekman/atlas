@@ -2,6 +2,7 @@ import { sampleDataset } from "@atlas/fixtures";
 import { Settings } from "@atlas/starmap";
 import { NoopScene } from "@atlas/starmap-scene";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type React from "react";
 import { expect } from "storybook/test";
 
 import { StarMapScenes } from "../scenes";
@@ -17,6 +18,14 @@ const palette = {
   idle: "#7d8aa3",
 } as const;
 
+/** The console theme's ground and text colours, which the app sets on the page. */
+const THEME = {
+  "--map-ground": "#060a12",
+  "--text": "#d7e0f0",
+  "--secondary": "#a9b6ce",
+  background: "#060a12",
+} as React.CSSProperties;
+
 const meta = {
   title: "Star Map/Star Map View",
   component: StarMapView,
@@ -25,7 +34,7 @@ const meta = {
   decorators: [
     (Story) => (
       <StarMapScenes.Provider value={() => scene}>
-        <div style={{ width: 640, height: 360 }}>
+        <div style={{ width: 640, height: 360, ...THEME }}>
           <Story />
         </div>
       </StarMapScenes.Provider>
