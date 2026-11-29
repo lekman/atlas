@@ -1,0 +1,82 @@
+import type { PlanetColours } from "@atlas/starmap";
+
+import { Noise, type Rgb } from "./noise";
+import { type SphereDesign, surfaces, type Texel } from "./surfaces";
+
+/** A painted texture: RGBA rows from the bottom up, and its night lights when it has any. */
+export interface Painted {
+  width: number;
+  height: number;
+  colour: Uint8Array;
+  light: Uint8Array | null;
+}
+
+/**
+ * Paints planet textures into plain pixel arrays, so they need no canvas.
+ * Rows run from the bottom (v = 0, the south pole) up, as three.js reads
+ * a data texture.
+ */
+export class Painter {
+  /** Paints every pixel with `pixel(column, row)`; lit pixels glow in `night`. */
+  static paint(
+    width: number,
+    height: number,
+    pixel: (i: number, j: number) => Texel,
+    night: Rgb,
+  ): Painted {
+    const colour = new Uint8Array(width * height * 4);
+    const light = new Uint8Array(width * height * 4);
+    let lit = false;
+    for (let j = 0; j < height; j++)
+      for (let i = 0; i < width; i++) {
+        const { c, e = 0 } = pixel(i, j);
+        const k = (j * width + i) * 4;
+        colour.set([c[0], c[1], c[2], 255], k);
+        if (e > 0) lit = true;
+        light.set([night[0] * e, night[1] * e, night[2] * e, 255], k);
+      }
+    return { width, height, colour, light: lit ? light : null };
+  }
+
+  /** A sphere design's surface, `width` wide and half as high. */
+  static sphere(
+    design: SphereDesign,
+    seed: number,
+    width: number,
+    colours: PlanetColours,
+  ): Painted {
+    const height = width / 2;
+    const field = Noise.field(seed);
+    const surface = surfaces(colours)[design];
+    const paint = (i: number, j: number) => {
+      const phi = (1 - (j + 0.5) / height) * Math.PI;
+      const theta = ((i + 0.5) / width) * Math.PI * 2;
+      const ring = Math.sin(phi);
+      return surface(
+        field,
+        ring * Math.cos(theta),
+        Math.cos(phi),
+        ring * Math.sin(theta),
+      );
+    };
+    return Painter.paint(width, height, paint, Noise.rgb(colours.lights.city));
+  }
+
+  /** The inhabited inner face of a ring habitat, which wraps round without a seam. */
+  static strip(seed: number, colours: PlanetColours): Painted {
+    const field = Noise.field(seed);
+    const settled = surfaces(colours).settled;
+    const paint = (i: number, j: number): Texel => {
+      const v = j / 64;
+      if (v < 0.05 || v > 0.95) return { c: Noise.rgb(colours.surface.hull) };
+      const theta = (i / 512) * Math.PI * 2;
+      return settled(
+        field,
+        Math.cos(theta) * 1.6,
+        v * 0.65,
+        Math.sin(theta) * 1.6,
+      );
+    };
+    return Painter.paint(512, 64, paint, Noise.rgb(colours.lights.city));
+  }
+}

@@ -43,6 +43,26 @@ export interface BeamDraw {
   pulseOpacity: number;
 }
 
+/** What a label names, and how far away it still shows in each view; 0 is always. */
+export const LABEL_REACH = {
+  system: { "3d": 0, chart: 0 },
+  planet: { "3d": 1500, chart: 9000 },
+  task: { "3d": 150, chart: 3200 },
+  ship: { "3d": 260, chart: 20000 },
+} as const;
+
+/** A label beside a body: its name, the real term under it, where it sits, and how visible it is. */
+export interface LabelDraw {
+  id: string;
+  kind: keyof typeof LABEL_REACH;
+  text: string;
+  /** The themed noun and the real term, as "planet · workstream". */
+  detail: string;
+  position: Vector;
+  /** 0 to 1: fades out over the last quarter of its reach. */
+  opacity: number;
+}
+
 /** Everything the renderer draws for one moment. */
 export interface SceneFrame {
   /** The moment this frame shows, in seconds, for pulses and other effects. */
@@ -54,6 +74,7 @@ export interface SceneFrame {
   planets: PlanetDraw[];
   tasks: TaskDraw[];
   beams: BeamDraw[];
+  labels: LabelDraw[];
   caption: CaptionFrame | null;
 }
 

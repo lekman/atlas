@@ -64,4 +64,14 @@ describe("GalaxyLayout", () => {
     }
     expect(busy.tasks.length).toBe(busyDataset.items.length);
   });
+
+  it("marks the home client and the named companies as companies, and the rest as clients", () => {
+    const named = sampleDataset.clients.find((c) => !c.home)!.id;
+    const systems = GalaxyLayout.systems(sampleDataset, [named]);
+    for (const s of systems)
+      expect(s.company).toBe(
+        s.id === named ||
+          sampleDataset.clients.find((c) => c.id === s.id)?.home === true,
+      );
+  });
 });

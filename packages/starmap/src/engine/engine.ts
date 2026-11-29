@@ -9,6 +9,7 @@ import type { StarMapSettings } from "../settings";
 import type { Galaxy } from "../types";
 import { Camerawork } from "./camerawork";
 import { Draw } from "./draw";
+import { Labels } from "./labels";
 import { Stages } from "./stage";
 import { BEAM_LIFE, type SceneFrame } from "./types";
 
@@ -28,11 +29,13 @@ export class StarMapEngine {
   private beams: Array<{ from: string; to: string; at: number }> = [];
   private readonly camerawork = new Camerawork();
 
+  /** `companies` names clients that are the operator's own companies, by id. */
   constructor(
     dataset: Dataset,
     public settings: StarMapSettings,
+    companies: readonly string[] = [],
   ) {
-    this.galaxy = GalaxyLayout.build(dataset, settings.designs);
+    this.galaxy = GalaxyLayout.build(dataset, settings.designs, companies);
     this.fleet = Fleet.fromDataset(dataset, this.galaxy);
   }
 
@@ -52,21 +55,26 @@ export class StarMapEngine {
     const where = new Map(ships.map((s) => [s.id, s.position]));
     const cast = Stages.cast(this.fleet, this.galaxy);
     this.director.expire(now, cast, this.settings.scope);
+    const camera = this.camerawork.pose(
+      now,
+      aspect,
+      reducedMotion,
+      stage,
+      this.settings,
+      () => this.director.update(now, cast, this.settings.scope),
+    );
+    const planets = Draw.planets(this.galaxy, now, reducedMotion);
+    const tasks = Draw.tasks(this.galaxy, now, reducedMotion);
+    const { view } = this.settings;
     return {
       time: now,
-      view: this.settings.view,
+      view,
       reducedMotion,
-      camera: this.camerawork.pose(
-        now,
-        aspect,
-        reducedMotion,
-        stage,
-        this.settings,
-        () => this.director.update(now, cast, this.settings.scope),
-      ),
+      camera,
       ships,
-      planets: Draw.planets(this.galaxy, now, reducedMotion),
-      tasks: Draw.tasks(this.galaxy, now, reducedMotion),
+      planets,
+      tasks,
+      labels: Labels.draw(this.galaxy, { planets, tasks, ships }, camera, view),
       beams: this.beams.flatMap((b) => {
         const from = where.get(b.from);
         const to = where.get(b.to);
