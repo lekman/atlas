@@ -1,5 +1,5 @@
 {
-  "adopted": ["packages/architecture/**"],
+  "adopted": ["packages/architecture/**", "packages/starmap/**"],
   "known": {
     "role-dependency": {
       "apps/claude-accounts/package.json": 1,
