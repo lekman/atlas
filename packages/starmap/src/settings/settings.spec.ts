@@ -1,0 +1,50 @@
+import { describe, expect, it } from "bun:test";
+
+import { Settings } from "./settings";
+
+describe("Settings", () => {
+  it("starts in 3D, on the director, at full pace and medium detail", () => {
+    expect(Settings.parse(undefined)).toEqual(Settings.defaults());
+    expect(Settings.defaults()).toMatchObject({
+      view: "3d",
+      camera: "auto",
+      pace: 1,
+      detail: "medium",
+    });
+  });
+
+  it("keeps good fields and repairs bad ones one by one", () => {
+    const read = Settings.parse({
+      view: "chart",
+      detail: "ultra",
+      pace: 5,
+      collapsed: ["log"],
+      designs: { Billing: "ice", Depot: "moon" },
+    });
+    expect(read.view).toBe("chart");
+    expect(read.detail).toBe("medium");
+    expect(read.pace).toBe(1);
+    expect(read.collapsed).toEqual(["log"]);
+    expect(read.designs).toEqual(Settings.defaults().designs);
+  });
+
+  it("drops a pin with no ship", () => {
+    expect(Settings.parse({ camera: "pinned", pinned: null }).camera).toBe(
+      "auto",
+    );
+    expect(Settings.parse({ camera: "pinned", pinned: "ship-1" }).camera).toBe(
+      "pinned",
+    );
+  });
+
+  it("never throws on storage it does not recognise", () => {
+    for (const saved of [null, "text", 42, [], { view: {} }])
+      expect(() => Settings.parse(saved)).not.toThrow();
+  });
+
+  it("holds the pace between 0.2 and 1", () => {
+    expect(Settings.pace(0.05)).toBe(0.2);
+    expect(Settings.pace(0.5)).toBe(0.5);
+    expect(Settings.pace(Number.NaN)).toBe(1);
+  });
+});
