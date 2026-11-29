@@ -29,11 +29,13 @@ export class StarMapEngine {
   private beams: Array<{ from: string; to: string; at: number }> = [];
   private readonly camerawork = new Camerawork();
 
+  /** `companies` names clients that are the operator's own companies, by id. */
   constructor(
     dataset: Dataset,
     public settings: StarMapSettings,
+    companies: readonly string[] = [],
   ) {
-    this.galaxy = GalaxyLayout.build(dataset, settings.designs);
+    this.galaxy = GalaxyLayout.build(dataset, settings.designs, companies);
     this.fleet = Fleet.fromDataset(dataset, this.galaxy);
   }
 

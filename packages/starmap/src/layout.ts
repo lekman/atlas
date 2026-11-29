@@ -17,18 +17,17 @@ import {
 const TAU = Math.PI * 2;
 
 /** A number from 0 to 1, fixed for a key and a purpose. */
-const unit = (key: string, purpose: string) =>
-  PlanetDesigns.hash(`${key}:${purpose}`) / 2 ** 32;
+const unit = (key: string, why: string) =>
+  PlanetDesigns.hash(`${key}:${why}`) / 2 ** 32;
 
 /**
- * Where everything sits: each client a system, spaced evenly on a ring;
- * each workstream a planet on its own orbit; each item a rock in its
- * planet's cluster, or in the belt when it has no workstream. Every place
- * comes from the ids, so the same data always lays out the same way.
+ * Where everything sits: each client a system on a ring, each workstream a
+ * planet on its own orbit, each item a rock at its planet or in the belt.
+ * Every place comes from the ids, so the same data lays out the same way.
  */
 export class GalaxyLayout {
   /** The systems, evenly spaced so neighbours sit about 2,470 apart. */
-  static systems(dataset: Dataset): SystemPlace[] {
+  static systems(dataset: Dataset, own: readonly string[] = []): SystemPlace[] {
     const n = dataset.clients.length;
     const ring = n < 2 ? 0 : SYSTEM_SPACING / (2 * Math.sin(Math.PI / n));
     return dataset.clients.map((client, i) => {
@@ -37,6 +36,7 @@ export class GalaxyLayout {
         id: client.id,
         name: client.name,
         position: [Math.cos(angle) * ring, 0, Math.sin(angle) * ring],
+        company: client.home === true || own.includes(client.id),
       };
     });
   }
@@ -49,7 +49,7 @@ export class GalaxyLayout {
     const ordered = [...dataset.workstreams].sort(
       (a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id),
     );
-    const designs = PlanetDesigns.forWorkstreams(ordered, fixed);
+    const designs = PlanetDesigns.forWorkstreams(ordered, fixed, dataset);
     return ordered.map((workstream) => {
       const siblings = ordered.filter(
         (w) => w.clientId === workstream.clientId,
@@ -101,10 +101,11 @@ export class GalaxyLayout {
   static build(
     dataset: Dataset,
     fixed: Readonly<Record<string, Design>> = {},
+    companies: readonly string[] = [],
   ): Galaxy {
     const planets = GalaxyLayout.planets(dataset, fixed);
     return {
-      systems: GalaxyLayout.systems(dataset),
+      systems: GalaxyLayout.systems(dataset, companies),
       planets,
       tasks: GalaxyLayout.tasks(dataset, planets),
       colours: PLANET_COLOURS,

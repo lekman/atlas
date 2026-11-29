@@ -1,6 +1,6 @@
 import type { Dataset } from "@atlas/core";
 import { Settings } from "@atlas/starmap";
-import { StarMapDesigns, StarMapView } from "@atlas/starmap-ui";
+import { StarMapCompanies, StarMapView } from "@atlas/starmap-ui";
 import { astronomer } from "@atlas/worlds";
 import { useContext, useMemo } from "react";
 
@@ -38,17 +38,18 @@ export function MapView({
 }: MapViewProps) {
   const scopedClient =
     dataset?.clients.find((c) => systemOf(c.id) === scope)?.id ?? null;
-  // The config names clients by the page's key; the Star Map knows Atlas's client ids.
-  const fixed = useContext(StarMapDesigns);
-  const designs = useMemo(() => {
-    const byClient = Object.fromEntries(
-      (dataset?.clients ?? []).flatMap((c) => {
-        const design = fixed[systemOf(c.id) ?? ""];
-        return design ? [[c.id, design]] : [];
-      }),
-    );
-    return { ...fixed, ...byClient };
-  }, [dataset, fixed, systemOf]);
+  // Companies too are named by page key; the map needs client ids.
+  const ownKeys = useContext(StarMapCompanies);
+  const companies = useMemo(
+    () =>
+      (dataset?.clients ?? [])
+        .filter(
+          (c) =>
+            ownKeys.includes(c.id) || ownKeys.includes(systemOf(c.id) ?? ""),
+        )
+        .map((c) => c.id),
+    [dataset, ownKeys, systemOf],
+  );
   const settings = useMemo(
     () => ({ ...Settings.defaults(), scope: scopedClient }),
     [scopedClient],
@@ -66,14 +67,14 @@ export function MapView({
           {note}
         </p>
       ) : null}
-      <StarMapDesigns.Provider value={designs}>
+      <StarMapCompanies.Provider value={companies}>
         <StarMapView
           dataset={dataset}
           palette={astronomer.palette.status}
           settings={settings}
           onPick={onOpenAgent}
         />
-      </StarMapDesigns.Provider>
+      </StarMapCompanies.Provider>
     </div>
   );
 }

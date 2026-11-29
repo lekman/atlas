@@ -3,13 +3,21 @@ import { describe, expect, it } from "bun:test";
 import { PlanetChoices } from "./planets";
 
 describe("PlanetChoices", () => {
-  it("reads client planets by key and single planets by title", () => {
+  it("reads fixed designs by agent name or planet title", () => {
     expect(
       PlanetChoices.of({
-        clients: [{ key: "halcyon", planet: "ocean" }, { key: "kestrel" }],
-        planets: { Atlas: "ring-habitat" },
+        clients: [],
+        planets: { "Main session": "ring-habitat" },
       }),
-    ).toEqual({ halcyon: "ocean", Atlas: "ring-habitat" });
+    ).toEqual({ "Main session": "ring-habitat" });
     expect(PlanetChoices.of({ clients: [] })).toEqual({});
+  });
+
+  it("lists the clients marked as the operator's own companies", () => {
+    expect(
+      PlanetChoices.companies({
+        clients: [{ key: "home", company: true }, { key: "halcyon" }],
+      }),
+    ).toEqual(["home"]);
   });
 });

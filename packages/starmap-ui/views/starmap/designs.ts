@@ -12,3 +12,10 @@ export type PlanetDesign = Design;
 export const StarMapDesigns = createContext<Readonly<Record<string, Design>>>(
   {},
 );
+
+/**
+ * Clients that are the operator's own companies, by client id or page key,
+ * labelled "company" on the map. The app provides them from its private
+ * configuration.
+ */
+export const StarMapCompanies = createContext<readonly string[]>([]);

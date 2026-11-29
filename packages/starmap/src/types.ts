@@ -57,6 +57,8 @@ export interface SystemPlace {
   id: string;
   name: string;
   position: Vector;
+  /** The operator's own company, not a client: the home client, or one the deployment names. */
+  company: boolean;
 }
 
 /** A planet: one workstream, on its orbit around its client's star. */

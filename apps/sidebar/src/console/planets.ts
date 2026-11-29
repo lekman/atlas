@@ -1,24 +1,25 @@
-/** The parts of the private config that fix Star Map designs. */
+/** The parts of the private config the Star Map reads. */
 export interface PlanetConfig {
-  clients: ReadonlyArray<{ key: string; planet?: string }>;
-  /** Designs for single planets, by the planet's title or workstream id. */
+  /** A client marked `company` is one of the operator's own companies. */
+  clients: ReadonlyArray<{ key: string; company?: boolean }>;
+  /** Fixed designs, by an agent's name (its home planet) or a planet's title. */
   planets?: Readonly<Record<string, string>>;
 }
 
 /**
- * The Star Map designs the private config fixes: a client's `planet` for
- * every planet of that client, by the client's key, and `planets` by a
- * planet's title. The names live only in the config, never in this
- * repository.
+ * What the private config tells the Star Map: fixed planet designs, keyed
+ * by a main session's name or a planet's title, and which clients are the
+ * operator's own companies. The names live only in the config, never in
+ * this repository.
  */
 export class PlanetChoices {
-  /** Designs by client key and planet title; a title wins over its client. */
+  /** Designs by agent name or planet title. */
   static of(config: PlanetConfig): Record<string, string> {
-    return {
-      ...Object.fromEntries(
-        config.clients.flatMap((c) => (c.planet ? [[c.key, c.planet]] : [])),
-      ),
-      ...config.planets,
-    };
+    return { ...config.planets };
+  }
+
+  /** The keys of clients the config marks as the operator's own companies. */
+  static companies(config: PlanetConfig): string[] {
+    return config.clients.filter((c) => c.company).map((c) => c.key);
   }
 }

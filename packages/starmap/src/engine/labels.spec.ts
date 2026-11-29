@@ -32,7 +32,11 @@ describe("Labels", () => {
     expect(labels.map((l) => l.kind)).toEqual(
       galaxy.systems.map(() => "system"),
     );
-    expect(labels[0]!.detail).toBe("system · client");
+    const home = sampleDataset.clients.find((c) => c.home)?.id;
+    for (const l of labels)
+      expect(l.detail).toBe(
+        l.id === home ? "system · company" : "system · client",
+      );
   });
 
   it("names a planet and its rocks close up, and more from the Chart view", () => {

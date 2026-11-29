@@ -18,6 +18,9 @@ const DETAIL: Readonly<Record<LabelDraw["kind"], string>> = {
   ship: "ship · agent",
 };
 
+/** The words under the operator's own company: a system, but not a client. */
+const COMPANY = "system · company";
+
 /** A star's label sits above it, clear of its 16-unit sphere. */
 const STAR_CLEARANCE = 24;
 
@@ -64,7 +67,7 @@ export class Labels {
           s.position[0],
           s.position[1] + STAR_CLEARANCE,
           s.position[2],
-        ]),
+        ]).map((l) => (s.company ? { ...l, detail: COMPANY } : l)),
       ),
       ...parts.planets.flatMap((p) => {
         const planet = galaxy.planets.find((g) => g.id === p.id);

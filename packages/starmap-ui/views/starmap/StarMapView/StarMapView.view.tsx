@@ -8,7 +8,7 @@ import {
 import type { StatusPalette } from "@atlas/starmap-scene";
 import { useContext, useEffect, useRef, useState } from "react";
 
-import { StarMapDesigns } from "../designs";
+import { StarMapCompanies, StarMapDesigns } from "../designs";
 import { LabelOverlay } from "../LabelOverlay";
 import { LabelPlaces, type PlacedLabel } from "../labels";
 import { StarMapScenes } from "../scenes";
@@ -30,6 +30,9 @@ export type StarMapViewProps = Readonly<{
 const reducedMotion = () =>
   globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
+/** The running engine, the reading it was last given, and the time it has reached. */
+type Live = { engine: StarMapEngine; dataset: Dataset; now: number };
+
 /**
  * The Star Map: a canvas that runs the engine on Atlas's data and hands
  * every frame to the renderer the app provides. A new reading of the data
@@ -45,13 +48,10 @@ export function StarMapView({
 }: StarMapViewProps) {
   const makeScene = useContext(StarMapScenes);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const live = useRef<{
-    engine: StarMapEngine;
-    dataset: Dataset;
-    now: number;
-  } | null>(null);
+  const live = useRef<Live | null>(null);
   const scene = useRef<ReturnType<typeof makeScene>>(null);
   const designs = useContext(StarMapDesigns);
+  const companies = useContext(StarMapCompanies);
   const [labels, setLabels] = useState<PlacedLabel[]>([]);
 
   useEffect(() => {
@@ -106,13 +106,14 @@ export function StarMapView({
       state.dataset = dataset;
       return;
     }
-    const engine = new StarMapEngine(dataset, {
-      ...settings,
-      designs: { ...designs, ...settings.designs },
-    });
+    const engine = new StarMapEngine(
+      dataset,
+      { ...settings, designs: { ...designs, ...settings.designs } },
+      companies,
+    );
     made.setGalaxy(engine.galaxy);
     live.current = { engine, dataset, now: state?.now ?? 0 };
-  }, [dataset, settings, designs]);
+  }, [dataset, settings, designs, companies]);
 
   useEffect(() => {
     scene.current?.setPalette(palette);

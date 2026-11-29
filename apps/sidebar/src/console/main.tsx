@@ -4,6 +4,7 @@ import { Runtime } from "@atlas/runtime";
 import { ThreeScene, WebGlPipeline } from "@atlas/starmap-three";
 import {
   type PlanetDesign,
+  StarMapCompanies,
   StarMapDesigns,
   StarMapScenes,
 } from "@atlas/starmap-ui";
@@ -35,7 +36,9 @@ if (root) {
   createRoot(root).render(
     <StarMapScenes.Provider value={scenes}>
       <StarMapDesigns.Provider value={designs}>
-        <ConsoleApp runtime={runtime} config={pageConfig} />
+        <StarMapCompanies.Provider value={PlanetChoices.companies(pageConfig)}>
+          <ConsoleApp runtime={runtime} config={pageConfig} />
+        </StarMapCompanies.Provider>
       </StarMapDesigns.Provider>
     </StarMapScenes.Provider>,
   );
