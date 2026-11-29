@@ -7,9 +7,16 @@ export type LabelOverlayProps = Readonly<{
   labels: readonly PlacedLabel[];
 }>;
 
+/** A label wraps at this width, so a long task title stays beside its rock. */
+const LABEL_WIDTH = 240;
+
+/** A title shows at most this many lines, then ends in an ellipsis. */
+const TITLE_LINES = 3;
+
 /**
  * The names beside each body on the Star Map, with the world's noun and the
- * real term in small letters underneath. Hidden from screen readers: the
+ * real term in small letters underneath. A long title wraps and stops at
+ * three lines. Hidden from screen readers: the
  * canvas has its own name, and the panels list the same things as text.
  * Colours and fonts come from the console's theme variables.
  */
@@ -32,7 +39,8 @@ export function LabelOverlay({ labels }: LabelOverlayProps) {
             position: "absolute",
             left: 0,
             top: 0,
-            whiteSpace: "nowrap",
+            width: "max-content",
+            maxWidth: LABEL_WIDTH,
             transform: LabelPlaces.transform(label),
             opacity: label.opacity,
             color: "var(--text)",
@@ -41,7 +49,17 @@ export function LabelOverlay({ labels }: LabelOverlayProps) {
             textShadow: "0 0 4px var(--map-ground, #000)",
           }}
         >
-          {label.text}
+          <span
+            style={{
+              display: "-webkit-box",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: TITLE_LINES,
+              overflow: "hidden",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {label.text}
+          </span>
           <small
             style={{
               display: "block",

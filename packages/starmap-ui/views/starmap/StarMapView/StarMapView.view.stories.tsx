@@ -23,6 +23,7 @@ const THEME = {
   "--map-ground": "#060a12",
   "--text": "#d7e0f0",
   "--secondary": "#a9b6ce",
+  "--face-label": '"IBM Plex Mono", ui-monospace, Menlo, monospace',
   background: "#060a12",
 } as React.CSSProperties;
 
