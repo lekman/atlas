@@ -61,6 +61,37 @@ export function rememberRailSide(side: RailSide): void {
   }
 }
 
+/**
+ * When the focus outline shows. "keyboard": only while the reader moves by
+ * keyboard, never after a click or a tap. "off": never.
+ */
+export type FocusRing = "keyboard" | "off";
+
+/** The choices, in the order Settings offers them. */
+export const focusRings: readonly FocusRing[] = ["keyboard", "off"];
+
+const focusRingKey = "atlas-console-focus-ring";
+
+/** The reader's choice, or "keyboard". Storage can be blocked. */
+export function rememberedFocusRing(): FocusRing {
+  try {
+    return globalThis.localStorage?.getItem(focusRingKey) === "off"
+      ? "off"
+      : "keyboard";
+  } catch {
+    return "keyboard";
+  }
+}
+
+/** Keeps the reader's choice. Nothing breaks when it cannot be kept. */
+export function rememberFocusRing(ring: FocusRing): void {
+  try {
+    globalThis.localStorage?.setItem(focusRingKey, ring);
+  } catch {
+    // Not kept; the choice still holds until the page closes.
+  }
+}
+
 /** What a relay link is doing, as the top bar says it. */
 export type RelayState =
   { kind: "live" } | { kind: "stored" } | { kind: "queued"; count: number };

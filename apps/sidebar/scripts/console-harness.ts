@@ -421,6 +421,28 @@ try {
       problems.push(`${at}: Agents shows no agent`);
     if (await tab.getByText("Gone Agent", { exact: true }).isVisible())
       problems.push(`${at}: Agents shows an offline agent`);
+    // The focus outline is for the keyboard: none after a click on a menu
+    // and one of its items, which hands focus back in code; one after Tab.
+    const outline = () =>
+      tab.evaluate(() => {
+        const el = document.activeElement;
+        return el ? getComputedStyle(el).outlineStyle : "none";
+      });
+    await tab
+      .getByRole("button", { name: /^Filter/ })
+      .first()
+      .click();
+    await tab.getByRole("menuitemcheckbox", { name: /^Hide idle/ }).click();
+    if ((await outline()) !== "none")
+      problems.push(`${at}: a click leaves the focus outline on`);
+    await tab.keyboard.press("Tab");
+    if ((await outline()) === "none")
+      problems.push(`${at}: Tab shows no focus outline`);
+    await tab
+      .getByRole("button", { name: /^Filter/ })
+      .first()
+      .click();
+    await tab.getByRole("menuitemcheckbox", { name: /^Hide idle/ }).click();
     // Agents group by system; a heading folds its group; the filter hides idle ones.
     const heading = tab
       .getByRole("button", { name: /Kestrel Freight/ })

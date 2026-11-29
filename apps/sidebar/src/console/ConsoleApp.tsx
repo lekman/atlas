@@ -26,6 +26,8 @@ import {
   type RadarView,
   MapView,
   MissionsList,
+  rememberedFocusRing,
+  rememberFocusRing,
   rememberedRailSide,
   rememberRailSide,
   TriagePanel,
@@ -419,6 +421,7 @@ export function ConsoleApp({
   };
   const [section, setSection] = useState<Section>("missions");
   const [railSide, setRailSide] = useState(rememberedRailSide);
+  const [focusRing, setFocusRing] = useState(rememberedFocusRing);
   // The Map: Atlas's dataset through the dashboard host, read only while
   // the Map is open, every 15 seconds. Not stored: it is large.
   const mapFeed = useFeed(
@@ -1057,6 +1060,7 @@ export function ConsoleApp({
   return (
     <ConsoleFrame
       railSide={railSide}
+      focusRing={focusRing}
       wide={section === "map"}
       fleets={[]}
       fleetId=""
@@ -1074,6 +1078,11 @@ export function ConsoleApp({
           onRailSide={(side) => {
             setRailSide(side);
             rememberRailSide(side);
+          }}
+          focusRing={focusRing}
+          onFocusRing={(ring) => {
+            setFocusRing(ring);
+            rememberFocusRing(ring);
           }}
           sound={prefs.sound}
           onSound={prefs.setSound}

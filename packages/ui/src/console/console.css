@@ -67,6 +67,13 @@
   outline-offset: 2px;
 }
 
+/* The outline is for keyboard readers: none after a click or a tap, when
+   menus move focus in code, and none at all when Settings turns it off. */
+.atlas-console[data-input="pointer"] :focus-visible,
+.atlas-console[data-focus-ring="off"] :focus-visible {
+  outline: none;
+}
+
 .console-visually-hidden {
   position: absolute;
   width: 1px;

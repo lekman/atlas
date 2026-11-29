@@ -1,10 +1,18 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { ConsoleIcon } from "../ConsoleIcon";
 import {
   layoutFor,
+  rememberedFocusRing,
   rememberedRailSide,
   type ConsoleLayout,
+  type FocusRing,
   type RailSide,
 } from "../layout";
 import { SectionRail } from "../SectionRail";
@@ -22,6 +30,8 @@ export interface ConsoleFrameProps extends Omit<TopBarProps, "compact"> {
   settingsOpen?: boolean;
   /** The menu's edge, as chosen in Settings; the remembered one, or the bottom, when left out. */
   railSide?: RailSide;
+  /** When the focus outline shows, as chosen in Settings; the remembered choice when left out. */
+  focusRing?: FocusRing;
   /** The section's list. */
   list: ReactNode;
   /** The list fills both panes and the detail is not shown, as the Map does. */
@@ -64,6 +74,7 @@ export function ConsoleFrame({
   counts,
   settingsOpen = false,
   railSide,
+  focusRing,
   list,
   wide = false,
   detail,
@@ -82,6 +93,26 @@ export function ConsoleFrame({
   const [width, setWidth] = useState(initialWidth);
   const layout: ConsoleLayout = layoutFor(width);
   const side = railSide ?? rememberedRailSide();
+  const ring = focusRing ?? rememberedFocusRing();
+  // How the reader last moved: a click or tap, or the keyboard. Menus move
+  // focus in code when they open and close, and the browser then draws the
+  // outline even after a click; the outline is for keyboard readers, so it
+  // shows only while they use the keyboard (see console.css).
+  useEffect(() => {
+    const root = frame.current;
+    if (!root) return;
+    const pointer = () => root.setAttribute("data-input", "pointer");
+    const keys = (event: KeyboardEvent) => {
+      if (!event.metaKey && !event.ctrlKey && !event.altKey)
+        root.setAttribute("data-input", "keyboard");
+    };
+    document.addEventListener("pointerdown", pointer, true);
+    document.addEventListener("keydown", keys, true);
+    return () => {
+      document.removeEventListener("pointerdown", pointer, true);
+      document.removeEventListener("keydown", keys, true);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const element = frame.current;
@@ -163,6 +194,7 @@ export function ConsoleFrame({
       className="atlas-console"
       data-layout={layout}
       data-rail={side}
+      data-focus-ring={ring}
     >
       <TopBar {...topBar} compact={width < 440} />
       <div className="console-body">
