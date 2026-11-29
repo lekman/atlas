@@ -27,6 +27,8 @@ export const dashboardTools = [
   "commander_send",
   "commander_triage",
   "details_read",
+  "herdr_agents",
+  "herdr_thread",
   "host_network",
   "host_stats",
   "release_status",

@@ -30,3 +30,6 @@ scripts/client-terms.txt
 # Agent worktrees made by Claude Code.
 .claude/worktrees/
 dist-console/
+
+# Python bytecode from the dashboard host and its tests
+__pycache__/
