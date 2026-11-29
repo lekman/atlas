@@ -1,6 +1,6 @@
 import type { Stage } from "../camera";
 import type { Cast } from "../director";
-import type { Fleet } from "../fleet";
+import { type Fleet, ShipPlaces } from "../fleet";
 import { GalaxyLayout } from "../layout";
 import type { Galaxy } from "../types";
 import { Draw } from "./draw";
@@ -48,7 +48,7 @@ export class Stages {
     return {
       ships: [...fleet.ships.values()].map((s) => ({
         id: s.id,
-        systemId: s.systemId,
+        systemId: ShipPlaces.systemOf(fleet.ships, s),
       })),
       planets: galaxy.planets.map((p) => ({ id: p.id, systemId: p.systemId })),
       systems: galaxy.systems.map((s) => s.id),

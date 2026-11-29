@@ -62,4 +62,21 @@ describe("StarMapEngine", () => {
     const d = Math.hypot(...frame.camera.position.map((c, i) => c - at[i]!));
     expect(d).toBeLessThan(40);
   });
+
+  it("lets queued shots expire in the Chart view, which never takes one", () => {
+    const engine = new StarMapEngine(sampleDataset, {
+      ...Settings.defaults(),
+      view: "chart",
+    });
+    const [a, b] = sampleDataset.agents;
+    for (let i = 0; i < 50; i++)
+      engine.apply(
+        { type: "agent-message", from: a!.id, to: b!.id, text: "x" },
+        i * 0.1,
+      );
+    engine.frame(5, 1, false);
+    expect(engine["director"].waiting).toBeGreaterThan(0);
+    engine.frame(60, 1, false);
+    expect(engine["director"].waiting).toBe(0);
+  });
 });

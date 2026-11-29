@@ -14,18 +14,19 @@ const ring = (
   target[2] + Math.sin(angle) * distance,
 ];
 
-/** The middle of all stars, and how far apart the farthest two are. */
+/** The middle of all stars, how far apart the farthest two are, and how far the farthest is from the middle. */
 const spread = (
   stars: readonly Vector[],
-): { centre: Vector; width: number } => {
-  if (!stars.length) return { centre: [0, 0, 0], width: 0 };
+): { centre: Vector; width: number; reach: number } => {
+  if (!stars.length) return { centre: [0, 0, 0], width: 0, reach: 0 };
   const sum = stars.reduce((a, b) => Vectors.add(a, b), [0, 0, 0] as Vector);
   const centre = Vectors.scale(sum, 1 / stars.length);
   const width = Math.max(
     0,
     ...stars.flatMap((a) => stars.map((b) => Vectors.distance(a, b))),
   );
-  return { centre, width };
+  const reach = Math.max(0, ...stars.map((s) => Vectors.distance(s, centre)));
+  return { centre, width, reach };
 };
 
 /**
@@ -114,16 +115,17 @@ export class CameraRig {
     aspect: number,
   ): Pose {
     const stars = scope ? [stage.system(scope) ?? [0, 0, 0]] : stage.systems();
-    const { centre, width } = spread(stars);
-    const radius = CHART.radius + (scope ? 0 : width / 2);
-    const tan = Math.tan(((FOV.chart / 2) * Math.PI) / 180);
+    const { centre, reach } = spread(stars);
+    const radius = CHART.radius + reach;
+    // Fit a sphere around every star inside the narrower half of the view,
+    // so no star clips whatever the angle or the aspect.
+    const vertical = ((FOV.chart / 2) * Math.PI) / 180;
+    const half = Math.min(vertical, Math.atan(Math.tan(vertical) * aspect));
     const elevation =
       ((CHART.elevation + CHART.swing * Math.sin(elapsed * 0.026)) * Math.PI) /
       180;
     const azimuth = phase + elapsed * CHART.spin;
-    const distance =
-      Math.max(radius / (tan * aspect), (radius * Math.sin(elevation)) / tan) *
-      CHART.margin;
+    const distance = (radius / Math.sin(half)) * CHART.margin;
     const position: Vector = [
       centre[0] + Math.cos(elevation) * Math.cos(azimuth) * distance,
       centre[1] + Math.sin(elevation) * distance,
