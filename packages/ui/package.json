@@ -17,7 +17,8 @@
     "./sidebar": "./src/sidebar/index.ts",
     "./sidebar/fonts": "./src/sidebar/fonts.ts",
     "./console": "./src/console/index.ts",
-    "./console/fonts": "./src/console/fonts.ts"
+    "./console/fonts": "./src/console/fonts.ts",
+    "./console/section-memory": "./src/console/section-memory.ts"
   },
   "sideEffects": [
     "*.css",
