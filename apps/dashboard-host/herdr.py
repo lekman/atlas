@@ -18,6 +18,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 HC = os.environ.get("HERDR_HC") or os.path.expanduser("~/.local/bin/hc")
+# hc names the terminal it runs in as the sender and wraps what it types in <hc from="..."> tags, which a
+# shell can't parse. The host acts for the person at the console, so it runs hc without that identity.
+HC_ENV = {k: v for k, v in os.environ.items() if not k.startswith("HC_")}
 
 # A terminal address as `hc` prints it (`t8`, `server/t8`) or a name given with --name.
 ADDRESS = re.compile(r"(?:[A-Za-z0-9][A-Za-z0-9._-]{0,63}/)?[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
@@ -68,7 +71,7 @@ def hc(*args: str, timeout: int = 20) -> str:
     if not os.path.exists(HC):
         raise HerdrError("Herdr isn't installed on this computer (no hc at %s)" % HC)
     try:
-        run = subprocess.run([HC, *args], capture_output=True, text=True, timeout=timeout)
+        run = subprocess.run([HC, *args], capture_output=True, text=True, timeout=timeout, env=HC_ENV)
     except subprocess.TimeoutExpired:
         raise HerdrError("hc %s took longer than %d seconds" % (args[0], timeout)) from None
     if run.returncode != 0:
@@ -81,7 +84,7 @@ def hc_bytes(*args: str, timeout: int = 20) -> bytes:
     if not os.path.exists(HC):
         raise HerdrError("Herdr isn't installed on this computer (no hc at %s)" % HC)
     try:
-        run = subprocess.run([HC, *args], capture_output=True, timeout=timeout)
+        run = subprocess.run([HC, *args], capture_output=True, timeout=timeout, env=HC_ENV)
     except subprocess.TimeoutExpired:
         raise HerdrError("hc %s took longer than %d seconds" % (args[0], timeout)) from None
     return run.stdout if run.returncode == 0 else b""
@@ -499,7 +502,7 @@ def _follow() -> None:
     while True:
         try:
             proc = subprocess.Popen([HC, "events", "--json"], stdout=subprocess.PIPE,
-                                    stderr=subprocess.DEVNULL, text=True)
+                                    stderr=subprocess.DEVNULL, text=True, env=HC_ENV)
             for line in proc.stdout or []:
                 try:
                     event = json.loads(line)
