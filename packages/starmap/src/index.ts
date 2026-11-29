@@ -19,6 +19,15 @@ export {
   type ShotKind,
 } from "./director";
 export { PlanetDesigns } from "./designs";
+export {
+  Fleet,
+  type Happening,
+  PARKING,
+  type Ship,
+  type ShipMode,
+  ShipPlaces,
+  type Target,
+} from "./fleet";
 export { GalaxyLayout } from "./layout";
 export {
   type CameraMode,

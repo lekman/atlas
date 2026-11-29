@@ -1,0 +1,99 @@
+import type { AgentStatus, AtlasEvent } from "@atlas/core";
+
+import type { Fleet } from "./fleet";
+import { ShipPlaces } from "./places";
+import { HOLD, type Happening, type Ship } from "./types";
+
+/**
+ * What each Atlas event does to the fleet: a message is a tight beam; a
+ * status change sends a ship to work, home or to its star, or holds it
+ * waiting on the reader or blocked; a launch adds a small craft by its
+ * parent, and a return takes it away.
+ */
+export class FleetEvents {
+  /** Applies one event at `now`, and says what happened. */
+  static apply(fleet: Fleet, event: AtlasEvent, now: number): Happening[] {
+    switch (event.type) {
+      case "agent-message": {
+        const from = fleet.ships.get(event.from);
+        const to = fleet.ships.get(event.to);
+        if (!from || !to) return [];
+        const systems = [...new Set([from.systemId, to.systemId])];
+        return [
+          { kind: "beam", from: from.id, to: to.id, systems, text: event.text },
+        ];
+      }
+      case "status-change": {
+        const ship = fleet.ships.get(event.agentId);
+        return ship ? FleetEvents.status(fleet, ship, event.to, now) : [];
+      }
+      case "agent-launched": {
+        const parent = fleet.ships.get(event.parentId);
+        if (!parent) return [];
+        const craft = fleet.add(
+          event.agentId,
+          event.name,
+          parent.systemId,
+          "running",
+          event.workingOn ?? [],
+        );
+        if (!event.workingOn?.length) craft.target = parent.target;
+        return [
+          {
+            kind: "launched",
+            ship: craft.id,
+            parent: parent.id,
+            systems: [parent.systemId],
+          },
+        ];
+      }
+      case "agent-returned": {
+        const craft = fleet.ships.get(event.agentId);
+        if (!craft) return [];
+        fleet.ships.delete(craft.id);
+        return [
+          {
+            kind: "returned",
+            ship: craft.id,
+            parent: null,
+            systems: [craft.systemId],
+          },
+        ];
+      }
+      default:
+        return [];
+    }
+  }
+
+  /** A status change: where it sends the ship, and what the camera should know. */
+  static status(
+    fleet: Fleet,
+    ship: Ship,
+    status: AgentStatus,
+    now: number,
+  ): Happening[] {
+    ship.status = status;
+    const systems = [ship.systemId];
+    if (status === "waiting") {
+      fleet.hold(ship, "waiting");
+      return [{ kind: "needs", ship: ship.id, systems }];
+    }
+    if (status === "blocked" || status === "error") {
+      fleet.hold(ship, "blocked");
+      return [{ kind: "blocked", ship: ship.id, systems }];
+    }
+    const target = ShipPlaces.target(
+      fleet.galaxy,
+      status,
+      ship.workingOn,
+      ship.home,
+    );
+    const same =
+      target.kind === ship.target.kind && target.id === ship.target.id;
+    if (same && !ship.trip) {
+      fleet.hold(ship, HOLD[status]);
+      return [];
+    }
+    return [fleet.send(ship, target, now)];
+  }
+}
