@@ -5,12 +5,16 @@ export {
   railSides,
   rememberedRailSide,
   rememberRailSide,
+  focusRings,
+  rememberedFocusRing,
+  rememberFocusRing,
   layoutFor,
   layouts,
   relayWords,
   SPLIT_FROM,
   WIDE_FROM,
   type ConsoleLayout,
+  type FocusRing,
   type RailSide,
   type RelayState,
 } from "./layout";
@@ -65,6 +69,10 @@ export { ConsoleSettings, type ConsoleSettingsProps } from "./ConsoleSettings";
 export { contextWindow, LiveMap, type LiveMapProps } from "./Agents/LiveMap";
 export { AgentMessages, type AgentMessagesProps } from "./Agents/Messages";
 export {
+  HerdrConversation,
+  type HerdrConversationProps,
+} from "./Agents/Conversation";
+export {
   AgentDetail,
   AgentsList,
   type AgentDetailProps,
@@ -86,6 +94,27 @@ export {
   type AgentsDoc,
   type AgentState,
 } from "./agent-state";
+export { herdrAsks, lastParagraph, type HerdrAsks } from "./herdr-asks";
+export {
+  agentNote,
+  herdrDoneAsks,
+  herdrWaits,
+  agentWord,
+  isOrchestrator,
+  HERDR_SYSTEM,
+  herdrLive,
+  herdrReason,
+  herdrStatusWord,
+  herdrWaitLine,
+  readHerdr,
+  readHerdrThread,
+  withHerdr,
+  type HerdrBlocked,
+  type HerdrDoc,
+  type HerdrEntry,
+  type HerdrThreadDoc,
+  type HerdrTerminal,
+} from "./herdr";
 export {
   BeamDetail,
   beamKey,

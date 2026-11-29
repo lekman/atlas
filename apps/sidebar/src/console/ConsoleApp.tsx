@@ -7,6 +7,12 @@ import {
   AgentsList,
   readAgentFeed,
   readAgents,
+  readHerdr,
+  readHerdrThread,
+  herdrDoneAsks,
+  herdrLive,
+  withHerdr,
+  HERDR_SYSTEM,
   type AgentRecord,
   BeamDetail,
   BeamList,
@@ -20,6 +26,8 @@ import {
   type RadarView,
   MapView,
   MissionsList,
+  rememberedFocusRing,
+  rememberFocusRing,
   rememberedRailSide,
   rememberRailSide,
   TriagePanel,
@@ -60,6 +68,7 @@ import {
   readJira,
   referenceText,
   syncLabel,
+  type WaitingItem,
   type WorkItem,
 } from "@atlas/ui/sidebar";
 import { useEffect, useMemo, useState } from "react";
@@ -400,7 +409,6 @@ export function ConsoleApp({
   const [askSelected, setAskSelected] = useState<string | null>(null);
   const [beamQuery, setBeamQuery] = useState("");
   const [beamShowAnswered, setBeamShowAnswered] = useState(false);
-  const askRow = beamRows?.find((r) => beamKey(r.item) === askSelected) ?? null;
   const lastAnswer = (item: Parameters<typeof askKey>[0]) => {
     const sent = commander.latest(askKey(item) ?? undefined);
     return sent?.action === "answer" ? sent : null;
@@ -413,6 +421,7 @@ export function ConsoleApp({
   };
   const [section, setSection] = useState<Section>("missions");
   const [railSide, setRailSide] = useState(rememberedRailSide);
+  const [focusRing, setFocusRing] = useState(rememberedFocusRing);
   // The Map: Atlas's dataset through the dashboard host, read only while
   // the Map is open, every 15 seconds. Not stored: it is large.
   const mapFeed = useFeed(
@@ -454,6 +463,127 @@ export function ConsoleApp({
     "The dashboard host",
     agentsFast ? "fast" : "slow",
   );
+  // Herdr's terminals on every machine, through the same host, joined to the
+  // agents by space name. Herdr's own events come first: herdr_changes
+  // answers as soon as a terminal's status changes, and each answer reads
+  // the terminals again. The timed read below stays as the backup.
+  const [herdrTick, setHerdrTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    let seq = -1;
+    void (async () => {
+      while (alive) {
+        try {
+          const got = (await runtime.call(
+            "host:dashboard",
+            "herdr_changes",
+            { since: seq, wait: 20 },
+            { cache: false },
+          )) as { seq?: unknown; following?: unknown } | null;
+          if (!alive) return;
+          if (typeof got?.seq !== "number" || got.following === false) {
+            // No events here: the timed read carries on alone.
+            await new Promise((done) => setTimeout(done, 60000));
+            continue;
+          }
+          if (seq !== -1 && got.seq !== seq) setHerdrTick((n) => n + 1);
+          seq = got.seq;
+        } catch {
+          // An older host without herdr_changes, or none reachable.
+          await new Promise((done) => setTimeout(done, 60000));
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [runtime]);
+  const herdrFeed = useFeed(
+    runtime,
+    {
+      server: "host:dashboard",
+      tool: "herdr_agents",
+      path: "board/herdr",
+      accept: readHerdr,
+      watch: agentsFast
+        ? {
+            refetchInterval: 15000,
+            cache: { staleTime: 2000, gcTime: 86400000 },
+          }
+        : {
+            refetchInterval: 60000,
+            cache: { staleTime: 2000, gcTime: 86400000 },
+          },
+    },
+    "The dashboard host",
+    `${agentsFast ? "fast" : "slow"}:${herdrTick}`,
+  );
+  const agentsAll = useMemo(
+    () =>
+      agentsFeed.data || herdrFeed.data
+        ? withHerdr(
+            agentsFeed.data?.agents ?? [],
+            herdrFeed.data?.terminals ?? [],
+          )
+        : null,
+    [agentsFeed.data, herdrFeed.data],
+  );
+  // Beam holds every ask in one place: the waiting asks, and each Herdr
+  // terminal that waits on the reader, paused on a question or holding
+  // after its turn.
+  const herdrAsks = useMemo(
+    () =>
+      (agentsAll ?? []).flatMap((a) =>
+        herdrLive(a).flatMap(
+          (t): Array<{ item: WaitingItem; client: string | null }> => {
+            const client = a.customer === HERDR_SYSTEM ? null : a.customer;
+            const holding = herdrDoneAsks(t);
+            if (t.status === "blocked") {
+              const b = t.blocked;
+              return [
+                {
+                  client,
+                  item: {
+                    kind: "herdr",
+                    id: t.address,
+                    worker: a.name,
+                    ask: b?.question ?? b?.message ?? "Waiting in its terminal",
+                    options: (b?.options ?? []).map((label) => ({ label })),
+                    herdr: {
+                      address: t.address,
+                      mode:
+                        b?.kind === "permission" ? "permission" : "question",
+                    },
+                  },
+                },
+              ];
+            }
+            if (!holding) return [];
+            return [
+              {
+                client,
+                item: {
+                  kind: "herdr",
+                  id: t.address,
+                  worker: a.name,
+                  ask: `${holding.title}: ${holding.items.join(" · ")}`,
+                  ...(t.lastSaid?.at ? { since: t.lastSaid.at } : {}),
+                  herdr: {
+                    address: t.address,
+                    mode: "holding",
+                    items: holding.items,
+                  },
+                },
+              },
+            ];
+          },
+        ),
+      ),
+    [agentsAll],
+  );
+  const beamAll =
+    beamRows || herdrAsks.length ? [...(beamRows ?? []), ...herdrAsks] : null;
+  const askRow = beamAll?.find((r) => beamKey(r.item) === askSelected) ?? null;
   // The agent list never waits silently either.
   const [agentsLate, setAgentsLate] = useState(false);
   useEffect(() => {
@@ -469,12 +599,34 @@ export function ConsoleApp({
     text: string;
     tone: "ok" | "bad";
   } | null>(null);
-  const agentRow =
-    agentsFeed.data?.agents.find((a) => a.id === agentSelected) ?? null;
+  const agentRow = agentsAll?.find((a) => a.id === agentSelected) ?? null;
+  // An agent in a Herdr terminal shows its conversation instead of the
+  // messages it sent Atlas, read from the terminal it matters most in.
+  const threadAddress = agentRow
+    ? (herdrLive(agentRow)[0]?.address ?? null)
+    : null;
+  const inHerdr = threadAddress !== null;
+  const threadFeed = useFeed(
+    runtime,
+    threadAddress
+      ? {
+          server: "host:dashboard",
+          tool: "herdr_thread",
+          args: { address: threadAddress, limit: 200 },
+          accept: readHerdrThread,
+          watch: {
+            refetchInterval: 15000,
+            cache: { staleTime: 10000, gcTime: 600000 },
+          },
+        }
+      : null,
+    "The dashboard host",
+    threadAddress ?? "",
+  );
   // The selected agent's messages: its questions and reports, live only.
   const agentFeed = useFeed(
     runtime,
-    agentSelected
+    agentSelected && !inHerdr
       ? {
           server: "host:dashboard",
           tool: "agent_feed",
@@ -550,7 +702,7 @@ export function ConsoleApp({
     const key = claim.trim().toLowerCase();
     const slug = key.replace(/[^a-z0-9]+/g, "-");
     return (
-      agentsFeed.data?.agents.find(
+      agentsAll?.find(
         (a) =>
           a.id === key ||
           a.id === slug ||
@@ -584,6 +736,48 @@ export function ConsoleApp({
     const key = beamKey(item);
     setAskFailed(null);
     setAskPending(key);
+    // A Herdr ask is answered in its terminal: a question in its prompt, a
+    // holding agent with a new message.
+    if (item.kind === "herdr" && item.herdr) {
+      const { address, mode } = item.herdr;
+      const words = answer.text?.trim();
+      const call =
+        mode === "question"
+          ? runtime.call(
+              "host:dashboard",
+              "herdr_answer",
+              {
+                address,
+                question: item.ask ?? "",
+                ...(answer.choice
+                  ? { choice: answer.choice }
+                  : { text: words ?? "" }),
+              },
+              { cache: false },
+            )
+          : runtime.call(
+              "host:dashboard",
+              "herdr_send",
+              {
+                address,
+                text: [answer.choice, words].filter(Boolean).join("\n\n"),
+              },
+              { cache: false },
+            );
+      call
+        .then(() => {
+          setAskPending(null);
+          setAskSelected((open) => (open === key ? null : open));
+          setHerdrTick((n) => n + 1);
+        })
+        .catch((err: { message?: string }) => {
+          setAskPending(null);
+          setAskFailed(
+            `Not sent: ${(err?.message || "the dashboard host refused it").replace(/[.\s]+$/, "")}.`,
+          );
+        });
+      return;
+    }
     commander
       .answer(item, answer)
       .then((ok) => {
@@ -792,13 +986,13 @@ export function ConsoleApp({
       </>
     ) : section === "agents" ? (
       <AgentsList
-        agents={
-          agentsFeed.data?.agents ??
-          (agentsFeed.failure || agentsLate ? [] : null)
-        }
-        notes={[feedNote(agentsFeed, agentsLate, "the agent list")].filter(
-          (n): n is string => Boolean(n),
-        )}
+        agents={agentsAll ?? (agentsFeed.failure || agentsLate ? [] : null)}
+        notes={[
+          feedNote(agentsFeed, agentsLate, "the agent list"),
+          herdrFeed.error && !herdrFeed.data
+            ? `Herdr's terminals are not shown: ${herdrFeed.error.text}`
+            : null,
+        ].filter((n): n is string => Boolean(n))}
         systemName={systemName}
         scope={scope}
         onScope={() => setPicking(true)}
@@ -811,7 +1005,7 @@ export function ConsoleApp({
         onShowOffline={setShowOffline}
         hideIdle={hideIdle}
         onHideIdle={setHideIdle}
-        clientOrder={config.clients.map((c) => c.key)}
+        clientOrder={[...config.clients.map((c) => c.key), HERDR_SYSTEM]}
         folded={agentsFolded}
         onFold={setAgentsFolded}
         onMessage={(a) => {
@@ -828,7 +1022,7 @@ export function ConsoleApp({
       />
     ) : section === "beam" ? (
       <BeamList
-        rows={beamRows}
+        rows={beamAll}
         notes={[
           ...(waiting.error ? [waiting.error.text] : []),
           ...(waiting.data?.errors ?? []).map((e) => `Not read: ${e}`),
@@ -941,6 +1135,7 @@ export function ConsoleApp({
   return (
     <ConsoleFrame
       railSide={railSide}
+      focusRing={focusRing}
       wide={section === "map"}
       fleets={[]}
       fleetId=""
@@ -949,7 +1144,7 @@ export function ConsoleApp({
       section={section}
       counts={{
         shields: shieldAlerts(shieldRows(shieldData)),
-        beam: (beamRows ?? []).filter((r) => !isAnswered(r.item)).length,
+        beam: (beamAll ?? []).filter((r) => !isAnswered(r.item)).length,
       }}
       settingsOpen={settingsOpen}
       settings={
@@ -958,6 +1153,11 @@ export function ConsoleApp({
           onRailSide={(side) => {
             setRailSide(side);
             rememberRailSide(side);
+          }}
+          focusRing={focusRing}
+          onFocusRing={(ring) => {
+            setFocusRing(ring);
+            rememberFocusRing(ring);
           }}
           sound={prefs.sound}
           onSound={prefs.setSound}
@@ -1017,15 +1217,30 @@ export function ConsoleApp({
             pending={agentPending === agentRow.id}
             result={agentResult?.id === agentRow.id ? agentResult : null}
             feed={
-              agentFeed.data?.agentId === agentRow.id
-                ? agentFeed.data.items
-                : agentFeed.failure
-                  ? []
-                  : null
+              inHerdr
+                ? []
+                : agentFeed.data?.agentId === agentRow.id
+                  ? agentFeed.data.items
+                  : agentFeed.failure
+                    ? []
+                    : null
             }
             feedNote={agentFeedNote}
             showClosed={showClosed}
             onShowClosed={setShowClosed}
+            thread={
+              threadFeed.data?.address === threadAddress
+                ? threadFeed.data.entries
+                : threadFeed.failure
+                  ? []
+                  : null
+            }
+            threadNote={
+              threadFeed.error?.text ??
+              (threadFeed.failure && !threadFeed.data
+                ? "The conversation comes from the dashboard server on your Mac, and this device can't reach it."
+                : null)
+            }
             onOpenQuestion={(id) => {
               setSection("beam");
               setAskFailed(null);
@@ -1042,7 +1257,12 @@ export function ConsoleApp({
             pending={askPending === beamKey(askRow.item)}
             failed={askFailed}
             onSend={(answer) => answerAsk(askRow.item, answer)}
-            onDismiss={() => answerAsk(askRow.item, { choice: DISMISS_CHOICE })}
+            {...(askRow.item.kind === "herdr"
+              ? {}
+              : {
+                  onDismiss: () =>
+                    answerAsk(askRow.item, { choice: DISMISS_CHOICE }),
+                })}
             onCopy={() => void copyText(askReference(askRow.item, operator))}
             {...(askRow.item.kind === "task" && askRow.item.ref
               ? {

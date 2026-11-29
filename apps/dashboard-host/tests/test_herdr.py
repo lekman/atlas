@@ -99,6 +99,86 @@ class Entries(unittest.TestCase):
         self.assertTrue(text.endswith("…"))
 
 
+class LastSaid(unittest.TestCase):
+    def test_the_last_message_when_nothing_was_typed_after(self):
+        read = {"entries": [{"role": "user", "at": "1", "text": "go"},
+                            {"role": "assistant", "at": "2", "text": "Do: 1. merge"},
+                            {"role": "tool", "at": "3", "tool": "Bash", "text": "x"}]}
+        self.assertEqual(herdr.last_said(read), {"at": "2", "text": "Do: 1. merge"})
+
+    def test_nothing_once_the_reader_answered(self):
+        read = {"entries": [{"role": "assistant", "at": "1", "text": "Do: 1. merge"},
+                            {"role": "user", "at": "2", "text": "done"}]}
+        self.assertIsNone(herdr.last_said(read))
+
+
+class ShortEnds(unittest.TestCase):
+    def test_keeps_the_end_of_a_long_message(self):
+        text = "start " + "x" * 5000 + " Do: 1. merge it"
+        cut = herdr.short_ends(text, 400)
+        self.assertTrue(cut.startswith("start"))
+        self.assertTrue(cut.endswith("Do: 1. merge it"))
+        self.assertLessEqual(len(cut), 400)
+
+    def test_short_text_stays(self):
+        self.assertEqual(herdr.short_ends("hello", 400), "hello")
+
+
+SCREEN = """ ☐ Colour
+
+Which colour do you prefer?
+
+  1. Red
+     Select red.
+❯ 2. Blue
+     Select blue.
+  3. Type something.
+  4. Chat about this
+
+Enter to select"""
+
+
+class Answering(unittest.TestCase):
+    def test_reads_the_choices_and_the_cursor(self):
+        rows = herdr.option_rows(SCREEN, "Which colour do you prefer?")
+        self.assertEqual(rows, [(1, "Red", False), (2, "Blue", True), (3, "Type something.", False),
+                                (4, "Chat about this", False)])
+
+    def test_moves_from_the_cursor_to_the_choice(self):
+        rows = herdr.option_rows(SCREEN, "Which colour do you prefer?")
+        self.assertEqual(herdr.answer_keys(rows, "Red", False), ["up", "enter"])
+        self.assertEqual(herdr.answer_keys(rows, "blue", False), ["enter"])
+        self.assertEqual(herdr.answer_keys(rows, None, True), ["down"])
+
+    def test_refuses_a_choice_not_on_the_screen(self):
+        rows = herdr.option_rows(SCREEN, "Which colour do you prefer?")
+        with self.assertRaises(herdr.HerdrError):
+            herdr.answer_keys(rows, "Green", False)
+        with self.assertRaises(herdr.HerdrError):
+            herdr.answer_keys([], "Red", False)
+
+
+class Events(unittest.TestCase):
+    def test_snapshot_then_changes(self):
+        seen = {}
+        herdr.apply_event({"seq": 1, "terminals": [
+            {"address": "t6", "state": "live", "status": {"state": "idle"}}]}, seen)
+        before = herdr.status_digest(list(seen.values()))
+        herdr.apply_event({"method": "event", "params": {
+            "terminal": "t6", "type": "status", "data": {"status": {"state": "blocked", "msg": "answer: Go? (Yes · No)"}}}}, seen)
+        after = herdr.status_digest(list(seen.values()))
+        self.assertNotEqual(before, after)
+        self.assertEqual(seen["t6"]["status"]["state"], "blocked")
+
+    def test_a_working_message_is_not_a_change(self):
+        one = herdr.status_digest([{"address": "t1", "state": "live", "status": {"state": "working", "msg": "a"}}])
+        two = herdr.status_digest([{"address": "t1", "state": "live", "status": {"state": "working", "msg": "b"}}])
+        self.assertEqual(one, two)
+
+    def test_other_lines_are_ignored(self):
+        self.assertFalse(herdr.apply_event({"method": "hello"}, {}))
+
+
 class ThreadScript(unittest.TestCase):
     """Runs the transcript script against a made-up home folder."""
 

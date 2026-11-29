@@ -67,6 +67,13 @@
   outline-offset: 2px;
 }
 
+/* The outline is for keyboard readers: none after a click or a tap, when
+   menus move focus in code, and none at all when Settings turns it off. */
+.atlas-console[data-input="pointer"] :focus-visible,
+.atlas-console[data-focus-ring="off"] :focus-visible {
+  outline: none;
+}
+
 .console-visually-hidden {
   position: absolute;
   width: 1px;
@@ -1619,6 +1626,94 @@
 .console-agent-doing {
   margin: 0;
   color: var(--text);
+}
+
+/* A blocked Herdr terminal's question takes the note's line, in the blocked hue. */
+.console-agent-note[data-waits] {
+  color: var(--coral);
+}
+
+/* The agent that speaks for its group: neutral, since status hues mean status,
+   but strong, with a thicker edge on its row. */
+.console-orchestrator {
+  --tone: var(--text);
+  font-weight: 600;
+}
+
+.console-agent[data-orchestrator] {
+  border-left-width: 3px;
+  border-left-color: var(--text);
+}
+
+/* Herdr: a terminal's chip, and in the detail its card and what it waits on. */
+.console-herdr-chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.console-herdr-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-herdr-card {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.console-herdr-facts {
+  justify-self: stretch;
+}
+
+.console-herdr-wait {
+  justify-self: stretch;
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--coral);
+}
+
+.console-herdr-wait p {
+  margin: 0;
+}
+
+.console-herdr-reason {
+  color: var(--coral);
+  font-weight: 600;
+}
+
+.console-herdr-question {
+  color: var(--text);
+}
+
+.console-herdr-asks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text);
+}
+
+.console-herdr-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-herdr-options li {
+  padding: 1px 8px;
+  border: 1px solid var(--secondary);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 12px;
 }
 
 .console-agent-tasks {

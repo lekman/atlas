@@ -2,7 +2,7 @@
 """Local MCP server for the Dashboard artifact (stdio, standard library only).
 
 Tools: release_status (the release check in the configuration folder's release_state.py, read-only `gh api` calls),
-herdr_agents and herdr_thread (Herdr's terminals and the Claude transcripts behind them, see herdr.py), worklist (Dashboard.md
+herdr_agents, herdr_thread, herdr_changes, herdr_answer and herdr_send (Herdr's terminals, the Claude transcripts behind them, a wait for the next change, and answering or messaging an agent, see herdr.py), worklist (Dashboard.md
 merged with the clients that live in the task database, see tasks_source.py), task_done and task_move
 (edit Dashboard.md, or the task database for its items), commander_send and commander_requests, and
 sync_now (the Refresh button).
@@ -968,6 +968,40 @@ TOOLS = [{
     }, "required": ["address"], "additionalProperties": False},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},
 }, {
+    "name": "herdr_changes",
+    "title": "Wait for a change in Herdr",
+    "description": "Follows Herdr's events and answers as soon as a terminal's state or status changes from what "
+                   "the seq in since saw, or after wait seconds (at most 25). Returns {seq, changedAt, following}; "
+                   "pass seq back as since. Read-only.",
+    "inputSchema": {"type": "object", "properties": {
+        "since": {"type": "integer", "description": "The seq an earlier call returned"},
+        "wait": {"type": "number", "minimum": 0, "maximum": 25, "description": "Seconds to wait for a change"},
+    }, "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "herdr_answer",
+    "title": "Answer a Herdr agent's question",
+    "description": "Answers the question a Herdr terminal waits on: picks one of its choices, or types an answer "
+                   "in your own words. The question is read again first and nothing is pressed unless the same "
+                   "question still waits. Permission prompts are never answered.",
+    "inputSchema": {"type": "object", "properties": {
+        "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
+        "question": {"type": "string", "maxLength": 2000, "description": "The question as the console showed it"},
+        "choice": {"type": "string", "maxLength": 200, "description": "One of the question's choices"},
+        "text": {"type": "string", "maxLength": 2000, "description": "An answer in your own words, instead of a choice"},
+    }, "required": ["address", "question"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+}, {
+    "name": "herdr_send",
+    "title": "Message a Herdr agent",
+    "description": "Sends a message to the agent in a Herdr terminal, as if typed, when its turn is over (done "
+                   "or idle), such as an agent in a holding pattern. Refused while it works or waits on a prompt.",
+    "inputSchema": {"type": "object", "properties": {
+        "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
+        "text": {"type": "string", "maxLength": 4000, "description": "The message"},
+    }, "required": ["address", "text"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+}, {
     "name": "release_status",
     "title": "Release status",
     "description": "Which release-matrix repositories have drifted: development not on main's head, or "
@@ -1290,10 +1324,15 @@ def handle(msg: dict):
             except Exception as ex:
                 log(name, "failed:", ex)
                 return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
-        if name in ("herdr_agents", "herdr_thread"):
+        if name in ("herdr_agents", "herdr_thread", "herdr_changes", "herdr_answer", "herdr_send"):
             try:
                 import herdr
-                result = herdr.agents() if name == "herdr_agents" else herdr.thread(params.get("arguments") or {})
+                arguments = params.get("arguments") or {}
+                result = {"herdr_agents": lambda: herdr.agents(),
+                          "herdr_thread": lambda: herdr.thread(arguments),
+                          "herdr_changes": lambda: herdr.changes(arguments),
+                          "herdr_answer": lambda: herdr.answer(arguments),
+                          "herdr_send": lambda: herdr.send(arguments)}[name]()
                 return {"content": [{"type": "text", "text": json.dumps(result)}], "structuredContent": result, "isError": False}
             except Exception as ex:
                 log(name, "failed:", ex)
