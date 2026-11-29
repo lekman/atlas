@@ -187,6 +187,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@atlas/core": "workspace:*",
+        "zod": "^4.6.7",
       },
       "devDependencies": {
         "@atlas/fixtures": "workspace:*",

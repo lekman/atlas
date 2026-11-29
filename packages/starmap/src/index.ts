@@ -1,5 +1,15 @@
 export { PlanetDesigns } from "./designs";
 export { GalaxyLayout } from "./layout";
+export {
+  type CameraMode,
+  DETAIL_LEVELS,
+  type Detail,
+  PACE,
+  type Panel,
+  Settings,
+  type StarMapSettings,
+  type View,
+} from "./settings";
 export { Travel } from "./travel";
 export { Vectors } from "./vectors";
 export type {

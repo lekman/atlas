@@ -1,0 +1,42 @@
+import type { Design } from "../types";
+
+/** The two views: 3D, which flies to the action, and Chart, calm and seen from above. */
+export type View = "3d" | "chart";
+
+/** Who moves the camera: the director, the reader, or a pin on one ship. */
+export type CameraMode = "auto" | "free" | "pinned";
+
+/** How much the renderer draws. */
+export type Detail = "low" | "medium" | "high";
+
+/** The four panels, each of which can collapse into a pill. */
+export type Panel = "roster" | "controls" | "log" | "legend";
+
+/** What the reader chose, kept on the device. */
+export interface StarMapSettings {
+  view: View;
+  camera: CameraMode;
+  /** The ship the camera follows when pinned. */
+  pinned: string | null;
+  /** The one system the camera stays in, or null for the whole galaxy. */
+  scope: string | null;
+  detail: Detail;
+  /** From 0.2 to 1.0; 1.0 is the fastest the owner approved. */
+  pace: number;
+  /** Panels collapsed into their pill. */
+  collapsed: Panel[];
+  /** Designs fixed by planet name. */
+  designs: Record<string, Design>;
+}
+
+/** What each detail level costs the renderer: pixel ratio cap, planet texture width, sphere segments. */
+export const DETAIL_LEVELS: Readonly<
+  Record<Detail, { pixelRatio: number; textureWidth: number; segments: number }>
+> = {
+  low: { pixelRatio: 1, textureWidth: 256, segments: 32 },
+  medium: { pixelRatio: 1.5, textureWidth: 512, segments: 64 },
+  high: { pixelRatio: 2, textureWidth: 1024, segments: 128 },
+};
+
+/** The slowest and fastest pace. */
+export const PACE: readonly [number, number] = [0.2, 1];
