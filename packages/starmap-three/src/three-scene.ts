@@ -96,7 +96,7 @@ export class ThreeScene implements Scene {
     );
     ray.params.Mesh = { threshold: 2 } as never;
     return (
-      ray.intersectObjects(this.ships.hulls(), false)[0]?.object.name ?? null
+      ray.intersectObjects(this.ships.hulls(), true)[0]?.object.name ?? null
     );
   }
 

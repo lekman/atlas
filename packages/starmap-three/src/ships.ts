@@ -4,6 +4,7 @@ import type { StatusPalette } from "@atlas/starmap-scene";
 import {
   BufferGeometry,
   ConeGeometry,
+  CylinderGeometry,
   Group,
   Line,
   LineBasicMaterial,
@@ -16,8 +17,16 @@ import {
 
 import { Colours } from "./colours";
 
+/** Grey metal, as in the first sketch; the status colour is on the band. */
+const HULL = new MeshStandardMaterial({
+  color: 0x9299a6,
+  metalness: 0.15,
+  roughness: 0.6,
+});
+
 interface ShipParts {
-  hull: Mesh;
+  hull: Group;
+  band: Mesh;
   ring: Mesh;
   laser: Line;
 }
@@ -26,7 +35,7 @@ interface ShipParts {
 const RINGED: readonly AgentStatus[] = ["waiting", "blocked", "error"];
 
 /**
- * The ships: a small hull in its status colour, a ring around it while it
+ * The ships: a grey hull with a band in its status colour, a ring around it while it
  * needs the reader (pulsing, unless motion is reduced), and a laser to the
  * rock it works. Ships come and go as the frames name them.
  */
@@ -41,8 +50,8 @@ export class Ships {
     this.palette = palette;
   }
 
-  /** The hull meshes, for picking. */
-  hulls(): Mesh[] {
+  /** The hulls, for picking. */
+  hulls(): Group[] {
     return [...this.parts.values()].map((p) => p.hull);
   }
 
@@ -57,8 +66,9 @@ export class Ships {
       seen.add(ship.id);
       const parts = this.parts.get(ship.id) ?? this.add(ship.id);
       const colour = Colours.parse(this.palette?.[ship.status] ?? "");
-      (parts.hull.material as MeshStandardMaterial).color.setHex(colour);
-      (parts.hull.material as MeshStandardMaterial).emissive.setHex(colour);
+      const band = parts.band.material as MeshStandardMaterial;
+      band.color.setHex(colour);
+      band.emissive.setHex(colour);
       parts.hull.position.set(...ship.position);
       parts.ring.visible = RINGED.includes(ship.status);
       parts.ring.position.copy(parts.hull.position);
@@ -81,11 +91,19 @@ export class Ships {
   }
 
   private add(id: string): ShipParts {
-    const hull = new Mesh(
-      new ConeGeometry(0.7, 2.3, 8),
-      new MeshStandardMaterial({ emissiveIntensity: 0.6 }),
-    );
+    const hull = new Group();
     hull.name = id;
+    const body = new Mesh(new CylinderGeometry(0.24, 0.38, 2, 16), HULL);
+    const nose = new Mesh(new ConeGeometry(0.24, 0.55, 16), HULL);
+    nose.position.y = 1.27;
+    const band = new Mesh(
+      new CylinderGeometry(0.33, 0.35, 0.16, 16),
+      new MeshStandardMaterial({ emissiveIntensity: 0.35, roughness: 0.5 }),
+    );
+    for (const part of [body, nose, band]) part.name = id;
+    hull.add(body, nose, band);
+    hull.rotation.z = -Math.PI / 2;
+    hull.scale.setScalar(1.4);
     const ring = new Mesh(
       new TorusGeometry(2, 0.12, 6, 32),
       new MeshBasicMaterial({ transparent: true, opacity: 0.9 }),
@@ -100,7 +118,7 @@ export class Ships {
       }),
     );
     laser.frustumCulled = false;
-    const parts = { hull, ring, laser };
+    const parts = { hull, band, ring, laser };
     this.parts.set(id, parts);
     this.group.add(hull, ring, laser);
     return parts;

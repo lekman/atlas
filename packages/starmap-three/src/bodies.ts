@@ -51,7 +51,7 @@ export class Bodies {
   build(galaxy: Galaxy, segments: number): void {
     this.group.clear();
     this.planets.clear();
-    this.group.add(new AmbientLight(0x404858, 0.6));
+    this.group.add(new AmbientLight(0x8a96ad, 1.3));
     for (const system of galaxy.systems) {
       const at = new Vector3(...system.position);
       const star = new Mesh(
