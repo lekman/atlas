@@ -1,5 +1,5 @@
 import type { StarMapSettings } from "@atlas/starmap";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { BeamDesk } from "../beam-desk";
 import { FleetOptions } from "../FleetOptions";
@@ -29,7 +29,15 @@ export function StarMapScreen(props: StarMapScreenProps) {
   const { dataset, palette, scope } = props;
   const [settings, change] = useStarMapSettings();
   const [reading, setReading] = useState<FrameReading | null>(null);
-  const [desk, setDesk] = useState(BeamDesk.initial);
+  const [desk, setDesk] = useState(() => ({
+    ...BeamDesk.initial(),
+    comms: settings.openComms,
+  }));
+  // Open comms is kept on this device, so it is still on after a restart.
+  useEffect(() => {
+    if (desk.comms !== settings.openComms)
+      change({ ...settings, openComms: desk.comms });
+  }, [desk.comms]);
   const beams = props.beams?.beams ?? [];
   const viewing = useMemo(() => ({ ...settings, scope }), [settings, scope]);
   const rows = useMemo(

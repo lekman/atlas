@@ -38,8 +38,10 @@ const fresh = {
   designs: {},
   groupByStatus: false,
   hideIdle: false,
+  openComms: false,
 };
 const store = new MemorySettingsStore(fresh);
+const kept = new MemorySettingsStore({ ...fresh, openComms: true });
 const throwing = () => {
   throw new Error("blocked");
 };
@@ -166,5 +168,27 @@ export const FleetOptions: Story = {
         hideIdle: true,
       }),
     );
+  },
+};
+
+/** Open comms is kept: ticked once, it is saved, and a screen opened later starts with it on and the oldest beam open. */
+export const OpenCommsKept: Story = {
+  args: { ...WithBeams.args },
+  decorators: [
+    (Story) => (
+      <StarMapSettingsStore.Provider value={kept}>
+        <Story />
+      </StarMapSettingsStore.Provider>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole("region", { name: "Beam details" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /^Show Beams/ }));
+    const comms = await canvas.findByRole("checkbox", { name: "Open comms" });
+    await expect(comms).toBeChecked();
+    await userEvent.click(comms);
+    await expect(kept.load()).toMatchObject({ openComms: false });
   },
 };
