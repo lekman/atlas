@@ -60,4 +60,32 @@ describe("Labels", () => {
       Labels.draw(galaxy, parts, sky, "3d").length,
     );
   });
+
+  it("shows a task's label only close up, and never in the Chart view", () => {
+    expect(Labels.fade(1e9, null)).toBe(0);
+    const task = parts.tasks[0]!;
+    const near = {
+      position: [
+        task.position[0] + 10,
+        task.position[1],
+        task.position[2],
+      ] as const,
+      target: task.position,
+      fov: 50,
+    };
+    const far = {
+      position: [
+        task.position[0] + 120,
+        task.position[1],
+        task.position[2],
+      ] as const,
+      target: task.position,
+      fov: 50,
+    };
+    const named = (camera: typeof near, view: "3d" | "chart") =>
+      Labels.draw(galaxy, parts, camera, view).some((l) => l.id === task.id);
+    expect(named(near, "3d")).toBe(true);
+    expect(named(far, "3d")).toBe(false);
+    expect(named(near, "chart")).toBe(false);
+  });
 });
