@@ -1,7 +1,7 @@
 import type { Dataset } from "@atlas/core";
 
 import { PlanetDesigns } from "./designs";
-import { PLANET_COLOURS } from "./looks";
+import { PLANET_COLOURS, STARS } from "./looks";
 import {
   BELT,
   type Design,
@@ -37,6 +37,7 @@ export class GalaxyLayout {
         name: client.name,
         position: [Math.cos(angle) * ring, 0, Math.sin(angle) * ring],
         company: client.home === true || own.includes(client.id),
+        star: PlanetDesigns.hash(`${client.id}:star`) % STARS.length,
       };
     });
   }
@@ -109,6 +110,7 @@ export class GalaxyLayout {
       planets,
       tasks: GalaxyLayout.tasks(dataset, planets),
       colours: PLANET_COLOURS,
+      belt: BELT,
     };
   }
 

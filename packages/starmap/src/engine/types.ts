@@ -16,6 +16,10 @@ export interface ShipDraw {
   status: AgentStatus;
   /** The point its laser hits while it works, or null. */
   laser: Vector | null;
+  /** Which way it faces, as a unit vector. */
+  heading: Vector;
+  /** How hard its engine burns, 0 to 1. */
+  thrust: number;
 }
 
 /** A planet where it is on its orbit at this moment. */

@@ -46,8 +46,18 @@ describe("ThreeScene", () => {
     scene.draw(engine.frame(1, 800 / 600, false));
     expect(recorder.bloom).toEqual([0.85, 0.45]);
     expect(scene.pick(-10_000, -10_000)).toBeNull();
+    let freed = 0;
+    scene["world"].traverse(
+      (o) =>
+        void (
+          o as {
+            geometry?: { addEventListener(t: string, f: () => void): void };
+          }
+        ).geometry?.addEventListener("dispose", () => void freed++),
+    );
     scene.dispose();
     expect(recorder.disposed).toBe(true);
+    expect(freed).toBeGreaterThan(0);
   });
 
   it("holds planets still under reduced motion", () => {
