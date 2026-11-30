@@ -9,6 +9,7 @@ import {
 } from "three";
 
 import { Beams } from "./beams";
+import { Disposal } from "./disposal";
 import { Bodies } from "./bodies";
 import type { Pipeline } from "./pipeline";
 import { Rocks } from "./rocks";
@@ -125,6 +126,7 @@ export class ThreeScene implements Scene {
 
   dispose(): void {
     this.pipeline.dispose();
+    Disposal.free(this.world);
     this.world.clear();
   }
 }
