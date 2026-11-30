@@ -8,6 +8,8 @@ export type ReadyAnswersProps = Readonly<{
   onChoose(option: string): void;
   /** Called with an answer double clicked: it is chosen and sent. */
   onSend(option: string): void;
+  /** True while an answer is sending: the choices wait until it went out or failed. */
+  disabled?: boolean;
 }>;
 
 /**
@@ -20,6 +22,7 @@ export function ReadyAnswers({
   draft,
   onChoose,
   onSend,
+  disabled = false,
 }: ReadyAnswersProps) {
   if (!options.length) return null;
   return (
@@ -35,6 +38,7 @@ export function ReadyAnswers({
             key={option}
             type="button"
             aria-pressed={chosen}
+            disabled={disabled}
             onClick={() => onChoose(option)}
             onDoubleClick={() => onSend(option)}
             style={{

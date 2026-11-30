@@ -48,7 +48,7 @@ export class BeamDesk {
     beams: readonly MapBeam[],
     ship: string,
   ): BeamDeskState | null {
-    const key = Beams.ofShip(Beams.shown(beams, desk.sent), ship);
+    const key = Beams.ofShip(Beams.waiting(beams, desk.sent), ship);
     return key ? { ...desk, listOpen: true, open: key } : null;
   }
 
@@ -81,7 +81,9 @@ export class BeamDesk {
     beams: readonly MapBeam[],
     on: boolean,
   ): BeamDeskState {
-    return BeamDesk.advance({ ...desk, comms: on, skipped: [] }, beams);
+    // Ticking opens the oldest beam, whatever was open; clearing keeps the window.
+    const open = on && !desk.comms ? null : desk.open;
+    return BeamDesk.advance({ ...desk, comms: on, open, skipped: [] }, beams);
   }
 
   /**
@@ -93,9 +95,9 @@ export class BeamDesk {
     const keys = new Set(beams.map((b) => b.key));
     const skipped = desk.skipped.filter((k) => keys.has(k));
     const sent = desk.sent.filter((k) => keys.has(k));
-    const shown = Beams.shown(beams, sent);
+    const waiting = Beams.waiting(beams, sent);
     const open =
-      desk.open && shown.some((b) => b.key === desk.open) ? desk.open : null;
+      desk.open && waiting.some((b) => b.key === desk.open) ? desk.open : null;
     const next = BeamDesk.advance({ ...desk, open, skipped, sent }, beams);
     const unchanged =
       next.open === desk.open &&
@@ -110,7 +112,7 @@ export class BeamDesk {
     beams: readonly MapBeam[],
   ): BeamDeskState {
     if (!desk.comms || desk.open) return desk;
-    const next = Beams.shown(beams, desk.sent).find(
+    const next = Beams.waiting(beams, desk.sent).find(
       (b) => !desk.skipped.includes(b.key),
     );
     return next ? { ...desk, open: next.key } : desk;

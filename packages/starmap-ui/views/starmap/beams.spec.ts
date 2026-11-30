@@ -57,21 +57,6 @@ describe("Beams", () => {
     ).toBe("Halcyon Labs · still working");
   });
 
-  it("makes only http and https addresses into links", () => {
-    expect(
-      Beams.parts(
-        "See https://example.com/a and javascript:alert(1) or ftp://x",
-      ),
-    ).toEqual([
-      { text: "See ", href: null },
-      { text: "https://example.com/a", href: "https://example.com/a" },
-      { text: " and javascript:alert(1) or ftp://x", href: null },
-    ]);
-    expect(Beams.parts("http://a.test")).toEqual([
-      { text: "http://a.test", href: "http://a.test" },
-    ]);
-  });
-
   it("finds a ship's beam, and steps through the list without passing its ends", () => {
     const list = [beam("a", null), beam("b", null, "ship-b"), beam("c", null)];
     expect(Beams.ofShip(list, "ship-b")).toBe("b");

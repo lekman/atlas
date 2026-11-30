@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Beams, type MapBeam } from "../beams";
+import { Links } from "../links";
 
 /** Props of a beam's details window. */
 export type BeamWindowProps = Readonly<{
@@ -21,7 +22,7 @@ export type BeamWindowProps = Readonly<{
 
 /** Text with only its http and https addresses as links; everything else stays plain text. */
 function Linked({ text }: Readonly<{ text: string }>) {
-  return Beams.parts(text).map((part, i) =>
+  return Links.parts(text).map((part, i) =>
     part.href ? (
       <a
         key={i}
