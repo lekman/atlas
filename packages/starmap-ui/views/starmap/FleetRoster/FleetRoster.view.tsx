@@ -1,11 +1,15 @@
 import type { StatusPalette } from "@atlas/starmap-scene";
+import type { CSSProperties } from "react";
 
-import type { RosterRow } from "../roster";
+import { FleetRow, ROW } from "../FleetRow";
+import { Roster, type RosterRow } from "../roster";
 
-/** One row's height in pixels: the name over its status line, or the Follow button. */
-const ROW = 34;
 /** The rows the list shows before it scrolls. */
 const FLEET_SHOWN = 5;
+/** The gap between rows, in pixels. */
+const GAP = 4;
+/** A status heading's height in pixels: one line, cut with an ellipsis. */
+const HEADING = 20;
 
 /** Props of the fleet roster. */
 export type FleetRosterProps = Readonly<{
@@ -16,105 +20,100 @@ export type FleetRosterProps = Readonly<{
   following: string | null;
   /** Called with a ship to follow, or null to let the camera roam again. */
   onFollow(id: string | null): void;
+  /** Shows the ships under a heading for each status, in the world's words. */
+  grouped?: boolean;
+  /** How many ships the reader's options leave out, to say so when none show. */
+  hidden?: number;
 }>;
+
+/** The list's box: it scrolls past the height `Roster.height` gives it. */
+const scroll: CSSProperties = {
+  listStyle: "none",
+  margin: 0,
+  padding: 0,
+  overflowY: "auto",
+};
+const size = { row: ROW, heading: HEADING, gap: GAP, shown: FLEET_SHOWN };
+const rowsStyle: CSSProperties = {
+  listStyle: "none",
+  margin: 0,
+  padding: 0,
+  display: "grid",
+  gap: GAP,
+};
+const heading: CSSProperties = {
+  position: "sticky",
+  top: 0,
+  zIndex: 1,
+  height: HEADING,
+  margin: 0,
+  padding: 0,
+  lineHeight: `${HEADING}px`,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+  background: "var(--panel)",
+  color: "var(--secondary)",
+  font: "inherit",
+  fontSize: 11,
+  letterSpacing: "0.14em",
+  textTransform: "uppercase",
+};
 
 /**
  * The fleet roster: every ship with its status in the world's words and its
- * system, the ones that need the reader first. Follow pins the camera to a
- * ship; the button keeps the plain word in every world. Five ships show;
- * a longer fleet scrolls inside the list, so the panel keeps its size.
+ * system, the ones that need the reader first. Grouped, the ships sit under
+ * a heading for each status in the same order. Follow pins the camera to a
+ * ship. Rows and headings keep one line each, at a fixed height, so the
+ * list shows exactly five ships, with the headings above them when grouped;
+ * a longer fleet scrolls inside it, so the panel keeps its size.
  */
-export function FleetRoster({
-  rows,
-  palette,
-  following,
-  onFollow,
-}: FleetRosterProps) {
+export function FleetRoster(props: FleetRosterProps) {
+  const { rows, palette, following, onFollow, hidden = 0 } = props;
   if (!rows.length)
     return (
-      <p style={{ margin: 0, color: "var(--secondary)" }}>No ships yet.</p>
+      <p style={{ margin: 0, color: "var(--secondary)" }}>
+        {hidden ? `No ships to show; ${hidden} hidden.` : "No ships yet."}
+      </p>
     );
+  const row = (r: RosterRow) => (
+    <FleetRow
+      key={r.id}
+      row={r}
+      palette={palette}
+      followed={r.id === following}
+      onFollow={onFollow}
+    />
+  );
+  if (!props.grouped)
+    return (
+      <ul
+        aria-label="Ships"
+        style={{
+          ...scroll,
+          ...rowsStyle,
+          maxHeight: Roster.height(null, size),
+        }}
+      >
+        {rows.map(row)}
+      </ul>
+    );
+  const groups = Roster.groups(rows);
   return (
     <ul
       aria-label="Ships"
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gridAutoRows: ROW,
-        gap: 4,
-        maxHeight: FLEET_SHOWN * ROW + (FLEET_SHOWN - 1) * 4,
-        overflowY: "auto",
-      }}
+      style={{ ...scroll, maxHeight: Roster.height(groups, size) }}
     >
-      {rows.map((row) => {
-        const followed = row.id === following;
-        return (
-          <li
-            key={row.id}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "10px 1fr auto",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: 4,
-                background: palette[row.status],
-              }}
-            />
-            <span style={{ minWidth: 0 }}>
-              <span
-                style={{
-                  display: "block",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {row.name}
-              </span>
-              <small
-                style={{
-                  display: "block",
-                  color: "var(--secondary)",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {row.word} · {row.system}
-              </small>
-            </span>
-            <button
-              type="button"
-              aria-pressed={followed}
-              aria-label={
-                followed ? `Stop following ${row.name}` : `Follow ${row.name}`
-              }
-              onClick={() => onFollow(followed ? null : row.id)}
-              style={{
-                minHeight: 28,
-                padding: "2px 8px",
-                font: "inherit",
-                color: "inherit",
-                background: followed ? "var(--line)" : "none",
-                border: "1px solid var(--line)",
-                borderRadius: 4,
-                cursor: "pointer",
-              }}
-            >
-              {followed ? "Following" : "Follow"}
-            </button>
-          </li>
-        );
-      })}
+      {groups.map((group) => (
+        <li key={group.status}>
+          <h3 style={heading}>
+            {group.word} ({group.rows.length})
+          </h3>
+          <ul aria-label={group.word} style={rowsStyle}>
+            {group.rows.map(row)}
+          </ul>
+        </li>
+      ))}
     </ul>
   );
 }

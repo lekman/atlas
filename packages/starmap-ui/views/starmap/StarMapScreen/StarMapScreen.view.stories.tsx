@@ -1,7 +1,7 @@
 import { sampleDataset } from "@atlas/fixtures";
 import { MemorySettingsStore, NoopScene } from "@atlas/starmap-scene";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { STORY_BEAMS, STORY_NOW } from "../../stories/storyBeams";
 import { StoryTheme } from "../../stories/StoryTheme";
@@ -36,6 +36,8 @@ const fresh = {
   pace: 1,
   collapsed: [],
   designs: {},
+  groupByStatus: false,
+  hideIdle: false,
 };
 const store = new MemorySettingsStore(fresh);
 const throwing = () => {
@@ -130,6 +132,39 @@ export const WithBeams: Story = {
     );
     await waitFor(() =>
       expect(canvas.getByRole("region", { name: "Beams" })).toBeVisible(),
+    );
+  },
+};
+
+/** The Fleet panel's "…" beside its close button: grouping puts status headings over the ships, hiding takes docked ships off the roster, and both are kept. */
+export const FleetOptions: Story = {
+  play: async ({ canvas }) => {
+    const fleet = within(canvas.getByRole("region", { name: "Fleet" }));
+    const idle = sampleDataset.agents.filter(
+      (a) => !a.parentId && a.status === "idle",
+    );
+    await expect(idle.length).toBeGreaterThan(0);
+    await userEvent.click(fleet.getByRole("button", { name: "Fleet options" }));
+    await userEvent.click(
+      canvas.getByRole("menuitemcheckbox", { name: "Group by status" }),
+    );
+    await expect(
+      fleet.getByRole("heading", { name: /^docked \(\d+\)$/ }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("menuitemcheckbox", {
+        name: "Hide docked (idle) ships",
+      }),
+    );
+    await expect(fleet.queryByRole("heading", { name: /^docked/ })).toBeNull();
+    await expect(fleet.queryByText(idle[0]!.name)).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("menu")).toBeNull();
+    await waitFor(() =>
+      expect(store.load()).toMatchObject({
+        groupByStatus: true,
+        hideIdle: true,
+      }),
     );
   },
 };

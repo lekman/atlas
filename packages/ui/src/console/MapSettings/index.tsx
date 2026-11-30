@@ -1,0 +1,64 @@
+import type { StarMapSettings } from "@atlas/starmap";
+import { MapControls } from "@atlas/starmap-ui";
+import { astronomer } from "@atlas/worlds";
+
+/** Props of the Map group in the console's settings. */
+export interface MapSettingsProps {
+  /** The Star Map's settings on this device, as the Map reads them. */
+  settings: StarMapSettings;
+  /** Called with the settings after one change, to apply and keep them. */
+  onChange(next: StarMapSettings): void;
+  /** The world's word for idle, for the hide choice; the console's world says "docked". */
+  idleWord?: string;
+}
+
+/**
+ * The Map group in the console's settings: the Star Map's own controls
+ * (view, detail and pace) and the Fleet panel's two options, grouping by
+ * status and hiding docked ships. They are the same settings the Map keeps
+ * on this device, so a change here shows on the Map, and a change on the
+ * Map shows here. The system in scope is the console's, so it is not here.
+ */
+export function MapSettings({
+  settings,
+  onChange,
+  idleWord = astronomer.statusNames.idle,
+}: MapSettingsProps) {
+  const set = (patch: Partial<StarMapSettings>) =>
+    onChange({ ...settings, ...patch });
+  return (
+    <div className="console-settings">
+      <fieldset className="console-settings-group">
+        <legend className="console-label">Map</legend>
+        <MapControls
+          view={settings.view}
+          detail={settings.detail}
+          pace={settings.pace}
+          onView={(view) => set({ view })}
+          onDetail={(detail) => set({ detail })}
+          onPace={(pace) => set({ pace })}
+        />
+        <label className="console-settings-row">
+          <span>Group fleet by status</span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="console-toggle"
+            checked={settings.groupByStatus}
+            onChange={(e) => set({ groupByStatus: e.target.checked })}
+          />
+        </label>
+        <label className="console-settings-row">
+          <span>Hide {idleWord} (idle) ships</span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="console-toggle"
+            checked={settings.hideIdle}
+            onChange={(e) => set({ hideIdle: e.target.checked })}
+          />
+        </label>
+      </fieldset>
+    </div>
+  );
+}
