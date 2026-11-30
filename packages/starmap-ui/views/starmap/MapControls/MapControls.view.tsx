@@ -8,14 +8,16 @@ export type MapControlsProps = Readonly<{
   detail: Detail;
   pace: number;
   /** The system the camera stays in, by client id, or null for every system. */
-  scope: string | null;
-  systems: ReadonlyArray<{ id: string; name: string }>;
-  /** The last second of drawing on this device, or null before the first. */
+  scope?: string | null;
+  /** The systems the camera may keep to; with `onScope`, the systems choice shows. */
+  systems?: ReadonlyArray<{ id: string; name: string }>;
+  /** The last second of drawing on this device, or null before the first; left out, the drawing line does not show. */
   reading?: FrameReading | null;
   onView(view: View): void;
   onDetail(detail: Detail): void;
   onPace(pace: number): void;
-  onScope(clientId: string | null): void;
+  /** Called with a system to keep to; left out, there is no systems choice, as in Settings. */
+  onScope?(clientId: string | null): void;
 }>;
 
 const button = (pressed: boolean) => ({
@@ -39,10 +41,12 @@ const DETAILS: ReadonlyArray<[Detail, string]> = [
  * The Star Map's controls: 3D or Chart view, which systems the camera may
  * show, the level of detail (Low suits a phone), and the pace of time, from
  * 0.2 to 1. Every choice is kept on this device. Below them, how fast and
- * evenly this device draws, for measuring it.
+ * evenly this device draws, for measuring it. The console's Settings shows
+ * the same controls without the systems choice and the drawing line, which
+ * belong to the open map.
  */
 export function MapControls(props: MapControlsProps) {
-  const { view, detail, pace, scope, systems } = props;
+  const { view, detail, pace, scope = null, systems = [], onScope } = props;
   return (
     <div style={{ display: "grid", gap: 10 }}>
       <div role="group" aria-label="View" style={{ display: "flex", gap: 6 }}>
@@ -63,30 +67,32 @@ export function MapControls(props: MapControlsProps) {
           Chart view
         </button>
       </div>
-      <label style={{ display: "grid", gap: 4 }}>
-        <span style={{ color: "var(--secondary)" }}>
-          Systems the camera shows
-        </span>
-        <select
-          value={scope ?? ""}
-          onChange={(e) => props.onScope(e.target.value || null)}
-          style={{
-            minHeight: 28,
-            font: "inherit",
-            color: "inherit",
-            background: "var(--map-ground)",
-            border: "1px solid var(--line)",
-            borderRadius: 4,
-          }}
-        >
-          <option value="">All systems</option>
-          {systems.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {onScope ? (
+        <label style={{ display: "grid", gap: 4 }}>
+          <span style={{ color: "var(--secondary)" }}>
+            Systems the camera shows
+          </span>
+          <select
+            value={scope ?? ""}
+            onChange={(e) => onScope(e.target.value || null)}
+            style={{
+              minHeight: 28,
+              font: "inherit",
+              color: "inherit",
+              background: "var(--map-ground)",
+              border: "1px solid var(--line)",
+              borderRadius: 4,
+            }}
+          >
+            <option value="">All systems</option>
+            {systems.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <div role="group" aria-label="Detail" style={{ display: "flex", gap: 6 }}>
         {DETAILS.map(([level, word]) => (
           <button
@@ -119,12 +125,14 @@ export function MapControls(props: MapControlsProps) {
         />
         <output>{pace.toFixed(2)}×</output>
       </label>
-      <p style={{ margin: 0, color: "var(--secondary)" }}>
-        Drawing:{" "}
-        <output aria-label="Drawing speed">
-          {props.reading ? FrameMeter.words(props.reading) : "measuring"}
-        </output>
-      </p>
+      {props.reading === undefined ? null : (
+        <p style={{ margin: 0, color: "var(--secondary)" }}>
+          Drawing:{" "}
+          <output aria-label="Drawing speed">
+            {props.reading ? FrameMeter.words(props.reading) : "measuring"}
+          </output>
+        </p>
+      )}
     </div>
   );
 }

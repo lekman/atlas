@@ -18,6 +18,8 @@ export {
   type StarMapViewProps,
 } from "./starmap/StarMapView";
 export { BrowserSettingsStore } from "./starmap/store";
+export { MapControls, type MapControlsProps } from "./starmap/MapControls";
+export { useStarMapSettings } from "./starmap/useStarMapSettings";
 export {
   StarMapScreen,
   type StarMapScreenProps,
