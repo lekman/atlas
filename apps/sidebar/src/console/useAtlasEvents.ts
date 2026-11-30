@@ -1,0 +1,66 @@
+import type { AtlasEvent } from "@atlas/core";
+import type { Runtime } from "@atlas/runtime";
+import { useEffect, useState } from "react";
+
+/** One Atlas event as the map receives it: its place in the log, when the server took it, and the event. */
+export interface MapEvent {
+  sequence: number;
+  receivedAt: string;
+  event: AtlasEvent;
+}
+
+/** How long to wait before asking again, when the host has no atlas_events or cannot be reached. */
+const PAUSE = 60000;
+
+/** The most events kept for the log; the engine takes each one once. */
+const KEEP = 50;
+
+/**
+ * Atlas's events for the map, through the dashboard host: while the Map is
+ * open, `atlas_events` waits for events after the last one seen, starting
+ * from the sequence the map's dataset included. A host without the tool, or
+ * none reachable, is asked again a minute later, and the map's 15-second
+ * reading carries on alone.
+ */
+export function useAtlasEvents(
+  runtime: Runtime,
+  open: boolean,
+  start: number | null,
+): readonly MapEvent[] {
+  const [events, setEvents] = useState<readonly MapEvent[]>([]);
+  useEffect(() => {
+    if (!open || start === null) return;
+    let alive = true;
+    let after = start;
+    void (async () => {
+      while (alive) {
+        try {
+          const got = (await runtime.call(
+            "host:dashboard",
+            "atlas_events",
+            { after, wait: 20 },
+            { cache: false },
+          )) as {
+            events?: unknown;
+            last?: unknown;
+          } | null;
+          if (!alive) return;
+          if (typeof got?.last !== "number" || !Array.isArray(got.events))
+            throw new Error("not an answer");
+          after = got.last;
+          const fresh = (got.events as MapEvent[]).filter(
+            (e) => typeof e?.sequence === "number" && e.event,
+          );
+          if (fresh.length) setEvents((all) => [...all, ...fresh].slice(-KEEP));
+        } catch {
+          // An older host without atlas_events, or none reachable.
+          await new Promise((done) => setTimeout(done, PAUSE));
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [runtime, open, start]);
+  return events;
+}

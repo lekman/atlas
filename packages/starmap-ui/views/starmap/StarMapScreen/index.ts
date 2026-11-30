@@ -1,1 +1,2 @@
-export { StarMapScreen, type StarMapScreenProps } from "./StarMapScreen.view";
+export { StarMapScreen } from "./StarMapScreen.view";
+export type { StarMapScreenProps } from "./types";

@@ -1,47 +1,27 @@
-import type { AgentStatus, Dataset } from "@atlas/core";
 import type { StarMapSettings } from "@atlas/starmap";
-import type { StatusPalette } from "@atlas/starmap-scene";
 import { useContext, useMemo, useState } from "react";
 
 import { BeamDesk } from "../beam-desk";
-import type { BeamFeed } from "../beams";
 import { StarMapSettingsStore } from "../designs";
 import { FleetRoster } from "../FleetRoster";
 import { MapControls } from "../MapControls";
 import { MapBeams } from "../MapBeams";
+import { LogLines } from "../log-lines";
 import { MapLegend } from "../MapLegend";
-import { MapPanel } from "../MapPanel";
+import { MapLog } from "../MapLog";
+import { type Corner, MapPanel } from "../MapPanel";
 import type { FrameReading } from "../meter";
 import { Motion } from "../motion";
 import { Roster } from "../roster";
 import { Screen } from "../screen";
 import { StarMapView } from "../StarMapView";
-
-/** Props of the Star Map screen. */
-export type StarMapScreenProps = Readonly<{
-  dataset: Dataset;
-  palette: StatusPalette;
-  /** The world's words for each status, for the roster. */
-  statusNames: Readonly<Record<AgentStatus, string>>;
-  /** The system the console is narrowed to, by client id, or null. */
-  scope: string | null;
-  /** The systems the reader may narrow to, by client id; the console names only those it knows. */
-  systems: ReadonlyArray<{ id: string; name: string }>;
-  /** Called to narrow to a system, or null for every system. */
-  onScope(clientId: string | null): void;
-  /** Called with a ship clicked on the map that has no open beam. */
-  onOpenAgent(id: string): void;
-  /** The questions agents ask the reader, and how to answer them; without it there is no Beams panel. */
-  beams?: BeamFeed;
-  /** Called when no renderer can draw here. */
-  onUnavailable?(): void;
-}>;
+import type { StarMapScreenProps } from "./types";
 
 const narrow = () => (globalThis.innerWidth ?? 1024) < 640;
 
 /**
  * The Star Map with its panels: the fleet roster top left, the controls top
- * right, the legend bottom right and Beams bottom centre, each collapsing
+ * right, the log bottom left, the legend bottom right and Beams bottom centre, each collapsing
  * to a pill. A click on a ship with an open beam opens the beam. The fleet
  * keeps to the system in scope, as the map does. The view, detail, pace,
  * followed ship and collapsed panels are kept on this device; the system in
@@ -65,13 +45,17 @@ export function StarMapScreen(props: StarMapScreenProps) {
     () => Roster.rows(dataset, props.statusNames, scope),
     [dataset, props.statusNames, scope],
   );
-  const panel = {
-    still: Motion.reduced(),
-    onToggle: (id: StarMapSettings["collapsed"][number]) =>
-      change(Screen.toggle(settings, id)),
-  };
-  const shut = (id: StarMapSettings["collapsed"][number]) =>
-    settings.collapsed.includes(id);
+  const still = Motion.reduced();
+  type Id = StarMapSettings["collapsed"][number];
+  // One panel's place and state: collapsed as kept, toggled by its close button or pill.
+  const slot = (id: Id, label: string, corner: Corner) => ({
+    id,
+    label,
+    corner,
+    still,
+    collapsed: settings.collapsed.includes(id),
+    onToggle: (which: Id) => change(Screen.toggle(settings, which)),
+  });
   return (
     <div style={{ position: "absolute", inset: 0 }}>
       <StarMapView
@@ -86,14 +70,9 @@ export function StarMapScreen(props: StarMapScreenProps) {
         captionRaised={Boolean(props.beams && (desk.listOpen || desk.open))}
         onUnavailable={props.onUnavailable}
         onMeter={setReading}
+        events={props.events}
       />
-      <MapPanel
-        id="roster"
-        label="Fleet"
-        corner="top-left"
-        collapsed={shut("roster")}
-        {...panel}
-      >
+      <MapPanel {...slot("roster", "Fleet", "top-left")}>
         <FleetRoster
           rows={rows}
           palette={palette}
@@ -101,13 +80,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
           onFollow={(id) => change(Screen.follow(settings, id))}
         />
       </MapPanel>
-      <MapPanel
-        id="controls"
-        label="Controls"
-        corner="top-right"
-        collapsed={shut("controls")}
-        {...panel}
-      >
+      <MapPanel {...slot("controls", "Controls", "top-right")}>
         <MapControls
           view={settings.view}
           detail={settings.detail}
@@ -121,14 +94,11 @@ export function StarMapScreen(props: StarMapScreenProps) {
           onScope={props.onScope}
         />
       </MapPanel>
-      <MapPanel
-        id="legend"
-        label="Legend"
-        corner="bottom-right"
-        collapsed={shut("legend")}
-        {...panel}
-      >
+      <MapPanel {...slot("legend", "Legend", "bottom-right")}>
         <MapLegend marks={Screen.marks(palette)} />
+      </MapPanel>
+      <MapPanel {...slot("log", "Log", "bottom-left")}>
+        <MapLog lines={LogLines.of(props.events ?? [], dataset)} />
       </MapPanel>
       {props.beams ? (
         <MapBeams
@@ -136,7 +106,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
           desk={desk}
           onDesk={setDesk}
           waiting={palette.waiting}
-          still={panel.still}
+          still={still}
           onFollow={(ship) => {
             const next = Screen.followBeam(settings, ship);
             if (next) change(next);
