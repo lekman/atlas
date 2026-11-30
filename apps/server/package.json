@@ -17,7 +17,7 @@
     "start": "bun src/main.ts",
     "migrations": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests/"
+    "test": "bun test tests/ src/"
   },
   "dependencies": {
     "@atlas/collector": "workspace:*",
