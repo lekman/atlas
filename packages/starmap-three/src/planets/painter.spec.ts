@@ -38,4 +38,10 @@ describe("Painter", () => {
   it("paints a habitat strip that wraps", () => {
     expect(Painter.strip(5, PLANET_COLOURS).colour.length).toBe(512 * 64 * 4);
   });
+
+  it("paints a surface once, and hands the same pixels to every later build", () => {
+    expect(Painter.sphere("ocean", 99, 64, PLANET_COLOURS)).toBe(
+      Painter.sphere("ocean", 99, 64, PLANET_COLOURS),
+    );
+  });
 });
