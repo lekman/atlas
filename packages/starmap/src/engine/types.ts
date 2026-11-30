@@ -35,8 +35,19 @@ export interface TaskDraw {
   size: number;
 }
 
-/** A tight beam: its ends, seconds since it was sent, how visible the line is, and where its pulse is. */
+/** What a beam carries: a message between ships, or an event from an outside system. */
+export type BeamKind = "message" | "outside";
+
+/** One end of a beam: a ship, a task's rock or a system's star, found where it is each frame and raised by `lift` when one is given. */
+export interface BeamEnd {
+  kind: "ship" | "task" | "system";
+  id: string;
+  lift?: Vector;
+}
+
+/** A beam: its kind, its ends, seconds since it was sent, how visible the line is, and where its pulse is. */
 export interface BeamDraw {
+  kind: BeamKind;
   from: Vector;
   to: Vector;
   age: number;
@@ -92,3 +103,10 @@ export interface SceneFrame {
 
 /** A beam lives this many seconds; its pulse crosses in the first four. */
 export const BEAM_LIFE = 7;
+
+/**
+ * Outside beams: how many may be live at once, so a burst of merges does
+ * not fill the sky, how high above its target one starts, and how far to
+ * either side at most.
+ */
+export const OUTSIDE_BEAMS = { most: 3, height: 700, side: 500 } as const;

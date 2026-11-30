@@ -13,9 +13,10 @@ import { Colours } from "./colours";
 import { Textures } from "./planets";
 
 /**
- * The tight beams, as the first sketch drew them: a glowing line between
- * two ships and a bright pulse crossing it, the pulse kept a readable size
- * however far the camera is, both faded as the frame says.
+ * The beams, as the first sketch drew them: a glowing line and a bright
+ * pulse crossing it, the pulse kept a readable size however far the camera
+ * is, both faded as the frame says. A message between ships is cyan; an
+ * event from an outside system is the legend's violet.
  */
 export class Beams {
   /** The group that holds every beam. */
@@ -47,7 +48,10 @@ export class Beams {
       const from = new Vector3(...beam.from);
       const to = new Vector3(...beam.to);
       line.geometry.setFromPoints([from, to]);
-      (line.material as LineBasicMaterial).opacity = beam.opacity;
+      const material = line.material as LineBasicMaterial;
+      material.color.setHex(Colours.beam(beam.kind));
+      pulse.material.color.setHex(Colours.beam(beam.kind));
+      material.opacity = beam.opacity;
       pulse.position.lerpVectors(from, to, beam.pulse);
       pulse.scale.setScalar(2.4 + eye.distanceTo(pulse.position) * 0.02);
       pulse.material.opacity = beam.pulseOpacity;

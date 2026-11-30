@@ -1,4 +1,4 @@
-import type { Design } from "@atlas/starmap";
+import type { BeamKind, Design } from "@atlas/starmap";
 
 /** Muted surface colours, kept away from the status hues (green, blue, amber, red, grey). */
 const SURFACES: Readonly<Record<Design, number>> = {
@@ -28,6 +28,14 @@ export class Colours {
 
   /** A tight beam. */
   static readonly BEAM = 0x66e0ff;
+
+  /** A beam from an outside system: the legend's violet. */
+  static readonly OUTSIDE = 0xb48cff;
+
+  /** A beam's colour by its kind: a message keeps the tight beam's cyan, an outside event takes the legend's violet. */
+  static beam(kind: BeamKind): number {
+    return kind === "outside" ? Colours.OUTSIDE : Colours.BEAM;
+  }
 
   /** A CSS colour such as "#5dffa0" as a number, or grey when it is not one. */
   static parse(css: string): number {

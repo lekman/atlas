@@ -24,6 +24,8 @@ export { PlanetDesigns } from "./designs";
 export {
   Fleet,
   type Happening,
+  type Landing,
+  OutsideEvents,
   PARKING,
   type Ship,
   type ShipMode,
@@ -33,7 +35,12 @@ export {
 export {
   BEAM_LIFE,
   type BeamDraw,
+  type BeamEnd,
+  type BeamKind,
   type Bearing,
+  LiveBeams,
+  OUTSIDE_BEAMS,
+  type Places,
   Heading,
   type LabelDraw,
   LABEL_REACH,
