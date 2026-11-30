@@ -35,8 +35,16 @@ type Story = StoryObj<typeof meta>;
 /** A caption held at full size: the world's words, and the real term a screen reader hears. */
 export const Holding: Story = {
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("status", { name: /message between agents/ }),
-    ).toBeVisible();
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      /message between agents/,
+    );
+  },
+};
+
+/** Between captions: the live region stays, empty, ready to announce the next one. */
+export const Between: Story = {
+  args: { frame: null },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toBeEmptyDOMElement();
   },
 };

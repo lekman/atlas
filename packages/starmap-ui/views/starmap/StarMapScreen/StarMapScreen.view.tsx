@@ -21,6 +21,8 @@ export type StarMapScreenProps = Readonly<{
   statusNames: Readonly<Record<AgentStatus, string>>;
   /** The system the console is narrowed to, by client id, or null. */
   scope: string | null;
+  /** The systems the reader may narrow to, by client id; the console names only those it knows. */
+  systems: ReadonlyArray<{ id: string; name: string }>;
   /** Called to narrow to a system, or null for every system. */
   onScope(clientId: string | null): void;
   /** Called with a ship clicked on the map. */
@@ -33,7 +35,8 @@ const narrow = () => (globalThis.innerWidth ?? 1024) < 640;
 
 /**
  * The Star Map with its panels: the fleet roster top left, the controls top
- * right and the legend bottom right, each collapsing to a pill. The view,
+ * right and the legend bottom right, each collapsing to a pill. The fleet
+ * keeps to the system in scope, as the map does. The view,
  * detail, pace, followed ship and collapsed panels are kept on this device;
  * the system in scope is the console's own.
  */
@@ -49,12 +52,8 @@ export function StarMapScreen(props: StarMapScreenProps) {
   };
   const viewing = useMemo(() => ({ ...settings, scope }), [settings, scope]);
   const rows = useMemo(
-    () => Roster.rows(dataset, props.statusNames),
-    [dataset, props.statusNames],
-  );
-  const systems = useMemo(
-    () => dataset.clients.map((c) => ({ id: c.id, name: c.name })),
-    [dataset],
+    () => Roster.rows(dataset, props.statusNames, scope),
+    [dataset, props.statusNames, scope],
   );
   const panel = {
     still: Motion.reduced(),
@@ -98,7 +97,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
           detail={settings.detail}
           pace={settings.pace}
           scope={scope}
-          systems={systems}
+          systems={props.systems}
           onView={(view) => change({ ...settings, view })}
           onDetail={(detail) => change({ ...settings, detail })}
           onPace={(pace) => change({ ...settings, pace })}

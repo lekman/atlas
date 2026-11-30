@@ -8,18 +8,16 @@ export type CaptionBannerProps = Readonly<{
 
 /**
  * The centre announcement: what the camera is showing, in the world's words,
- * with the real term underneath. It grows in and out as the engine says; a
- * screen reader hears the real term.
+ * with the real term underneath. It grows in and out as the engine says,
+ * and a screen reader hears both from a live region that stays mounted.
  */
 export function CaptionBanner({ frame }: CaptionBannerProps) {
-  if (!frame) return null;
-  const { caption } = frame;
+  const caption = frame?.caption;
+  // The live region stays mounted, so a screen reader hears each new caption.
   return (
     <div
       role="status"
-      aria-label={
-        caption.detail ? `${caption.text}, ${caption.detail}` : caption.text
-      }
+      aria-live="polite"
       style={{
         position: "absolute",
         left: "50%",
@@ -27,16 +25,16 @@ export function CaptionBanner({ frame }: CaptionBannerProps) {
         maxWidth: "min(520px, calc(100% - 48px))",
         textAlign: "center",
         pointerEvents: "none",
-        transform: `translate(-50%, -50%) scale(${frame.scale})`,
-        opacity: frame.opacity,
+        transform: `translate(-50%, -50%) scale(${frame?.scale ?? 1})`,
+        opacity: frame?.opacity ?? 0,
         color: "var(--text)",
         font: "600 16px/1.3 var(--face-label)",
         letterSpacing: "0.06em",
         textShadow: "0 0 6px var(--map-ground, #000)",
       }}
     >
-      {caption.text}
-      {caption.detail ? (
+      {caption?.text}
+      {caption?.detail ? (
         <small
           style={{
             display: "block",

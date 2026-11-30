@@ -44,6 +44,14 @@ export function MapView({
   const scopedClient = scope
     ? (dataset?.clients.find((c) => systemOf(c.id) === scope)?.id ?? null)
     : null;
+  // Only clients the console knows as systems can be picked; a pick never widens to every system.
+  const systems = useMemo(
+    () =>
+      (dataset?.clients ?? [])
+        .filter((c) => systemOf(c.id) !== null)
+        .map((c) => ({ id: c.id, name: c.name })),
+    [dataset, systemOf],
+  );
   const [unavailable, setUnavailable] = useState(false);
   const markUnavailable = useCallback(() => setUnavailable(true), []);
   // Companies are named by page key; the map needs client ids.
@@ -89,7 +97,10 @@ export function MapView({
           palette={astronomer.palette.status}
           statusNames={astronomer.statusNames}
           scope={scopedClient}
-          onScope={(clientId) => onScope(clientId ? systemOf(clientId) : null)}
+          systems={systems}
+          onScope={(clientId) =>
+            onScope(clientId ? (systemOf(clientId) ?? scope) : null)
+          }
           onOpenAgent={onOpenAgent}
           onUnavailable={markUnavailable}
         />

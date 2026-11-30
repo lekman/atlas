@@ -39,7 +39,11 @@ export function MapPanel({
   onToggle,
   children,
 }: MapPanelProps) {
-  const motion = still ? "none" : "transform 0.34s ease, opacity 0.34s ease";
+  // Closing hides the panel only once it has shrunk; opening shows it at once.
+  const hide = collapsed ? "visibility 0s linear 0.34s" : "visibility 0s";
+  const motion = still
+    ? "none"
+    : `transform 0.34s ease, opacity 0.34s ease, ${hide}`;
   return (
     <>
       <section

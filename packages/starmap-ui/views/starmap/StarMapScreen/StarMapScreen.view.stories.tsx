@@ -25,7 +25,8 @@ const statusNames = {
   error: "hull fault",
   idle: "docked",
 } as const;
-const store = new MemorySettingsStore({
+/** The settings each story starts from; every run puts them back, so reruns do not depend on earlier clicks. */
+const fresh = {
   view: "3d",
   camera: "auto",
   pinned: null,
@@ -34,7 +35,8 @@ const store = new MemorySettingsStore({
   pace: 1,
   collapsed: [],
   designs: {},
-});
+};
+const store = new MemorySettingsStore(fresh);
 const throwing = () => {
   throw new Error("blocked");
 };
@@ -53,8 +55,12 @@ const meta = {
     palette,
     statusNames,
     scope: null,
+    systems: sampleDataset.clients.map((c) => ({ id: c.id, name: c.name })),
     onScope: fn(),
     onOpenAgent: fn(),
+  },
+  beforeEach: () => {
+    store.save(structuredClone(fresh) as never);
   },
   decorators: [
     (Story) => (

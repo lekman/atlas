@@ -29,4 +29,18 @@ describe("Roster", () => {
       rows.every((r) => r.word === words[r.status] && r.system.length > 0),
     ).toBe(true);
   });
+
+  it("keeps to the system in scope", () => {
+    const client = sampleDataset.clients[0]!.id;
+    const groups = new Set(
+      sampleDataset.groups
+        .filter((g) => g.clientId === client)
+        .map((g) => g.id),
+    );
+    const rows = Roster.rows(sampleDataset, words, client);
+    expect(rows).toHaveLength(
+      sampleDataset.agents.filter((a) => !a.parentId && groups.has(a.groupId))
+        .length,
+    );
+  });
 });
