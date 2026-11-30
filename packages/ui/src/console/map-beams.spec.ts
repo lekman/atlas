@@ -82,11 +82,26 @@ describe("MapBeamRows", () => {
     expect(beam.note).toContain("laptop/2");
   });
 
-  it("cannot answer a permission prompt or a question of several parts from the Map", () => {
+  it("answers a permission prompt only by Approve or Reject", () => {
     const permission = {
       ...herdr,
+      options: [{ label: "Approve" }, { label: "Reject" }],
       herdr: { address: "laptop/3", mode: "permission" as const },
     };
+    const beam = MapBeamRows.beam(
+      { item: permission, client: null },
+      sampleDataset,
+      source([]),
+    );
+    expect(beam).toMatchObject({
+      answerable: true,
+      decision: true,
+      options: ["Approve", "Reject"],
+    });
+    expect(beam.note).toContain("laptop/3");
+  });
+
+  it("cannot answer a question of several parts from the Map", () => {
     const parts = {
       ...atlas,
       parts: [
@@ -94,7 +109,7 @@ describe("MapBeamRows", () => {
         { question: "Two?", options: [] },
       ],
     };
-    for (const item of [permission, parts])
+    for (const item of [parts])
       expect(
         MapBeamRows.beam({ item, client: null }, sampleDataset, source([]))
           .answerable,

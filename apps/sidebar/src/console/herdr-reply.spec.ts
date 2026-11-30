@@ -39,7 +39,7 @@ describe("HerdrReply", () => {
     });
   });
 
-  it("sends a holding agent, or a permission prompt, a new message", () => {
+  it("sends a holding agent a new message", () => {
     expect(
       HerdrReply.call(herdrAsk("holding"), {
         choice: "Approve",
@@ -49,9 +49,19 @@ describe("HerdrReply", () => {
       tool: "herdr_send",
       args: { address: "server/t2", text: "Approve\n\nThen restart it" },
     });
+  });
+
+  it("answers a permission prompt in its prompt, with Approve or Reject", () => {
     expect(
-      HerdrReply.call(herdrAsk("permission"), { choice: "Yes" })?.tool,
-    ).toBe("herdr_send");
+      HerdrReply.call(herdrAsk("permission"), { choice: "Approve" }),
+    ).toEqual({
+      tool: "herdr_answer",
+      args: {
+        address: "server/t2",
+        question: "Which queue first?",
+        choice: "Approve",
+      },
+    });
   });
 
   it("leaves any other ask to Commander", () => {

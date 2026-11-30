@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 
+import { BeamDecision } from "../BeamDecision";
 import { BeamPager } from "../BeamPager";
 import type { MapBeam } from "../beams";
 import { ReadyAnswers } from "../ReadyAnswers";
@@ -39,7 +40,8 @@ const button = {
 /**
  * A beam's answer: its ready answers, the answer box, and Send, Copy
  * reference and the arrows to the previous and next beam. A beam that
- * cannot be answered from the Map keeps Copy reference and the arrows.
+ * cannot be answered from the Map keeps Copy reference and the arrows. A
+ * permission prompt takes only its buttons, Approve and Reject.
  */
 export function BeamAnswer({
   beam,
@@ -59,13 +61,17 @@ export function BeamAnswer({
       setCopied(ok ? "Copied the reference." : "The reference was not copied."),
     );
   const said = status ?? copied;
-  const ready = beam.answerable && Boolean(draft.trim()) && !pending;
+  const typed = beam.answerable && !beam.decision;
+  const ready = typed && Boolean(draft.trim()) && !pending;
   const send = (text: string) => {
     if (beam.answerable && text.trim() && !pending) onSend(text.trim());
   };
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      {beam.answerable ? (
+      {beam.decision && beam.answerable ? (
+        <BeamDecision options={beam.options} pending={pending} onSend={send} />
+      ) : null}
+      {typed ? (
         <>
           <ReadyAnswers
             options={beam.options}
@@ -109,7 +115,7 @@ export function BeamAnswer({
           gap: 8,
         }}
       >
-        {beam.answerable ? (
+        {typed ? (
           <button
             type="button"
             aria-disabled={!ready || undefined}

@@ -27,6 +27,8 @@ export type MapBeam = Readonly<{
   options: readonly string[];
   /** False when the answer cannot be sent from the Map; `note` says where to answer. */
   answerable: boolean;
+  /** True for a permission prompt: answered only by its options, Approve or Reject. */
+  decision?: boolean;
 }>;
 
 /** The beams the app hands the Map, and how to answer them. */

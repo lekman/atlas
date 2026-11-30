@@ -39,7 +39,7 @@ const address = (name: string) =>
 const noteOf = (item: WaitingItem, asker: string, holding: boolean) => {
   const herdr = item.herdr;
   if (herdr?.mode === "permission")
-    return `Atlas never answers a permission prompt. Answer it in ${herdr.address}.`;
+    return `It waits on a permission prompt in ${herdr.address}. Approve allows this one action.`;
   if ((item.parts?.length ?? 0) > 1)
     return "It asks several things at once. Answer it in Beam.";
   if (herdr?.mode === "question")
@@ -105,7 +105,8 @@ export class MapBeamRows {
       steps: item.herdr?.items ?? [],
       note: noteOf(item, asker, holding),
       options: several ? [] : answerOptions(item, question).map((o) => o.label),
-      answerable: item.herdr?.mode !== "permission" && !several,
+      answerable: !several,
+      decision: item.herdr?.mode === "permission",
     };
   }
 

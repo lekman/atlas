@@ -158,6 +158,49 @@ class Answering(unittest.TestCase):
             herdr.answer_keys([], "Red", False)
 
 
+PERMISSION = """ Bash command
+
+   git push -q
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for git push commands in /work/kestrel
+   3. No, and tell Claude what to do differently (esc)
+"""
+
+
+class Permission(unittest.TestCase):
+    def setUp(self):
+        self.pressed = []
+        self.saved = herdr.hc
+        herdr.hc = lambda *args, timeout=20: PERMISSION if args[0] == "read" else self.pressed.append(args[2:])
+
+    def tearDown(self):
+        herdr.hc = self.saved
+
+    def test_approve_picks_the_plain_yes(self):
+        rows = herdr.permission_rows(PERMISSION)
+        self.assertEqual(rows[0], (1, "Yes", True))
+        got = herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Approve")
+        self.assertEqual(self.pressed, [("enter",)])
+        self.assertEqual(got["choice"], "Approve")
+
+    def test_reject_presses_escape(self):
+        herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "reject")
+        self.assertEqual(self.pressed, [("esc",)])
+
+    def test_nothing_is_pressed_when_the_prompt_changed_or_the_choice_is_neither(self):
+        with self.assertRaises(herdr.HerdrError):
+            herdr.answer_permission("t3", {"msg": "Approve Bash: rm notes.md"}, "Approve Bash: git push -q", "Approve")
+        with self.assertRaises(herdr.HerdrError):
+            herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Yes")
+        self.assertEqual(self.pressed, [])
+
+    def test_no_prompt_on_the_screen(self):
+        with self.assertRaises(herdr.HerdrError):
+            herdr.permission_rows(SCREEN)
+
+
 class Events(unittest.TestCase):
     def test_snapshot_then_changes(self):
         seen = {}
