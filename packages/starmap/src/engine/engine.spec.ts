@@ -79,4 +79,40 @@ describe("StarMapEngine", () => {
     engine.frame(60, 1, false);
     expect(engine["director"].waiting).toBe(0);
   });
+
+  it("changes in place for a new reading: a rock grows in, a ship flies to it", () => {
+    const engine = new StarMapEngine(sampleDataset, Settings.defaults());
+    const [first, ...rest] = sampleDataset.items;
+    const added = { ...first!, id: "drill-notes", title: "Write up the drill" };
+    const next = {
+      ...sampleDataset,
+      items: [first!, ...rest, added],
+      agents: sampleDataset.agents.map((a) =>
+        a.id === "portal" ? { ...a, workingOn: ["drill-notes"] } : a,
+      ),
+    };
+    engine.frame(30, 1, false);
+    expect(engine.update(next, [], 30)).toBe(true);
+    const frame = engine.frame(30.2, 1, false);
+    const rock = frame.tasks.find((t) => t.id === "drill-notes")!;
+    expect(rock.size).toBeLessThan(
+      engine.galaxy.tasks.find((t) => t.id === "drill-notes")!.size,
+    );
+    expect(frame.ships.find((s) => s.id === "portal")!.mode).toBe("transit");
+    expect(frame.labels.every((l) => Number.isFinite(l.opacity))).toBe(true);
+  });
+
+  it("says false and changes nothing when a client changes", () => {
+    const engine = new StarMapEngine(sampleDataset, Settings.defaults());
+    const renamed = {
+      ...sampleDataset,
+      clients: sampleDataset.clients.map((c, i) =>
+        i ? c : { ...c, name: "Renamed" },
+      ),
+      items: [],
+    };
+    const tasks = engine.galaxy.tasks.length;
+    expect(engine.update(renamed, [], 30)).toBe(false);
+    expect(engine.galaxy.tasks).toHaveLength(tasks);
+  });
 });
