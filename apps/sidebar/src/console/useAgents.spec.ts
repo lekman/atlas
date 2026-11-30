@@ -10,5 +10,6 @@ describe("useAgents", () => {
     expect(agents.all).toBeNull();
     expect(agents.shown).toBeNull();
     expect(agents.notes).toEqual([]);
+    expect(agents.terminals).toEqual([]);
   });
 });

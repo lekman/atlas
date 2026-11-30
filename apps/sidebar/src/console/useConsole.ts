@@ -46,9 +46,9 @@ export function useConsole(
   );
   useEffect(() => SectionMemory.write(section), [section]);
   const frame = useFrameSettings();
-  const map = useMapFeed(runtime, section === "map");
   const herdr = useHerdrChanges(runtime);
   const agents = useAgents(runtime, section === "agents", herdr.tick);
+  const map = useMapFeed(runtime, section === "map", agents.terminals);
   const beam = useBeam(runtime, config, commander, agents.all, herdr.bump);
   const agent = useAgentSelection(runtime, agents.all);
   const scope = useScope();
