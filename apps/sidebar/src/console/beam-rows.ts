@@ -30,7 +30,10 @@ const terminalAsk = (
           id: t.address,
           worker: agent.name,
           ask: b?.question ?? b?.message ?? "Waiting in its terminal",
-          options: (b?.options ?? []).map((label) => ({ label })),
+          options: (b?.kind === "permission"
+            ? ["Approve", "Reject"]
+            : (b?.options ?? [])
+          ).map((label) => ({ label })),
           herdr: {
             address: t.address,
             mode: b?.kind === "permission" ? "permission" : "question",

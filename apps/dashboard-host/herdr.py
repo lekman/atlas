@@ -389,10 +389,44 @@ def answer_keys(rows: list[tuple[int, str, bool]], choice: str | None, own_words
     return keys if own_words else keys + ["enter"]
 
 
+# The line a Claude Code permission prompt asks above its choices: "Do you want to proceed?",
+# "Do you want to make this edit to notes.md?".
+PERMISSION_ASK = re.compile(r"^\s*Do you want ", re.I)
+
+
+def permission_rows(screen: str) -> list[tuple[int, str, bool]]:
+    """The numbered choices under the last permission prompt on the screen, as option_rows gives them.
+    Raises HerdrError when the screen shows no permission prompt."""
+    lines = screen.splitlines()
+    start = max((i for i, line in enumerate(lines) if PERMISSION_ASK.match(line)), default=-1)
+    if start < 0:
+        raise HerdrError("no permission prompt on the screen")
+    return [(int(m.group(2)), m.group(3), bool(m.group(1)))
+            for m in (OPTION_ROW.match(line) for line in lines[start + 1:]) if m]
+
+
+def answer_permission(address: str, status: dict, prompt: str, choice: str | None) -> dict:
+    """Approves or rejects the permission prompt a terminal waits on, once its message still reads as
+    the prompt the reader saw. Approve picks Claude's plain "Yes", which allows this one action and
+    never "don't ask again"; Reject presses Escape, Claude's own "No"."""
+    if str(status.get("msg") or "")[:TEXT_MAX].strip() != prompt:
+        raise HerdrError("the permission prompt in %s changed; read it again" % address)
+    decision = (choice or "").strip().lower()
+    if decision == "approve":
+        rows = permission_rows(hc("read", address, timeout=10))
+        hc("keys", address, *answer_keys(rows, "Yes", own_words=False), timeout=10)
+    elif decision == "reject":
+        hc("keys", address, "esc", timeout=10)
+    else:
+        raise HerdrError("a permission prompt takes Approve or Reject")
+    return {"address": address, "question": prompt, "answered": True, "choice": decision.capitalize(),
+            "at": datetime.now(timezone.utc).isoformat()}
+
+
 def answer(args: dict) -> dict:
     """Answers the question a terminal waits on: picks a choice, or types an answer in your own words.
     The question is read again first, and nothing is pressed unless the same question is still waiting.
-    Permission prompts are never answered."""
+    A permission prompt takes Approve or Reject (answer_permission)."""
     address = str(args.get("address") or "")
     question = str(args.get("question") or "").strip()
     choice = args.get("choice") if isinstance(args.get("choice"), str) and args["choice"].strip() else None
@@ -408,7 +442,7 @@ def answer(args: dict) -> dict:
     if status.get("state") != "blocked":
         raise HerdrError("%s no longer waits on a question" % address)
     if status.get("kind") == "permission":
-        raise HerdrError("%s waits on a permission prompt, which Atlas never answers" % address)
+        return answer_permission(address, status, question, choice)
     asked = parse_question(str(status.get("msg") or ""))
     if not asked or asked["question"] != question:
         raise HerdrError("the question in %s changed; read it again" % address)

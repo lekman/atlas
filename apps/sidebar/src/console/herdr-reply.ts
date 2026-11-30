@@ -8,8 +8,8 @@ export interface HerdrCall {
 
 /**
  * How a Herdr ask is answered in its terminal. A question is answered in
- * its prompt; any other ask, a holding agent among them, gets a new
- * message.
+ * its prompt, and a permission prompt with Approve or Reject; any other
+ * ask, a holding agent among them, gets a new message.
  */
 export class HerdrReply {
   /** The call that carries this answer, or null for an ask that is not Herdr's. */
@@ -17,7 +17,7 @@ export class HerdrReply {
     if (item.kind !== "herdr" || !item.herdr) return null;
     const { address, mode } = item.herdr;
     const words = answer.text?.trim();
-    if (mode === "question")
+    if (mode === "question" || mode === "permission")
       return {
         tool: "herdr_answer",
         args: {
