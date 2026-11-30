@@ -15,6 +15,7 @@ import { useConsoleTriage } from "./useConsoleTriage";
 import { useFrameSettings } from "./useFrameSettings";
 import { useHerdrChanges } from "./useHerdrChanges";
 import { useLogFeed } from "./useLogFeed";
+import { useAtlasEvents } from "./useAtlasEvents";
 import { useMapFeed } from "./useMapFeed";
 import { useMissions } from "./useMissions";
 import { useRadar } from "./useRadar";
@@ -49,6 +50,7 @@ export function useConsole(
   const herdr = useHerdrChanges(runtime);
   const agents = useAgents(runtime, section === "agents", herdr.tick);
   const map = useMapFeed(runtime, section === "map", agents.terminals);
+  const mapEvents = useAtlasEvents(runtime, section === "map", map.sequence);
   const beam = useBeam(runtime, config, commander, agents.all, herdr.bump);
   const agent = useAgentSelection(runtime, agents.all);
   const scope = useScope();
@@ -83,7 +85,7 @@ export function useConsole(
     radar,
     log,
     frame,
-    map,
+    map: { ...map, events: mapEvents },
     agents,
     beam,
     agent,

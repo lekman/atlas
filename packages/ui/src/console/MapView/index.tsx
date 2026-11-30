@@ -1,5 +1,9 @@
 import type { Dataset } from "@atlas/core";
-import { StarMapCompanies, StarMapScreen } from "@atlas/starmap-ui";
+import {
+  type MapEvent,
+  StarMapCompanies,
+  StarMapScreen,
+} from "@atlas/starmap-ui";
 import { astronomer } from "@atlas/worlds";
 import { useCallback, useContext, useMemo, useState } from "react";
 
@@ -22,6 +26,8 @@ export interface MapViewProps {
   onOpenAgent(agentId: string): void;
   /** Opens a task in Missions, by its worklist ref. */
   onOpenTask(ref: string): void;
+  /** Atlas's events as they arrive, oldest first: beams on the map, and the log's lines. */
+  events?: readonly MapEvent[];
   /** The asks agents wait on, with Beam's own answer calls, for the Beams panel. */
   beams?: MapBeamSource;
 }
@@ -45,6 +51,7 @@ export function MapView({
   onScope,
   onOpenAgent,
   beams,
+  events,
 }: MapViewProps) {
   // With no system picked, the whole galaxy is in scope.
   const scopedClient = scope
@@ -114,6 +121,7 @@ export function MapView({
           onOpenAgent={onOpenAgent}
           onUnavailable={markUnavailable}
           beams={feed}
+          events={events}
         />
       </StarMapCompanies.Provider>
     </div>

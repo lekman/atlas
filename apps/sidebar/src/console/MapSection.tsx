@@ -38,6 +38,7 @@ export function MapSection({ state }: MapSectionProps) {
         copy: (item) => copyText(askReference(item, beam.operator)),
         now: state.now,
       }}
+      events={map.events}
     />
   );
 }

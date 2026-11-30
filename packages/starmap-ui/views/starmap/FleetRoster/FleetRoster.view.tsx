@@ -2,6 +2,11 @@ import type { StatusPalette } from "@atlas/starmap-scene";
 
 import type { RosterRow } from "../roster";
 
+/** One row's height in pixels: the name over its status line, or the Follow button. */
+const ROW = 34;
+/** The rows the list shows before it scrolls. */
+const FLEET_SHOWN = 5;
+
 /** Props of the fleet roster. */
 export type FleetRosterProps = Readonly<{
   rows: readonly RosterRow[];
@@ -16,7 +21,8 @@ export type FleetRosterProps = Readonly<{
 /**
  * The fleet roster: every ship with its status in the world's words and its
  * system, the ones that need the reader first. Follow pins the camera to a
- * ship; the button keeps the plain word in every world.
+ * ship; the button keeps the plain word in every world. Five ships show;
+ * a longer fleet scrolls inside the list, so the panel keeps its size.
  */
 export function FleetRoster({
   rows,
@@ -30,12 +36,16 @@ export function FleetRoster({
     );
   return (
     <ul
+      aria-label="Ships"
       style={{
         listStyle: "none",
         margin: 0,
         padding: 0,
         display: "grid",
+        gridAutoRows: ROW,
         gap: 4,
+        maxHeight: FLEET_SHOWN * ROW + (FLEET_SHOWN - 1) * 4,
+        overflowY: "auto",
       }}
     >
       {rows.map((row) => {
@@ -70,7 +80,15 @@ export function FleetRoster({
               >
                 {row.name}
               </span>
-              <small style={{ color: "var(--secondary)" }}>
+              <small
+                style={{
+                  display: "block",
+                  color: "var(--secondary)",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
                 {row.word} · {row.system}
               </small>
             </span>

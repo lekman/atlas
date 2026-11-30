@@ -4,6 +4,8 @@ import type { Dataset } from "@atlas/core";
 export interface MapDocument {
   dataset: Dataset;
   systems?: Record<string, string>;
+  /** The last Atlas event the dataset includes, so the map can ask for what came after it. */
+  sequence?: number | null;
   fetchedAt?: string;
 }
 

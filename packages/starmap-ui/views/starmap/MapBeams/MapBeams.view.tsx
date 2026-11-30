@@ -38,7 +38,7 @@ function useHeight(box: RefObject<HTMLElement | null>): number {
 }
 
 /**
- * Beams at bottom centre: agents' questions, one in a window above. The
+ * Beams at bottom left: agents' questions, one in a window above. The
  * list starts collapsed; its pill counts the beams and pulses. Open comms
  * opens the oldest beam by itself and the next after each answer. The
  * camera follows the ship whose beam the window shows.
@@ -85,7 +85,7 @@ export function MapBeams({
       <MapPanel
         id="beams"
         label="Beams"
-        corner="bottom-center"
+        corner="bottom-left"
         width={BeamLayout.WIDTH}
         collapsed={!desk.listOpen}
         still={still}

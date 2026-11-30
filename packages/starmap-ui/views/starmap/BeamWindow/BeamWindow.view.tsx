@@ -59,11 +59,11 @@ export function BeamWindow({
       aria-label="Beam details"
       style={{
         position: "absolute",
-        left: "50%",
-        translate: "-50% 0",
+        left: 12,
         bottom,
         width,
-        maxHeight: `calc(100% - ${bottom + 12}px)`,
+        // Below the middle, where the Fleet panel ends, so its controls stay reachable.
+        maxHeight: `max(160px, calc(50% - ${bottom}px))`,
         overflow: "auto",
         background: "var(--panel)",
         border: "1px solid var(--line)",
