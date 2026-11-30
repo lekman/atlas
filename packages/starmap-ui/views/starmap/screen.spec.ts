@@ -37,6 +37,17 @@ describe("Screen", () => {
     });
   });
 
+  it("follows a beam's ship in 3D view, and changes nothing in Chart view or when it already follows", () => {
+    expect(Screen.followBeam(Settings.defaults(), "a")).toMatchObject({
+      camera: "pinned",
+      pinned: "a",
+    });
+    const chart = { ...Settings.defaults(), view: "chart" as const };
+    expect(Screen.followBeam(chart, "a")).toBeNull();
+    const following = Screen.follow(Settings.defaults(), "a");
+    expect(Screen.followBeam(following, "a")).toBeNull();
+  });
+
   it("gives the legend CSS colours", () => {
     expect(Screen.marks(palette)).toEqual({
       message: "#66e0ff",
