@@ -117,4 +117,28 @@ describe("CrewChanges", () => {
     );
     expect(neighbours.map((s) => s.slot)).not.toContain(ship.slot);
   });
+
+  it("sends a launched craft the reading does not list away from a rock that went", () => {
+    const { fleet, onMap } = setup();
+    fleet.apply(
+      {
+        type: "agent-launched",
+        agentId: "drill-helper",
+        parentId: "portal",
+        name: "Drill helper",
+        workingOn: ["operations-page"],
+        text: "Launched",
+      },
+      0,
+    );
+    const craft = fleet.ships.get("drill-helper")!;
+    expect(craft.target).toEqual({ kind: "task", id: "operations-page" });
+    onMap.delete("operations-page");
+    const happened = CrewChanges.apply(fleet, sampleDataset, [], onMap, 20);
+    expect(happened.map((h) => "ship" in h && h.ship)).toContain(
+      "drill-helper",
+    );
+    expect(craft.workingOn).toEqual([]);
+    expect(craft.target.kind).toBe("planet");
+  });
 });

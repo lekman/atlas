@@ -26,7 +26,9 @@ export class CrewChanges {
   /**
    * Brings every ship in line with the reading at `now`. `onMap` names the
    * tasks the reading puts on the map; `events` are the reading's status
-   * changes. The galaxy must still hold any rock a ship is leaving.
+   * changes. A craft the reading does not list keeps its work, less any
+   * task gone from the map. The galaxy must still hold any rock a ship is
+   * leaving, so its trip starts where it is.
    */
   static apply(
     fleet: Fleet,
@@ -41,13 +43,15 @@ export class CrewChanges {
         e.type === "status-change" ? [[e.agentId, e] as const] : [],
       ),
     );
-    for (const agent of dataset.agents) {
-      const ship = fleet.ships.get(agent.id);
-      if (!ship) continue;
-      const work = agent.workingOn.filter((id) => onMap.has(id));
+    const agents = new Map(dataset.agents.map((a) => [a.id, a]));
+    for (const ship of fleet.ships.values()) {
+      const agent = agents.get(ship.id);
+      const work = (agent?.workingOn ?? ship.workingOn).filter((id) =>
+        onMap.has(id),
+      );
       const changed = work.join("+") !== ship.workingOn.join("+");
       if (changed) CrewChanges.reassign(fleet, ship, work);
-      const event = status.get(agent.id);
+      const event = status.get(ship.id);
       if (event) happened.push(...fleet.apply(event, now));
       else if (changed && !HOLDS_STILL.has(ship.status))
         happened.push(...FleetEvents.status(fleet, ship, ship.status, now));
