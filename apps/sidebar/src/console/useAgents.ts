@@ -1,10 +1,18 @@
 import type { Runtime } from "@atlas/runtime";
-import { readAgents, readHerdr, withHerdr } from "@atlas/ui/console";
+import {
+  type HerdrTerminal,
+  readAgents,
+  readHerdr,
+  withHerdr,
+} from "@atlas/ui/console";
 import { useMemo } from "react";
 
 import { useFeed } from "../useFeed";
 import { FailureWords } from "./failure-words";
 import { useLate } from "./useLate";
+
+/** No terminals yet, one array for every render, so a memo keyed on it holds. */
+const NONE: readonly HerdrTerminal[] = [];
 
 /**
  * How often a read repeats: every 15 seconds while Agents is open, every
@@ -65,5 +73,7 @@ export function useAgents(runtime: Runtime, fast: boolean, herdrTick: number) {
     /** The agents as the list shows them: empty once the read failed or is late. */
     shown: all ?? (feed.failure || late ? [] : null),
     notes,
+    /** Herdr's terminals as last read, for the Map to lay over its agents. */
+    terminals: herdr.data?.terminals ?? NONE,
   };
 }
