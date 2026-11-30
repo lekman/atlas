@@ -102,6 +102,38 @@ describe("StarMapEngine", () => {
     expect(frame.labels.every((l) => Number.isFinite(l.opacity))).toBe(true);
   });
 
+  it("draws an outside event as a beam onto its client's star, with no caption and the camera left where it was", () => {
+    const quiet = new StarMapEngine(sampleDataset, Settings.defaults());
+    const engine = new StarMapEngine(sampleDataset, Settings.defaults());
+    engine.apply(
+      {
+        type: "signal",
+        source: "github",
+        key: "github:halcyon-labs/portal:pr:12:merged",
+        kind: "pr",
+        event: "merged",
+        repository: "halcyon-labs/portal",
+        number: 12,
+        client: "halcyon",
+        url: "https://example.com/pull/12",
+        recordIds: [],
+        at: "2026-11-30T12:00:00Z",
+        text: "Pull request 12: merged",
+      },
+      0,
+    );
+    const frame = engine.frame(1, 1, false);
+    const star = engine.galaxy.systems.find((s) => s.id === "halcyon")!;
+    expect(frame.beams).toHaveLength(1);
+    expect(frame.beams[0]).toMatchObject({
+      kind: "outside",
+      to: star.position,
+    });
+    expect(frame.beams[0]!.from[1]).toBeGreaterThan(star.position[1]);
+    expect(frame.caption).toBeNull();
+    expect(frame.camera).toEqual(quiet.frame(1, 1, false).camera);
+  });
+
   it("says false and changes nothing when a client changes", () => {
     const engine = new StarMapEngine(sampleDataset, Settings.defaults());
     const renamed = {

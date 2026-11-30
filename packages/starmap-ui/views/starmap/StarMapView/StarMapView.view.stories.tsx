@@ -3,9 +3,10 @@ import { Settings } from "@atlas/starmap";
 import { NoopScene } from "@atlas/starmap-scene";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type React from "react";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { StarMapScenes } from "../scenes";
+import type { MapEvent } from "./types";
 import { StarMapView } from "./StarMapView.view";
 
 const scene = new NoopScene();
@@ -52,5 +53,46 @@ export const OnTheSampleData: Story = {
     await expect(canvas.getByRole("img", { name: /Star map/ })).toBeVisible();
     await new Promise((done) => setTimeout(done, 200));
     await expect(scene.calls).toContain("draw");
+  },
+};
+
+/** A renderer of its own for the outside event, so it reads only the frames that story makes. */
+const outsideScene = new NoopScene();
+
+/** A GitHub merge on Halcyon Labs that names no task, as the server sends one. */
+const merged: MapEvent = {
+  sequence: 1,
+  receivedAt: "2026-11-30T12:00:00Z",
+  event: {
+    type: "signal",
+    source: "github",
+    key: "github:halcyon-labs/portal:pr:12:merged",
+    kind: "pr",
+    event: "merged",
+    repository: "halcyon-labs/portal",
+    number: 12,
+    client: "halcyon",
+    url: "https://example.com/pull/12",
+    recordIds: [],
+    at: "2026-11-30T12:00:00Z",
+    text: "Pull request 12: merged",
+  },
+};
+
+/** An event from an outside system comes down from deep space onto its client's star as a violet beam, with no caption and no camera move. */
+export const AnOutsideEvent: Story = {
+  args: { events: [merged] },
+  decorators: [
+    (Story) => (
+      <StarMapScenes.Provider value={() => outsideScene}>
+        <Story />
+      </StarMapScenes.Provider>
+    ),
+  ],
+  play: async () => {
+    await waitFor(() =>
+      expect(outsideScene.frame?.beams.map((b) => b.kind)).toEqual(["outside"]),
+    );
+    await expect(outsideScene.frame?.caption).toBeNull();
   },
 };

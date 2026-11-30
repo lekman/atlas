@@ -1,6 +1,7 @@
 import type { AgentStatus, AtlasEvent } from "@atlas/core";
 
 import type { Fleet } from "./fleet";
+import { OutsideEvents } from "./outside";
 import { ShipPlaces } from "./places";
 import { HOLD, type Happening, type Ship } from "./types";
 
@@ -8,7 +9,8 @@ import { HOLD, type Happening, type Ship } from "./types";
  * What each Atlas event does to the fleet: a message is a tight beam; a
  * status change sends a ship to work, home or to its star, or holds it
  * waiting on the reader or blocked; a launch adds a small craft by its
- * parent, and a return takes it away.
+ * parent, and a return takes it away. An event from an outside system
+ * lands on the task or client it concerns.
  */
 export class FleetEvents {
   /** Applies one event at `now`, and says what happened. */
@@ -67,6 +69,9 @@ export class FleetEvents {
           },
         ];
       }
+      case "signal":
+      case "external":
+        return OutsideEvents.apply(fleet.galaxy, event);
       default:
         return [];
     }

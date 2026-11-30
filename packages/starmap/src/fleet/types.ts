@@ -38,9 +38,25 @@ export interface Ship {
   parent: string | null;
 }
 
+/** What an outside event lands on: a task's rock, or a client's star when it names no task on the map. */
+export interface Landing {
+  kind: "task" | "system";
+  id: string;
+}
+
 /** Something that happened, for the camera, the captions and the log. */
 export type Happening =
   | { kind: "beam"; from: string; to: string; systems: string[]; text?: string }
+  | {
+      kind: "inbound";
+      target: Landing;
+      systems: string[];
+      /** The outside system, such as `github` or `calendar`. */
+      source: string;
+      text: string;
+      /** The event's own key, which sets where its beam comes from. */
+      key: string;
+    }
   | { kind: "departed"; ship: string; systems: string[]; interstellar: boolean }
   | { kind: "arrived"; ship: string; systems: string[] }
   | { kind: "needs"; ship: string; systems: string[] }
