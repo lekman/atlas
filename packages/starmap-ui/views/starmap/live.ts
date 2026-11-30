@@ -1,4 +1,4 @@
-import type { Dataset } from "@atlas/core";
+import type { AtlasEvent, Dataset } from "@atlas/core";
 import {
   DatasetChanges,
   type Design,
@@ -55,5 +55,25 @@ export class LiveEngine {
       live: { engine, dataset, now: state?.now ?? 0, fixed },
       rebuilt: true,
     };
+  }
+
+  /**
+   * Applies the events newer than `after` to the running engine, at its
+   * moment, oldest first, and says the newest it applied. Before the engine
+   * runs, nothing is applied and `after` holds.
+   */
+  static feed(
+    live: Live | null,
+    events: readonly { sequence: number; event: AtlasEvent }[],
+    after: number,
+  ): number {
+    if (!live) return after;
+    let newest = after;
+    for (const { sequence, event } of events) {
+      if (sequence <= newest) continue;
+      live.engine.apply(event, live.now);
+      newest = sequence;
+    }
+    return newest;
   }
 }

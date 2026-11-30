@@ -32,4 +32,23 @@ describe("LiveEngine", () => {
     };
     expect(LiveEngine.next(same.live, idle, ownDesign).rebuilt).toBe(true);
   });
+
+  it("feeds each event to the engine once, oldest first, and waits for the engine", () => {
+    const [a, b] = sampleDataset.agents;
+    const message = (sequence: number) => ({
+      sequence,
+      event: {
+        type: "agent-message" as const,
+        from: a!.id,
+        to: b!.id,
+        text: "Ready",
+      },
+    });
+    expect(LiveEngine.feed(null, [message(3)], 2)).toBe(2);
+    const live = LiveEngine.next(null, sampleDataset, inputs).live;
+    expect(LiveEngine.feed(live, [message(3), message(4)], 2)).toBe(4);
+    expect(live.engine.frame(live.now, 1, false).beams).toHaveLength(2);
+    expect(LiveEngine.feed(live, [message(3), message(4)], 4)).toBe(4);
+    expect(live.engine.frame(live.now, 1, false).beams).toHaveLength(2);
+  });
 });

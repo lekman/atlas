@@ -12,7 +12,11 @@ export {
 } from "./starmap/beams";
 export { LabelPlaces, type PlacedLabel } from "./starmap/labels";
 export { type SceneMaker, StarMapScenes } from "./starmap/scenes";
-export { StarMapView, type StarMapViewProps } from "./starmap/StarMapView";
+export {
+  type MapEvent,
+  StarMapView,
+  type StarMapViewProps,
+} from "./starmap/StarMapView";
 export { BrowserSettingsStore } from "./starmap/store";
 export {
   StarMapScreen,

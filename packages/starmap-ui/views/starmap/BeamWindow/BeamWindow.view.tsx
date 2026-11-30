@@ -59,8 +59,7 @@ export function BeamWindow({
       aria-label="Beam details"
       style={{
         position: "absolute",
-        left: "50%",
-        translate: "-50% 0",
+        left: 12,
         bottom,
         width,
         maxHeight: `calc(100% - ${bottom + 12}px)`,

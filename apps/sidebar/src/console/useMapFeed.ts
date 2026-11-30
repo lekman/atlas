@@ -42,6 +42,8 @@ export function useMapFeed(
   );
   return {
     dataset,
+    /** The last Atlas event the first reading included, or null before it. */
+    sequence: feed.data?.sequence ?? null,
     note: FailureWords.orUnreachable(
       feed,
       "The map comes from the dashboard server on your Mac, and this device can't reach it.",
