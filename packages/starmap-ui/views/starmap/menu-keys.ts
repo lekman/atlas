@@ -5,10 +5,10 @@ export type MenuMove = { to: number } | { close: true } | null;
 export class MenuKeys {
   /**
    * The move for `key` when entry `at` of `count` has focus (-1 for none):
-   * arrows wrap, Home and End go to the ends, Escape and Tab close.
+   * arrows wrap, Home and End go to the ends, Escape closes; Tab is left to the browser.
    */
   static move(key: string, at: number, count: number): MenuMove {
-    if (key === "Escape" || key === "Tab") return { close: true };
+    if (key === "Escape") return { close: true };
     if (count === 0) return null;
     switch (key) {
       case "ArrowDown":

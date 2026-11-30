@@ -77,3 +77,27 @@ export const Keyboard: Story = {
     await expect(button).toHaveAttribute("aria-expanded", "false");
   },
 };
+
+/** Tab from an open menu closes it and moves on to the next control, not back to the "…" button. */
+export const TabMovesOn: Story = {
+  render: (args) => (
+    <>
+      <FleetOptions {...args} />
+      <button type="button">Next control</button>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    canvas.getByRole("button", { name: "Fleet options" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("menuitemcheckbox", { name: "Group by status" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.tab();
+    await expect(canvas.queryByRole("menu")).toBeNull();
+    await expect(
+      canvas.getByRole("button", { name: "Next control" }),
+    ).toHaveFocus();
+  },
+};

@@ -12,9 +12,9 @@ describe("MenuKeys", () => {
     expect(MenuKeys.move("End", 0, 3)).toEqual({ to: 2 });
   });
 
-  it("closes on Escape and Tab, and ignores other keys", () => {
+  it("closes on Escape, and leaves Tab and other keys", () => {
     expect(MenuKeys.move("Escape", 0, 2)).toEqual({ close: true });
-    expect(MenuKeys.move("Tab", 0, 0)).toEqual({ close: true });
+    expect(MenuKeys.move("Tab", 0, 0)).toBeNull();
     expect(MenuKeys.move("a", 0, 2)).toBeNull();
     expect(MenuKeys.move("ArrowDown", 0, 0)).toBeNull();
   });
