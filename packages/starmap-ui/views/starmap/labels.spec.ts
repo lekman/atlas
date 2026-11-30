@@ -33,4 +33,11 @@ describe("LabelPlaces", () => {
       "translate(10.0px, 20.0px) translate(14px, -130%)",
     );
   });
+
+  it("keys a label by its kind and id, so an agent named like its client keeps its own label", () => {
+    const system = { ...label("halcyon"), kind: "system" as const };
+    const ship = { ...label("halcyon"), kind: "ship" as const };
+    expect(LabelPlaces.key(system)).not.toBe(LabelPlaces.key(ship));
+    expect(LabelPlaces.key(system)).toBe(LabelPlaces.key({ ...system }));
+  });
 });

@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type React from "react";
-import { expect } from "storybook/test";
+import { useState } from "react";
+import { expect, userEvent } from "storybook/test";
+
+import type { PlacedLabel } from "../labels";
 
 import { LabelOverlay } from "./LabelOverlay.view";
 
@@ -82,5 +85,81 @@ export const ThreeKinds: Story = {
     await expect(title.getBoundingClientRect().height).toBeLessThanOrEqual(
       lineHeight * 3 + 1,
     );
+  },
+};
+
+/** A system, and a ship whose agent has the same id, as a deployment may name a client's main session after the client; and another system before them. */
+const SHARED: Readonly<Record<"other" | "system" | "ship", PlacedLabel>> = {
+  other: {
+    id: "kestrel",
+    kind: "system",
+    text: "Kestrel Freight",
+    detail: "system · client",
+    x: 40,
+    y: 40,
+    opacity: 1,
+  },
+  system: {
+    id: "halcyon",
+    kind: "system",
+    text: "Halcyon Labs",
+    detail: "system · client",
+    x: 120,
+    y: 80,
+    opacity: 1,
+  },
+  ship: {
+    id: "halcyon",
+    kind: "ship",
+    text: "Halcyon main session",
+    detail: "ship · agent",
+    x: 300,
+    y: 200,
+    opacity: 1,
+  },
+};
+
+/** Frames as the camera follows the ship: the other system turns off screen and on again, and the ship comes into reach and leaves it. */
+const FRAMES: readonly (readonly PlacedLabel[])[] = [
+  [SHARED.other, SHARED.system, SHARED.ship],
+  [SHARED.system],
+  [SHARED.other, { ...SHARED.system, x: 140 }, SHARED.ship],
+  [{ ...SHARED.system, x: 160 }, SHARED.ship],
+  [SHARED.other, SHARED.system],
+];
+
+/** Steps the overlay through `FRAMES`, one frame for each press of Next frame. */
+function Frames() {
+  const [frame, setFrame] = useState(0);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setFrame((n) => (n + 1) % FRAMES.length)}
+      >
+        Next frame
+      </button>
+      <LabelOverlay labels={FRAMES[frame]!} />
+    </>
+  );
+}
+
+/** A ship and a system that share an id each keep one label, and the ship's goes when it leaves reach, however often the frames change: no label is left behind on the screen. */
+export const SharedIds: Story = {
+  render: () => <Frames />,
+  play: async ({ canvas, canvasElement }) => {
+    const next = canvas.getByRole("button", { name: "Next frame" });
+    for (let i = 0; i < FRAMES.length * 3; i++) {
+      await userEvent.click(next);
+      const shown = FRAMES[(i + 1) % FRAMES.length]!;
+      const labels = [...canvasElement.querySelectorAll(".starmap-label")];
+      const halcyon = labels.filter(
+        (l) =>
+          l.classList.contains("starmap-label-system") &&
+          l.textContent?.includes("Halcyon Labs"),
+      );
+      await expect(halcyon).toHaveLength(1);
+      await expect(labels).toHaveLength(shown.length);
+    }
   },
 };
