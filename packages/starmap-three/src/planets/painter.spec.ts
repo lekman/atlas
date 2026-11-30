@@ -44,4 +44,13 @@ describe("Painter", () => {
       Painter.sphere("ocean", 99, 64, PLANET_COLOURS),
     );
   });
+
+  it("keeps only the 48 most recently used surfaces", () => {
+    const first = Painter.sphere("ice", 1000, 8, PLANET_COLOURS);
+    for (let seed = 1001; seed <= 1048; seed++)
+      Painter.sphere("ice", seed, 8, PLANET_COLOURS);
+    expect(Painter.sphere("ice", 1000, 8, PLANET_COLOURS)).not.toBe(first);
+    const recent = Painter.sphere("ice", 1048, 8, PLANET_COLOURS);
+    expect(Painter.sphere("ice", 1048, 8, PLANET_COLOURS)).toBe(recent);
+  });
 });
