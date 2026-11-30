@@ -8,6 +8,7 @@ import { FleetRoster } from "../FleetRoster";
 import { MapControls } from "../MapControls";
 import { MapLegend } from "../MapLegend";
 import { MapPanel } from "../MapPanel";
+import type { FrameReading } from "../meter";
 import { Motion } from "../motion";
 import { Roster } from "../roster";
 import { Screen } from "../screen";
@@ -46,6 +47,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
   const [settings, setSettings] = useState(() =>
     Screen.initial(store.load(), narrow()),
   );
+  const [reading, setReading] = useState<FrameReading | null>(null);
   const change = (next: StarMapSettings) => {
     setSettings(next);
     store.save(next);
@@ -70,6 +72,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
         settings={viewing}
         onPick={props.onOpenAgent}
         onUnavailable={props.onUnavailable}
+        onMeter={setReading}
       />
       <MapPanel
         id="roster"
@@ -96,6 +99,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
           view={settings.view}
           detail={settings.detail}
           pace={settings.pace}
+          reading={reading}
           scope={scope}
           systems={props.systems}
           onView={(view) => change({ ...settings, view })}

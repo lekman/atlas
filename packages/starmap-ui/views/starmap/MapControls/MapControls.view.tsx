@@ -1,5 +1,7 @@
 import { type Detail, PACE, type View } from "@atlas/starmap";
 
+import { type FrameReading, FrameMeter } from "../meter";
+
 /** Props of the Star Map's controls. */
 export type MapControlsProps = Readonly<{
   view: View;
@@ -8,6 +10,8 @@ export type MapControlsProps = Readonly<{
   /** The system the camera stays in, by client id, or null for every system. */
   scope: string | null;
   systems: ReadonlyArray<{ id: string; name: string }>;
+  /** The last second of drawing on this device, or null before the first. */
+  reading?: FrameReading | null;
   onView(view: View): void;
   onDetail(detail: Detail): void;
   onPace(pace: number): void;
@@ -34,7 +38,8 @@ const DETAILS: ReadonlyArray<[Detail, string]> = [
 /**
  * The Star Map's controls: 3D or Chart view, which systems the camera may
  * show, the level of detail (Low suits a phone), and the pace of time, from
- * 0.2 to 1. Every choice is kept on this device.
+ * 0.2 to 1. Every choice is kept on this device. Below them, how fast and
+ * evenly this device draws, for measuring it.
  */
 export function MapControls(props: MapControlsProps) {
   const { view, detail, pace, scope, systems } = props;
@@ -114,6 +119,12 @@ export function MapControls(props: MapControlsProps) {
         />
         <output>{pace.toFixed(2)}×</output>
       </label>
+      <p style={{ margin: 0, color: "var(--secondary)" }}>
+        Drawing:{" "}
+        <output aria-label="Drawing speed">
+          {props.reading ? FrameMeter.words(props.reading) : "measuring"}
+        </output>
+      </p>
     </div>
   );
 }

@@ -13,6 +13,7 @@ const meta = {
     view: "3d",
     detail: "medium",
     pace: 1,
+    reading: { fps: 60, slowest: 17, width: 2560, height: 1440, ratio: 2 },
     scope: null,
     systems: sampleDataset.clients.map((c) => ({ id: c.id, name: c.name })),
     onView: fn(),
@@ -46,5 +47,8 @@ export const Choices: Story = {
       args.systems[0]!.id,
     );
     await expect(args.onScope).toHaveBeenCalledWith(args.systems[0]!.id);
+    await expect(
+      canvas.getByRole("status", { name: "Drawing speed" }),
+    ).toHaveTextContent("60 fps, slowest 17 ms, 2560 × 1440 at 2×");
   },
 };

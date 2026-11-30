@@ -12,6 +12,8 @@ import { CaptionBanner } from "../CaptionBanner";
 import { LabelOverlay } from "../LabelOverlay";
 import { LabelPlaces, type PlacedLabel } from "../labels";
 import { type Live, LiveEngine } from "../live";
+import { CanvasFit } from "../fit";
+import { type FrameReading, FrameMeter } from "../meter";
 import { Motion } from "../motion";
 import { StarMapCanvas } from "../StarMapCanvas";
 import { StarMapScenes } from "../scenes";
@@ -28,6 +30,8 @@ export type StarMapViewProps = Readonly<{
   onPick?(shipId: string): void;
   /** Called when no renderer can draw here, such as a browser with WebGL turned off. */
   onUnavailable?(): void;
+  /** Called once a second with how fast and evenly this device drew. */
+  onMeter?(reading: FrameReading): void;
   /** The accessible name of the picture. */
   label?: string;
 }>;
@@ -52,8 +56,11 @@ export function StarMapView(props: StarMapViewProps) {
     labels: [],
     caption: null,
   });
-  const unavailable = useRef(onUnavailable); // the latest, so a new one keeps the scene
+  // The latest callbacks, so new ones keep the scene.
+  const unavailable = useRef(onUnavailable);
   unavailable.current = onUnavailable;
+  const metered = useRef(props.onMeter);
+  metered.current = props.onMeter;
 
   useEffect(() => {
     if (!canvas.current) return;
@@ -62,6 +69,8 @@ export function StarMapView(props: StarMapViewProps) {
     if (!made) return void unavailable.current?.();
     let last = performance.now();
     let request = 0;
+    const meter = new FrameMeter();
+    let size = { width: 0, height: 0, ratio: 1 };
     const tick = (at: number) => {
       const state = live.current;
       if (state) {
@@ -75,23 +84,24 @@ export function StarMapView(props: StarMapViewProps) {
         made.draw(frame);
         const labels = LabelPlaces.place(frame.labels, (p) => made.project(p));
         setOverlay({ labels, caption: frame.caption });
+        const cap = DETAIL_LEVELS[state.engine.settings.detail].pixelRatio;
+        const reading = meter.tick(at, {
+          ...size,
+          ratio: Math.min(size.ratio, cap),
+        });
+        if (reading) metered.current?.(reading);
       }
       last = at;
       request = requestAnimationFrame(tick);
     };
-    const fit = new ResizeObserver(([entry]) => {
-      if (entry)
-        made.resize(
-          entry.contentRect.width,
-          entry.contentRect.height,
-          globalThis.devicePixelRatio ?? 1,
-        );
+    const stopFit = CanvasFit.observe(canvas.current, (w, h, ratio) => {
+      size = { width: w, height: h, ratio };
+      made.resize(w, h, ratio);
     });
-    fit.observe(canvas.current);
     request = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(request);
-      fit.disconnect();
+      stopFit();
       made.dispose();
       scene.current = null;
       live.current = null;
