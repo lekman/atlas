@@ -33,6 +33,26 @@ describe("LiveEngine", () => {
     expect(LiveEngine.next(same.live, idle, ownDesign).rebuilt).toBe(true);
   });
 
+  it("keeps the engine when tasks and work change, and starts again when an agent goes", () => {
+    const first = LiveEngine.next(null, sampleDataset, inputs);
+    const [done, ...rest] = sampleDataset.items;
+    const moved = {
+      ...sampleDataset,
+      items: rest,
+      agents: sampleDataset.agents.map((a) =>
+        a.id === "portal" ? { ...a, workingOn: ["weekend-drill"] } : a,
+      ),
+    };
+    const same = LiveEngine.next(first.live, moved, inputs);
+    expect(same.rebuilt).toBe(false);
+    expect(same.live.engine).toBe(first.live.engine);
+    expect(same.live.engine.galaxy.tasks.map((t) => t.id)).not.toContain(
+      done!.id,
+    );
+    const fewer = { ...moved, agents: moved.agents.slice(1) };
+    expect(LiveEngine.next(same.live, fewer, inputs).rebuilt).toBe(true);
+  });
+
   it("feeds each event to the engine once, oldest first, and waits for the engine", () => {
     const [a, b] = sampleDataset.agents;
     const message = (sequence: number) => ({

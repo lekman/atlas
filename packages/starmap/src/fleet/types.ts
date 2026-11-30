@@ -1,6 +1,6 @@
 import type { AgentStatus } from "@atlas/core";
 
-import type { Trip } from "../types";
+import type { TaskPlace, Trip } from "../types";
 
 /** What a ship is doing, as the Star Map draws it. */
 export type ShipMode =
@@ -10,6 +10,11 @@ export type ShipMode =
 export interface Target {
   kind: "task" | "planet" | "star";
   id: string;
+  /**
+   * For a task, the place a holding ship keeps after its task moved: the
+   * ship stays where the rock was until it may leave.
+   */
+  place?: TaskPlace;
 }
 
 /** One ship: an Atlas agent. */
