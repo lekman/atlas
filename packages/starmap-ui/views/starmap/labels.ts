@@ -36,6 +36,15 @@ export class LabelPlaces {
     });
   }
 
+  /**
+   * A label's key among the frame's labels: its kind and its id. Ids are
+   * unique only within a kind; an agent may share its id with a client, and
+   * two labels with one key would leave one behind on the screen.
+   */
+  static key(label: Pick<PlacedLabel, "kind" | "id">): string {
+    return `${label.kind}:${label.id}`;
+  }
+
   /** The CSS transform that puts a label's corner beside its point. */
   static transform(label: PlacedLabel): string {
     return `translate(${label.x.toFixed(1)}px, ${label.y.toFixed(1)}px) translate(14px, -130%)`;

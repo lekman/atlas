@@ -33,7 +33,7 @@ export function LabelOverlay({ labels }: LabelOverlayProps) {
     >
       {labels.map((label) => (
         <div
-          key={label.id}
+          key={LabelPlaces.key(label)}
           className={`starmap-label starmap-label-${label.kind}`}
           style={{
             position: "absolute",

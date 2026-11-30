@@ -71,4 +71,51 @@ describe("LiveEngine", () => {
     expect(LiveEngine.feed(live, [message(3), message(4)], 4)).toBe(4);
     expect(live.engine.frame(live.now, 1, false).beams).toHaveLength(2);
   });
+
+  it("draws one label for each body, and none without its body, across readings that change in place and that start again", () => {
+    // An agent that shares its id with a client, as a main session may.
+    const shared = {
+      ...sampleDataset,
+      agents: sampleDataset.agents.map((a) =>
+        a.id === "portal" ? { ...a, id: "halcyon" } : a,
+      ),
+    };
+    const [first, ...rest] = shared.items;
+    const readings = [
+      shared,
+      { ...shared, items: rest },
+      {
+        ...shared,
+        agents: shared.agents.map((a) =>
+          a.id === "halcyon" ? { ...a, workingOn: ["weekend-drill"] } : a,
+        ),
+      },
+      { ...shared, agents: shared.agents.slice(1) },
+      { ...shared, items: [first!, ...rest] },
+    ];
+    let live = null as ReturnType<typeof LiveEngine.next>["live"] | null;
+    let rebuilt = 0;
+    for (const dataset of readings) {
+      const next = LiveEngine.next(live, dataset, inputs);
+      rebuilt += next.rebuilt ? 1 : 0;
+      live = next.live;
+      for (let i = 0; i < 4; i++) {
+        live.now += 1;
+        const frame = live.engine.frame(live.now, 1, false);
+        const keys = frame.labels.map((l) => `${l.kind}:${l.id}`);
+        expect(new Set(keys).size).toBe(keys.length);
+        const bodies = new Set([
+          ...live.engine.galaxy.systems.map((s) => `system:${s.id}`),
+          ...frame.planets.map((p) => `planet:${p.id}`),
+          ...frame.tasks.map((t) => `task:${t.id}`),
+          ...frame.ships.map((s) => `ship:${s.id}`),
+        ]);
+        expect(keys.filter((k) => !bodies.has(k))).toEqual([]);
+        expect(
+          keys.filter((k) => k.startsWith("system:")).length,
+        ).toBeLessThanOrEqual(live.engine.galaxy.systems.length);
+      }
+    }
+    expect(rebuilt).toBeGreaterThan(1);
+  });
 });
