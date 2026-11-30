@@ -4,6 +4,8 @@ import {
   DoubleSide,
   Color,
   DataTexture,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
   MeshStandardMaterial,
   RepeatWrapping,
@@ -14,6 +16,7 @@ import {
   SRGBColorSpace,
 } from "three";
 
+import { GlowTexture } from "./glow";
 import { HullPainter } from "./hull";
 import type { Painted } from "./painter";
 
@@ -22,21 +25,7 @@ void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(nor
 const ATMOSPHERE_FRAGMENT = `precision highp float; uniform vec3 uCol; varying vec3 vN; varying vec3 vV;
 void main(){ float f = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 3.0); gl_FragColor = vec4(uCol * f * 0.9, f); }`;
 
-/** A soft round glow, white at the centre and clear at the edge. */
-const GLOW = (() => {
-  const size = 64;
-  const data = new Uint8Array(size * size * 4);
-  for (let j = 0; j < size; j++)
-    for (let i = 0; i < size; i++) {
-      const d = Math.hypot(i - size / 2 + 0.5, j - size / 2 + 0.5) / (size / 2);
-      const a = Math.max(0, 1 - d) ** 2;
-      data.set([255, 255, 255, Math.round(a * 255)], (j * size + i) * 4);
-    }
-  const texture = new DataTexture(data, size, size);
-  texture.needsUpdate = true;
-  texture.userData.shared = true;
-  return texture;
-})();
+const GLOW = GlowTexture.texture;
 
 /** Turns painted pixels into three.js textures and the materials planets use. */
 export class Textures {
@@ -48,6 +37,10 @@ export class Textures {
   ): DataTexture {
     const texture = new DataTexture(pixels, painted.width, painted.height);
     texture.colorSpace = SRGBColorSpace;
+    // Smooth, with mipmaps: a data texture is otherwise drawn as hard-edged pixels.
+    texture.magFilter = LinearFilter;
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
     if (repeat) {
       texture.wrapS = texture.wrapT = RepeatWrapping;
       texture.repeat.set(...repeat);

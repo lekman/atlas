@@ -12,6 +12,15 @@ export interface Painted {
 }
 
 /**
+ * Surfaces already painted, by design, seed and width. Painting takes about
+ * 80 ms a planet at medium detail, so opening the Map again reuses them.
+ * The most recently used 48 are kept (16 planets at all three levels);
+ * older ones go, so a changing galaxy cannot grow the cache without end.
+ */
+const KEPT = new Map<string, Painted>();
+const KEEP = 48;
+
+/**
  * Paints planet textures into plain pixel arrays, so they need no canvas.
  * Rows run from the bottom (v = 0, the south pole) up, as three.js reads
  * a data texture.
@@ -38,13 +47,20 @@ export class Painter {
     return { width, height, colour, light: lit ? light : null };
   }
 
-  /** A sphere design's surface, `width` wide and half as high. */
+  /** A sphere design's surface, `width` wide and half as high; painted once, then kept for every later build. */
   static sphere(
     design: SphereDesign,
     seed: number,
     width: number,
     colours: PlanetColours,
   ): Painted {
+    const key = `${design}:${seed}:${width}`;
+    const ready = KEPT.get(key);
+    if (ready) {
+      KEPT.delete(key);
+      KEPT.set(key, ready);
+      return ready;
+    }
     const height = width / 2;
     const field = Noise.field(seed);
     const surface = surfaces(colours)[design];
@@ -59,7 +75,18 @@ export class Painter {
         ring * Math.sin(theta),
       );
     };
-    return Painter.paint(width, height, paint, Noise.rgb(colours.lights.city));
+    const painted = Painter.paint(
+      width,
+      height,
+      paint,
+      Noise.rgb(colours.lights.city),
+    );
+    KEPT.set(key, painted);
+    for (const old of KEPT.keys()) {
+      if (KEPT.size <= KEEP) break;
+      KEPT.delete(old);
+    }
+    return painted;
   }
 
   /** The inhabited inner face of a ring habitat, which wraps round without a seam. */
