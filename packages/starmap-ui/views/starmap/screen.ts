@@ -37,6 +37,19 @@ export class Screen {
     return { ...settings, camera: ship ? "pinned" : "auto", pinned: ship };
   }
 
+  /**
+   * The settings following the ship whose beam opened, in 3D view only, so
+   * the camera holds on it while the answer is written; null when nothing
+   * changes.
+   */
+  static followBeam(
+    settings: StarMapSettings,
+    ship: string,
+  ): StarMapSettings | null {
+    if (settings.view !== "3d" || settings.pinned === ship) return null;
+    return Screen.follow(settings, ship);
+  }
+
   /** The legend's colours, as CSS: the marks, and the status hues for working and waiting. */
   static marks(palette: StatusPalette) {
     const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;

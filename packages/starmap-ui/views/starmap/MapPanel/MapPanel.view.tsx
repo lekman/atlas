@@ -1,13 +1,16 @@
 import type { Panel } from "@atlas/starmap";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
-/** The corner a panel sits in, and shrinks towards when it collapses. */
-export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
+import { MapPill, type MapPillProps } from "../MapPill";
+
+/** The corner a panel sits in, and shrinks towards when it collapses; bottom-center is the middle of the bottom edge. */
+export type Corner =
+  "top-left" | "top-right" | "bottom-left" | "bottom-right" | "bottom-center";
 
 /** Props of one Star Map panel. */
 export type MapPanelProps = Readonly<{
-  /** Which panel, for the saved collapsed state. */
-  id: Panel;
+  /** Which panel, for the saved collapsed state; Beams keeps its own. */
+  id: Panel | "beams";
   /** The panel's name, in its header and on its pill. */
   label: string;
   corner: Corner;
@@ -15,14 +18,26 @@ export type MapPanelProps = Readonly<{
   /** Still under reduced motion: no shrink and grow. */
   still: boolean;
   /** Called to collapse or expand this panel. */
-  onToggle(id: Panel): void;
+  onToggle(id: Panel | "beams"): void;
   children: ReactNode;
+  /** The panel's width as CSS; 300 pixels unless set. */
+  width?: string;
+  /** Controls in the header, before the close button. */
+  tools?: ReactNode;
+  /** What the pill shows beside the label: a count, a call for attention, a live dot. */
+  pill?: Pick<MapPillProps, "count" | "counted" | "call" | "live">;
+  /** The panel's box, to measure it. */
+  boxRef?: Ref<HTMLElement>;
 }>;
 
-const place = (corner: Corner) => ({
-  [corner.startsWith("top") ? "top" : "bottom"]: 12,
-  [corner.endsWith("left") ? "left" : "right"]: 12,
-});
+/** The offsets for a corner; the bottom centre is moved by `translate`, which leaves `transform` to the shrink. */
+const place = (corner: Corner): CSSProperties =>
+  corner === "bottom-center"
+    ? { bottom: 12, left: "50%", translate: "-50% 0" }
+    : {
+        [corner.startsWith("top") ? "top" : "bottom"]: 12,
+        [corner.endsWith("left") ? "left" : "right"]: 12,
+      };
 
 /**
  * A Star Map panel: a label and a square close button in one header, the
@@ -38,6 +53,10 @@ export function MapPanel({
   still,
   onToggle,
   children,
+  width = "min(300px, calc(100% - 24px))",
+  tools,
+  pill,
+  boxRef,
 }: MapPanelProps) {
   // Closing hides the panel only once it has shrunk; opening shows it at once.
   const hide = collapsed ? "visibility 0s linear 0.34s" : "visibility 0s";
@@ -47,13 +66,14 @@ export function MapPanel({
   return (
     <>
       <section
+        ref={boxRef}
         aria-label={label}
         hidden={collapsed && still}
         className={`starmap-panel starmap-panel-${id}`}
         style={{
           position: "absolute",
           ...place(corner),
-          width: "min(300px, calc(100% - 24px))",
+          width,
           maxHeight: "calc(50% - 24px)",
           overflow: "auto",
           background: "var(--panel)",
@@ -78,7 +98,8 @@ export function MapPanel({
             textTransform: "uppercase",
           }}
         >
-          <span>{label}</span>
+          <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
+          {tools}
           <button
             type="button"
             aria-label={`Hide ${label}`}
@@ -100,29 +121,13 @@ export function MapPanel({
         <div style={{ padding: "0 10px 10px" }}>{children}</div>
       </section>
       {collapsed ? (
-        <button
-          type="button"
-          aria-label={`Show ${label}`}
-          onClick={() => onToggle(id)}
-          className="starmap-pill"
-          style={{
-            position: "absolute",
-            ...place(corner),
-            minHeight: 28,
-            padding: "4px 10px",
-            border: 0,
-            borderRadius: 999,
-            background: "var(--panel)",
-            color: "var(--secondary)",
-            font: "500 10px/1 var(--face-label)",
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            cursor: "pointer",
-            transition: still ? "none" : "opacity 0.34s ease",
-          }}
-        >
-          {label}
-        </button>
+        <MapPill
+          label={label}
+          place={place(corner)}
+          still={still}
+          onOpen={() => onToggle(id)}
+          {...pill}
+        />
       ) : null}
     </>
   );

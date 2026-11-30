@@ -4,6 +4,12 @@ export {
   StarMapDesigns,
   StarMapSettingsStore,
 } from "./starmap/designs";
+export {
+  BEAM_LIMIT,
+  type BeamFeed,
+  Beams,
+  type MapBeam,
+} from "./starmap/beams";
 export { LabelPlaces, type PlacedLabel } from "./starmap/labels";
 export { type SceneMaker, StarMapScenes } from "./starmap/scenes";
 export { StarMapView, type StarMapViewProps } from "./starmap/StarMapView";

@@ -4,14 +4,16 @@ import type { CaptionFrame } from "@atlas/starmap";
 export type CaptionBannerProps = Readonly<{
   /** The caption on screen and where it is in its life, or null. */
   frame: CaptionFrame | null;
+  /** At the top centre, while Beams is open, not dead centre. */
+  raised?: boolean;
 }>;
 
 /**
  * The centre announcement: what the camera is showing, in the world's words,
- * with the real term underneath. It grows in and out as the engine says,
+ * with the real term underneath; it moves to the top while Beams is open. It grows in and out as the engine says,
  * and a screen reader hears both from a live region that stays mounted.
  */
-export function CaptionBanner({ frame }: CaptionBannerProps) {
+export function CaptionBanner({ frame, raised = false }: CaptionBannerProps) {
   const caption = frame?.caption;
   // The live region stays mounted, so a screen reader hears each new caption.
   return (
@@ -21,7 +23,7 @@ export function CaptionBanner({ frame }: CaptionBannerProps) {
       style={{
         position: "absolute",
         left: "50%",
-        top: "50%",
+        top: raised ? 96 : "50%",
         maxWidth: "min(520px, calc(100% - 48px))",
         textAlign: "center",
         pointerEvents: "none",

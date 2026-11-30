@@ -1,11 +1,16 @@
 import { worldIds, worlds } from "@atlas/worlds";
 import type { Preview } from "@storybook/react-vite";
+import { configure } from "storybook/test";
 
 // Served from this Storybook, not from Google: it is published publicly, and
 // a font request would send every visitor's IP address to a third party.
 import "@atlas/ui/fonts";
 import "@atlas/ui/sidebar/fonts";
 import "@atlas/ui/atlas.css";
+
+// A story's findBy waits up to five seconds: the console's stories fetch
+// from a fake host, and under the full suite's load one second is not always enough.
+configure({ asyncUtilTimeout: 5000 });
 
 const preview: Preview = {
   globalTypes: {

@@ -32,6 +32,8 @@ export type StarMapViewProps = Readonly<{
   onUnavailable?(): void;
   /** Called once a second with how fast and evenly this device drew. */
   onMeter?(reading: FrameReading): void;
+  /** Moves the centre announcement to the top, out of the way of Beams. */
+  captionRaised?: boolean;
   /** The accessible name of the picture. */
   label?: string;
 }>;
@@ -140,7 +142,7 @@ export function StarMapView(props: StarMapViewProps) {
         }}
       />
       <LabelOverlay labels={overlay.labels} />
-      <CaptionBanner frame={overlay.caption} />
+      <CaptionBanner frame={overlay.caption} raised={props.captionRaised} />
     </div>
   );
 }
