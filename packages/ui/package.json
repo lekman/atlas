@@ -18,7 +18,8 @@
     "./sidebar/fonts": "./src/sidebar/fonts.ts",
     "./console": "./src/console/index.ts",
     "./console/fonts": "./src/console/fonts.ts",
-    "./console/section-memory": "./src/console/section-memory.ts"
+    "./console/section-memory": "./src/console/section-memory.ts",
+    "./console/map-herdr": "./src/console/map-herdr.ts"
   },
   "sideEffects": [
     "*.css",
