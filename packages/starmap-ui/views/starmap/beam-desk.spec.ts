@@ -91,4 +91,21 @@ describe("BeamDesk", () => {
       "middle",
     );
   });
+
+  it("opens the oldest beam when comms is ticked, whatever was open, and keeps the window when cleared", () => {
+    const reading = BeamDesk.select(BeamDesk.initial(), "late");
+    const on = BeamDesk.comms(reading, beams, true);
+    expect(on.open).toBe("early");
+    expect(BeamDesk.comms(on, beams, false).open).toBe("early");
+  });
+
+  it("moves past ten skipped beams to the eleventh, and finds a ship's beam beyond the list", () => {
+    const many = Array.from({ length: 11 }, (_, i) => beam(`b${i}`, i));
+    let desk = BeamDesk.comms(BeamDesk.initial(), many, true);
+    for (let i = 0; i < 10; i++) desk = BeamDesk.close(desk, many);
+    expect(desk.open).toBe("b10");
+    expect(BeamDesk.pickShip(BeamDesk.initial(), many, "ship-b10")?.open).toBe(
+      "b10",
+    );
+  });
 });

@@ -4,7 +4,7 @@ import { BeamAnswer } from "../BeamAnswer";
 import { BeamDesk, type BeamDeskState } from "../beam-desk";
 import { BeamLayout } from "../beam-layout";
 import { BeamList } from "../BeamList";
-import { type BeamFeed, Beams } from "../beams";
+import { BEAM_LIMIT, type BeamFeed, Beams } from "../beams";
 import { BeamWindow } from "../BeamWindow";
 import { MapPanel } from "../MapPanel";
 import { OpenComms } from "../OpenComms";
@@ -38,9 +38,8 @@ function useHeight(box: RefObject<HTMLElement | null>): number {
 }
 
 /**
- * Beams at bottom centre: the questions agents ask the reader, and one of
- * them in a window above. The list starts collapsed and never opens by
- * itself; its pill counts the beams and pulses while any waits. Open comms
+ * Beams at bottom centre: agents' questions, one in a window above. The
+ * list starts collapsed; its pill counts the beams and pulses. Open comms
  * opens the oldest beam by itself and the next after each answer. The
  * camera follows the ship whose beam the window shows.
  */
@@ -60,14 +59,15 @@ export function MapBeams({
   // The last answer: on its beam when it failed (no text), or on the list once its beam left.
   type Notice = { key: string | null; text: string | null };
   const [notice, setNotice] = useState<Notice | null>(null);
-  const shown = Beams.shown(feed.beams, desk.sent);
-  const beam = shown.find((b) => b.key === desk.open) ?? null;
+  const queue = Beams.waiting(feed.beams, desk.sent);
+  const shown = queue.slice(0, BEAM_LIMIT);
+  const beam = queue.find((b) => b.key === desk.open) ?? null;
 
   const keys = feed.beams.map((b) => b.key).join("\n");
   useEffect(() => onDesk((d) => BeamDesk.sync(d, feed.beams)), [keys]);
   useEffect(() => {
     if (beam?.ship) onFollow(beam.ship);
-  }, [beam?.key]);
+  }, [beam?.key, beam?.ship]);
 
   const send = (key: string, asker: string, text: string) => {
     setNotice(null);
@@ -125,7 +125,7 @@ export function MapBeams({
           <BeamAnswer
             key={beam.key}
             beam={beam}
-            beams={shown}
+            beams={queue}
             draft={drafts[beam.key] ?? ""}
             onDraft={(text) =>
               setDrafts((all) => ({ ...all, [beam.key]: text }))

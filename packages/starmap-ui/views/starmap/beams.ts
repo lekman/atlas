@@ -45,15 +45,10 @@ export type BeamFeed = Readonly<{
   onCopy(key: string): Promise<boolean>;
 }>;
 
-/** A run of a question's text: plain words, or a web address that becomes a link. */
-export type TextPart = Readonly<{ text: string; href: string | null }>;
-
-const ADDRESS = /https?:\/\/[^\s<>"]+/g;
-
 /** The rules the Beams panel and its window follow, with no state of their own. */
 export class Beams {
-  /** The beams the list shows: oldest first, without those answered here, at most ten. */
-  static shown(
+  /** Every beam that still waits, oldest first, without those answered here. */
+  static waiting(
     beams: readonly MapBeam[],
     sent: readonly string[] = [],
   ): MapBeam[] {
@@ -62,8 +57,15 @@ export class Beams {
       .filter((b) => !sent.includes(b.key))
       .map((b, order) => ({ b, order }))
       .sort((x, y) => at(x.b) - at(y.b) || x.order - y.order)
-      .slice(0, BEAM_LIMIT)
       .map(({ b }) => b);
+  }
+
+  /** The beams the list shows: the ten oldest that wait. */
+  static shown(
+    beams: readonly MapBeam[],
+    sent: readonly string[] = [],
+  ): MapBeam[] {
+    return Beams.waiting(beams, sent).slice(0, BEAM_LIMIT);
   }
 
   /** How long a beam has waited, in words, as "waiting 12m". */
@@ -89,20 +91,6 @@ export class Beams {
     ]
       .filter(Boolean)
       .join(" · ");
-  }
-
-  /** The text cut into plain runs and links. Only `http` and `https` addresses become links. */
-  static parts(text: string): TextPart[] {
-    const parts: TextPart[] = [];
-    let last = 0;
-    for (const match of text.matchAll(ADDRESS)) {
-      const at = match.index ?? 0;
-      if (at > last) parts.push({ text: text.slice(last, at), href: null });
-      parts.push({ text: match[0], href: match[0] });
-      last = at + match[0].length;
-    }
-    if (last < text.length) parts.push({ text: text.slice(last), href: null });
-    return parts;
   }
 
   /** The beam a ship raised, by key, or null when it has none open. */

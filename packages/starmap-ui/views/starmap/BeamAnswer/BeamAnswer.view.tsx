@@ -72,6 +72,7 @@ export function BeamAnswer({
             draft={draft}
             onChoose={onDraft}
             onSend={send}
+            disabled={pending}
           />
           <label htmlFor={box} style={{ color: "var(--secondary)" }}>
             Your answer
@@ -80,6 +81,7 @@ export function BeamAnswer({
             id={box}
             rows={3}
             value={draft}
+            disabled={pending}
             maxLength={2000}
             placeholder="In your own words"
             onChange={(event) => onDraft(event.target.value)}
