@@ -80,3 +80,45 @@ export const LargeFleet: Story = {
     await expect(list.clientHeight).toBeLessThan(200);
   },
 };
+
+/** Grouped by status: a heading in the world's words over each status's ships, the ones that need the reader first. */
+export const Grouped: Story = {
+  args: { grouped: true },
+  play: async ({ canvas, args }) => {
+    const headings = canvas.getAllByRole("heading", { level: 3 });
+    await expect(headings[0]).toHaveTextContent(args.rows[0]!.word);
+    const first = canvas.getByRole("list", { name: args.rows[0]!.word });
+    await expect(first).toBeVisible();
+    for (const h of headings)
+      await expect(h.getBoundingClientRect().height).toBe(20);
+  },
+};
+
+/** Every ship left out by Hide docked ships: the roster says how many are hidden. */
+export const AllHidden: Story = {
+  args: { rows: [], hidden: 4 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("No ships to show; 4 hidden.")).toBeVisible();
+  },
+};
+
+/** A large fleet grouped: the list grows by the headings above the first five ships, so exactly five ships show before it scrolls. */
+export const LargeFleetGrouped: Story = {
+  args: {
+    grouped: true,
+    rows: Roster.rows(sampleDataset, words).flatMap((row) => [
+      row,
+      { ...row, id: `${row.id}-again`, name: `${row.name} again` },
+    ]),
+  },
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("list", { name: "Ships" });
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    const bottom = list.getBoundingClientRect().bottom;
+    const follows = canvas.getAllByRole("button", { name: /^Follow / });
+    const rowOf = (i: number) =>
+      follows[i]!.closest("li")!.getBoundingClientRect();
+    await expect(rowOf(4).bottom).toBeLessThanOrEqual(bottom + 1);
+    await expect(rowOf(5).top).toBeGreaterThanOrEqual(bottom - 1);
+  },
+};

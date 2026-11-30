@@ -1,0 +1,75 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
+
+import { StoryTheme } from "../../stories/StoryTheme";
+import { FleetOptions } from "./FleetOptions.view";
+
+const meta = {
+  title: "Star Map/Fleet Options",
+  component: FleetOptions,
+  tags: ["autodocs"],
+  args: {
+    groupByStatus: false,
+    hideIdle: true,
+    idleWord: "docked",
+    onGroupByStatus: fn(),
+    onHideIdle: fn(),
+  },
+  decorators: [
+    (Story) => (
+      <StoryTheme height={160}>
+        <div style={{ padding: 12, display: "flex", justifyContent: "end" }}>
+          <Story />
+        </div>
+      </StoryTheme>
+    ),
+  ],
+} satisfies Meta<typeof FleetOptions>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The "…" button opens two switches; each reports the new choice and the menu stays open. */
+export const Choices: Story = {
+  play: async ({ canvas, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Fleet options" }),
+    );
+    const group = canvas.getByRole("menuitemcheckbox", {
+      name: "Group by status",
+    });
+    await expect(group).toHaveAttribute("aria-checked", "false");
+    await expect(
+      canvas.getByRole("menuitemcheckbox", { name: "Hide docked ships" }),
+    ).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(group);
+    await expect(args.onGroupByStatus).toHaveBeenCalledWith(true);
+    await expect(
+      canvas.getByRole("menu", { name: "Fleet options" }),
+    ).toBeVisible();
+  },
+};
+
+/** By keyboard: the first entry takes focus, the arrows move, Space picks, Escape closes and returns focus. */
+export const Keyboard: Story = {
+  play: async ({ canvas, args }) => {
+    const button = canvas.getByRole("button", { name: "Fleet options" });
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("menuitemcheckbox", { name: "Group by status" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(
+      canvas.getByRole("menuitemcheckbox", { name: "Hide docked ships" }),
+    ).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(args.onHideIdle).toHaveBeenCalledWith(false);
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("menu")).toBeNull();
+    await expect(button).toHaveFocus();
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+  },
+};

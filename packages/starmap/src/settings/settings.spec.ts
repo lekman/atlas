@@ -28,6 +28,17 @@ describe("Settings", () => {
     expect(read.designs).toEqual(Settings.defaults().designs);
   });
 
+  it("reads settings kept before the fleet options, with both off", () => {
+    const older = { view: "chart", detail: "low", pace: 0.5, collapsed: [] };
+    const read = Settings.parse(older);
+    expect(read).toMatchObject({ view: "chart", detail: "low" });
+    expect(read.groupByStatus).toBe(false);
+    expect(read.hideIdle).toBe(false);
+    expect(
+      Settings.parse({ groupByStatus: true, hideIdle: "yes" }),
+    ).toMatchObject({ groupByStatus: true, hideIdle: false });
+  });
+
   it("drops a pin with no ship", () => {
     expect(Settings.parse({ camera: "pinned", pinned: null }).camera).toBe(
       "auto",

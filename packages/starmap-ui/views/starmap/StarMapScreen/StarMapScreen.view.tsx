@@ -1,8 +1,8 @@
 import type { StarMapSettings } from "@atlas/starmap";
-import { useContext, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { BeamDesk } from "../beam-desk";
-import { StarMapSettingsStore } from "../designs";
+import { FleetOptions } from "../FleetOptions";
 import { FleetRoster } from "../FleetRoster";
 import { MapControls } from "../MapControls";
 import { MapBeams } from "../MapBeams";
@@ -13,36 +13,30 @@ import { Motion } from "../motion";
 import { Roster } from "../roster";
 import { Screen } from "../screen";
 import { StarMapView } from "../StarMapView";
+import { useStarMapSettings } from "../useStarMapSettings";
 import type { StarMapScreenProps } from "./types";
-
-const narrow = () => (globalThis.innerWidth ?? 1024) < 640;
 
 /**
  * The Star Map with its panels: the fleet roster top left, the controls top
  * right, Beams bottom left and the legend bottom right, each collapsing
  * to a pill. A click on a ship with an open beam opens the beam. The fleet
- * keeps to the system in scope, as the map does. The view, detail, pace,
- * followed ship and collapsed panels are kept on this device; the system in
- * scope is the console's own.
+ * keeps to the system in scope, as the map does; its "…" options group it
+ * by status and hide docked ships, from the roster only. The view, detail,
+ * pace, fleet options, followed ship and collapsed panels are kept on this
+ * device; the system in scope is the console's own.
  */
 export function StarMapScreen(props: StarMapScreenProps) {
   const { dataset, palette, scope } = props;
-  const store = useContext(StarMapSettingsStore);
-  const [settings, setSettings] = useState(() =>
-    Screen.initial(store.load(), narrow()),
-  );
+  const [settings, change] = useStarMapSettings();
   const [reading, setReading] = useState<FrameReading | null>(null);
   const [desk, setDesk] = useState(BeamDesk.initial);
   const beams = props.beams?.beams ?? [];
-  const change = (next: StarMapSettings) => {
-    setSettings(next);
-    store.save(next);
-  };
   const viewing = useMemo(() => ({ ...settings, scope }), [settings, scope]);
   const rows = useMemo(
     () => Roster.rows(dataset, props.statusNames, scope),
     [dataset, props.statusNames, scope],
   );
+  const shown = Roster.shown(rows, settings.hideIdle);
   const still = Motion.reduced();
   type Id = StarMapSettings["collapsed"][number];
   // One panel's place and state: collapsed as kept, toggled by its close button or pill.
@@ -70,9 +64,22 @@ export function StarMapScreen(props: StarMapScreenProps) {
         onMeter={setReading}
         events={props.events}
       />
-      <MapPanel {...slot("roster", "Fleet", "top-left")}>
+      <MapPanel
+        {...slot("roster", "Fleet", "top-left")}
+        tools={
+          <FleetOptions
+            groupByStatus={settings.groupByStatus}
+            hideIdle={settings.hideIdle}
+            idleWord={props.statusNames.idle}
+            onGroupByStatus={(on) => change({ ...settings, groupByStatus: on })}
+            onHideIdle={(on) => change({ ...settings, hideIdle: on })}
+          />
+        }
+      >
         <FleetRoster
-          rows={rows}
+          rows={shown}
+          grouped={settings.groupByStatus}
+          hidden={rows.length - shown.length}
           palette={palette}
           following={settings.pinned}
           onFollow={(id) => change(Screen.follow(settings, id))}

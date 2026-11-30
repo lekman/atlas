@@ -27,6 +27,10 @@ export interface StarMapSettings {
   collapsed: Panel[];
   /** Designs fixed by planet name. */
   designs: Record<string, Design>;
+  /** The Fleet panel shows its ships under a heading for each status. */
+  groupByStatus: boolean;
+  /** The Fleet panel leaves idle ships out; the map still draws them. */
+  hideIdle: boolean;
 }
 
 /** What one detail level costs the renderer: pixel ratio cap, planet texture width, sphere segments. */

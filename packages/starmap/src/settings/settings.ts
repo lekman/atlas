@@ -16,6 +16,8 @@ const DEFAULTS: StarMapSettings = {
   pace: 1,
   collapsed: [],
   designs: {},
+  groupByStatus: false,
+  hideIdle: false,
 };
 
 const fields = {
@@ -27,6 +29,8 @@ const fields = {
   pace: z.number().min(PACE[0]).max(PACE[1]),
   collapsed: z.array(z.enum(PANELS as [Panel, ...Panel[]])),
   designs: z.record(z.string(), z.enum(DESIGNS)),
+  groupByStatus: z.boolean(),
+  hideIdle: z.boolean(),
 };
 
 /**

@@ -1,0 +1,63 @@
+import { Settings, type StarMapSettings } from "@atlas/starmap";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, fn, userEvent } from "storybook/test";
+
+import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
+import { MapSettings } from ".";
+
+/** Holds the settings as the console does, so each change shows. */
+function Held({ onChange }: { onChange(next: StarMapSettings): void }) {
+  const [settings, setSettings] = useState(Settings.defaults);
+  return (
+    <MapSettings
+      settings={settings}
+      onChange={(next) => {
+        setSettings(next);
+        onChange(next);
+      }}
+    />
+  );
+}
+
+const meta = {
+  title: "Components/Console/Map Settings",
+  tags: ["autodocs"],
+  component: MapSettings,
+  args: { settings: Settings.defaults(), onChange: fn() },
+  render: (args) => (
+    <ConsoleComponentFrame width={480}>
+      <Held onChange={args.onChange} />
+    </ConsoleComponentFrame>
+  ),
+} satisfies Meta<typeof MapSettings>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The Map group: the Star Map's view, detail and pace, and the Fleet panel's two switches, each reported as whole settings. */
+export const Choices: Story = {
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByRole("group", { name: "Map" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Chart view" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ view: "chart" }),
+    );
+    await userEvent.click(
+      canvas.getByRole("switch", { name: "Group fleet by status" }),
+    );
+    await userEvent.click(
+      canvas.getByRole("switch", { name: "Hide docked ships" }),
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        view: "chart",
+        groupByStatus: true,
+        hideIdle: true,
+      }),
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Chart view" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  },
+};
