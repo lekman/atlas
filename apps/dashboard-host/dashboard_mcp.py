@@ -2,7 +2,7 @@
 """Local MCP server for the Dashboard artifact (stdio, standard library only).
 
 Tools: release_status (the release check in the configuration folder's release_state.py, read-only `gh api` calls),
-herdr_agents, herdr_thread, herdr_changes, herdr_answer and herdr_send (Herdr's terminals, the Claude transcripts behind them, a wait for the next change, and answering or messaging an agent, see herdr.py), worklist (Dashboard.md
+atlas_events (Atlas's event log after a sequence, for the star map, see atlas_events.py), herdr_agents, herdr_thread, herdr_changes, herdr_answer and herdr_send (Herdr's terminals, the Claude transcripts behind them, a wait for the next change, and answering or messaging an agent, see herdr.py), worklist (Dashboard.md
 merged with the clients that live in the task database, see tasks_source.py), task_done and task_move
 (edit Dashboard.md, or the task database for its items), commander_send and commander_requests, and
 sync_now (the Refresh button).
@@ -885,10 +885,12 @@ def agents(args: dict) -> dict:
     return result
 
 
-def _atlas_get(path: str) -> dict:
+def _atlas_get(path: str, headers: dict | None = None) -> dict:
     req = urllib.request.Request(_atlas_url() + path, headers={"Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
+            if headers is not None:
+                headers.update({k.lower(): v for k, v in r.headers.items()})
             return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as ex:
         raise RuntimeError(f"Atlas answered HTTP {ex.code}") from None
@@ -901,7 +903,8 @@ def _atlas_get(path: str) -> dict:
 def atlas_map(args: dict) -> dict:
     """The map's data from the Atlas server: clients, groups, agents and workstreams as served, and only the
     open work items, without their history or summary, since the map draws neither done work nor summaries."""
-    dataset = _atlas_get("/api/dataset")
+    seen: dict = {}
+    dataset = _atlas_get("/api/dataset", seen)
     if not isinstance(dataset, dict) or not isinstance(dataset.get("items"), list):
         raise RuntimeError("Atlas's dataset had no items")
     dataset["items"] = [{k: v for k, v in {**i, "history": []}.items() if k != "summary"}
@@ -909,7 +912,10 @@ def atlas_map(args: dict) -> dict:
     import tasks_source
     conf = tasks_source.config() or {"clients": {}}
     # The page's system key for each Atlas client, so a tap can narrow the page to it.
+    sequence = seen.get("x-atlas-sequence", "")
+    # The last event the dataset includes, so the map asks atlas_events for what came after it.
     return {"dataset": dataset, "systems": dict(conf.get("clients") or {}),
+            "sequence": int(sequence) if sequence.isdigit() else None,
             "fetchedAt": datetime.now(timezone.utc).isoformat()}
 
 
@@ -1184,6 +1190,18 @@ TOOLS = [{
     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},
 }, {
+    "name": "atlas_events",
+    "title": "Atlas events for the map",
+    "description": "Waits up to wait seconds (at most 25) for Atlas events after the sequence in after, and answers "
+                   "{events: [{sequence, receivedAt, event}], last}. Events are the ones the star map draws: "
+                   "agent-message, external, status-change, agent-launched and agent-returned. Pass last back as "
+                   "after. Start from atlas_map's sequence. Changes nothing.",
+    "inputSchema": {"type": "object", "properties": {
+        "after": {"type": "integer", "minimum": 0, "description": "The sequence to read after"},
+        "wait": {"type": "number", "minimum": 0, "maximum": 25, "description": "Seconds to wait for events"},
+    }, "required": ["after"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
     "name": "agent_feed",
     "title": "Agent feed",
     "description": "One agent's feed from the Atlas server, newest first: its own status reports (done, error, "
@@ -1321,6 +1339,15 @@ def handle(msg: dict):
                       "agent_feed": agent_feed}[name]
                 result = fn(params.get("arguments") or {})
                 return {"content": [{"type": "text", "text": json.dumps(result)}], "structuredContent": result, "isError": False}
+            except Exception as ex:
+                log(name, "failed:", ex)
+                return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
+        if name == "atlas_events":
+            try:
+                import atlas_events
+                result = atlas_events.events(params.get("arguments") or {}, _atlas_get)
+                return {"content": [{"type": "text", "text": json.dumps({"events": len(result["events"]), "last": result["last"]})}],
+                        "structuredContent": result, "isError": False}
             except Exception as ex:
                 log(name, "failed:", ex)
                 return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
