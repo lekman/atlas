@@ -1,7 +1,7 @@
 import { NoopScene } from "@atlas/starmap-scene";
 import { StarMapScenes } from "@atlas/starmap-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { MapSection } from "./MapSection";
 import {
@@ -36,5 +36,29 @@ export const Dataset: Story = {
     await expect(
       await canvas.findByRole("img", { name: /Star map/ }),
     ).toBeInTheDocument();
+  },
+};
+
+/** Beams on the Map: the console's open asks, answered through Beam's own call to Commander. */
+export const Beams: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", {
+        name: /^Show Beams\s*,\s*\d+ waiting on you$/,
+      }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: /kestrel planner asks/ }),
+    );
+    const window = within(canvas.getByRole("region", { name: "Beam details" }));
+    await userEvent.click(window.getByRole("button", { name: "Thursday" }));
+    await userEvent.click(window.getByRole("button", { name: "Send" }));
+    await waitFor(() =>
+      expect(canvas.getByText("Sent to kestrel planner.")).toBeVisible(),
+    );
+    await expect(
+      canvas.queryByRole("button", { name: /kestrel planner asks/ }),
+    ).toBeNull();
   },
 };

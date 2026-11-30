@@ -40,8 +40,9 @@ describe("useBeamAnswer", () => {
     const answering = probe(() =>
       useBeamAnswer(runtime, stubCommander(), open.set, () => changed++),
     );
-    answering.answer(herdrAsk, { choice: "Depot" });
+    const sent = answering.answer(herdrAsk, { choice: "Depot" });
     await settle();
+    expect(await sent).toBe(true);
     expect(fake.calls[0]).toMatchObject({
       tool: "herdr_answer",
       args: { choice: "Depot" },
@@ -75,8 +76,9 @@ describe("useBeamAnswer", () => {
     const answering = probe(() =>
       useBeamAnswer(runtime, stubCommander(), open.set, () => changed++),
     );
-    answering.answer(herdrAsk, { text: "The yard" });
+    const sent = answering.answer(herdrAsk, { text: "The yard" });
     await settle();
+    expect(await sent).toBe(false);
     expect(changed).toBe(0);
     expect(open.state.open).toBe(beamKey(herdrAsk));
   });

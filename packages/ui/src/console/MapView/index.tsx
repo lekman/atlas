@@ -3,6 +3,8 @@ import { StarMapCompanies, StarMapScreen } from "@atlas/starmap-ui";
 import { astronomer } from "@atlas/worlds";
 import { useCallback, useContext, useMemo, useState } from "react";
 
+import { MapBeamRows, type MapBeamSource } from "../map-beams";
+
 /** Props of the console's Map. */
 export interface MapViewProps {
   /** The map's data from Atlas, or null before the host answered. */
@@ -20,6 +22,8 @@ export interface MapViewProps {
   onOpenAgent(agentId: string): void;
   /** Opens a task in Missions, by its worklist ref. */
   onOpenTask(ref: string): void;
+  /** The asks agents wait on, with Beam's own answer calls, for the Beams panel. */
+  beams?: MapBeamSource;
 }
 
 /** Shown when this browser cannot draw the 3D map. */
@@ -30,7 +34,8 @@ const UNAVAILABLE =
  * The Map: the Star Map of every system, its workstreams as planets, its
  * tasks as rocks and its agents as ships, in 3D on Atlas's live data. It
  * stays inside the system the console is narrowed to, and its panels
- * narrow the console too. Clicking a ship opens that agent. The renderer comes from the app, through StarMapScenes.
+ * narrow the console too. Clicking a ship opens that agent, or its beam
+ * when it asks something. The renderer comes from the app, through StarMapScenes.
  */
 export function MapView({
   dataset,
@@ -39,6 +44,7 @@ export function MapView({
   scope,
   onScope,
   onOpenAgent,
+  beams,
 }: MapViewProps) {
   // With no system picked, the whole galaxy is in scope.
   const scopedClient = scope
@@ -51,6 +57,10 @@ export function MapView({
         .filter((c) => systemOf(c.id) !== null)
         .map((c) => ({ id: c.id, name: c.name })),
     [dataset, systemOf],
+  );
+  const feed = useMemo(
+    () => (beams && dataset ? MapBeamRows.feed(beams, dataset) : undefined),
+    [beams, dataset],
   );
   const [unavailable, setUnavailable] = useState(false);
   const markUnavailable = useCallback(() => setUnavailable(true), []);
@@ -103,6 +113,7 @@ export function MapView({
           }
           onOpenAgent={onOpenAgent}
           onUnavailable={markUnavailable}
+          beams={feed}
         />
       </StarMapCompanies.Provider>
     </div>

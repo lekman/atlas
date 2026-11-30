@@ -11,7 +11,8 @@ import { HerdrReply } from "./herdr-reply";
  * Answering an ask from Beam. A Herdr ask is answered in its terminal and
  * the terminals are read again; any other goes to Commander, and the list
  * comes back once Commander has it. A sent answer closes its ask; a failed
- * one says why and leaves it open.
+ * one says why and leaves it open. `answer` resolves whether it went out,
+ * so the Map's Beams can move on.
  */
 export function useBeamAnswer(
   runtime: Runtime,
@@ -23,26 +24,26 @@ export function useBeamAnswer(
   const [failed, setFailed] = useState<string | null>(null);
   const close = (key: string) =>
     setSelected((open) => (open === key ? null : open));
-  const answer = (item: WaitingItem, given: AskAnswer) => {
+  const answer = (item: WaitingItem, given: AskAnswer): Promise<boolean> => {
     const key = beamKey(item);
     setFailed(null);
     setPending(key);
     const herdr = HerdrReply.call(item, given);
-    if (herdr) {
-      runtime
+    if (herdr)
+      return runtime
         .call("host:dashboard", herdr.tool, herdr.args, { cache: false })
         .then(() => {
           setPending(null);
           close(key);
           herdrChanged();
+          return true;
         })
         .catch((err: { message?: string }) => {
           setPending(null);
           setFailed(`Not sent: ${FailureWords.refused(err)}.`);
+          return false;
         });
-      return;
-    }
-    commander
+    return commander
       .answer(item, given)
       .then((ok) => {
         setPending(null);
@@ -50,10 +51,12 @@ export function useBeamAnswer(
         if (ok) close(key);
         else
           setFailed(commander.error ?? "The answer was not sent. Try again.");
+        return ok;
       })
       .catch(() => {
         setPending(null);
         setFailed("The answer was not sent. Try again.");
+        return false;
       });
   };
   return {
