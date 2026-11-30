@@ -1,41 +1,45 @@
-import type { BeamDraw } from "@atlas/starmap";
+import type { BeamDraw, Vector } from "@atlas/starmap";
 import {
+  AdditiveBlending,
   BufferGeometry,
   Group,
   Line,
   LineBasicMaterial,
-  Mesh,
-  MeshBasicMaterial,
-  SphereGeometry,
+  type Sprite,
   Vector3,
 } from "three";
 
 import { Colours } from "./colours";
+import { Textures } from "./planets";
 
 /**
- * The tight beams: a line between two ships and a bright pulse crossing
- * it, faded as the frame says.
+ * The tight beams, as the first sketch drew them: a glowing line between
+ * two ships and a bright pulse crossing it, the pulse kept a readable size
+ * however far the camera is, both faded as the frame says.
  */
 export class Beams {
   /** The group that holds every beam. */
   readonly group = new Group();
-  private readonly pool: Array<{ line: Line; pulse: Mesh }> = [];
+  private readonly pool: Array<{ line: Line; pulse: Sprite }> = [];
 
-  /** Draws the frame's beams, reusing lines from earlier frames. */
-  update(beams: readonly BeamDraw[]): void {
+  /** Draws the frame's beams, seen from `camera`, reusing lines from earlier frames. */
+  update(beams: readonly BeamDraw[], camera: Vector = [0, 0, 0]): void {
     while (this.pool.length < beams.length) {
       const line = new Line(
         new BufferGeometry(),
-        new LineBasicMaterial({ color: Colours.BEAM, transparent: true }),
+        new LineBasicMaterial({
+          color: Colours.BEAM,
+          transparent: true,
+          blending: AdditiveBlending,
+          depthWrite: false,
+        }),
       );
       line.frustumCulled = false;
-      const pulse = new Mesh(
-        new SphereGeometry(0.9, 8, 6),
-        new MeshBasicMaterial({ color: 0xffffff, transparent: true }),
-      );
+      const pulse = Textures.glow(Colours.BEAM, 2.4, 1);
       this.pool.push({ line, pulse });
       this.group.add(line, pulse);
     }
+    const eye = new Vector3(...camera);
     this.pool.forEach(({ line, pulse }, i) => {
       const beam = beams[i];
       line.visible = pulse.visible = Boolean(beam);
@@ -45,7 +49,8 @@ export class Beams {
       line.geometry.setFromPoints([from, to]);
       (line.material as LineBasicMaterial).opacity = beam.opacity;
       pulse.position.lerpVectors(from, to, beam.pulse);
-      (pulse.material as MeshBasicMaterial).opacity = beam.pulseOpacity;
+      pulse.scale.setScalar(2.4 + eye.distanceTo(pulse.position) * 0.02);
+      pulse.material.opacity = beam.pulseOpacity;
     });
   }
 }

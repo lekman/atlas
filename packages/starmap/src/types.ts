@@ -59,6 +59,8 @@ export interface SystemPlace {
   position: Vector;
   /** The operator's own company, not a client: the home client, or one the deployment names. */
   company: boolean;
+  /** Which kind of star it is, as an index into the galaxy's star colours. */
+  star: number;
 }
 
 /** A planet: one workstream, on its orbit around its client's star. */
@@ -102,6 +104,8 @@ export interface Galaxy {
   planets: PlanetPlace[];
   tasks: TaskPlace[];
   colours: PlanetColours;
+  /** Where every system's belt starts and ends, from its star. */
+  belt: readonly [number, number];
 }
 
 /** The distance between neighbouring systems. */

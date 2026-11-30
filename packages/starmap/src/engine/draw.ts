@@ -1,6 +1,7 @@
 import type { Fleet, Ship } from "../fleet";
 import { ShipPlaces } from "../fleet";
 import { GalaxyLayout } from "../layout";
+import { Heading } from "./heading";
 import type { Galaxy, Vector } from "../types";
 import {
   BEAM_LIFE,
@@ -36,6 +37,7 @@ export class Draw {
         ship.mode === "working" && ship.target.kind === "task"
           ? galaxy.tasks.find((t) => t.id === ship.target.id)
           : undefined;
+      const laser = task ? GalaxyLayout.taskAt(galaxy, task, at) : null;
       return {
         id: ship.id,
         name: ship.name,
@@ -43,7 +45,8 @@ export class Draw {
         position,
         mode: reducedMotion && ship.trip ? "parked" : ship.mode,
         status: ship.status,
-        laser: task ? GalaxyLayout.taskAt(galaxy, task, at) : null,
+        laser,
+        ...Heading.of(fleet, ship, position, laser, now, reducedMotion),
       };
     });
   }

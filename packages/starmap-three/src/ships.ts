@@ -1,130 +1,136 @@
-import type { AgentStatus } from "@atlas/core";
 import type { ShipDraw } from "@atlas/starmap";
 import type { StatusPalette } from "@atlas/starmap-scene";
 import {
+  AdditiveBlending,
   BufferGeometry,
-  ConeGeometry,
-  CylinderGeometry,
   Group,
   Line,
   LineBasicMaterial,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  TorusGeometry,
+  type Sprite,
   Vector3,
 } from "three";
 
 import { Colours } from "./colours";
 import { Disposal } from "./disposal";
+import { Textures } from "./planets";
+import { type ShipParts, ShipModel } from "./ship-model";
+import { FORWARD, type ShipMotion, ShipPose } from "./ship-pose";
 
-/** Grey metal, as in the first sketch; the status colour is on the band. */
-const HULL = new MeshStandardMaterial({
-  color: 0x9299a6,
-  metalness: 0.15,
-  roughness: 0.6,
-});
-HULL.userData.shared = true;
-
-interface ShipParts {
-  hull: Group;
-  band: Mesh;
-  ring: Mesh;
+interface Craft {
+  parts: ShipParts;
+  motion: ShipMotion;
   laser: Line;
+  impact: Sprite;
 }
 
-/** Statuses that need the reader, and so carry the pulsing ring. */
-const RINGED: readonly AgentStatus[] = ["waiting", "blocked", "error"];
+/** Ships draw at this size; the first sketch's workers were 1.15 and its flagship 2. */
+const SCALE = 1.3;
 
 /**
- * The ships: a grey hull with a band in its status colour, a ring around it while it
- * needs the reader (pulsing, unless motion is reduced), and a laser to the
- * rock it works. Ships come and go as the frames name them.
+ * The ships: the first sketch's model for each agent, posed every frame,
+ * with a laser in the working colour from its nose to the rock it works
+ * and a glow where the laser hits. Ships come and go as the frames name them.
  */
 export class Ships {
   /** The group that holds every ship. */
   readonly group = new Group();
-  private readonly parts = new Map<string, ShipParts>();
+  private readonly craft = new Map<string, Craft>();
   private palette: StatusPalette | null = null;
+  private last: number | null = null;
 
   /** The status colours to paint with. */
   setPalette(palette: StatusPalette): void {
     this.palette = palette;
   }
 
-  /** The hulls, for picking. */
+  /** The ships' groups, for picking. */
   hulls(): Group[] {
-    return [...this.parts.values()].map((p) => p.hull);
+    return [...this.craft.values()].map((c) => c.parts.group);
   }
 
-  /** Brings the ships in line with a frame at `now` seconds. */
-  update(
-    ships: readonly ShipDraw[],
-    now: number,
-    reducedMotion: boolean,
-  ): void {
+  /** Brings the ships in line with a frame at `time` seconds. */
+  update(ships: readonly ShipDraw[], time: number, still: boolean): void {
+    const dt =
+      this.last === null ? 0 : Math.min(0.1, Math.max(0, time - this.last));
+    this.last = time;
     const seen = new Set<string>();
     for (const ship of ships) {
       seen.add(ship.id);
-      const parts = this.parts.get(ship.id) ?? this.add(ship.id);
-      const colour = Colours.parse(this.palette?.[ship.status] ?? "");
-      const band = parts.band.material as MeshStandardMaterial;
-      band.color.setHex(colour);
-      band.emissive.setHex(colour);
-      parts.hull.position.set(...ship.position);
-      parts.ring.visible = RINGED.includes(ship.status);
-      parts.ring.position.copy(parts.hull.position);
-      (parts.ring.material as MeshBasicMaterial).color.setHex(colour);
-      parts.ring.scale.setScalar(
-        reducedMotion ? 1.6 : 1.6 + 0.6 * (0.5 + 0.5 * Math.sin(now * 3)),
+      const craft = this.craft.get(ship.id) ?? this.add(ship.id);
+      ShipPose.apply(
+        craft.parts,
+        ship,
+        craft.motion,
+        dt,
+        time,
+        still,
+        this.palette,
       );
-      parts.laser.visible = ship.laser !== null && ship.mode === "working";
-      if (ship.laser)
-        parts.laser.geometry.setFromPoints([
-          new Vector3(...ship.position),
-          new Vector3(...ship.laser),
-        ]);
+      this.aim(craft, ship, time, still);
     }
-    for (const [id, parts] of this.parts)
+    for (const [id, craft] of this.craft)
       if (!seen.has(id)) {
-        this.group.remove(parts.hull, parts.ring, parts.laser);
-        for (const part of [parts.hull, parts.ring, parts.laser])
+        this.group.remove(craft.parts.group, craft.laser, craft.impact);
+        for (const part of [craft.parts.group, craft.laser, craft.impact])
           Disposal.free(part);
-        this.parts.delete(id);
+        this.craft.delete(id);
       }
   }
 
-  private add(id: string): ShipParts {
-    const hull = new Group();
-    hull.name = id;
-    const body = new Mesh(new CylinderGeometry(0.24, 0.38, 2, 16), HULL);
-    const nose = new Mesh(new ConeGeometry(0.24, 0.55, 16), HULL);
-    nose.position.y = 1.27;
-    const band = new Mesh(
-      new CylinderGeometry(0.33, 0.35, 0.16, 16),
-      new MeshStandardMaterial({ emissiveIntensity: 0.35, roughness: 0.5 }),
-    );
-    for (const part of [body, nose, band]) part.name = id;
-    hull.add(body, nose, band);
-    hull.rotation.z = -Math.PI / 2;
-    hull.scale.setScalar(1.4);
-    const ring = new Mesh(
-      new TorusGeometry(2, 0.12, 6, 32),
-      new MeshBasicMaterial({ transparent: true, opacity: 0.9 }),
-    );
-    ring.rotation.x = Math.PI / 2;
+  /** The laser from the ship's nose to the rock it works, in the working colour. */
+  private aim(
+    craft: Craft,
+    ship: ShipDraw,
+    time: number,
+    still: boolean,
+  ): void {
+    const working = ship.laser !== null && ship.mode === "working";
+    craft.laser.visible = craft.impact.visible = working;
+    if (!ship.laser || !working) return;
+    const { group } = craft.parts;
+    const nose = FORWARD.clone()
+      .applyQuaternion(group.quaternion)
+      .multiplyScalar(1.5 * SCALE)
+      .add(group.position);
+    const hit = new Vector3(...ship.laser);
+    craft.laser.geometry.setFromPoints([nose, hit]);
+    const colour = Colours.parse(this.palette?.running ?? "");
+    const pulse = still
+      ? 0.5
+      : 0.5 +
+        0.5 * Math.sin(time * 5 + craft.motion.phase) * Math.sin(time * 1.7);
+    (craft.laser.material as LineBasicMaterial).color.setHex(colour);
+    (craft.laser.material as LineBasicMaterial).opacity = 0.6 + 0.35 * pulse;
+    craft.impact.material.color.setHex(colour);
+    craft.impact.position.copy(hit);
+    craft.impact.scale.setScalar(2 + pulse);
+  }
+
+  private add(id: string): Craft {
+    const parts = ShipModel.build(id, SCALE);
     const laser = new Line(
-      new BufferGeometry(),
+      new BufferGeometry().setFromPoints([new Vector3(), new Vector3()]),
       new LineBasicMaterial({
-        color: 0xffd28a,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.9,
+        blending: AdditiveBlending,
+        depthWrite: false,
       }),
     );
     laser.frustumCulled = false;
-    const parts = { hull, band, ring, laser };
-    this.parts.set(id, parts);
-    this.group.add(hull, ring, laser);
-    return parts;
+    const impact = Textures.glow(0xffffff, 2.4, 0.9);
+    const craft = {
+      parts,
+      laser,
+      impact,
+      motion: {
+        thrust: 0,
+        phase: (id.length * 1.7) % (Math.PI * 2),
+        fresh: true,
+      },
+    };
+    this.craft.set(id, craft);
+    this.group.add(parts.group, laser, impact);
+    return craft;
   }
 }

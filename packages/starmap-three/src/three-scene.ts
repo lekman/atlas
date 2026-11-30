@@ -40,7 +40,7 @@ export class ThreeScene implements Scene {
     pipeline: (world: ThreeWorld, camera: PerspectiveCamera) => Pipeline,
   ) {
     this.world.add(
-      Starfield.build(2500, 30_000),
+      Starfield.build(4000, 26_000),
       this.bodies.group,
       this.rocks.group,
       this.ships.group,
@@ -83,9 +83,13 @@ export class ThreeScene implements Scene {
       this.camera.updateProjectionMatrix();
     }
     this.bodies.update(frame.planets, frame.reducedMotion ? 0 : frame.time);
-    this.rocks.update(frame.tasks);
+    this.rocks.update(
+      frame.tasks,
+      frame.reducedMotion ? 0 : frame.time,
+      frame.reducedMotion,
+    );
     this.ships.update(frame.ships, frame.time, frame.reducedMotion);
-    this.beams.update(frame.beams);
+    this.beams.update(frame.beams, frame.camera.position);
     this.pipeline.render(BLOOM[frame.view]);
   }
 

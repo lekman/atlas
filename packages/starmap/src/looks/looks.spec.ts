@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { DESIGNS } from "../types";
 import { Hues } from "./hues";
 import { LIGHTS, LOOKS, RAMPS, SURFACE } from "./looks";
+import { STARS } from "./stars";
 
 const every: Array<[string, number]> = [
   ...Object.entries(LOOKS).flatMap(
@@ -17,6 +18,11 @@ const every: Array<[string, number]> = [
   ),
   ...Object.entries(SURFACE),
   ...Object.entries(LIGHTS),
+  ...STARS.flatMap((s, i) =>
+    Object.entries(s).map(
+      ([k, c]) => [`star ${i} ${k}`, c] as [string, number],
+    ),
+  ),
 ];
 
 describe("LOOKS", () => {

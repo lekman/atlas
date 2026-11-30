@@ -33,6 +33,8 @@ export {
 export {
   BEAM_LIFE,
   type BeamDraw,
+  type Bearing,
+  Heading,
   type LabelDraw,
   LABEL_REACH,
   Labels,
@@ -57,6 +59,8 @@ export {
   RAMPS,
   STATUS_HUES,
   STATUS_LIKE,
+  STARS,
+  type StarLook,
   type Stop,
   SURFACE,
 } from "./looks";
