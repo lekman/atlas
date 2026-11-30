@@ -5,8 +5,9 @@ import { CameraDirector } from "../director";
 import { Fleet, type Happening } from "../fleet";
 import { GalaxyLayout } from "../layout";
 import { Narration } from "../narration";
+import { Renewal, RockLife } from "../renewal";
 import type { StarMapSettings } from "../settings";
-import type { Galaxy } from "../types";
+import type { Design, Galaxy } from "../types";
 import { Camerawork } from "./camerawork";
 import { Draw } from "./draw";
 import { Labels } from "./labels";
@@ -28,15 +29,43 @@ export class StarMapEngine {
   private readonly captions = new Captions();
   private beams: Array<{ from: string; to: string; at: number }> = [];
   private readonly camerawork = new Camerawork();
+  private readonly rocks = new RockLife();
+  /** The designs the galaxy was laid out with; the reader's settings may change later. */
+  private readonly designs: Readonly<Record<string, Design>>;
 
   /** `companies` names clients that are the operator's own companies, by id. */
   constructor(
     dataset: Dataset,
     public settings: StarMapSettings,
-    companies: readonly string[] = [],
+    private readonly companies: readonly string[] = [],
   ) {
-    this.galaxy = GalaxyLayout.build(dataset, settings.designs, companies);
+    this.designs = settings.designs;
+    const open = Renewal.open(dataset);
+    this.galaxy = GalaxyLayout.build(open, settings.designs, companies);
     this.fleet = Fleet.fromDataset(dataset, this.galaxy);
+  }
+
+  /**
+   * Applies a new reading in place at `now`, with its status changes: rocks
+   * grow in or break up, ships fly to new work, titles change. Says false,
+   * changing nothing, when the systems or planets differ and the scene must
+   * start again.
+   */
+  update(
+    dataset: Dataset,
+    events: readonly AtlasEvent[],
+    now: number,
+  ): boolean {
+    const open = Renewal.open(dataset);
+    const next = GalaxyLayout.build(open, this.designs, this.companies);
+    const running = {
+      galaxy: this.galaxy,
+      fleet: this.fleet,
+      rocks: this.rocks,
+    };
+    const happened = Renewal.apply(running, next, open, events, now);
+    if (happened) this.narrate(happened, now);
+    return happened !== null;
   }
 
   /** Applies an Atlas event at `now`. */
@@ -64,7 +93,11 @@ export class StarMapEngine {
       () => this.director.update(now, cast, this.settings.scope),
     );
     const planets = Draw.planets(this.galaxy, now, reducedMotion);
-    const tasks = Draw.tasks(this.galaxy, now, reducedMotion);
+    const tasks = this.rocks.draw(this.galaxy, now, reducedMotion);
+    const named = {
+      ...this.galaxy,
+      tasks: [...this.galaxy.tasks, ...this.rocks.breaking(now, reducedMotion)],
+    };
     const { view } = this.settings;
     return {
       time: now,
@@ -74,7 +107,7 @@ export class StarMapEngine {
       ships,
       planets,
       tasks,
-      labels: Labels.draw(this.galaxy, { planets, tasks, ships }, camera, view),
+      labels: Labels.draw(named, { planets, tasks, ships }, camera, view),
       beams: this.beams.flatMap((b) => {
         const from = where.get(b.from);
         const to = where.get(b.to);

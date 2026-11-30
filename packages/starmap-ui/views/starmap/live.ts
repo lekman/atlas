@@ -24,10 +24,12 @@ export interface LiveInputs {
 }
 
 /**
- * Keeps the engine in step with Atlas's data. A new reading that changes
- * only statuses moves the running engine on by events; one that changes
- * the layout or the names, or new fixed designs or companies, starts a new
- * engine at the same moment.
+ * Keeps the engine in step with Atlas's data. A new reading with the same
+ * agents, clients and workstreams changes the running engine in place:
+ * statuses move ships, new tasks grow in, finished ones break up, and ships
+ * fly to new work. One where agents come or go, clients or workstreams
+ * change, or new fixed designs or companies, starts a new engine at the
+ * same moment.
  */
 export class LiveEngine {
   /** The engine for a new reading, and whether it is a new one whose galaxy must be drawn again. */
@@ -40,12 +42,14 @@ export class LiveEngine {
     const fixed = JSON.stringify([merged, companies]);
     if (
       state?.fixed === fixed &&
-      DatasetChanges.sameAgents(state.dataset, dataset)
-    ) {
-      for (const event of DatasetChanges.events(state.dataset, dataset))
-        state.engine.apply(event, state.now);
+      DatasetChanges.sameShape(state.dataset, dataset) &&
+      state.engine.update(
+        dataset,
+        DatasetChanges.events(state.dataset, dataset),
+        state.now,
+      )
+    )
       return { live: { ...state, dataset }, rebuilt: false };
-    }
     const engine = new StarMapEngine(
       dataset,
       { ...settings, designs: merged },

@@ -106,8 +106,11 @@ export class FleetEvents {
       ship.workingOn,
       ship.home,
     );
+    // A ship held where its task was must still fly to the task's new place.
     const same =
-      target.kind === ship.target.kind && target.id === ship.target.id;
+      target.kind === ship.target.kind &&
+      target.id === ship.target.id &&
+      !ship.target.place;
     if (same) {
       fleet.hold(ship, HOLD[status]);
       return [];
