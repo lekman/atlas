@@ -22,6 +22,6 @@ export type StarMapScreenProps = Readonly<{
   beams?: BeamFeed;
   /** Called when no renderer can draw here. */
   onUnavailable?(): void;
-  /** Atlas's events as they arrive, oldest first: beams on the map, and lines in the log. */
+  /** Atlas's events as they arrive, oldest first: drawn as beams on the map. */
   events?: readonly MapEvent[];
 }>;

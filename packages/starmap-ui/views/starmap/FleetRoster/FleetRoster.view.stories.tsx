@@ -65,3 +65,18 @@ export const Following: Story = {
     ).toHaveAttribute("aria-pressed", "true");
   },
 };
+
+/** A fleet of twelve: five ships show, and the rest scroll inside the list. */
+export const LargeFleet: Story = {
+  args: {
+    rows: Array.from({ length: 12 }, (_, i) => {
+      const row = Roster.rows(sampleDataset, words)[i % 3]!;
+      return { ...row, id: `${row.id}-${i}`, name: `${row.name} ${i + 1}` };
+    }),
+  },
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("list", { name: "Ships" });
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    await expect(list.clientHeight).toBeLessThan(200);
+  },
+};

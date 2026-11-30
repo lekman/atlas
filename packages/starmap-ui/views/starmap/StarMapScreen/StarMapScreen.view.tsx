@@ -6,9 +6,7 @@ import { StarMapSettingsStore } from "../designs";
 import { FleetRoster } from "../FleetRoster";
 import { MapControls } from "../MapControls";
 import { MapBeams } from "../MapBeams";
-import { LogLines } from "../log-lines";
 import { MapLegend } from "../MapLegend";
-import { MapLog } from "../MapLog";
 import { type Corner, MapPanel } from "../MapPanel";
 import type { FrameReading } from "../meter";
 import { Motion } from "../motion";
@@ -21,7 +19,7 @@ const narrow = () => (globalThis.innerWidth ?? 1024) < 640;
 
 /**
  * The Star Map with its panels: the fleet roster top left, the controls top
- * right, the log bottom left, the legend bottom right and Beams bottom centre, each collapsing
+ * right, Beams bottom left and the legend bottom right, each collapsing
  * to a pill. A click on a ship with an open beam opens the beam. The fleet
  * keeps to the system in scope, as the map does. The view, detail, pace,
  * followed ship and collapsed panels are kept on this device; the system in
@@ -96,9 +94,6 @@ export function StarMapScreen(props: StarMapScreenProps) {
       </MapPanel>
       <MapPanel {...slot("legend", "Legend", "bottom-right")}>
         <MapLegend marks={Screen.marks(palette)} />
-      </MapPanel>
-      <MapPanel {...slot("log", "Log", "bottom-left")}>
-        <MapLog lines={LogLines.of(props.events ?? [], dataset)} />
       </MapPanel>
       {props.beams ? (
         <MapBeams
