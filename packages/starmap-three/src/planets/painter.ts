@@ -14,8 +14,11 @@ export interface Painted {
 /**
  * Surfaces already painted, by design, seed and width. Painting takes about
  * 80 ms a planet at medium detail, so opening the Map again reuses them.
+ * The most recently used 48 are kept (16 planets at all three levels);
+ * older ones go, so a changing galaxy cannot grow the cache without end.
  */
 const KEPT = new Map<string, Painted>();
+const KEEP = 48;
 
 /**
  * Paints planet textures into plain pixel arrays, so they need no canvas.
@@ -53,7 +56,11 @@ export class Painter {
   ): Painted {
     const key = `${design}:${seed}:${width}`;
     const ready = KEPT.get(key);
-    if (ready) return ready;
+    if (ready) {
+      KEPT.delete(key);
+      KEPT.set(key, ready);
+      return ready;
+    }
     const height = width / 2;
     const field = Noise.field(seed);
     const surface = surfaces(colours)[design];
@@ -75,6 +82,10 @@ export class Painter {
       Noise.rgb(colours.lights.city),
     );
     KEPT.set(key, painted);
+    for (const old of KEPT.keys()) {
+      if (KEPT.size <= KEEP) break;
+      KEPT.delete(old);
+    }
     return painted;
   }
 
