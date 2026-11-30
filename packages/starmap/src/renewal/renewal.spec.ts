@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test";
 import type { Dataset } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 
-import { Fleet } from "../fleet";
+import { Fleet, ShipPlaces } from "../fleet";
 import { GalaxyLayout } from "../layout";
 import { Renewal } from "./renewal";
 import { RockLife } from "./rock-life";
@@ -75,6 +75,49 @@ describe("Renewal", () => {
       "meridian-harness",
       "meridian",
     ]);
+  });
+
+  it("holds a waiting ship where its task was, until its status lets it go", () => {
+    const scene = running();
+    const ship = scene.fleet.ships.get("portal")!;
+    const waiting = {
+      type: "status-change" as const,
+      agentId: "portal",
+      to: "waiting" as const,
+      text: "Waiting",
+    };
+    scene.fleet.apply(waiting, 40);
+    const before = scene.fleet.position("portal", 40)!;
+    const moved = {
+      ...sampleDataset,
+      agents: sampleDataset.agents.map((a) =>
+        a.id === "portal" ? { ...a, status: "waiting" as const } : a,
+      ),
+      items: sampleDataset.items.map((i) =>
+        i.id === "operations-page"
+          ? { ...i, clientId: "meridian", workstreamId: "meridian-harness" }
+          : i,
+      ),
+    };
+    expect(apply(scene, moved)).toEqual([]);
+    expect([ship.trip, ship.systemId]).toEqual([null, "halcyon"]);
+    expect(scene.fleet.position("portal", 40)).toEqual(before);
+    expect(scene.fleet.position("portal", 60)).toEqual(
+      ShipPlaces.at(scene.galaxy, ship.target, "halcyon", ship.slot, 60),
+    );
+    const runs = { ...waiting, to: "running" as const, text: "Running" };
+    const free = { ...moved, agents: sampleDataset.agents };
+    const happened = Renewal.apply(
+      scene,
+      GalaxyLayout.build(free),
+      free,
+      [runs],
+      40,
+    )!;
+    expect(happened.map((h) => h.kind)).toEqual(["departed"]);
+    expect(ship.trip!.plan.from).toEqual(before);
+    expect(ship.target).toEqual({ kind: "task", id: "operations-page" });
+    expect(ship.systemId).toBe("meridian");
   });
 
   it("changes a title in place", () => {

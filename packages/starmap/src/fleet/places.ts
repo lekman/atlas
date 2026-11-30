@@ -41,7 +41,7 @@ export class ShipPlaces {
     ];
   }
 
-  /** The point a target stands for at `now`; a task's point is just outside its rock. */
+  /** The point a target stands for at `now`; a task's point is just outside its rock, or where a held ship keeps it. */
   static at(
     galaxy: Galaxy,
     target: Target,
@@ -53,7 +53,7 @@ export class ShipPlaces {
       return ShipPlaces.parking(galaxy, systemId, target.id, slot, now);
     if (target.kind === "star")
       return ShipPlaces.parking(galaxy, systemId, null, slot, now);
-    const task = galaxy.tasks.find((t) => t.id === target.id);
+    const task = target.place ?? galaxy.tasks.find((t) => t.id === target.id);
     if (!task) return ShipPlaces.parking(galaxy, systemId, null, slot, now);
     const [x, y, z] = GalaxyLayout.taskAt(galaxy, task, now);
     return [x + task.size + 3.6, y + 1.3, z];

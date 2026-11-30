@@ -7,9 +7,9 @@ import {
   type Ship,
   ShipPlaces,
 } from "../fleet";
-import { Travel } from "../travel";
 import type { Vector } from "../types";
 import { Vectors } from "../vectors";
+import { Steady } from "./steady";
 
 /** The statuses that hold a ship where it is, whatever its work: it waits on the reader or is stuck. */
 const HOLDS_STILL: ReadonlySet<AgentStatus> = new Set([
@@ -29,8 +29,9 @@ type StatusEvent = Extract<AtlasEvent, { type: "status-change" }>;
  * takes the agent's work and status from the reading, and one whose first
  * task changed or moved flies to it, or home to its parking place when no
  * task is left. A ship that waits on the reader or is blocked holds where
- * it is, and keeps its home and slot, unless its rock has gone. No ship
- * ever jumps: every trip starts where the ship was before the reading.
+ * it is, in its system, with its home and slot, even when its task moved,
+ * until its rock goes or its status lets it leave. No ship ever jumps:
+ * every trip starts where the ship was before the reading.
  */
 export class CrewChanges {
   /**
@@ -47,7 +48,7 @@ export class CrewChanges {
     events: readonly AtlasEvent[],
     onMap: ReadonlySet<string>,
     now: number,
-    from: ReadonlyMap<string, Vector | null> = CrewChanges.places(fleet, now),
+    from: ReadonlyMap<string, Vector | null> = Steady.places(fleet, now),
   ): Happening[] {
     const status = new Map(
       events.flatMap((e) =>
@@ -63,13 +64,6 @@ export class CrewChanges {
         from: from.get(ship.id) ?? null,
         now,
       }),
-    );
-  }
-
-  /** Where every ship is at `now`, by id. */
-  static places(fleet: Fleet, now: number): Map<string, Vector | null> {
-    return new Map(
-      [...fleet.ships.keys()].map((id) => [id, fleet.position(id, now)]),
     );
   }
 
@@ -98,13 +92,14 @@ export class CrewChanges {
     if (event) happened.push(...fleet.apply(event, now));
     else if ((changed || rehomed) && !holds)
       happened.push(...FleetEvents.status(fleet, ship, ship.status, now));
+    if (!holds) Steady.release(ship);
     if (ship.target.kind === "task" && !onMap.has(ship.target.id))
       happened.push(CrewChanges.leave(fleet, ship, now));
     if (!from) return happened;
     const there = fleet.position(ship.id, now) ?? from;
     if (ship.trip === trip && Vectors.distance(from, there) > STILL)
       happened.push(fleet.send(ship, ship.target, now));
-    if (ship.trip && ship.trip !== trip) CrewChanges.replan(fleet, ship, from);
+    if (ship.trip && ship.trip !== trip) Steady.replan(fleet, ship, from);
     return happened;
   }
 
@@ -122,18 +117,6 @@ export class CrewChanges {
     ship.home = planet;
     ship.slot = ShipPlaces.freeSlot(others, planet);
     return true;
-  }
-
-  /** Starts a ship's new trip from `from`, where it was before the reading. */
-  static replan(fleet: Fleet, ship: Ship, from: Vector): void {
-    if (!ship.trip) return;
-    const star =
-      fleet.galaxy.systems.find((s) => s.id === ship.systemId)?.position ??
-      null;
-    ship.trip = {
-      plan: Travel.plan(from, ship.trip.plan.to, star),
-      startedAt: ship.trip.startedAt,
-    };
   }
 
   /** Sends a ship away from a rock that has gone: to its next task when running, else home. */

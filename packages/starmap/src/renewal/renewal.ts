@@ -4,6 +4,7 @@ import type { Fleet, Happening } from "../fleet";
 import type { Galaxy } from "../types";
 import { CrewChanges } from "./crew-changes";
 import type { RockLife } from "./rock-life";
+import { Steady } from "./steady";
 
 /** The running scene's parts a new reading changes in place. */
 export interface Running {
@@ -48,7 +49,8 @@ export class Renewal {
     const { galaxy, fleet, rocks } = running;
     if (!Renewal.sameShape(galaxy, next)) return null;
     const onMap = new Set(next.tasks.map((t) => t.id));
-    const from = CrewChanges.places(fleet, now);
+    const from = Steady.places(fleet, now);
+    Steady.pin(fleet, next.tasks);
     rocks.arrive(galaxy, next.tasks, now);
     const happened = CrewChanges.apply(
       fleet,
