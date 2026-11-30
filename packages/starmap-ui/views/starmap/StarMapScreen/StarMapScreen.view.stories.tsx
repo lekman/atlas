@@ -152,7 +152,9 @@ export const FleetOptions: Story = {
       fleet.getByRole("heading", { name: /^docked \(\d+\)$/ }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole("menuitemcheckbox", { name: "Hide docked ships" }),
+      canvas.getByRole("menuitemcheckbox", {
+        name: "Hide docked (idle) ships",
+      }),
     );
     await expect(fleet.queryByRole("heading", { name: /^docked/ })).toBeNull();
     await expect(fleet.queryByText(idle[0]!.name)).toBeNull();

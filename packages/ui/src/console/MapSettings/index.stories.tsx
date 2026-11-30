@@ -47,7 +47,7 @@ export const Choices: Story = {
       canvas.getByRole("switch", { name: "Group fleet by status" }),
     );
     await userEvent.click(
-      canvas.getByRole("switch", { name: "Hide docked ships" }),
+      canvas.getByRole("switch", { name: "Hide docked (idle) ships" }),
     );
     await expect(args.onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({

@@ -40,7 +40,9 @@ export const Choices: Story = {
     });
     await expect(group).toHaveAttribute("aria-checked", "false");
     await expect(
-      canvas.getByRole("menuitemcheckbox", { name: "Hide docked ships" }),
+      canvas.getByRole("menuitemcheckbox", {
+        name: "Hide docked (idle) ships",
+      }),
     ).toHaveAttribute("aria-checked", "true");
     await userEvent.click(group);
     await expect(args.onGroupByStatus).toHaveBeenCalledWith(true);
@@ -63,7 +65,9 @@ export const Keyboard: Story = {
     );
     await userEvent.keyboard("{ArrowDown}");
     await expect(
-      canvas.getByRole("menuitemcheckbox", { name: "Hide docked ships" }),
+      canvas.getByRole("menuitemcheckbox", {
+        name: "Hide docked (idle) ships",
+      }),
     ).toHaveFocus();
     await userEvent.keyboard(" ");
     await expect(args.onHideIdle).toHaveBeenCalledWith(false);

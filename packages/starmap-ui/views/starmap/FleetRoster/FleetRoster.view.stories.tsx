@@ -94,7 +94,7 @@ export const Grouped: Story = {
   },
 };
 
-/** Every ship left out by Hide docked ships: the roster says how many are hidden. */
+/** Every ship left out by Hide docked (idle) ships: the roster says how many are hidden. */
 export const AllHidden: Story = {
   args: { rows: [], hidden: 4 },
   play: async ({ canvas }) => {

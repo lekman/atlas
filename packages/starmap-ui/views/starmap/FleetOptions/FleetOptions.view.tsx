@@ -69,7 +69,7 @@ export function FleetOptions(props: FleetOptionsProps) {
       pick: () => props.onGroupByStatus(!props.groupByStatus),
     },
     {
-      label: `Hide ${props.idleWord} ships`,
+      label: `Hide ${props.idleWord} (idle) ships`,
       checked: props.hideIdle,
       pick: () => props.onHideIdle(!props.hideIdle),
     },

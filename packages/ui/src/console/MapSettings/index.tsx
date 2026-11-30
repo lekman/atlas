@@ -49,7 +49,7 @@ export function MapSettings({
           />
         </label>
         <label className="console-settings-row">
-          <span>Hide {idleWord} ships</span>
+          <span>Hide {idleWord} (idle) ships</span>
           <input
             type="checkbox"
             role="switch"
