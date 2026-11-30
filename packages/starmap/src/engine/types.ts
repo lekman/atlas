@@ -47,14 +47,22 @@ export interface BeamDraw {
   pulseOpacity: number;
 }
 
-/** What a label names, and how far away it still shows in each view; 0 is always. */
-export const LABEL_REACH = {
+/**
+ * How far from the camera each label still shows, in each view: 0 is
+ * always, null is never. A task's label shows only close up, beside its
+ * rock, so a cluster of tasks never fills the screen with text.
+ */
+export const LABEL_REACH: Readonly<
+  Record<
+    "system" | "planet" | "task" | "ship",
+    Readonly<Record<"3d" | "chart", number | null>>
+  >
+> = {
   system: { "3d": 0, chart: 0 },
   planet: { "3d": 1500, chart: 9000 },
-  task: { "3d": 150, chart: 3200 },
+  task: { "3d": 40, chart: null },
   ship: { "3d": 260, chart: 20000 },
-} as const;
-
+};
 /** A label beside a body: its name, the real term under it, where it sits, and how visible it is. */
 export interface LabelDraw {
   id: string;
