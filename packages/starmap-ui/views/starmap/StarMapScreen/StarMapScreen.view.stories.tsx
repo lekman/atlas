@@ -1,4 +1,5 @@
 import { sampleDataset } from "@atlas/fixtures";
+import type { StarMapSettings } from "@atlas/starmap";
 import { MemorySettingsStore, NoopScene } from "@atlas/starmap-scene";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
@@ -27,7 +28,7 @@ const statusNames = {
   idle: "docked",
 } as const;
 /** The settings each story starts from; every run puts them back, so reruns do not depend on earlier clicks. */
-const fresh = {
+const fresh: StarMapSettings = {
   view: "3d",
   camera: "auto",
   pinned: null,
@@ -38,8 +39,10 @@ const fresh = {
   designs: {},
   groupByStatus: false,
   hideIdle: false,
+  openComms: false,
 };
 const store = new MemorySettingsStore(fresh);
+const kept = new MemorySettingsStore({ ...fresh, openComms: true });
 const throwing = () => {
   throw new Error("blocked");
 };
@@ -166,5 +169,29 @@ export const FleetOptions: Story = {
         hideIdle: true,
       }),
     );
+  },
+};
+
+/** Open comms is kept: ticked once, it is saved, and a screen opened later starts with it on and the oldest beam open. */
+export const OpenCommsKept: Story = {
+  args: { ...WithBeams.args },
+  // Each mount starts from saved settings with Open comms on, whatever the last play left.
+  beforeEach: () => kept.save({ ...fresh, openComms: true }),
+  decorators: [
+    (Story) => (
+      <StarMapSettingsStore.Provider value={kept}>
+        <Story />
+      </StarMapSettingsStore.Provider>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole("region", { name: "Beam details" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /^Show Beams/ }));
+    const comms = await canvas.findByRole("checkbox", { name: "Open comms" });
+    await expect(comms).toBeChecked();
+    await userEvent.click(comms);
+    await expect(kept.load()).toMatchObject({ openComms: false });
   },
 };

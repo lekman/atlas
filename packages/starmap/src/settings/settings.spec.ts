@@ -34,9 +34,10 @@ describe("Settings", () => {
     expect(read).toMatchObject({ view: "chart", detail: "low" });
     expect(read.groupByStatus).toBe(false);
     expect(read.hideIdle).toBe(false);
+    expect(read.openComms).toBe(false);
     expect(
-      Settings.parse({ groupByStatus: true, hideIdle: "yes" }),
-    ).toMatchObject({ groupByStatus: true, hideIdle: false });
+      Settings.parse({ groupByStatus: true, hideIdle: "yes", openComms: true }),
+    ).toMatchObject({ groupByStatus: true, hideIdle: false, openComms: true });
   });
 
   it("drops a pin with no ship", () => {

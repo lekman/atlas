@@ -31,6 +31,8 @@ export interface StarMapSettings {
   groupByStatus: boolean;
   /** The Fleet panel leaves idle ships out; the map still draws them. */
   hideIdle: boolean;
+  /** Open comms in the Beams panel: the oldest beam opens by itself, and the next after each answer. */
+  openComms: boolean;
 }
 
 /** What one detail level costs the renderer: pixel ratio cap, planet texture width, sphere segments. */
