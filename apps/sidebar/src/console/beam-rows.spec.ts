@@ -68,6 +68,10 @@ describe("BeamRows", () => {
       options: [{ label: "Depot" }, { label: "Yard" }],
     });
     expect(rows[1]!.item.ask).toBe("Allow the shell?");
+    expect(rows[1]!.item.options).toEqual([
+      { label: "Approve" },
+      { label: "Reject" },
+    ]);
     expect(rows[2]!.item.since).toBe("2026-10-19T08:45:00Z");
     expect(rows[2]!.item.herdr?.items).toContain(
       "Approve the yard queue change.",

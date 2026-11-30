@@ -989,11 +989,12 @@ TOOLS = [{
     "title": "Answer a Herdr agent's question",
     "description": "Answers the question a Herdr terminal waits on: picks one of its choices, or types an answer "
                    "in your own words. The question is read again first and nothing is pressed unless the same "
-                   "question still waits. Permission prompts are never answered.",
+                   "question still waits. A permission prompt takes choice Approve, which allows this one action, or "
+                   "Reject, which presses Escape; it is read again the same way first.",
     "inputSchema": {"type": "object", "properties": {
         "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
         "question": {"type": "string", "maxLength": 2000, "description": "The question as the console showed it"},
-        "choice": {"type": "string", "maxLength": 200, "description": "One of the question's choices"},
+        "choice": {"type": "string", "maxLength": 200, "description": "One of the question's choices; Approve or Reject for a permission prompt"},
         "text": {"type": "string", "maxLength": 2000, "description": "An answer in your own words, instead of a choice"},
     }, "required": ["address", "question"], "additionalProperties": False},
     "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},

@@ -85,3 +85,21 @@ export const NotHere: Story = {
     ).toBeVisible();
   },
 };
+
+/** A permission prompt: Approve and Reject, and no answer box or Send. */
+export const Permission: Story = {
+  args: {
+    beam: {
+      ...shown[0]!,
+      question: "Approve Bash: git push -q",
+      options: ["Approve", "Reject"],
+      decision: true,
+    },
+  },
+  play: async ({ canvas, args }) => {
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await expect(canvas.queryByRole("button", { name: "Send" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Reject" }));
+    await expect(args.onSend).toHaveBeenCalledWith("Reject");
+  },
+};
