@@ -1,0 +1,110 @@
+import { sampleDataset } from "@atlas/fixtures";
+import { MemorySettingsStore, NoopScene } from "@atlas/starmap-scene";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
+
+import { StoryTheme } from "../../stories/StoryTheme";
+import { StarMapSettingsStore } from "../designs";
+import { StarMapScenes } from "../scenes";
+import { BrowserSettingsStore } from "../store";
+import { StarMapScreen } from "./StarMapScreen.view";
+
+const palette = {
+  running: "#5dffa0",
+  watching: "#59c8ff",
+  waiting: "#ffb340",
+  blocked: "#ff4f64",
+  error: "#ff4f64",
+  idle: "#7d8aa3",
+} as const;
+const statusNames = {
+  running: "underway",
+  watching: "scanning",
+  waiting: "hailing you",
+  blocked: "adrift",
+  error: "hull fault",
+  idle: "docked",
+} as const;
+/** The settings each story starts from; every run puts them back, so reruns do not depend on earlier clicks. */
+const fresh = {
+  view: "3d",
+  camera: "auto",
+  pinned: null,
+  scope: null,
+  detail: "medium",
+  pace: 1,
+  collapsed: [],
+  designs: {},
+};
+const store = new MemorySettingsStore(fresh);
+const throwing = () => {
+  throw new Error("blocked");
+};
+/** The browser's store over storage that throws on every call, as a private window can. */
+const blocked = new BrowserSettingsStore(() => ({
+  getItem: throwing,
+  setItem: throwing,
+}));
+
+const meta = {
+  title: "Star Map/Star Map Screen",
+  component: StarMapScreen,
+  tags: ["autodocs"],
+  args: {
+    dataset: sampleDataset,
+    palette,
+    statusNames,
+    scope: null,
+    systems: sampleDataset.clients.map((c) => ({ id: c.id, name: c.name })),
+    onScope: fn(),
+    onOpenAgent: fn(),
+  },
+  beforeEach: () => {
+    store.save(structuredClone(fresh) as never);
+  },
+  decorators: [
+    (Story) => (
+      <StarMapScenes.Provider value={() => new NoopScene()}>
+        <StarMapSettingsStore.Provider value={store}>
+          <StoryTheme height={640}>
+            <Story />
+          </StoryTheme>
+        </StarMapSettingsStore.Provider>
+      </StarMapScenes.Provider>
+    ),
+  ],
+} satisfies Meta<typeof StarMapScreen>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The map with the fleet, the controls and the legend; a choice is kept in the store. */
+export const Panels: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("region", { name: "Fleet" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Chart view" }));
+    await waitFor(() =>
+      expect((store.load() as { view: string }).view).toBe("chart"),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Hide Legend" }));
+    await expect(
+      canvas.getByRole("button", { name: "Show Legend" }),
+    ).toBeVisible();
+  },
+};
+
+/** Storage that throws on every call: the screen opens on the defaults and works. */
+export const BlockedStorage: Story = {
+  decorators: [
+    (Story) => (
+      <StarMapSettingsStore.Provider value={blocked}>
+        <Story />
+      </StarMapSettingsStore.Provider>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "3D view" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  },
+};
