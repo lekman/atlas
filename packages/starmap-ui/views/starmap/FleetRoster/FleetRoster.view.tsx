@@ -80,7 +80,15 @@ export function FleetRoster({
               >
                 {row.name}
               </span>
-              <small style={{ color: "var(--secondary)" }}>
+              <small
+                style={{
+                  display: "block",
+                  color: "var(--secondary)",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
                 {row.word} · {row.system}
               </small>
             </span>
