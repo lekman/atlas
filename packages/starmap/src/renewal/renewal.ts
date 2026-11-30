@@ -48,8 +48,16 @@ export class Renewal {
     const { galaxy, fleet, rocks } = running;
     if (!Renewal.sameShape(galaxy, next)) return null;
     const onMap = new Set(next.tasks.map((t) => t.id));
+    const from = CrewChanges.places(fleet, now);
     rocks.arrive(galaxy, next.tasks, now);
-    const happened = CrewChanges.apply(fleet, dataset, events, onMap, now);
+    const happened = CrewChanges.apply(
+      fleet,
+      dataset,
+      events,
+      onMap,
+      now,
+      from,
+    );
     rocks.depart(galaxy, onMap, now);
     return happened;
   }

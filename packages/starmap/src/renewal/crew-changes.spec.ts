@@ -110,12 +110,32 @@ describe("CrewChanges", () => {
     const elsewhere = galaxy.tasks.find(
       (t) => t.planetId && t.planetId !== ship.home,
     )!;
-    CrewChanges.reassign(fleet, ship, [elsewhere.id]);
+    ship.workingOn = [elsewhere.id];
+    expect(CrewChanges.rehome(fleet, ship)).toBe(true);
     expect(ship.home).toBe(elsewhere.planetId);
     const neighbours = [...fleet.ships.values()].filter(
       (s) => s !== ship && s.home === ship.home,
     );
     expect(neighbours.map((s) => s.slot)).not.toContain(ship.slot);
+  });
+
+  it("keeps a waiting ship's home and slot when it gets work elsewhere, so it never jumps", () => {
+    const { fleet, onMap } = setup();
+    const ship = fleet.ships.get("split")!;
+    expect(ship.slot).toBe(1);
+    const home = ship.home;
+    const before = fleet.position("split", 20)!;
+    const happened = CrewChanges.apply(
+      fleet,
+      reading("split", ["renew-insurance"]),
+      [],
+      onMap,
+      20,
+    );
+    expect(happened).toEqual([]);
+    expect(ship.workingOn).toEqual(["renew-insurance"]);
+    expect([ship.home, ship.slot, ship.trip]).toEqual([home, 1, null]);
+    expect(fleet.position("split", 20)).toEqual(before);
   });
 
   it("sends a launched craft the reading does not list away from a rock that went", () => {

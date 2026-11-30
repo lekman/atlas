@@ -53,6 +53,30 @@ describe("Renewal", () => {
     ]);
   });
 
+  it("flies a ship after its task when the task moves to another planet", () => {
+    const scene = running();
+    const before = scene.fleet.position("tracking", 40)!;
+    const next = {
+      ...sampleDataset,
+      items: sampleDataset.items.map((i) =>
+        i.id === "webhooks"
+          ? { ...i, clientId: "meridian", workstreamId: "meridian-harness" }
+          : i,
+      ),
+    };
+    const happened = apply(scene, next)!;
+    expect(happened.map((h) => [h.kind, "ship" in h && h.ship])).toEqual([
+      ["departed", "tracking"],
+    ]);
+    const ship = scene.fleet.ships.get("tracking")!;
+    expect(ship.trip!.plan.from).toEqual(before);
+    expect(scene.fleet.position("tracking", 40)).toEqual(before);
+    expect([ship.home, ship.systemId]).toEqual([
+      "meridian-harness",
+      "meridian",
+    ]);
+  });
+
   it("changes a title in place", () => {
     const scene = running();
     const next = {
@@ -64,6 +88,7 @@ describe("Renewal", () => {
       ),
     };
     expect(apply(scene, next)).toEqual([]);
+    expect(scene.fleet.ships.get("schema")!.trip).toBeNull();
     expect(scene.galaxy.tasks.find((t) => t.id === "cut-over")!.name).toBe(
       "Rehearse the cut-over twice",
     );
