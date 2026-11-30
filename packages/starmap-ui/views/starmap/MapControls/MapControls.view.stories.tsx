@@ -1,0 +1,50 @@
+import { sampleDataset } from "@atlas/fixtures";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent } from "storybook/test";
+
+import { StoryTheme } from "../../stories/StoryTheme";
+import { MapControls } from "./MapControls.view";
+
+const meta = {
+  title: "Star Map/Map Controls",
+  component: MapControls,
+  tags: ["autodocs"],
+  args: {
+    view: "3d",
+    detail: "medium",
+    pace: 1,
+    scope: null,
+    systems: sampleDataset.clients.map((c) => ({ id: c.id, name: c.name })),
+    onView: fn(),
+    onDetail: fn(),
+    onPace: fn(),
+    onScope: fn(),
+  },
+  decorators: [
+    (Story) => (
+      <StoryTheme height={240}>
+        <div style={{ padding: 12, width: 300 }}>
+          <Story />
+        </div>
+      </StoryTheme>
+    ),
+  ],
+} satisfies Meta<typeof MapControls>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Every control with plain words: the view, the systems, the detail and the pace each report the reader's choice. */
+export const Choices: Story = {
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Chart view" }));
+    await expect(args.onView).toHaveBeenCalledWith("chart");
+    await userEvent.click(canvas.getByRole("button", { name: "Low" }));
+    await expect(args.onDetail).toHaveBeenCalledWith("low");
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: "Systems the camera shows" }),
+      args.systems[0]!.id,
+    );
+    await expect(args.onScope).toHaveBeenCalledWith(args.systems[0]!.id);
+  },
+};

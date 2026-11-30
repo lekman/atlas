@@ -1,9 +1,14 @@
 import type { Dataset } from "@atlas/core";
-import { DETAIL_LEVELS, type StarMapSettings } from "@atlas/starmap";
+import {
+  type CaptionFrame,
+  DETAIL_LEVELS,
+  type StarMapSettings,
+} from "@atlas/starmap";
 import type { StatusPalette } from "@atlas/starmap-scene";
 import { useContext, useEffect, useRef, useState } from "react";
 
 import { StarMapCompanies, StarMapDesigns } from "../designs";
+import { CaptionBanner } from "../CaptionBanner";
 import { LabelOverlay } from "../LabelOverlay";
 import { LabelPlaces, type PlacedLabel } from "../labels";
 import { type Live, LiveEngine } from "../live";
@@ -27,6 +32,9 @@ export type StarMapViewProps = Readonly<{
   label?: string;
 }>;
 
+/** What shows over the canvas this frame: the placed labels and the centre caption. */
+type Overlay = { labels: PlacedLabel[]; caption: CaptionFrame | null };
+
 /**
  * The Star Map: a canvas that runs the engine on Atlas's data and hands each
  * frame to the app's renderer. A new reading moves ships by its status
@@ -40,7 +48,10 @@ export function StarMapView(props: StarMapViewProps) {
   const scene = useRef<ReturnType<typeof makeScene>>(null);
   const designs = useContext(StarMapDesigns);
   const companies = useContext(StarMapCompanies);
-  const [labels, setLabels] = useState<PlacedLabel[]>([]);
+  const [overlay, setOverlay] = useState<Overlay>({
+    labels: [],
+    caption: null,
+  });
   const unavailable = useRef(onUnavailable); // the latest, so a new one keeps the scene
   unavailable.current = onUnavailable;
 
@@ -62,7 +73,8 @@ export function StarMapView(props: StarMapViewProps) {
           Motion.reduced(),
         );
         made.draw(frame);
-        setLabels(LabelPlaces.place(frame.labels, (p) => made.project(p)));
+        const labels = LabelPlaces.place(frame.labels, (p) => made.project(p));
+        setOverlay({ labels, caption: frame.caption });
       }
       last = at;
       request = requestAnimationFrame(tick);
@@ -117,7 +129,8 @@ export function StarMapView(props: StarMapViewProps) {
           if (ship) onPick?.(ship);
         }}
       />
-      <LabelOverlay labels={labels} />
+      <LabelOverlay labels={overlay.labels} />
+      <CaptionBanner frame={overlay.caption} />
     </div>
   );
 }

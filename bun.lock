@@ -70,7 +70,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@atlas/runtime": "workspace:*",
-        "@atlas/starmap": "workspace:*",
         "@atlas/starmap-three": "workspace:*",
         "@atlas/starmap-ui": "workspace:*",
         "@atlas/ui": "workspace:*",

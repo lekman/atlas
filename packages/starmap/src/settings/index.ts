@@ -1,4 +1,4 @@
-export { Settings } from "./settings";
+export { PANELS, Settings } from "./settings";
 export type {
   CameraMode,
   Detail,

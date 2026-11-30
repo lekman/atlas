@@ -3,6 +3,7 @@ export {
   LIGHTS,
   type Look,
   LOOKS,
+  MARKS,
   PLANET_COLOURS,
   type PlanetColours,
   RAMPS,

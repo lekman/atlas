@@ -3,7 +3,8 @@ import { z } from "zod/v4";
 import { PACE, type Panel, type StarMapSettings } from "./types";
 import { DESIGNS } from "../types";
 
-const PANELS: readonly Panel[] = ["roster", "controls", "log", "legend"];
+/** The four panels, in their corners clockwise from the top left. */
+export const PANELS: readonly Panel[] = ["roster", "controls", "legend", "log"];
 
 /** The settings a new reader starts with. */
 const DEFAULTS: StarMapSettings = {

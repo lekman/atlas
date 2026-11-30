@@ -104,6 +104,18 @@ export const LIGHTS = {
   beaconBottom: 0xdfeaff,
 } as const;
 
+/**
+ * The legend's marks: a message (the tight beam), an event from an outside
+ * system, and a ship in transit. Working and waiting use the status hues.
+ * The beam keeps the first sketch's cyan, close to the watching blue; it is
+ * an event, not decoration, so the decoration check leaves it out.
+ */
+export const MARKS = {
+  message: 0x66e0ff,
+  outside: 0xb48cff,
+  transit: 0xc8d2e0,
+} as const;
+
 /** The colours planets are painted with, as the galaxy hands them to a renderer. */
 export interface PlanetColours {
   looks: typeof LOOKS;

@@ -1,6 +1,5 @@
 import type { Dataset } from "@atlas/core";
-import { Settings } from "@atlas/starmap";
-import { StarMapCompanies, StarMapView } from "@atlas/starmap-ui";
+import { StarMapCompanies, StarMapScreen } from "@atlas/starmap-ui";
 import { astronomer } from "@atlas/worlds";
 import { useCallback, useContext, useMemo, useState } from "react";
 
@@ -15,8 +14,8 @@ export interface MapViewProps {
   /** The system the console is narrowed to, by the page's key. */
   scope: string | null;
   systemName(system: string): string;
-  /** Narrows the console to a system. */
-  onScope(system: string): void;
+  /** Narrows the console to a system, by the page's key, or to every system with null. */
+  onScope(system: string | null): void;
   /** Opens an agent in Agents. */
   onOpenAgent(agentId: string): void;
   /** Opens a task in Missions, by its worklist ref. */
@@ -30,14 +29,15 @@ const UNAVAILABLE =
 /**
  * The Map: the Star Map of every system, its workstreams as planets, its
  * tasks as rocks and its agents as ships, in 3D on Atlas's live data. It
- * stays inside the system the console is narrowed to. Clicking a ship
- * opens that agent. The renderer comes from the app, through StarMapScenes.
+ * stays inside the system the console is narrowed to, and its panels
+ * narrow the console too. Clicking a ship opens that agent. The renderer comes from the app, through StarMapScenes.
  */
 export function MapView({
   dataset,
   note = null,
   systemOf,
   scope,
+  onScope,
   onOpenAgent,
 }: MapViewProps) {
   // With no system picked, the whole galaxy is in scope.
@@ -57,10 +57,6 @@ export function MapView({
         )
         .map((c) => c.id),
     [dataset, ownKeys, systemOf],
-  );
-  const settings = useMemo(
-    () => ({ ...Settings.defaults(), scope: scopedClient }),
-    [scopedClient],
   );
   if (!dataset || unavailable)
     return (
@@ -88,11 +84,13 @@ export function MapView({
         </p>
       ) : null}
       <StarMapCompanies.Provider value={companies}>
-        <StarMapView
+        <StarMapScreen
           dataset={dataset}
           palette={astronomer.palette.status}
-          settings={settings}
-          onPick={onOpenAgent}
+          statusNames={astronomer.statusNames}
+          scope={scopedClient}
+          onScope={(clientId) => onScope(clientId ? systemOf(clientId) : null)}
+          onOpenAgent={onOpenAgent}
           onUnavailable={markUnavailable}
         />
       </StarMapCompanies.Provider>

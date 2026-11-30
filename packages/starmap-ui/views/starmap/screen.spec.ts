@@ -1,0 +1,49 @@
+import { describe, expect, it } from "bun:test";
+
+import { Settings } from "@atlas/starmap";
+
+import { Screen } from "./screen";
+
+const palette = {
+  running: "#5dffa0",
+  watching: "#59c8ff",
+  waiting: "#ffb340",
+  blocked: "#ff4f64",
+  error: "#ff4f64",
+  idle: "#7d8aa3",
+} as const;
+
+describe("Screen", () => {
+  it("opens with what was kept, or the defaults, with pills and low detail on a narrow screen", () => {
+    const chart = { ...Settings.defaults(), view: "chart" };
+    expect(Screen.initial(chart, true).view).toBe("chart");
+    expect(Screen.initial(null, false)).toEqual(Settings.defaults());
+    const phone = Screen.initial(null, true);
+    expect(phone.collapsed).toHaveLength(4);
+    expect(phone.detail).toBe("low");
+  });
+
+  it("collapses and expands a panel, and follows a ship or none", () => {
+    const once = Screen.toggle(Settings.defaults(), "legend");
+    expect(once.collapsed).toContain("legend");
+    expect(Screen.toggle(once, "legend").collapsed).not.toContain("legend");
+    expect(Screen.follow(Settings.defaults(), "a")).toMatchObject({
+      camera: "pinned",
+      pinned: "a",
+    });
+    expect(Screen.follow(Settings.defaults(), null)).toMatchObject({
+      camera: "auto",
+      pinned: null,
+    });
+  });
+
+  it("gives the legend CSS colours", () => {
+    expect(Screen.marks(palette)).toEqual({
+      message: "#66e0ff",
+      working: "#5dffa0",
+      waiting: "#ffb340",
+      outside: "#b48cff",
+      transit: "#c8d2e0",
+    });
+  });
+});
