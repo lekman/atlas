@@ -31,8 +31,9 @@ const STAR_CLEARANCE = 24;
  * left out once it is gone.
  */
 export class Labels {
-  /** How visible a label is at `distance` with a given reach; 0 reach is always. */
-  static fade(distance: number, reach: number): number {
+  /** How visible a label is at `distance` with a given reach; 0 reach is always, null is never. */
+  static fade(distance: number, reach: number | null): number {
+    if (reach === null) return 0;
     if (!reach) return 1;
     return Math.min(1, Math.max(0, (reach - distance) / (reach * 0.25)));
   }
