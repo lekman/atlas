@@ -1,6 +1,11 @@
 import { SQL } from "bun";
 
-import { mapItemLogRows, mapTaskRows, type TaskSource } from "../task-source";
+import {
+  mapItemLogRows,
+  mapTaskRows,
+  RecentActions,
+  type TaskSource,
+} from "../task-source";
 import { TaskQueries } from "./task-queries";
 import { connectionTimeoutSeconds, type TaskDatabaseSettings } from "./types";
 
@@ -8,7 +13,8 @@ import { connectionTimeoutSeconds, type TaskDatabaseSettings } from "./types";
 export class PostgresTaskSource {
   /**
    * A task source that reads Postgres. One connection, closed when idle, so
-   * a poll every half minute holds nothing open between reads.
+   * a poll every half minute holds nothing open between reads. Each read
+   * takes the actions of the last `RecentActions.windowMinutes`.
    */
   static of(settings: TaskDatabaseSettings): TaskSource {
     let sql: SQL | undefined;
@@ -31,7 +37,11 @@ export class PostgresTaskSource {
     }
     return {
       async read() {
-        return mapTaskRows(await TaskQueries.rows(await connection()));
+        const since = RecentActions.since(new Date());
+        return mapTaskRows(
+          await TaskQueries.rows(await connection(), since),
+          since,
+        );
       },
       async readItemLog(itemId, limit) {
         return mapItemLogRows(

@@ -264,8 +264,19 @@ The merge works one client at a time:
 - An agent's `workingOn` follows the task database's claims: the items whose
   `claim_by` names it and that are not done, earliest `claim_at` first. A
   claim names an agent by its id or its name, whatever the case; an id match
-  wins over a name match. Items of clients the task database does not hold
-  keep their place from SQLite, after the claims.
+  wins over a name match.
+- Many sessions never claim, but they log and update the item they work on.
+  After its claims, an agent's `workingOn` holds the open items it acted on
+  in the last two hours, most recent first. An action is an `item_log` entry,
+  or an `item_history` change of `state` or `edited`, whose `by` names the
+  agent. Moves, additions, claims and releases do not count, and neither
+  does a done item. `by` is matched as the session reader matches a session
+  name: the agent's id or name exactly, or followed by `-` (a second session),
+  with the name also tried in the task tools' stored form (`Harbour Watch`
+  is stored as `harbour-watch`). An author that names no agent is passed
+  over and is not an unknown claimer.
+- Items of clients the task database does not hold keep their place from
+  SQLite, after the claims and actions.
 - A claim that names no agent is never turned into one. Health counts them
   under `tasks.unknownClaimers`; the names they used are only in the
   `list_agents` reply, which needs a token, so the claimer can be told its
@@ -281,8 +292,11 @@ merged dataset, so `list_my_work` shows the same claims and open tasks as
 the map.
 
 The server reads the task database once before it listens, then every
-`ATLAS_TASKS_POLL_SECONDS`, all in one read-only transaction. When a read
-changes the records, the event stream sends `event: refresh` with no id,
+`ATLAS_TASKS_POLL_SECONDS`, all in one read-only transaction. The actions
+come from one query over the last two hours of `item_log` and
+`item_history`, grouped to the latest time for each item and author, so a
+poll never reads a whole item's log. When a read changes the records,
+claims and actions included, the event stream sends `event: refresh` with no id,
 so a page's place in the event log stays where it was, and the web app
 loads the dataset again. The `atlas` events are unchanged. If the task
 database cannot be reached, the server still starts and serves SQLite

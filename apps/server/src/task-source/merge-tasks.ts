@@ -17,10 +17,15 @@ export class TaskMerge {
    * other client keeps its SQLite records, and agents, groups, accounts,
    * requirements, questions and decisions always come from SQLite.
    *
-   * An agent's `workingOn` follows the task database's claims: the items it
-   * has claimed and not finished, earliest claim first. Items of clients the
-   * task source does not cover keep their place from SQLite, after the
-   * claims.
+   * An agent's `workingOn` follows the task database. First come the items
+   * it has claimed and not finished, earliest claim first. Then come the
+   * open items it acted on through the task tools within the last
+   * `RecentActions.windowMinutes` (a log entry, or a change of state or
+   * fields), most recent first, so a session that never claims still shows
+   * at the item it works on. A claim names an agent by id or name; an
+   * action's author is matched as the session reader matches a session
+   * name. Items of clients the task source does not cover keep their place
+   * from SQLite, after both.
    *
    * The home client in SQLite stays home. A reference that breaks because
    * of the swap is removed and counted, so the result still reads as one
@@ -39,9 +44,16 @@ export class TaskMerge {
       fromSource,
       count,
     );
+    const fromTasks = WorkingOn.withActions(
+      base.agents,
+      claimed,
+      tasks.acted ?? [],
+      itemClient,
+      fromSource,
+    );
     const agents = WorkingOn.agents(
       base,
-      claimed,
+      fromTasks,
       itemClient,
       fromSource,
       count,

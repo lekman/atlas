@@ -1,6 +1,7 @@
 import { BacklogItem, Client, Workstream } from "@atlas/core";
 
 import type { TaskClaim, TaskRecords } from "../types";
+import { RecentActions } from "./recent-actions";
 import { RowValues } from "./row-values";
 import type { HistoryRow, ItemRow, TaskRows } from "./types";
 
@@ -11,11 +12,17 @@ type Keep = <Record>(result: { success: boolean; data?: Record }) => Record[];
  * Task database rows as core records. Dropped items are left out. A row
  * that fails the core schema is counted in `skipped`. A tracker that does
  * not match is left off its item rather than losing the item. A claim on
- * an item that is kept and not done becomes a `TaskClaim`.
+ * an item that is kept and not done becomes a `TaskClaim`. Recent actions
+ * on items that are kept and not done become `TaskAction`s, when the read
+ * holds them.
  */
 export class TaskRowMapping {
-  /** Every record the rows hold, with the count of rows left out. */
-  static records(rows: TaskRows): TaskRecords {
+  /**
+   * Every record the rows hold, with the count of rows left out. `since`
+   * is the earliest action that counts; without it, every action the read
+   * holds counts, as the read already bounded them.
+   */
+  static records(rows: TaskRows, since?: Date): TaskRecords {
     let skipped = 0;
     const keep: Keep = (result) => {
       if (result.success && result.data !== undefined) return [result.data];
@@ -49,7 +56,20 @@ export class TaskRowMapping {
       ),
     );
     const { items, claims } = TaskRowMapping.items(rows, keep);
-    return { clients, workstreams, items, claims, skipped };
+    const open = new Set(
+      items.filter((item) => item.state !== "done").map((item) => item.id),
+    );
+    const acted = rows.actions
+      ? RecentActions.of(rows.actions, open, since ?? new Date(0))
+      : undefined;
+    return {
+      clients,
+      workstreams,
+      items,
+      claims,
+      ...(acted ? { acted } : {}),
+      skipped,
+    };
   }
 
   /** The items that are not dropped, and the claims on those kept and not done, earliest first. */
@@ -110,5 +130,5 @@ export class TaskRowMapping {
 }
 
 /** Task database rows as core records; see `TaskRowMapping.records`. */
-export const mapTaskRows = (rows: TaskRows): TaskRecords =>
-  TaskRowMapping.records(rows);
+export const mapTaskRows = (rows: TaskRows, since?: Date): TaskRecords =>
+  TaskRowMapping.records(rows, since);

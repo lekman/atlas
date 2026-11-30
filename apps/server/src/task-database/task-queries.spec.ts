@@ -26,6 +26,27 @@ describe("TaskQueries", () => {
       history: [],
     });
     expect(await readTaskRows(fakeSql([]).sql)).toMatchObject({ items: [] });
+    expect(rows.actions).toBeUndefined();
+  });
+
+  test("with a time, also reads recent actions in one query bounded by that time", async () => {
+    const action = {
+      item_id: "webhooks",
+      by: "tracking",
+      at: "2026-10-24T11:40:00Z",
+    };
+    const fake = fakeSql([[], [], [], [], [action]]);
+    const since = new Date("2026-10-24T10:00:00Z");
+    const rows = await TaskQueries.rows(fake.sql, since);
+    expect(rows.actions).toEqual([action]);
+    const query = fake.statements.at(-1) ?? "";
+    expect(query).toContain("FROM item_log l");
+    expect(query).toContain("h.kind IN ('state', 'edited')");
+    expect(query).toContain("NOT IN ('done', 'dropped')");
+    expect(fake.parameters.at(-1)).toEqual([
+      "2026-10-24T10:00:00.000Z",
+      "2026-10-24T10:00:00.000Z",
+    ]);
   });
 
   test("reads one item's log, newest first, with a limit", async () => {

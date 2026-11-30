@@ -13,9 +13,11 @@ export { MergeRecords, type DanglingCount } from "./merge-records";
 export { mergeTasks, TaskMerge } from "./merge-tasks";
 export { ClientScope, onlyClients } from "./only-clients";
 export { ItemLogRows, mapItemLogRows } from "./rows/item-log-rows";
+export { RecentActions } from "./rows/recent-actions";
 export { mapTaskRows, TaskRowMapping } from "./rows/map-task-rows";
 export { RowValues } from "./rows/row-values";
 export type {
+  ActionRow,
   ClientRow,
   HistoryRow,
   ItemLogRow,
@@ -23,9 +25,11 @@ export type {
   TaskRows,
   WorkstreamRow,
 } from "./rows/types";
+export { TaskActors } from "./task-actors";
 export {
   noUnknownClaimers,
   type MergedDataset,
+  type TaskAction,
   type TaskClaim,
   type TaskRecords,
   type TaskSource,

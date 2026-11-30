@@ -2,7 +2,8 @@ import type { Agent, Dataset } from "@atlas/core";
 
 import { Claimants } from "./claimants";
 import type { DanglingCount } from "./merge-records";
-import type { TaskClaim, UnknownClaim } from "./types";
+import { TaskActors } from "./task-actors";
+import type { TaskAction, TaskClaim, UnknownClaim } from "./types";
 
 /** The claims, by agent, with the claims that named nobody. */
 export interface ClaimedWork {
@@ -45,6 +46,31 @@ export class WorkingOn {
       WorkingOn.add(claimed, agentId, claim.itemId);
     }
     return { claimed, unknownClaims, ambiguousClaims };
+  }
+
+  /**
+   * Each agent's claimed items, then the items it acted on recently, most
+   * recent first. An author is matched as the session reader matches a
+   * session name (`TaskActors`). An action whose author names no agent, or
+   * more than one, is passed over and not counted: a log entry is not a
+   * claim. So is an action on an item the merge left out.
+   */
+  static withActions(
+    agents: readonly Agent[],
+    claimed: ReadonlyMap<string, readonly string[]>,
+    acted: readonly TaskAction[],
+    itemClient: ReadonlyMap<string, string>,
+    fromSource: ReadonlySet<string>,
+  ): Map<string, string[]> {
+    const lists = new Map<string, string[]>();
+    for (const [agentId, items] of claimed) lists.set(agentId, [...items]);
+    for (const action of acted) {
+      const clientId = itemClient.get(action.itemId);
+      if (clientId === undefined || !fromSource.has(clientId)) continue;
+      const { agentId } = TaskActors.agentOf(agents, action.by);
+      if (agentId !== undefined) WorkingOn.add(lists, agentId, action.itemId);
+    }
+    return lists;
   }
 
   /** Adds an item to an agent's list once. */

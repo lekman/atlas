@@ -13,11 +13,22 @@ export class ReadNotes {
     return "unknown error";
   }
 
-  /** A fingerprint of the records, to tell a changed read from the same one again. */
+  /**
+   * A fingerprint of the records, to tell a changed read from the same one
+   * again. Claims and actions count by item and agent, in order, and not by
+   * time: a second log entry on the same item changes nothing a page shows,
+   * and one on another item moves that agent's ship.
+   */
   static fingerprint(records: TaskRecords): string {
     return String(
       Bun.hash(
-        JSON.stringify([records.clients, records.workstreams, records.items]),
+        JSON.stringify([
+          records.clients,
+          records.workstreams,
+          records.items,
+          records.claims.map((claim) => [claim.itemId, claim.claimedBy]),
+          (records.acted ?? []).map((action) => [action.itemId, action.by]),
+        ]),
       ),
     );
   }

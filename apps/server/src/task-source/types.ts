@@ -23,6 +23,22 @@ export interface TaskClaim {
   claimedAt?: string;
 }
 
+/**
+ * An open item an agent acted on recently through the task tools: a log
+ * entry, or a change to the item's state or fields, written by that agent.
+ */
+export interface TaskAction {
+  itemId: string;
+  /**
+   * Who acted, as the task database stores it: an Atlas agent id, or a
+   * session name in the task database's form (lower case, words joined by
+   * hyphens).
+   */
+  by: string;
+  /** When this agent last acted on the item, ISO 8601. */
+  at: string;
+}
+
 /** The records a task source holds, already checked against the core model. */
 export interface TaskRecords {
   clients: Client[];
@@ -30,6 +46,11 @@ export interface TaskRecords {
   items: BacklogItem[];
   /** Claims on items that are not done, earliest first. */
   claims: TaskClaim[];
+  /**
+   * Open items agents acted on recently, most recent first, one entry for
+   * each item and agent. Absent when the source does not read actions.
+   */
+  acted?: TaskAction[];
   /** Rows left out because they did not match the core model. */
   skipped: number;
 }

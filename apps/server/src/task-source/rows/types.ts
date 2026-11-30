@@ -64,10 +64,23 @@ export interface HistoryRow {
   from: string | null;
 }
 
+/**
+ * The latest time one author acted on one item: from `item_log`, or from
+ * an `item_history` change of state or fields.
+ */
+export interface ActionRow {
+  item_id: string;
+  by: string | null;
+  /** Bun reads a timestamp as a `Date`. */
+  at: Date | string;
+}
+
 /** Every row one read of the task database gives. */
 export interface TaskRows {
   clients: ClientRow[];
   workstreams: WorkstreamRow[];
   items: ItemRow[];
   history: HistoryRow[];
+  /** Recent actions on items, when the read asked for them. */
+  actions?: ActionRow[];
 }
