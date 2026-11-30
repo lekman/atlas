@@ -28,6 +28,9 @@ type Story = StoryObj<typeof meta>;
 export const Meetings: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText("Halcyon weekly sync")).toBeVisible();
+    // The calendar merges after the feeds answer, which a busy CI machine can take over a second to do.
+    await expect(
+      await canvas.findByText("Halcyon weekly sync", {}, { timeout: 5000 }),
+    ).toBeVisible();
   },
 };
