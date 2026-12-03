@@ -75,6 +75,9 @@ describe("lastParagraph", () => {
     expect(
       lastParagraph("Merged.\n \n**Deployed** it\nand checked it.\n"),
     ).toBe("Deployed it and checked it.");
+    expect(lastParagraph("Merged.\r\n\r\n**Deployed** it\r\n")).toBe(
+      "Deployed it",
+    );
     expect(lastParagraph(null)).toBe("");
   });
 });

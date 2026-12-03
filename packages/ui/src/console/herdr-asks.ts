@@ -124,7 +124,8 @@ export function herdrAsks(text: string | null | undefined): HerdrAsks | null {
 
 /** The last paragraph of a message, in one line, for a row's note. */
 export function lastParagraph(text: string | null | undefined): string {
-  const paragraphs = (text ?? "").split(/\n[ \t]*\n/).filter((p) => p.trim());
+  // A blank line may hold spaces, and ends in CRLF in some transcripts.
+  const paragraphs = (text ?? "").split(/\n\s*\n/).filter((p) => p.trim());
   return plain(
     (paragraphs.at(-1) ?? "")
       .split("\n")
