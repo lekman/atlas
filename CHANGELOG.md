@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/lekman/atlas/compare/v0.17.0...v0.18.0) (2026-12-04)
+
+
+### Features
+
+* **starmap:** draw hulls at three detail levels, one mesh per class ([#213](https://github.com/lekman/atlas/issues/213)) ([723c017](https://github.com/lekman/atlas/commit/723c0177f9328f6ce3c98ef17493020bce30e2c9))
+
 ## [0.17.0](https://github.com/lekman/atlas/compare/v0.16.1...v0.17.0) (2026-12-04)
 
 
