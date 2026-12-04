@@ -1,5 +1,6 @@
 import type { BufferGeometry } from "three";
 
+import type { HullLevel } from "./hull-detail";
 import { HullKit, type Station } from "./hull-kit";
 
 /** Starfall's slim hull section: a notch along each flank under a rounded back. */
@@ -44,8 +45,8 @@ export class FrigateHull {
   static readonly LENGTH = 108;
 
   /** The hull in metres, nose along +z. */
-  static geometry(): BufferGeometry {
-    const kit = new HullKit();
+  static geometry(level: HullLevel = 0): BufferGeometry {
+    const kit = new HullKit(level, FrigateHull.LENGTH);
     const stations: Station[] = KEYS.map(([t, w, h, y]) => ({
       z: (t * 2 - 1) * HALF,
       w,

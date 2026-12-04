@@ -1,15 +1,16 @@
 import type { ShipKind } from "@atlas/starmap";
-import type { BufferGeometry } from "three";
+import type { Box3, BufferGeometry } from "three";
 
 import { CarrierHull } from "./carrier-hull";
 import { CorvetteHull } from "./corvette-hull";
+import type { HullLevel } from "./hull-detail";
 import { FrigateHull } from "./frigate-hull";
 
 /** One hull class: its name, its length in metres, and how to build it. */
 export interface HullClass {
   name: string;
   length: number;
-  build: () => BufferGeometry;
+  build: (level: HullLevel) => BufferGeometry;
 }
 
 /** The hull each kind of worker flies. */
@@ -31,7 +32,7 @@ const CLASSES: Record<ShipKind, HullClass> = {
   },
 };
 
-const built = new Map<ShipKind, BufferGeometry>();
+const built = new Map<string, BufferGeometry>();
 
 /**
  * The hull classes, after Starfall's ship library (MIT, e01.ai). A script
@@ -52,14 +53,24 @@ export class HullClasses {
     return Math.sqrt(CLASSES[kind].length / FrigateHull.LENGTH);
   }
 
-  /** A copy of the class's hull in metres, built once and copied for each ship. */
-  static geometry(kind: ShipKind): BufferGeometry {
-    let geometry = built.get(kind);
+  /** A copy of the class's hull in metres at detail `level`, built once and copied for each use. */
+  static geometry(kind: ShipKind, level: HullLevel = 0): BufferGeometry {
+    return HullClasses.built(kind, level).clone();
+  }
+
+  /** The box around the class's full hull, in metres. */
+  static bounds(kind: ShipKind): Box3 {
+    return HullClasses.built(kind, 0).boundingBox!;
+  }
+
+  private static built(kind: ShipKind, level: HullLevel): BufferGeometry {
+    const key = `${kind}:${level}`;
+    let geometry = built.get(key);
     if (!geometry) {
-      geometry = CLASSES[kind].build();
+      geometry = CLASSES[kind].build(level);
       geometry.computeBoundingBox();
-      built.set(kind, geometry);
+      built.set(key, geometry);
     }
-    return geometry.clone();
+    return geometry;
   }
 }

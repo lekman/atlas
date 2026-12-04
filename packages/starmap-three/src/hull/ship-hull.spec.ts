@@ -1,19 +1,12 @@
 import { describe, expect, it } from "bun:test";
 
-import { Box3, type InstancedBufferAttribute } from "three";
+import { Box3 } from "three";
 
 import { SHIP_LENGTH } from "../ship-size";
 import { ShipHull } from "./ship-hull";
 
-const seed = (id: string) =>
-  (
-    ShipHull.make(id, "agent").hull.geometry.getAttribute(
-      "aSeed",
-    ) as InstancedBufferAttribute
-  ).getX(0);
-
 describe("ShipHull", () => {
-  it("draws every class SHIP_LENGTH long and centred, so the group alone sets its size", () => {
+  it("places every class SHIP_LENGTH long and centred, so the group alone sets its size", () => {
     for (const kind of ["script", "agent", "commander"] as const) {
       const { hull, aft } = ShipHull.make("a", kind);
       hull.updateMatrixWorld();
@@ -23,15 +16,16 @@ describe("ShipHull", () => {
     }
   });
 
-  it("gives the band the class's hull radius in metres", () => {
-    const hull = ShipHull.make("a", "commander").hull;
-    const radius = hull.geometry.getAttribute(
-      "aHullR",
-    ) as InstancedBufferAttribute;
-    expect(radius.getX(0)).toBe(315);
+  it("is unseen, and shares its box with every ship of its class", () => {
+    const one = ShipHull.make("a", "agent").hull;
+    const two = ShipHull.make("b", "agent").hull;
+    expect(one.visible).toBe(false);
+    expect(one.geometry).toBe(two.geometry);
+    expect(one.geometry.userData.shared).toBe(true);
   });
 
   it("seeds the armour from the ship's id, the same every time", () => {
+    const seed = (id: string) => ShipHull.make(id, "agent").seed;
     expect(seed("release")).toBe(seed("release"));
     expect(seed("release")).not.toBe(seed("schema"));
   });

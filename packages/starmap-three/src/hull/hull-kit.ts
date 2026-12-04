@@ -3,9 +3,11 @@ import {
   BufferAttribute,
   type BufferGeometry,
   CylinderGeometry,
+  Vector3,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
+import { HULL_LEVELS, type HullLevel } from "./hull-detail";
 import { HullLoft, type Profile, type Station } from "./hull-loft";
 
 export type { Station } from "./hull-loft";
@@ -30,9 +32,17 @@ export type Finish = keyof typeof FINISH;
  * primitives Starfall's ship library builds its hulls from (MIT, e01.ai):
  * lofts through cross sections, boxes and tubes, mirrored to both sides.
  * Every part carries its finish and cavity light for the hull shader.
+ * At a coarser `level` the kit leaves out parts that are short against
+ * the hull's `length` and builds tubes with fewer sides.
  */
 export class HullKit {
   private readonly parts: BufferGeometry[] = [];
+
+  /** A kit for a hull `length` metres long, at detail `level`. */
+  constructor(
+    private readonly level: HullLevel = 0,
+    private readonly length = 0,
+  ) {}
 
   /** A hull lofted through `stations` with the shape of `profile`, its middle `x` metres to the right. */
   loft(
@@ -70,7 +80,7 @@ export class HullKit {
       r[1],
       r[0],
       z1 - z0,
-      options.sides ?? 12,
+      Math.min(options.sides ?? 12, HULL_LEVELS[this.level].sides),
     );
     if (options.upright) geometry.translate(at[0], (z0 + z1) / 2, at[1]);
     else geometry.rotateX(Math.PI / 2).translate(at[0], at[1], (z0 + z1) / 2);
@@ -95,6 +105,13 @@ export class HullKit {
   }
 
   private add(geometry: BufferGeometry, finish: Finish, ao: number): this {
+    geometry.computeBoundingBox();
+    const size = geometry.boundingBox!.getSize(new Vector3());
+    const least = this.length * HULL_LEVELS[this.level].drop;
+    if (Math.max(size.x, size.y, size.z) < least) {
+      geometry.dispose();
+      return this;
+    }
     const flat = geometry.index ? geometry.toNonIndexed() : geometry;
     if (flat !== geometry) geometry.dispose();
     flat.deleteAttribute("uv");

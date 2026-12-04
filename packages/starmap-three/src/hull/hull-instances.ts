@@ -46,11 +46,12 @@ export class HullInstances {
     band.needsUpdate = true;
   }
 
-  /** Gives instance `index` its seed, from 0 up to 1, so no two hulls carry the same armour layout. */
+  /** Gives instance `index` its seed, from 0 up to 1, so no two hulls carry the same armour layout; uploads only a new seed. */
   static seed(mesh: InstancedMesh, index: number, seed: number): void {
     const attribute = mesh.geometry.getAttribute(
       "aSeed",
     ) as InstancedBufferAttribute;
+    if (attribute.getX(index) === Math.fround(seed)) return;
     attribute.setX(index, seed);
     attribute.needsUpdate = true;
   }

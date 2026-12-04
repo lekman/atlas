@@ -44,6 +44,17 @@ describe("Ships", () => {
     expect(ships.hulls()).toEqual([]);
   });
 
+  it("draws every hull of a class in one mesh, however many ships fly it", () => {
+    const ships = new Ships();
+    ships.setPalette(palette);
+    ships.update(
+      [ship("a"), ship("b"), ship("c"), ship("s", { kind: "script" })],
+      0,
+      false,
+    );
+    expect(ships.hullCounts()).toEqual({ "agent:0": 3, "script:0": 1 });
+  });
+
   it("fires a laser only while a ship works a rock", () => {
     const ships = new Ships();
     ships.setPalette(palette);

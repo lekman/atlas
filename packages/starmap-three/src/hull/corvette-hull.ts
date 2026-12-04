@@ -1,5 +1,6 @@
 import type { BufferGeometry } from "three";
 
+import type { HullLevel } from "./hull-detail";
 import { HullKit } from "./hull-kit";
 
 /**
@@ -15,8 +16,8 @@ export class CorvetteHull {
   static readonly LENGTH = 44;
 
   /** The hull in metres, nose along +z. */
-  static geometry(): BufferGeometry {
-    const kit = new HullKit();
+  static geometry(level: HullLevel = 0): BufferGeometry {
+    const kit = new HullKit(level, CorvetteHull.LENGTH);
     kit.loft(
       [
         { z: -15, w: 1.25, h: 1.25 },
