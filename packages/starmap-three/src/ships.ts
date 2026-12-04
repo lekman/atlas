@@ -1,27 +1,18 @@
 import type { ShipDraw } from "@atlas/starmap";
 import type { StatusPalette } from "@atlas/starmap-scene";
-import {
-  AdditiveBlending,
-  BufferGeometry,
-  Group,
-  Line,
-  LineBasicMaterial,
-  type Sprite,
-  Vector3,
-} from "three";
+import { Group, type Texture } from "three";
 
 import { Colours } from "./colours";
 import { Disposal } from "./disposal";
-import { Textures } from "./planets";
 import { type ShipParts, ShipModel } from "./ship-model";
-import { FORWARD, type ShipMotion, ShipPose } from "./ship-pose";
+import { type Laser, ShipLaser } from "./ship-laser";
+import { type ShipMotion, ShipPose } from "./ship-pose";
 import { SHIP_SCALE, ShipSize, type ShipView } from "./ship-size";
+import { SkyLight } from "./sky-light";
 
-interface Craft {
+interface Craft extends Laser {
   parts: ShipParts;
   motion: ShipMotion;
-  laser: Line;
-  impact: Sprite;
 }
 
 /**
@@ -37,6 +28,7 @@ export class Ships {
   private readonly craft = new Map<string, Craft>();
   private palette: StatusPalette | null = null;
   private last: number | null = null;
+  private sky: Texture | null = null;
 
   /** `view` sizes ships for the screen; without one they keep their true scale. */
   constructor(private readonly view?: ShipView) {}
@@ -44,6 +36,18 @@ export class Ships {
   /** The status colours to paint with. */
   setPalette(palette: StatusPalette): void {
     this.palette = palette;
+  }
+
+  /**
+   * Lights the ships from the sky's environment map, and every ship that
+   * comes later. It binds the map again on every frame, because the ships'
+   * materials are shared by every scene on the page: another scene may have
+   * bound its own sky, or a sky it has since thrown away. A material that
+   * already holds this map is passed over.
+   */
+  light(environment: Texture | null): void {
+    this.sky = environment;
+    SkyLight.light(this.group, environment);
   }
 
   /** The ships' groups, for picking. */
@@ -71,7 +75,12 @@ export class Ships {
       );
       const { group } = craft.parts;
       group.scale.setScalar(ShipSize.seen(group.position, this.view));
-      this.aim(craft, ship, time, still);
+      ShipLaser.aim(craft, group, ship, {
+        time,
+        still,
+        phase: craft.motion.phase,
+        colour: Colours.parse(this.palette?.running ?? ""),
+      });
     }
     for (const [id, craft] of this.craft)
       if (!seen.has(id)) {
@@ -82,48 +91,10 @@ export class Ships {
       }
   }
 
-  /** The laser from the ship's nose to the rock it works, in the working colour. */
-  private aim(
-    craft: Craft,
-    ship: ShipDraw,
-    time: number,
-    still: boolean,
-  ): void {
-    const working = ship.laser !== null && ship.mode === "working";
-    craft.laser.visible = craft.impact.visible = working;
-    if (!ship.laser || !working) return;
-    const { group } = craft.parts;
-    const nose = FORWARD.clone()
-      .applyQuaternion(group.quaternion)
-      .multiplyScalar(1.5 * group.scale.x)
-      .add(group.position);
-    const hit = new Vector3(...ship.laser);
-    craft.laser.geometry.setFromPoints([nose, hit]);
-    const colour = Colours.parse(this.palette?.running ?? "");
-    const pulse = still
-      ? 0.5
-      : 0.5 +
-        0.5 * Math.sin(time * 5 + craft.motion.phase) * Math.sin(time * 1.7);
-    (craft.laser.material as LineBasicMaterial).color.setHex(colour);
-    (craft.laser.material as LineBasicMaterial).opacity = 0.6 + 0.35 * pulse;
-    craft.impact.material.color.setHex(colour);
-    craft.impact.position.copy(hit);
-    craft.impact.scale.setScalar(2 + pulse);
-  }
-
   private add(id: string): Craft {
     const parts = ShipModel.build(id, SHIP_SCALE);
-    const laser = new Line(
-      new BufferGeometry().setFromPoints([new Vector3(), new Vector3()]),
-      new LineBasicMaterial({
-        transparent: true,
-        opacity: 0.9,
-        blending: AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    laser.frustumCulled = false;
-    const impact = Textures.glow(0xffffff, 2.4, 0.9);
+    SkyLight.light(parts.group, this.sky);
+    const { laser, impact } = ShipLaser.make();
     const craft = {
       parts,
       laser,

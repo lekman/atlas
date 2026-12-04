@@ -6,12 +6,14 @@ import {
   type InstancedMesh,
   LineBasicMaterial,
   LineLoop,
+  type Texture,
   Vector3,
 } from "three";
 
 import { Belts } from "./belts";
 import { Disposal } from "./disposal";
 import { type Built, Worlds } from "./planets";
+import { SkyLight } from "./sky-light";
 import { type Star, Stars } from "./stars";
 
 /** A flat circle of the given radius around `centre`, as an orbit line. */
@@ -48,6 +50,7 @@ export class Bodies {
   >();
   private stars: Star[] = [];
   private belts: InstancedMesh[] = [];
+  private sky: Texture | null = null;
 
   /** Builds the bodies for a galaxy at a level of detail. */
   build(
@@ -83,6 +86,7 @@ export class Bodies {
       const rubble = Belts.rubble(planet.radius, planet.seed);
       const star = galaxy.systems.find((s) => s.id === planet.systemId)
         ?.position ?? [0, 0, 0];
+      SkyLight.light(built.group, this.sky);
       this.planets.set(planet.id, { built, rubble });
       this.group.add(
         built.group,
@@ -90,6 +94,14 @@ export class Bodies {
         orbit(planet.orbit, 0.16, new Vector3(...star)),
       );
     }
+  }
+
+  /** Lights the planets from the sky's environment map, now and after every build. */
+  light(environment: Texture | null): void {
+    if (environment === this.sky) return;
+    this.sky = environment;
+    for (const { built } of this.planets.values())
+      SkyLight.light(built.group, environment);
   }
 
   /** Moves each planet and its rubble to where the frame says, and turns everything for `time`. */

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "bun:test";
 
-import { PerspectiveCamera } from "three";
+import {
+  type Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Texture,
+} from "three";
 
 import { SHIP_SCALE } from "./ship-size";
 import { Ships } from "./ships";
@@ -53,6 +58,39 @@ describe("Ships", () => {
     expect(
       ships.group.children.filter((c) => c.type === "Line" && c.visible),
     ).toHaveLength(0);
+  });
+
+  it("lights every ship from the sky, those that come later too", () => {
+    const ships = new Ships();
+    ships.setPalette(palette);
+    ships.update([ship("a")], 0, false);
+    const sky = new Texture();
+    ships.light(sky);
+    ships.update([ship("a"), ship("b")], 1, false);
+    for (const hull of ships.hulls())
+      hull.traverse((o) => {
+        const material = (o as Mesh).material;
+        if (material instanceof MeshStandardMaterial)
+          expect(material.envMap).toBe(sky);
+      });
+  });
+
+  it("takes its own sky back after another scene's ships bound theirs to the shared materials", () => {
+    const mine = new Ships();
+    const theirs = new Ships();
+    for (const ships of [mine, theirs]) {
+      ships.setPalette(palette);
+      ships.update([ship("a")], 0, false);
+    }
+    const sky = new Texture();
+    mine.light(sky);
+    theirs.light(new Texture());
+    mine.light(sky);
+    mine.hulls()[0]!.traverse((o) => {
+      const material = (o as Mesh).material;
+      if (material instanceof MeshStandardMaterial)
+        expect(material.envMap).toBe(sky);
+    });
   });
 
   it("keeps its true scale up close and grows to the floor from afar", () => {

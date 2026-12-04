@@ -102,18 +102,15 @@ export class ThreeScene implements Scene {
       reducedMotion: frame.reducedMotion,
     });
     this.backdrop.prepare(this.pipeline.renderer());
+    this.bodies.light(this.backdrop.environment);
+    this.ships.light(this.backdrop.environment);
     this.pipeline.render(BLOOM[frame.view]);
   }
 
   project(position: Vector): { x: number; y: number } | null {
     const point = new Vector3(...position).project(this.camera);
-    if (
-      point.z < -1 ||
-      point.z > 1 ||
-      Math.abs(point.x) > 1.1 ||
-      Math.abs(point.y) > 1.1
-    )
-      return null;
+    const off = Math.max(Math.abs(point.x), Math.abs(point.y)) > 1.1;
+    if (off || Math.abs(point.z) > 1) return null;
     return {
       x: (point.x * 0.5 + 0.5) * this.size.width,
       y: (-point.y * 0.5 + 0.5) * this.size.height,
