@@ -33,13 +33,30 @@ describe("MapStats", () => {
     expect(MapStats.parse(stats)).toEqual(stats);
   });
 
-  test("refuses a level below 1, a missing field or an extra one", () => {
+  test("refuses a level below 1 or a missing field", () => {
     const pilot = { ...stats.pilot, level: 0 };
     expect(MapStats.safeParse({ ...stats, pilot }).success).toBe(false);
     const { estimatedBefore: _, ...withoutCutover } = stats.pilot;
     expect(
       MapStats.safeParse({ ...stats, pilot: withoutCutover }).success,
     ).toBe(false);
-    expect(MapStats.safeParse({ ...stats, money: 1 }).success).toBe(false);
+  });
+
+  test("strips a field it does not name at every level, so a newer server never breaks an older page", () => {
+    const newer = {
+      ...stats,
+      season: 4,
+      pilot: {
+        ...stats.pilot,
+        rank: "ace",
+        today: { ...tally, bonus: 1 },
+        lastDay: { ...stats.pilot.lastDay, travelHours: 2 },
+        yield: { ...stats.pilot.yield, best: 3 },
+      },
+      systems: [
+        { ...stats.systems[0], moons: 2, week: { ...tally, bonus: 1 } },
+      ],
+    };
+    expect(MapStats.parse(newer)).toEqual(stats);
   });
 });
