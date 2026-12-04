@@ -9,6 +9,13 @@ import type { ShipParts } from "./ship-model";
 /** Statuses that need the reader, and so light the beacon and pulse the ring. */
 const NEEDS: readonly AgentStatus[] = ["waiting", "blocked", "error"];
 
+/**
+ * The needs-you ring's width in model units as its pulse starts, and how
+ * much it grows. It starts about as wide as the ship is long and grows to a
+ * little over twice that, so the ring reads wherever the ship does.
+ */
+const RING = [3.2, 4.2] as const;
+
 /** The way a ship's nose points before it turns. */
 export const FORWARD = new Vector3(0, 0, 1);
 
@@ -67,6 +74,6 @@ export class ShipPose {
     const pulse = still ? 0.35 : (time * 0.55 + motion.phase) % 1;
     parts.ring.material.color.setHex(colour);
     parts.ring.material.opacity = needs ? (1 - pulse) * 0.9 : 0;
-    parts.ring.scale.setScalar((1.6 + pulse * 2.8) / group.scale.x);
+    parts.ring.scale.setScalar(RING[0] + pulse * RING[1]);
   }
 }

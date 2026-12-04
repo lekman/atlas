@@ -62,6 +62,7 @@ export class Bodies {
       Stars.build(
         system,
         galaxy.colours.stars[system.star] ?? galaxy.colours.stars[0]!,
+        galaxy.starRadius,
         detail.segments,
       ),
     );

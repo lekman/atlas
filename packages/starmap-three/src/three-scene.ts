@@ -28,13 +28,13 @@ const BLOOM = { "3d": 0.85, chart: 0.45 } as const;
 export class ThreeScene implements Scene {
   private readonly world = new ThreeWorld();
   private readonly camera = new PerspectiveCamera(50, 1, 0.5, 60_000);
+  private readonly size = { width: 1, height: 1, pixelRatio: 1 };
   private readonly bodies = new Bodies();
-  private readonly ships = new Ships();
+  private readonly ships = new Ships({ camera: this.camera, size: this.size });
   private readonly rocks = new Rocks();
   private readonly beams = new Beams();
   private readonly backdrop = new Backdrop();
   private galaxy: Galaxy | null = null;
-  private size = { width: 1, height: 1, pixelRatio: 1 };
   private detail = { segments: 64, textureWidth: 512 };
   private cap = 1.5;
   private readonly pipeline: Pipeline;
@@ -75,7 +75,7 @@ export class ThreeScene implements Scene {
   }
 
   resize(width: number, height: number, pixelRatio: number): void {
-    this.size = { width, height, pixelRatio };
+    Object.assign(this.size, { width, height, pixelRatio });
     this.camera.aspect = width / Math.max(1, height);
     this.camera.updateProjectionMatrix();
     this.pipeline.resize(width, height, Math.min(pixelRatio, this.cap));

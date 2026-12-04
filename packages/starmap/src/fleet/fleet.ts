@@ -131,9 +131,8 @@ export class Fleet {
     ship.systemId = into;
     ship.target = target;
     const to = ShipPlaces.at(this.galaxy, target, into, ship.slot, now);
-    const star =
-      this.galaxy.systems.find((s) => s.id === into)?.position ?? null;
-    ship.trip = { plan: Travel.plan(from, to, star), startedAt: now };
+    const stars = this.galaxy.systems.map((s) => s.position);
+    ship.trip = { plan: Travel.plan(from, to, stars), startedAt: now };
     ship.mode = "transit";
     return {
       kind: "departed",

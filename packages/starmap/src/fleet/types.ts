@@ -68,8 +68,12 @@ export type Happening =
       systems: string[];
     };
 
-/** The gap between parked ships, and how far out the parking ring starts from a planet's edge. */
-export const PARKING = { offset: 15, slot: 2.6 } as const;
+/**
+ * The gap between parked ships, how far out the parking ring starts from a
+ * planet's edge, and how far past a star's surface its own ring is measured
+ * from, so a ship parked at a star sits 39 units off its surface.
+ */
+export const PARKING = { offset: 15, slot: 2.6, star: 24 } as const;
 
 /** The mode a ship holds in once it is where its status sends it. */
 export const HOLD: Readonly<Record<AgentStatus, ShipMode>> = {

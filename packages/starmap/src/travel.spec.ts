@@ -1,22 +1,28 @@
 import { describe, expect, it } from "bun:test";
 
+import { PARKING } from "./fleet/types";
 import { Travel } from "./travel";
-import type { Trip, Vector } from "./types";
+import {
+  BELT,
+  PLANET_ORBITS,
+  STAR_RADIUS,
+  type Trip,
+  type Vector,
+} from "./types";
 import { Vectors } from "./vectors";
 
 const STAR: Vector = [0, 0, 0];
-const STAR_RADIUS = 16;
 const at = (radius: number, angle: number): Vector => [
   Math.cos(angle) * radius,
   0,
   Math.sin(angle) * radius,
 ];
 
-/** The nearest the path comes to the star, sampled along it. */
-const nearest = (trip: Trip) =>
+/** The nearest the path comes to a star, sampled along it. */
+const nearest = (trip: Trip, star: Vector = STAR) =>
   Math.min(
-    ...Array.from({ length: 201 }, (_, i) =>
-      Vectors.distance(Travel.position(trip, (trip.duration * i) / 200), STAR),
+    ...Array.from({ length: 1001 }, (_, i) =>
+      Vectors.distance(Travel.position(trip, (trip.duration * i) / 1000), star),
     ),
   );
 
@@ -35,7 +41,7 @@ describe("Travel", () => {
   });
 
   it("flips at the midpoint and arrives on time", () => {
-    const trip = Travel.plan([0, 0, 0], [500, 0, 0], null);
+    const trip = Travel.plan([0, 0, 0], [500, 0, 0], []);
     expect(Travel.progress(trip, trip.duration / 2)).toBeCloseTo(0.5, 10);
     expect(Travel.flipped(trip, trip.duration * 0.49)).toBe(false);
     expect(Travel.flipped(trip, trip.duration * 0.5)).toBe(true);
@@ -58,10 +64,59 @@ describe("Travel", () => {
         for (let a = 0; a < 24; a++) {
           const from = at(r1, 0);
           const to = at(r2, Math.PI + ((a - 12) * Math.PI) / 48);
-          const trip = Travel.plan(from, to, STAR);
+          const trip = Travel.plan(from, to, [STAR]);
           expect(nearest(trip)).toBeGreaterThan(STAR_RADIUS);
           if (nearest({ ...trip, arc: 0 }) <= STAR_RADIUS) crossedWithoutArc++;
         }
     expect(crossedWithoutArc).toBeGreaterThan(0);
+  });
+
+  it("never takes a ship through the star to or from its parking ring, from any orbit or the belt", () => {
+    // As ShipPlaces parks a ship at a star: slot s at this radius and angle s × 2.4.
+    const parked = Array.from({ length: 6 }, (_, s) =>
+      at(
+        STAR_RADIUS + PARKING.star + PARKING.offset + PARKING.slot * s,
+        s * 2.4,
+      ),
+    );
+    for (const radius of [...PLANET_ORBITS, ...BELT])
+      for (let a = 0; a < 48; a++)
+        for (const spot of parked) {
+          const out = at(radius, (a * Math.PI) / 24);
+          for (const trip of [
+            Travel.plan(out, spot, [STAR]),
+            Travel.plan(spot, out, [STAR]),
+          ])
+            expect(nearest(trip)).toBeGreaterThan(STAR_RADIUS);
+        }
+  });
+
+  it("never takes a ship through either star on a trip between systems", () => {
+    const other: Vector = [-2470, 0, 0];
+    const stars = [STAR, other];
+    const parked = Array.from({ length: 9 }, (_, s) =>
+      at(
+        STAR_RADIUS + PARKING.star + PARKING.offset + PARKING.slot * s,
+        s * 2.4,
+      ),
+    );
+    const leaving = [
+      ...parked,
+      ...PLANET_ORBITS.flatMap((r) =>
+        Array.from({ length: 24 }, (_, a) => at(r, (a * Math.PI) / 12)),
+      ),
+    ];
+    for (const from of leaving)
+      for (let a = 0; a < 12; a++) {
+        const to = Vectors.add(other, at(BELT[0], (a * Math.PI) / 6));
+        for (const trip of [
+          Travel.plan(from, to, stars),
+          Travel.plan(to, from, stars),
+        ]) {
+          expect(trip.tier).toBe("star");
+          for (const star of stars)
+            expect(nearest(trip, star)).toBeGreaterThan(STAR_RADIUS);
+        }
+      }
   });
 });

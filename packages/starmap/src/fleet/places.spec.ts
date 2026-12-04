@@ -3,8 +3,10 @@ import { describe, expect, it } from "bun:test";
 import { sampleDataset } from "@atlas/fixtures";
 
 import { GalaxyLayout } from "../layout";
+import { STAR_RADIUS } from "../types";
 import { Vectors } from "../vectors";
 import { ShipPlaces } from "./places";
+import { PARKING } from "./types";
 
 const galaxy = GalaxyLayout.build(sampleDataset);
 
@@ -33,6 +35,13 @@ describe("ShipPlaces", () => {
     );
     expect(first).toBeGreaterThan(planet.radius + 15);
     expect(second - first).toBeCloseTo(2.6, 0);
+  });
+
+  it("parks ships at a star 39 units off its surface, whatever the star's size", () => {
+    const system = galaxy.systems[0]!;
+    const parked = ShipPlaces.parking(galaxy, system.id, null, 0, 0);
+    const flat = Vectors.distance([parked[0], 0, parked[2]], system.position);
+    expect(flat - STAR_RADIUS).toBeCloseTo(PARKING.star + PARKING.offset, 6);
   });
 
   it("holds station just outside a task's rock", () => {

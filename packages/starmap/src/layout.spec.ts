@@ -3,7 +3,13 @@ import { describe, expect, it } from "bun:test";
 import { busyDataset, sampleDataset } from "@atlas/fixtures";
 
 import { GalaxyLayout } from "./layout";
-import { BELT, PLANET_ORBITS, SYSTEM_SPACING } from "./types";
+import {
+  BELT,
+  PLANET_ORBITS,
+  PLANET_RADIUS,
+  STAR_RADIUS,
+  SYSTEM_SPACING,
+} from "./types";
 import { Vectors } from "./vectors";
 
 describe("GalaxyLayout", () => {
@@ -37,6 +43,23 @@ describe("GalaxyLayout", () => {
           Vectors.distance(GalaxyLayout.planetAt(galaxy, planet, t), star),
         ).toBeCloseTo(planet.orbit, 6);
     }
+  });
+
+  it("sizes every planet in PLANET_RADIUS, and the star four times the middle one", () => {
+    const busy = GalaxyLayout.build(busyDataset);
+    for (const planet of [...galaxy.planets, ...busy.planets]) {
+      expect(planet.radius).toBeGreaterThanOrEqual(PLANET_RADIUS[0]);
+      expect(planet.radius).toBeLessThanOrEqual(PLANET_RADIUS[1]);
+    }
+    const middle = (PLANET_RADIUS[0] + PLANET_RADIUS[1]) / 2;
+    expect(STAR_RADIUS / middle).toBeCloseTo(4, 1);
+  });
+
+  it("leaves a star's radius of open space between the star and the nearest rocks", () => {
+    // A planet's rocks reach 17 past its radius; the belt starts at BELT[0].
+    const planetRocks = PLANET_ORBITS[0] - PLANET_RADIUS[1] - 17;
+    for (const nearest of [planetRocks, BELT[0]])
+      expect(nearest - STAR_RADIUS).toBeGreaterThanOrEqual(STAR_RADIUS);
   });
 
   it("gives each planet of a system its own orbit", () => {

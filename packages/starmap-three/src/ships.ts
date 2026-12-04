@@ -15,6 +15,7 @@ import { Disposal } from "./disposal";
 import { Textures } from "./planets";
 import { type ShipParts, ShipModel } from "./ship-model";
 import { FORWARD, type ShipMotion, ShipPose } from "./ship-pose";
+import { SHIP_SCALE, ShipSize, type ShipView } from "./ship-size";
 
 interface Craft {
   parts: ShipParts;
@@ -23,13 +24,12 @@ interface Craft {
   impact: Sprite;
 }
 
-/** Ships draw at this size; the first sketch's workers were 1.15 and its flagship 2. */
-const SCALE = 1.3;
-
 /**
  * The ships: the first sketch's model for each agent, posed every frame,
  * with a laser in the working colour from its nose to the rock it works
  * and a glow where the laser hits. Ships come and go as the frames name them.
+ * Each ship grows with its distance from the camera once its true size
+ * would draw under the floor in `ShipSize`.
  */
 export class Ships {
   /** The group that holds every ship. */
@@ -37,6 +37,9 @@ export class Ships {
   private readonly craft = new Map<string, Craft>();
   private palette: StatusPalette | null = null;
   private last: number | null = null;
+
+  /** `view` sizes ships for the screen; without one they keep their true scale. */
+  constructor(private readonly view?: ShipView) {}
 
   /** The status colours to paint with. */
   setPalette(palette: StatusPalette): void {
@@ -66,6 +69,8 @@ export class Ships {
         still,
         this.palette,
       );
+      const { group } = craft.parts;
+      group.scale.setScalar(ShipSize.seen(group.position, this.view));
       this.aim(craft, ship, time, still);
     }
     for (const [id, craft] of this.craft)
@@ -90,7 +95,7 @@ export class Ships {
     const { group } = craft.parts;
     const nose = FORWARD.clone()
       .applyQuaternion(group.quaternion)
-      .multiplyScalar(1.5 * SCALE)
+      .multiplyScalar(1.5 * group.scale.x)
       .add(group.position);
     const hit = new Vector3(...ship.laser);
     craft.laser.geometry.setFromPoints([nose, hit]);
@@ -107,7 +112,7 @@ export class Ships {
   }
 
   private add(id: string): Craft {
-    const parts = ShipModel.build(id, SCALE);
+    const parts = ShipModel.build(id, SHIP_SCALE);
     const laser = new Line(
       new BufferGeometry().setFromPoints([new Vector3(), new Vector3()]),
       new LineBasicMaterial({

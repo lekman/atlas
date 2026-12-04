@@ -1,4 +1,4 @@
-import type { Shot } from "../director";
+import { SHIP_ORBIT, type Shot } from "../director";
 import type { Vector } from "../types";
 import { Vectors } from "../vectors";
 import { CHART, FOV, type Pose, type Stage } from "./types";
@@ -31,9 +31,9 @@ const spread = (
 
 /**
  * Where the camera sits for a shot. A ship shot circles the ship slowly,
- * closer while it works; a beam shot looks across the beam from the side;
- * a planet, system or galaxy shot circles wider. `elapsed` is seconds into
- * the shot, and `phase` its starting angle.
+ * near enough to hold a rock it works; a beam shot looks across the beam
+ * from the side; a planet, system or galaxy shot circles wider. `elapsed`
+ * is seconds into the shot, and `phase` its starting angle.
  */
 export class CameraRig {
   /** The pose for a 3D view shot, or null when its subject is gone. */
@@ -54,8 +54,10 @@ export class CameraRig {
       const target = ship.task
         ? Vectors.lerp(ship.position, ship.task, 0.4)
         : ship.position;
+      const distance =
+        SHIP_ORBIT[ship.transit ? "transit" : ship.task ? "working" : "alone"];
       return view(
-        ring(target, phase + elapsed * 0.035, ship.transit ? 17 : 12, 0.36),
+        ring(target, phase + elapsed * SHIP_ORBIT.speed, distance, 0.36),
         target,
       );
     }

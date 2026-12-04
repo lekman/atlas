@@ -1,5 +1,8 @@
 import { describe, expect, it } from "bun:test";
 
+import { PerspectiveCamera } from "three";
+
+import { SHIP_SCALE } from "./ship-size";
 import { Ships } from "./ships";
 
 const palette = {
@@ -50,5 +53,20 @@ describe("Ships", () => {
     expect(
       ships.group.children.filter((c) => c.type === "Line" && c.visible),
     ).toHaveLength(0);
+  });
+
+  it("keeps its true scale up close and grows to the floor from afar", () => {
+    const camera = new PerspectiveCamera(50, 16 / 9, 0.5, 60_000);
+    const ships = new Ships({ camera, size: { height: 720 } });
+    ships.setPalette(palette);
+    camera.position.set(1, 2, 11);
+    ships.update([ship("a")], 0, false);
+    expect(ships.hulls()[0]!.scale.x).toBe(SHIP_SCALE);
+    camera.position.set(1, 2, 743);
+    ships.update([ship("a")], 1, false);
+    const far = ships.hulls()[0]!.scale.x;
+    expect(far).toBeGreaterThan(SHIP_SCALE * 10);
+    ships.update([ship("a")], 2, false);
+    expect(ships.hulls()[0]!.scale.x).toBe(far);
   });
 });

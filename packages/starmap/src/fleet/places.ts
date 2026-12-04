@@ -1,7 +1,7 @@
 import { GalaxyLayout } from "../layout";
 import type { AgentStatus } from "@atlas/core";
 
-import type { Galaxy, Vector } from "../types";
+import { type Galaxy, STAR_RADIUS, type Vector } from "../types";
 import { PARKING, type Ship, type Target } from "./types";
 
 /** Where ships hold and head: their home planet, their parking slot, and the point a target stands for. */
@@ -32,7 +32,9 @@ export class ShipPlaces {
       ? GalaxyLayout.planetAt(galaxy, planet, now)
       : (galaxy.systems.find((s) => s.id === systemId)?.position ?? [0, 0, 0]);
     const radius =
-      (planet ? planet.radius : 40) + PARKING.offset + PARKING.slot * slot;
+      (planet ? planet.radius : STAR_RADIUS + PARKING.star) +
+      PARKING.offset +
+      PARKING.slot * slot;
     const angle = slot * 2.4;
     return [
       centre[0] + Math.cos(angle) * radius,

@@ -10,7 +10,12 @@ import {
 
 import { Textures } from "./planets";
 
-const STAR_RADIUS = 16;
+/**
+ * The near glow's and the wide haze's widths, as multiples of the star's
+ * radius. The near glow ends short of the nearest orbit at 150, so the
+ * first planet stays clear of the glare; the haze fades out short of the belt.
+ */
+export const GLOW = { near: 5, haze: 14 } as const;
 
 const VERTEX = `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const FRAGMENT = `
@@ -41,8 +46,13 @@ export interface Star {
  * glow colour, and a light that reaches its planets.
  */
 export class Stars {
-  /** The star of a system, in its kind's colours. */
-  static build(system: SystemPlace, look: StarLook, segments: number): Star {
+  /** The star of a system at the given `radius`, in its kind's colours. */
+  static build(
+    system: SystemPlace,
+    look: StarLook,
+    radius: number,
+    segments: number,
+  ): Star {
     const group = new Group();
     group.position.set(...system.position);
     const time = { value: 0 };
@@ -58,14 +68,14 @@ export class Stars {
     group.add(
       new Mesh(
         new SphereGeometry(
-          STAR_RADIUS,
+          radius,
           Math.max(32, segments),
           Math.max(24, segments / 2),
         ),
         surface,
       ),
-      Textures.glow(look.glow, 130, 0.55),
-      Textures.glow(look.glow, 420, 0.12),
+      Textures.glow(look.glow, radius * GLOW.near, 0.55),
+      Textures.glow(look.glow, radius * GLOW.haze, 0.12),
       new PointLight(look.hot, 1.6, 1600, 0),
     );
     return { group, churn: (t) => void (time.value = t * 0.3) };

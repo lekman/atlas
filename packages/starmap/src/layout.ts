@@ -8,6 +8,7 @@ import {
   type Galaxy,
   PLANET_ORBITS,
   type PlanetPlace,
+  STAR_RADIUS,
   SYSTEM_SPACING,
   type SystemPlace,
   type TaskPlace,
@@ -111,18 +112,15 @@ export class GalaxyLayout {
       tasks: GalaxyLayout.tasks(dataset, planets),
       colours: PLANET_COLOURS,
       belt: BELT,
+      starRadius: STAR_RADIUS,
     };
   }
 
-  /** Where a planet is `seconds` into the view, at pace 1. */
-  static planetAt(
-    galaxy: Galaxy,
-    planet: PlanetPlace,
-    seconds: number,
-  ): Vector {
+  /** Where a planet is at `now`, in seconds into the view at pace 1. */
+  static planetAt(galaxy: Galaxy, planet: PlanetPlace, now: number): Vector {
     const star = galaxy.systems.find((s) => s.id === planet.systemId)
       ?.position ?? [0, 0, 0];
-    const angle = planet.phase + planet.speed * seconds;
+    const angle = planet.phase + planet.speed * now;
     return [
       star[0] + Math.cos(angle) * planet.orbit,
       star[1],
