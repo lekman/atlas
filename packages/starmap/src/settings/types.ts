@@ -33,6 +33,8 @@ export interface StarMapSettings {
   collapsed: Panel[];
   /** Designs fixed by planet name. */
   designs: Record<string, Design>;
+  /** Agents drawn as the carrier, the largest hull, by agent id: the commander that hands work to the others. */
+  carrierAgents: string[];
   /** The Fleet panel shows its ships under a heading for each status. */
   groupByStatus: boolean;
   /** The Fleet panel leaves idle ships out; the map still draws them. */

@@ -1,7 +1,7 @@
 import { DETAIL_LEVELS } from "@atlas/starmap";
 import { useContext, useEffect, useRef, useState } from "react";
 
-import { StarMapCompanies, StarMapDesigns } from "../designs";
+import { StarMapCarriers, StarMapCompanies, StarMapDesigns } from "../designs";
 import { CaptionBanner } from "../CaptionBanner";
 import { LabelOverlay } from "../LabelOverlay";
 import { LabelPlaces } from "../labels";
@@ -29,6 +29,7 @@ export function StarMapView(props: StarMapViewProps) {
   const scene = useRef<ReturnType<typeof makeScene>>(null);
   const designs = useContext(StarMapDesigns);
   const companies = useContext(StarMapCompanies);
+  const carriers = useContext(StarMapCarriers);
   const [overlay, setOverlay] = useState<Overlay>(EMPTY);
   // The latest props, so new callbacks keep the scene.
   const latest = useRef(props);
@@ -88,18 +89,16 @@ export function StarMapView(props: StarMapViewProps) {
       settings,
       designs,
       companies,
+      carriers,
     });
     if (next.rebuilt) made.setGalaxy(next.live.engine.galaxy);
     live.current = next.live;
-  }, [dataset, settings, designs, companies]);
+  }, [dataset, settings, designs, companies, carriers]);
 
   // Each Atlas event moves the engine once: a message becomes a beam, a launch a new craft.
   useEffect(() => {
-    applied.current = LiveEngine.feed(
-      live.current,
-      props.events ?? [],
-      applied.current,
-    );
+    const events = props.events ?? [];
+    applied.current = LiveEngine.feed(live.current, events, applied.current);
   }, [props.events]);
 
   useEffect(() => {

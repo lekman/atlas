@@ -4,6 +4,7 @@ import { Runtime } from "@atlas/runtime";
 import { ThreeScene, WebGlPipeline } from "@atlas/starmap-three";
 import {
   type PlanetDesign,
+  StarMapCarriers,
   StarMapCompanies,
   StarMapDesigns,
   StarMapScenes,
@@ -37,7 +38,9 @@ if (root) {
     <StarMapScenes.Provider value={scenes}>
       <StarMapDesigns.Provider value={designs}>
         <StarMapCompanies.Provider value={PlanetChoices.companies(pageConfig)}>
-          <ConsoleApp runtime={runtime} config={pageConfig} />
+          <StarMapCarriers.Provider value={PlanetChoices.carriers(pageConfig)}>
+            <ConsoleApp runtime={runtime} config={pageConfig} />
+          </StarMapCarriers.Provider>
         </StarMapCompanies.Provider>
       </StarMapDesigns.Provider>
     </StarMapScenes.Provider>,

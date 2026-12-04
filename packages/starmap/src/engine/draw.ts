@@ -45,6 +45,7 @@ export class Draw {
         position,
         mode: reducedMotion && ship.trip ? "parked" : ship.mode,
         status: ship.status,
+        kind: ship.kind,
         laser,
         ...Heading.of(fleet, ship, position, laser, now, reducedMotion),
       };

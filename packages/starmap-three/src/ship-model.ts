@@ -1,3 +1,4 @@
+import type { ShipKind } from "@atlas/starmap";
 import {
   AdditiveBlending,
   ConeGeometry,
@@ -10,9 +11,8 @@ import {
   SpriteMaterial,
 } from "three";
 
-import { HullInstances } from "./hull/hull-instances";
-import { HullMaterial } from "./hull/hull-material";
-import { SKETCH_METRES, SKETCH_RADIUS, SketchHull } from "./hull/sketch-hull";
+import { ENGINE_GLOW } from "./hull/engine-glow";
+import { ShipHull } from "./hull/ship-hull";
 import { Textures } from "./planets";
 import { RingTexture } from "./ring-texture";
 
@@ -27,35 +27,26 @@ export interface ShipParts {
   ring: Sprite;
 }
 
-const PLUME = 0x9fd8ff;
-
 /**
- * The ship as the first sketch built it, nose along +z: a hull and nose, an
- * engine bell and two side pods in the hull material, a band in its status colour,
- * an engine glow and a plume that burn with its thrust, a beacon above it,
- * and the ring that pulses while it needs the reader.
+ * A ship, nose along +z: the hull its kind of worker flies (see
+ * `HullClasses`), with a band in its status colour, an engine glow and a
+ * plume that burn white with its thrust, a beacon above it, and the ring
+ * that pulses while it needs the reader.
  */
 export class ShipModel {
-  /** A ship of the given size, its name on every part for picking. */
-  static build(id: string, scale: number): ShipParts {
+  /** A ship of the given size and kind, its name on every part for picking. */
+  static build(id: string, scale: number, kind: ShipKind = "agent"): ShipParts {
     const group = new Group();
-    const hull = HullInstances.make(
-      SketchHull.geometry(),
-      HullMaterial.shared(),
-      1,
-      SKETCH_RADIUS,
-    );
-    hull.scale.setScalar(1 / SKETCH_METRES);
-    HullInstances.seed(hull, 0, (id.length * 0.618_034) % 1);
+    const { hull, aft } = ShipHull.make(id, kind);
     group.add(hull);
-    const glow = Textures.glow(PLUME, 1.6, 0);
-    glow.position.z = -1.45;
+    const glow = Textures.glow(ENGINE_GLOW, 1.6, 0);
+    glow.position.z = aft - 0.05;
     const shape = new ConeGeometry(0.3, 1, 14, 1, true);
     shape.translate(0, 0.5, 0);
     const plume = new Mesh(
       shape,
       new MeshBasicMaterial({
-        color: PLUME,
+        color: ENGINE_GLOW,
         transparent: true,
         opacity: 0.75,
         blending: AdditiveBlending,
@@ -64,7 +55,7 @@ export class ShipModel {
       }),
     );
     plume.rotation.x = -Math.PI / 2;
-    plume.position.z = -1.35;
+    plume.position.z = aft + 0.05;
     const beacon = Textures.glow(0xffffff, 3.2, 0);
     beacon.position.y = 0.7;
     const ring = new Sprite(

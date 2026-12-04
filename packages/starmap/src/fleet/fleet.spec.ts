@@ -20,6 +20,13 @@ describe("Fleet", () => {
     }
   });
 
+  it("knows each ship's kind of worker from its agent and account", () => {
+    const fleet = Fleet.fromDataset(sampleDataset, galaxy, ["invoices"]);
+    expect(fleet.ships.get("invoices")?.kind).toBe("commander");
+    expect(fleet.ships.get("tracker-sync")?.kind).toBe("script");
+    expect(fleet.ships.get("release")?.kind).toBe("agent");
+  });
+
   it("draws a message as a tight beam between two ships", () => {
     const fleet = Fleet.fromDataset(sampleDataset, galaxy);
     const happened = fleet.apply(

@@ -4,6 +4,8 @@ export interface PlanetConfig {
   clients: ReadonlyArray<{ key: string; company?: boolean }>;
   /** Fixed designs, by an agent's name (its home planet) or a planet's title. */
   planets?: Readonly<Record<string, string>>;
+  /** Agent ids the Star Map draws as the carrier, such as the commander's. */
+  carrierAgents?: readonly string[];
 }
 
 /**
@@ -21,5 +23,10 @@ export class PlanetChoices {
   /** The keys of clients the config marks as the operator's own companies. */
   static companies(config: PlanetConfig): string[] {
     return config.clients.filter((c) => c.company).map((c) => c.key);
+  }
+
+  /** The agent ids the config draws as the carrier. */
+  static carriers(config: PlanetConfig): string[] {
+    return [...(config.carrierAgents ?? [])];
   }
 }

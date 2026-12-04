@@ -24,6 +24,13 @@ export const StarMapDesigns = createContext<Readonly<Record<string, Design>>>(
 export const StarMapCompanies = createContext<readonly string[]>([]);
 
 /**
+ * Agents a deployment draws as the carrier, by agent id. The app provides
+ * them from its private configuration, so no real agent id is written in
+ * this repository.
+ */
+export const StarMapCarriers = createContext<readonly string[]>([]);
+
+/**
  * Where the reader's Star Map settings are kept: the browser's storage
  * unless the app or a story provides another store.
  */

@@ -29,6 +29,7 @@ const ship = (id: string, over: object = {}) => ({
   laser: null,
   heading: [0, 0, 1] as const,
   thrust: 0,
+  kind: "agent" as const,
   ...over,
 });
 
@@ -94,6 +95,23 @@ describe("Ships", () => {
     });
   });
 
+  it("flies each kind of worker in its own class, the commander largest", () => {
+    const ships = new Ships();
+    ships.setPalette(palette);
+    ships.update(
+      [
+        ship("s", { kind: "script" }),
+        ship("a"),
+        ship("c", { kind: "commander" }),
+      ],
+      0,
+      false,
+    );
+    const [script, agent, commander] = ships.hulls().map((g) => g.scale.x);
+    expect(script!).toBeLessThan(agent!);
+    expect(commander!).toBeGreaterThan(agent! * 2);
+  });
+
   it("takes its sky off the shared hull as its scene goes, and leaves another scene's sky", () => {
     const ships = new Ships();
     ships.setPalette(palette);
@@ -108,6 +126,18 @@ describe("Ships", () => {
     ships.release();
     expect(HullMaterial.shared().envMap).toBe(other);
     HullMaterial.shared().envMap = null;
+  });
+
+  it("builds a new hull when a ship's kind changes, as when it is made the carrier", () => {
+    const ships = new Ships();
+    ships.setPalette(palette);
+    ships.update([ship("a")], 0, false);
+    const before = ships.hulls()[0]!;
+    ships.update([ship("a", { kind: "commander" })], 1, false);
+    const after = ships.hulls();
+    expect(after).toHaveLength(1);
+    expect(after[0]).not.toBe(before);
+    expect(ships.group.children).not.toContain(before);
   });
 
   it("keeps its true scale up close and grows to the floor from afar", () => {

@@ -1,5 +1,6 @@
 export {
   type PlanetDesign,
+  StarMapCarriers,
   StarMapCompanies,
   StarMapDesigns,
   StarMapSettingsStore,

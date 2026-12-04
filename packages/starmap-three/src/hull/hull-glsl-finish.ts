@@ -8,7 +8,9 @@
  * from the light, so its hue holds from shadow to sun (see `BAND`). Windows and the drive glow are
  * neutral white: Starfall's amber windows, blue worklights, red and green
  * navigation lights and faction-coloured drives would each borrow a status
- * hue. Nothing flickers, since motion on the map comes only from events.
+ * hue. Parts marked dark in the geometry, such as engine housings and
+ * barrels, are darkened before the band is painted. Nothing flickers,
+ * since motion on the map comes only from events.
  */
 export class HullGlslFinish {
   /** `sfFinish(base)`, which sets the albedo, emission, roughness, metalness and cavity shading. */
@@ -20,6 +22,7 @@ void sfFinish(vec3 base) {
              * (1.0 - smoothstep(uSfBand.y, uSfBand.y + uSfBand.z, bz));
   float wear = clamp(sfSC.b * sfCoarse * 1.20 + sfCurv * 0.95 - 0.14, 0.0, 1.0);
   sfPaint = band * (1.0 - sfSeam * 0.25) * (1.0 - sfEdge * 0.20);
+  base = mix(base, uSfHullDark, vSfMask.x * 0.75);
   base = mix(base, vSfBand.rgb * uSfBandLit, sfPaint);
   base = mix(base, uSfHullMetal, wear * 0.30 * (1.0 - sfPaint) * 0.72);
 

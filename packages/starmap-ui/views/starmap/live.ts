@@ -11,7 +11,7 @@ export interface Live {
   engine: StarMapEngine;
   dataset: Dataset;
   now: number;
-  /** The fixed designs and companies the engine was built with. */
+  /** The fixed designs, companies and carriers the engine was built with. */
   fixed: string;
 }
 
@@ -21,6 +21,8 @@ export interface LiveInputs {
   /** Designs the app fixes; the reader's own settings win over them. */
   designs: Readonly<Record<string, Design>>;
   companies: readonly string[];
+  /** Agents the app draws as the carrier; the reader's own settings add to them. */
+  carriers?: readonly string[];
 }
 
 /**
@@ -36,10 +38,13 @@ export class LiveEngine {
   static next(
     state: Live | null,
     dataset: Dataset,
-    { settings, designs, companies }: LiveInputs,
+    { settings, designs, companies, carriers = [] }: LiveInputs,
   ): { live: Live; rebuilt: boolean } {
     const merged = { ...designs, ...settings.designs };
-    const fixed = JSON.stringify([merged, companies]);
+    const carrierAgents = [
+      ...new Set([...carriers, ...settings.carrierAgents]),
+    ];
+    const fixed = JSON.stringify([merged, companies, carrierAgents]);
     if (
       state?.fixed === fixed &&
       DatasetChanges.sameShape(state.dataset, dataset) &&
@@ -52,7 +57,7 @@ export class LiveEngine {
       return { live: { ...state, dataset }, rebuilt: false };
     const engine = new StarMapEngine(
       dataset,
-      { ...settings, designs: merged },
+      { ...settings, designs: merged, carrierAgents },
       companies,
     );
     return {

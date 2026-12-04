@@ -2,7 +2,7 @@ import type { AgentStatus } from "@atlas/core";
 
 import type { Pose } from "../camera";
 import type { CaptionFrame } from "../captions";
-import type { ShipMode } from "../fleet";
+import type { ShipKind, ShipMode } from "../fleet";
 import type { View } from "../settings";
 import type { Vector } from "../types";
 
@@ -20,6 +20,8 @@ export interface ShipDraw {
   heading: Vector;
   /** How hard its engine burns, 0 to 1. */
   thrust: number;
+  /** The kind of worker it is, which picks its hull. */
+  kind: ShipKind;
 }
 
 /** A planet where it is on its orbit at this moment. */

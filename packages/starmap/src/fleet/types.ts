@@ -1,6 +1,7 @@
 import type { AgentStatus } from "@atlas/core";
 
 import type { TaskPlace, Trip } from "../types";
+import type { ShipKind } from "./ship-kind";
 
 /** What a ship is doing, as the Star Map draws it. */
 export type ShipMode =
@@ -36,6 +37,8 @@ export interface Ship {
   trip: { plan: Trip; startedAt: number } | null;
   /** The ship a craft stays beside when it has no work of its own. */
   parent: string | null;
+  /** The kind of worker it is, which picks its hull. */
+  kind: ShipKind;
 }
 
 /** What an outside event lands on: a task's rock, or a client's star when it names no task on the map. */

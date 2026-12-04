@@ -30,4 +30,10 @@ describe("Seeded", () => {
     for (let i = 0; i < 50; i++)
       expect(Math.hypot(...random.direction())).toBeCloseTo(1, 9);
   });
+
+  it("hashes text to the same whole-number seed every time, and different text to another", () => {
+    expect(Seeded.hash("release")).toBe(Seeded.hash("release"));
+    expect(Seeded.hash("release")).not.toBe(Seeded.hash("schema"));
+    expect(Number.isInteger(Seeded.hash(""))).toBe(true);
+  });
 });
