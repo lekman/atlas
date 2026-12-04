@@ -41,7 +41,7 @@ function useSpot(
     const measure = () =>
       setSpot(
         StatsPlace.spot(
-          map.clientWidth,
+          { width: map.clientWidth, height: map.clientHeight },
           side(map, "roster", roster),
           side(map, "controls", controls),
         ),
@@ -70,27 +70,40 @@ function StatsStack({
   const [expanded, setExpanded] = useState(false);
   const system = StatsWords.system(stats, settings.scope);
   const name = names.find((s) => s.id === settings.scope)?.name ?? null;
+  const { maxHeight, ...place } = spot ?? { top: 12, left: 12, right: 12 };
+  // The outer box spans the gap and lets clicks through to the map; the
+  // column inside takes clicks and scrolls when the map is too short.
   return (
     <div
       ref={stack}
       style={{
         position: "absolute",
-        ...(spot ?? { top: 12, left: 12, right: 12 }),
+        ...place,
         visibility: spot ? "visible" : "hidden",
         display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 8,
+        justifyContent: "center",
         pointerEvents: "none",
       }}
     >
-      <PilotCard
-        pilot={stats.pilot}
-        expanded={expanded}
-        onExpand={setExpanded}
-        still={Motion.reduced()}
-      />
-      {system && name ? <SystemCard name={name} system={system} /> : null}
+      <div
+        className="starmap-stats"
+        style={{
+          display: "grid",
+          gap: 8,
+          width: "min(280px, 100%)",
+          maxHeight,
+          overflowY: "auto",
+          pointerEvents: "auto",
+        }}
+      >
+        <PilotCard
+          pilot={stats.pilot}
+          expanded={expanded}
+          onExpand={setExpanded}
+          still={Motion.reduced()}
+        />
+        {system && name ? <SystemCard name={name} system={system} /> : null}
+      </div>
     </div>
   );
 }
