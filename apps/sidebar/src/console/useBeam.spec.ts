@@ -31,6 +31,8 @@ describe("useBeam", () => {
     expect(beam.row).toBeNull();
     expect(beam.operator).toBe("Alex");
     expect(beam.notes).toEqual([]);
+    // The waiting asks have not answered, so an ask missing here may only be late.
+    expect(beam.complete).toBe(false);
   });
 
   it("has nothing to show while nothing has answered", () => {
@@ -40,6 +42,7 @@ describe("useBeam", () => {
     );
     expect(beam.rows).toBeNull();
     expect(beam.unanswered).toBe(0);
+    expect(beam.complete).toBe(false);
   });
 
   it("says an ask was answered or dismissed once the answer went out, not when it failed", () => {

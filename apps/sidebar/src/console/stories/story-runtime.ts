@@ -240,6 +240,14 @@ const tools: Record<string, ToolHandler> = {
           since: ago(30),
         },
         {
+          kind: "atlas",
+          id: "q-lab-notes",
+          ask: "Should the lab notes move to the shared drive?",
+          worker: "lab-notes",
+          customer: "halcyon",
+          since: ago(120),
+        },
+        {
           kind: "task",
           ref: "db:2",
           customer: "kestrel",

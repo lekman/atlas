@@ -73,6 +73,8 @@ export {
 } from "./looks";
 export { Narration } from "./narration";
 export {
+  BEAM_AGES,
+  type BeamAge,
   type CameraMode,
   DETAIL_LEVELS,
   type Detail,

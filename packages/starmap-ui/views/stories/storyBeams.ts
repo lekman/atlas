@@ -6,6 +6,22 @@ export const STORY_NOW = new Date("2026-11-30T12:00:00Z");
 /** The needs-you amber of the invented palette. */
 export const STORY_WAITING = "#ffb340";
 
+/** An invented beam three days old at `STORY_NOW`, past the default 24-hour limit: one nobody will answer any more. */
+export const STORY_OLD_BEAM: MapBeam = {
+  key: "ask:herdr:server/t4",
+  ship: null,
+  asker: "Ledger",
+  system: "Meridian Bank",
+  task: "Quarter close",
+  holding: true,
+  since: "2026-11-27T09:00:00Z",
+  question: "Can the old ledger export be switched off?",
+  steps: ["Check who still reads the export"],
+  note: "Its turn is over and it circles until you clear it. Your reply goes to Ledger as a new message.",
+  options: [],
+  answerable: true,
+};
+
 /** Three invented beams from the fixtures' fleet: two holding, one an aside, oldest last in the array. */
 export const STORY_BEAMS: readonly MapBeam[] = [
   {

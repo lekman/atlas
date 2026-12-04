@@ -1,7 +1,8 @@
 import type { StarMapSettings } from "@atlas/starmap";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { BeamDesk } from "../beam-desk";
+import { BeamOptions } from "../BeamOptions";
 import { FleetOptions } from "../FleetOptions";
 import { FleetRoster } from "../FleetRoster";
 import { MapControls } from "../MapControls";
@@ -13,6 +14,7 @@ import { Motion } from "../motion";
 import { Roster } from "../roster";
 import { Screen } from "../screen";
 import { StarMapView } from "../StarMapView";
+import { useBeamDesk } from "../useBeamDesk";
 import { useStarMapSettings } from "../useStarMapSettings";
 import type { StarMapScreenProps } from "./types";
 
@@ -21,24 +23,18 @@ import type { StarMapScreenProps } from "./types";
  * right, Beams bottom left and the legend bottom right, each collapsing
  * to a pill. A click on a ship with an open beam opens the beam. The fleet
  * keeps to the system in scope, as the map does; its "…" options group it
- * by status and hide docked ships, from the roster only. The view, detail,
- * pace, fleet options, followed ship and collapsed panels are kept on this
- * device; the system in scope is the console's own.
+ * by status and hide docked ships, from the roster only. Beams leaves out
+ * beams cleared by hand and those older than its age limit. The view,
+ * detail, pace, fleet and beams options, followed ship and collapsed
+ * panels are kept on this device; the system in scope is the console's own.
  */
 export function StarMapScreen(props: StarMapScreenProps) {
   const { dataset, palette, scope } = props;
   const [settings, change] = useStarMapSettings();
   const [reading, setReading] = useState<FrameReading | null>(null);
-  const [desk, setDesk] = useState(() => ({
-    ...BeamDesk.initial(),
-    comms: settings.openComms,
-  }));
-  // Open comms is kept on this device, so it is still on after a restart.
-  useEffect(() => {
-    if (desk.comms !== settings.openComms)
-      change({ ...settings, openComms: desk.comms });
-  }, [desk.comms]);
-  const beams = props.beams?.beams ?? [];
+  const beamsPanel = useBeamDesk(props.beams, settings, change);
+  const { desk, setDesk } = beamsPanel;
+  const beams = beamsPanel.feed?.beams ?? [];
   const viewing = useMemo(() => ({ ...settings, scope }), [settings, scope]);
   const rows = useMemo(
     () => Roster.rows(dataset, props.statusNames, scope),
@@ -110,13 +106,20 @@ export function StarMapScreen(props: StarMapScreenProps) {
       <MapPanel {...slot("legend", "Legend", "bottom-right")}>
         <MapLegend marks={Screen.marks(palette)} />
       </MapPanel>
-      {props.beams ? (
+      {beamsPanel.feed ? (
         <MapBeams
-          feed={props.beams}
+          feed={beamsPanel.feed}
           desk={desk}
           onDesk={setDesk}
           waiting={palette.waiting}
           still={still}
+          onClear={beamsPanel.clear}
+          options={
+            <BeamOptions
+              clearAfter={settings.clearBeamsAfter}
+              onClearAfter={beamsPanel.clearAfter}
+            />
+          }
           onFollow={(ship) => {
             const next = Screen.followBeam(settings, ship);
             if (next) change(next);

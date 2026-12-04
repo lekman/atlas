@@ -10,6 +10,7 @@ export {
   Beams,
   type MapBeam,
 } from "./starmap/beams";
+export { BeamClearing, type ClearedWhy } from "./starmap/beam-clearing";
 export { LabelPlaces, type PlacedLabel } from "./starmap/labels";
 export { type SceneMaker, StarMapScenes } from "./starmap/scenes";
 export {

@@ -141,4 +141,15 @@ describe("MapBeamRows", () => {
     expect(await feed.onSend("ask:atlas:gone", "Yes")).toBe(false);
     expect(await feed.onCopy("ask:atlas:q-alarms")).toBe(true);
   });
+
+  it("says the feed is complete only when the console says every source answered", () => {
+    const rows = [{ item: atlas, client: "halcyon" }];
+    expect(MapBeamRows.feed(source(rows), sampleDataset).complete).toBe(
+      undefined,
+    );
+    expect(
+      MapBeamRows.feed({ ...source(rows), complete: true }, sampleDataset)
+        .complete,
+    ).toBe(true);
+  });
 });

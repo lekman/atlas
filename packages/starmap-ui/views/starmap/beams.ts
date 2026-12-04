@@ -41,6 +41,8 @@ export type BeamFeed = Readonly<{
   pending: string | null;
   /** Why the last answer was not sent, in words, or null. */
   failed: string | null;
+  /** True once every source of beams has answered, so a beam missing from `beams` is gone. */
+  complete?: boolean;
   /** Sends an answer; resolves true once it went out. */
   onSend(key: string, text: string): Promise<boolean>;
   /** Copies a beam's reference; resolves whether it worked. */

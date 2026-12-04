@@ -46,6 +46,8 @@ export function useBeam(
   return {
     /** Every ask, null while nothing has answered. */
     rows,
+    /** True once both the waiting asks and the agents have answered, so an ask missing from `rows` is gone. */
+    complete: waiting.data !== null && agents !== null,
     /** The open ask's row, or null. */
     row: BeamRows.find(rows, selected),
     notes: [
