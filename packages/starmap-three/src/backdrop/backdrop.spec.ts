@@ -41,6 +41,26 @@ describe("Backdrop", () => {
     expect(backdrop.motes.points.visible).toBe(false);
   });
 
+  it("keeps drawing the map when the bake fails, and does not try that size again", () => {
+    const backdrop = new Backdrop();
+    let calls = 0;
+    const broken = new Proxy(
+      {},
+      {
+        get() {
+          calls++;
+          throw new Error("no GPU");
+        },
+      },
+    ) as never;
+    expect(() => backdrop.prepare(broken)).not.toThrow();
+    expect(backdrop.environment).toBeNull();
+    expect(backdrop.rig.children[0]!.visible).toBe(false);
+    const after = calls;
+    backdrop.prepare(broken);
+    expect(calls).toBe(after);
+  });
+
   it("can be disposed before it was ever baked", () => {
     expect(() => new Backdrop().dispose()).not.toThrow();
   });

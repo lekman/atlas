@@ -59,7 +59,7 @@ export class SkyBake {
     };
   }
 
-  /** Bakes the sky for `frame` into a cube `size` pixels a face, on `renderer`. */
+  /** Bakes the sky for `frame` into a cube `size` pixels a face, on `renderer`. On failure it frees what it made, then throws. */
   static run(renderer: WebGLRenderer, size: number, frame: SkyFrame): BakedSky {
     const cube = new WebGLCubeRenderTarget(size, {
       type: HalfFloatType,
@@ -81,12 +81,22 @@ export class SkyBake {
     const geometry = new SphereGeometry(10, 48, 32);
     const sphere = new Mesh(geometry, material);
     sphere.frustumCulled = false;
-    new CubeCamera(1, 100, cube).update(renderer, new Scene().add(sphere));
-    geometry.dispose();
-    material.dispose();
-    const pmrem = new PMREMGenerator(renderer);
-    const environment = pmrem.fromCubemap(cube.texture);
-    pmrem.dispose();
+    let environment: WebGLRenderTarget;
+    try {
+      new CubeCamera(1, 100, cube).update(renderer, new Scene().add(sphere));
+      const pmrem = new PMREMGenerator(renderer);
+      try {
+        environment = pmrem.fromCubemap(cube.texture);
+      } finally {
+        pmrem.dispose();
+      }
+    } catch (error) {
+      cube.dispose();
+      throw error;
+    } finally {
+      geometry.dispose();
+      material.dispose();
+    }
     return {
       size,
       cube,

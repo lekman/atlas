@@ -46,6 +46,8 @@ export class Backdrop {
   private readonly stars = new Starfield(this.frame, BackdropTiers.MOST.stars);
   private tier: BackdropTier = BackdropTiers.TABLE.medium;
   private baked: BakedSky | null = null;
+  /** A cube size whose bake failed, so it is not tried again every frame. */
+  private failed: number | null = null;
 
   constructor() {
     this.rig.add(this.dome.mesh, this.stars.points);
@@ -60,12 +62,25 @@ export class Backdrop {
     this.dome.setDetail(tier.detail);
   }
 
-  /** Bakes the sky on `renderer` if it is not baked at the tier's size; does nothing without a renderer. */
+  /**
+   * Bakes the sky on `renderer` if it is not baked at the tier's size; does
+   * nothing without a renderer. The sky is decoration, so a failed bake
+   * never stops the map drawing: the last good sky stays, or none, and that
+   * size is not tried again.
+   */
   prepare(renderer: WebGLRenderer | null): void {
-    if (!renderer || this.baked?.size === this.tier.cube) return;
+    const size = this.tier.cube;
+    if (!renderer || this.baked?.size === size || this.failed === size) return;
+    let next: BakedSky;
+    try {
+      next = SkyBake.run(renderer, size, this.frame);
+    } catch {
+      this.failed = size;
+      return;
+    }
     this.baked?.dispose();
-    this.baked = SkyBake.run(renderer, this.tier.cube, this.frame);
-    this.dome.show(this.baked.cube.texture);
+    this.baked = next;
+    this.dome.show(next.cube.texture);
   }
 
   /** Keeps the sky on the camera, inside its far plane, and the motes and stars sized for the canvas. Allocates nothing. */
