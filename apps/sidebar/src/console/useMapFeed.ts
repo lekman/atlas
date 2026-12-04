@@ -48,6 +48,8 @@ export function useMapFeed(
       feed,
       "The map comes from the dashboard server on your Mac, and this device can't reach it.",
     ),
+    /** The stats cards' figures, or null when the host sent none it could read. */
+    stats: feed.data?.stats ?? null,
     /** The system an Atlas client belongs to, or null. */
     systemOf: (clientId: string) => feed.data?.systems?.[clientId] ?? null,
   };

@@ -1,6 +1,7 @@
 import type { Dataset } from "@atlas/core";
 import {
   type MapEvent,
+  type MapStatsView,
   StarMapCompanies,
   StarMapScreen,
 } from "@atlas/starmap-ui";
@@ -30,6 +31,8 @@ export interface MapViewProps {
   events?: readonly MapEvent[];
   /** The asks agents wait on, with Beam's own answer calls, for the Beams panel. */
   beams?: MapBeamSource;
+  /** The figures for the stats cards at the top of the map; without them, or with null, there are none. */
+  stats?: MapStatsView | null;
 }
 
 /** Shown when this browser cannot draw the 3D map. */
@@ -52,6 +55,7 @@ export function MapView({
   onOpenAgent,
   beams,
   events,
+  stats,
 }: MapViewProps) {
   // With no system picked, the whole galaxy is in scope.
   const scopedClient = scope
@@ -122,6 +126,7 @@ export function MapView({
           onUnavailable={markUnavailable}
           beams={feed}
           events={events}
+          stats={stats}
         />
       </StarMapCompanies.Provider>
     </div>
