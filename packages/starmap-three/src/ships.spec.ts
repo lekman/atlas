@@ -7,6 +7,7 @@ import {
   Texture,
 } from "three";
 
+import { HullMaterial } from "./hull/hull-material";
 import { SHIP_SCALE } from "./ship-size";
 import { Ships } from "./ships";
 
@@ -91,6 +92,22 @@ describe("Ships", () => {
       if (material instanceof MeshStandardMaterial)
         expect(material.envMap).toBe(sky);
     });
+  });
+
+  it("takes its sky off the shared hull as its scene goes, and leaves another scene's sky", () => {
+    const ships = new Ships();
+    ships.setPalette(palette);
+    ships.update([ship("a")], 0, false);
+    const sky = new Texture();
+    ships.light(sky);
+    ships.release();
+    expect(HullMaterial.shared().envMap).toBeNull();
+    const other = new Texture();
+    ships.light(sky);
+    HullMaterial.shared().envMap = other;
+    ships.release();
+    expect(HullMaterial.shared().envMap).toBe(other);
+    HullMaterial.shared().envMap = null;
   });
 
   it("keeps its true scale up close and grows to the floor from afar", () => {

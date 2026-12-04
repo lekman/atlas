@@ -1,58 +1,37 @@
 import {
   AdditiveBlending,
-  BoxGeometry,
   ConeGeometry,
-  CylinderGeometry,
   DoubleSide,
   Group,
+  type InstancedMesh,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   Sprite,
   SpriteMaterial,
 } from "three";
 
+import { HullInstances } from "./hull/hull-instances";
+import { HullMaterial } from "./hull/hull-material";
+import { SKETCH_METRES, SKETCH_RADIUS, SketchHull } from "./hull/sketch-hull";
 import { Textures } from "./planets";
 import { RingTexture } from "./ring-texture";
 
 /** The parts of a ship the renderer moves and lights each frame. */
 export interface ShipParts {
   group: Group;
-  band: MeshStandardMaterial;
+  /** The hull, one instance, its band painted in the status colour. */
+  hull: InstancedMesh;
   glow: Sprite;
   plume: Mesh;
   beacon: Sprite;
   ring: Sprite;
 }
 
-const shared = <T extends { userData: Record<string, unknown> }>(m: T) =>
-  Object.assign(m, { userData: { shared: true } });
-const HULL = shared(
-  new MeshStandardMaterial({
-    color: 0x9299a6,
-    metalness: 0.55,
-    roughness: 0.45,
-  }),
-);
-const DARK = shared(
-  new MeshStandardMaterial({
-    color: 0x2d323b,
-    metalness: 0.7,
-    roughness: 0.5,
-    flatShading: true,
-  }),
-);
 const PLUME = 0x9fd8ff;
 
-const part = (mesh: Mesh, z: number, x = 0): Mesh => {
-  mesh.rotation.x = Math.PI / 2;
-  mesh.position.set(x, 0, z);
-  return mesh;
-};
-
 /**
- * The ship as the first sketch built it, nose along +z: a grey hull and
- * nose, a dark engine bell and two side pods, a band in its status colour,
+ * The ship as the first sketch built it, nose along +z: a hull and nose, an
+ * engine bell and two side pods in the hull material, a band in its status colour,
  * an engine glow and a plume that burn with its thrust, a beacon above it,
  * and the ring that pulses while it needs the reader.
  */
@@ -60,21 +39,15 @@ export class ShipModel {
   /** A ship of the given size, its name on every part for picking. */
   static build(id: string, scale: number): ShipParts {
     const group = new Group();
-    const band = new MeshStandardMaterial({
-      emissiveIntensity: 0.3,
-      roughness: 0.5,
-    });
-    group.add(
-      part(new Mesh(new CylinderGeometry(0.24, 0.38, 2, 24), HULL), 0),
-      part(new Mesh(new ConeGeometry(0.24, 0.55, 24), HULL), 1.27),
-      part(new Mesh(new CylinderGeometry(0.28, 0.46, 0.4, 24), DARK), -1.18),
-      part(new Mesh(new CylinderGeometry(0.325, 0.345, 0.16, 24), band), 0.25),
+    const hull = HullInstances.make(
+      SketchHull.geometry(),
+      HullMaterial.shared(),
+      1,
+      SKETCH_RADIUS,
     );
-    for (const x of [-0.5, 0.5]) {
-      const pod = new Mesh(new BoxGeometry(0.2, 0.2, 0.95), DARK);
-      pod.position.set(x, 0, -0.35);
-      group.add(pod);
-    }
+    hull.scale.setScalar(1 / SKETCH_METRES);
+    HullInstances.seed(hull, 0, (id.length * 0.618_034) % 1);
+    group.add(hull);
     const glow = Textures.glow(PLUME, 1.6, 0);
     glow.position.z = -1.45;
     const shape = new ConeGeometry(0.3, 1, 14, 1, true);
@@ -106,6 +79,6 @@ export class ShipModel {
     group.add(glow, plume, beacon, ring);
     group.traverse((o) => void (o.name = id));
     group.scale.setScalar(scale);
-    return { group, band, glow, plume, beacon, ring };
+    return { group, hull, glow, plume, beacon, ring };
   }
 }
