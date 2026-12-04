@@ -27,6 +27,7 @@ const COLOURS = {
 } as const;
 
 let shared: MeshStandardMaterial | null = null;
+let warned = false;
 
 /**
  * The master hull material, ported from Starfall's `createHullMaterial`
@@ -75,7 +76,12 @@ export class HullMaterial {
     };
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
-      HullMaterial.patch(shader);
+      const missing = HullMaterial.patch(shader);
+      // A newer three.js may rename a step; the hull then loses that part of its look, and says so once.
+      if (missing.length && !warned) {
+        warned = true;
+        console.warn(`Hull material: three.js has no ${missing.join(", ")}`);
+      }
     };
     material.customProgramCacheKey = () => "atlas-hull-1";
     material.userData = { shared: true, ownShader: true };
