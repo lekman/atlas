@@ -2,6 +2,7 @@ import type { AgentStatus, Dataset } from "@atlas/core";
 import type { StatusPalette } from "@atlas/starmap-scene";
 
 import type { BeamFeed } from "../beams";
+import type { MapStatsView } from "../stats";
 import type { MapEvent } from "../StarMapView";
 
 /** Props of the Star Map screen. */
@@ -24,4 +25,6 @@ export type StarMapScreenProps = Readonly<{
   onUnavailable?(): void;
   /** Atlas's events as they arrive, oldest first: drawn as beams on the map. */
   events?: readonly MapEvent[];
+  /** The reader's and each system's stats, for the cards at the top centre; without it, or with null, there are none. */
+  stats?: MapStatsView | null;
 }>;

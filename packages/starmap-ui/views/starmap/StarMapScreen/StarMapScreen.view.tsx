@@ -7,6 +7,7 @@ import { FleetRoster } from "../FleetRoster";
 import { MapControls } from "../MapControls";
 import { MapBeams } from "../MapBeams";
 import { MapLegend } from "../MapLegend";
+import { MapStats } from "../MapStats";
 import { type Corner, MapPanel } from "../MapPanel";
 import type { FrameReading } from "../meter";
 import { Motion } from "../motion";
@@ -23,7 +24,8 @@ import type { StarMapScreenProps } from "./types";
  * keeps to the system in scope, as the map does; its "…" options group it
  * by status and hide docked ships, from the roster only. The view, detail,
  * pace, fleet options, followed ship and collapsed panels are kept on this
- * device; the system in scope is the console's own.
+ * device; the system in scope is the console's own. With stats, and Show
+ * stats on, the stats cards sit at the top centre between the two panels.
  */
 export function StarMapScreen(props: StarMapScreenProps) {
   const { dataset, palette, scope } = props;
@@ -76,11 +78,9 @@ export function StarMapScreen(props: StarMapScreenProps) {
         {...slot("roster", "Fleet", "top-left")}
         tools={
           <FleetOptions
-            groupByStatus={settings.groupByStatus}
-            hideIdle={settings.hideIdle}
+            options={settings}
             idleWord={props.statusNames.idle}
-            onGroupByStatus={(on) => change({ ...settings, groupByStatus: on })}
-            onHideIdle={(on) => change({ ...settings, hideIdle: on })}
+            onChange={(patch) => change({ ...settings, ...patch })}
           />
         }
       >
@@ -110,6 +110,11 @@ export function StarMapScreen(props: StarMapScreenProps) {
       <MapPanel {...slot("legend", "Legend", "bottom-right")}>
         <MapLegend marks={Screen.marks(palette)} />
       </MapPanel>
+      <MapStats
+        stats={props.stats}
+        settings={viewing}
+        names={dataset.clients}
+      />
       {props.beams ? (
         <MapBeams
           feed={props.beams}

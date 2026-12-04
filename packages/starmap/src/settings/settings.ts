@@ -19,6 +19,7 @@ const DEFAULTS: StarMapSettings = {
   groupByStatus: false,
   hideIdle: false,
   openComms: false,
+  showStats: true,
 };
 
 const fields = {
@@ -33,6 +34,7 @@ const fields = {
   groupByStatus: z.boolean(),
   hideIdle: z.boolean(),
   openComms: z.boolean(),
+  showStats: z.boolean(),
 };
 
 /**

@@ -5,9 +5,11 @@
  *
  * Colour roles: amber is the first fleet, the primary action and what is
  * selected; blue the second fleet and approvals; mint healthy or done;
- * coral alerts, blocked and errors. Contrast on the panel #0D1422, the
- * lightest ground text sits on: text 13.9:1, secondary 9.0:1, labels
- * 6.3:1, amber 11.2:1, blue 8.5:1, mint 11.6:1, coral 9.0:1. The count on
+ * coral alerts, blocked and errors; gold XP and ore on the Map's stats, a
+ * yellower hue than amber (50° against 38°), so it never reads as a status.
+ * Contrast on the panel #0D1422, the lightest ground text sits on: text
+ * 13.9:1, secondary 9.0:1, labels 6.3:1, amber 11.2:1, blue 8.5:1, mint
+ * 11.6:1, coral 9.0:1, gold 12.3:1. The count on
  * the blue badge is 9.1:1 (tests/console-contrast.test.ts).
  *
  * Layout comes from `data-layout`, which the frame sets from its own width:
@@ -31,6 +33,7 @@
   --mint: #7fe0b0;
   --coral: #ff9a8a;
   --error: #ff6b5e;
+  --gold: #e6d47a;
   --rail: 64px;
   --bar-height: 52px;
   --target: 44px;
