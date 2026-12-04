@@ -75,6 +75,24 @@ describe("Ships", () => {
       });
   });
 
+  it("takes its own sky back after another scene's ships bound theirs to the shared materials", () => {
+    const mine = new Ships();
+    const theirs = new Ships();
+    for (const ships of [mine, theirs]) {
+      ships.setPalette(palette);
+      ships.update([ship("a")], 0, false);
+    }
+    const sky = new Texture();
+    mine.light(sky);
+    theirs.light(new Texture());
+    mine.light(sky);
+    mine.hulls()[0]!.traverse((o) => {
+      const material = (o as Mesh).material;
+      if (material instanceof MeshStandardMaterial)
+        expect(material.envMap).toBe(sky);
+    });
+  });
+
   it("keeps its true scale up close and grows to the floor from afar", () => {
     const camera = new PerspectiveCamera(50, 16 / 9, 0.5, 60_000);
     const ships = new Ships({ camera, size: { height: 720 } });

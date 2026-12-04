@@ -38,9 +38,14 @@ export class Ships {
     this.palette = palette;
   }
 
-  /** Lights the ships from the sky's environment map, and every ship that comes later. */
+  /**
+   * Lights the ships from the sky's environment map, and every ship that
+   * comes later. It binds the map again on every frame, because the ships'
+   * materials are shared by every scene on the page: another scene may have
+   * bound its own sky, or a sky it has since thrown away. A material that
+   * already holds this map is passed over.
+   */
   light(environment: Texture | null): void {
-    if (environment === this.sky) return;
     this.sky = environment;
     SkyLight.light(this.group, environment);
   }
