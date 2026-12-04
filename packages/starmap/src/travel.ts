@@ -4,11 +4,15 @@ import {
   SHORTEST_TRIP,
   STAR_CLEARANCE,
   STAR_LIMIT,
+  STAR_RADIUS,
   type Tier,
   type Trip,
   type Vector,
 } from "./types";
 import { Vectors } from "./vectors";
+
+/** How far above a star's surface a path must stay, and how finely a path is sampled to check it. */
+const SURFACE = { gap: 10, samples: 200 } as const;
 
 /**
  * How a ship travels: it accelerates to the midpoint, flips and decelerates,
@@ -45,17 +49,40 @@ export class Travel {
     return miss < STAR_CLEARANCE ? Math.max(arc, 110 - miss) : arc;
   }
 
-  /** The trip from one point to another, past the given star. */
-  static plan(from: Vector, to: Vector, star: Vector | null): Trip {
+  /**
+   * The trip from one point to another, past the given stars. The arc comes
+   * from the star the straight line passes closest to; if the path would
+   * still come within 10 units of any star's surface, as a trip leaving a
+   * star for another system can, the arc rises until it does not.
+   */
+  static plan(from: Vector, to: Vector, stars: readonly Vector[]): Trip {
     const distance = Vectors.distance(from, to);
     const tier = Travel.tier(distance);
-    return {
+    const miss = (s: Vector) => Vectors.closestApproach(from, to, s);
+    const star = stars.reduce<Vector | null>(
+      (best, s) => (best && miss(best) <= miss(s) ? best : s),
+      null,
+    );
+    const trip: Trip = {
       from,
       to,
       tier,
       duration: Travel.duration(distance, tier),
       arc: Travel.arc(from, to, star),
     };
+    for (let tries = 0; tries < 40 && Travel.grazes(trip, stars); tries++)
+      trip.arc = trip.arc * 1.15 + 5;
+    return trip;
+  }
+
+  /** Whether the path comes within the gap of any star's surface. */
+  static grazes(trip: Trip, stars: readonly Vector[]): boolean {
+    for (let i = 0; i <= SURFACE.samples; i++) {
+      const at = Travel.position(trip, (trip.duration * i) / SURFACE.samples);
+      for (const s of stars)
+        if (Vectors.distance(at, s) < STAR_RADIUS + SURFACE.gap) return true;
+    }
+    return false;
   }
 
   /** How far along the path a ship is, 0 to 1, after `elapsed` seconds: quadratic in, flip, quadratic out. */

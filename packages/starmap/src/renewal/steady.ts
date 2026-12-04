@@ -42,11 +42,9 @@ export class Steady {
   /** Starts a ship's new trip from `from`, where it was before the reading. */
   static replan(fleet: Fleet, ship: Ship, from: Vector): void {
     if (!ship.trip) return;
-    const star =
-      fleet.galaxy.systems.find((s) => s.id === ship.systemId)?.position ??
-      null;
+    const stars = fleet.galaxy.systems.map((s) => s.position);
     ship.trip = {
-      plan: Travel.plan(from, ship.trip.plan.to, star),
+      plan: Travel.plan(from, ship.trip.plan.to, stars),
       startedAt: ship.trip.startedAt,
     };
   }
