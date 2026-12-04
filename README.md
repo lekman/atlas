@@ -49,7 +49,11 @@ Anthropic's article
 names five parts around an agent that sleeps and wakes. They are an event
 inbox, timers, memory, permissions and an outbox. Atlas is the outbox, because
 it is where questions and status reach you. An answer you give in Beam goes
-back to the agent as a message in its event inbox. The ai-toolkit page
+back to the agent as a message in its event inbox. This needs two settings on
+the Atlas server: `ATLAS_TASKS_API_URL`, the tasks server's HTTP address, and
+`ATLAS_TASKS_API_TOKEN_COMMAND`, a command that prints its token. Without
+them Atlas keeps your answers and does not send them. See
+[Agents' Questions](docs/architecture.md#agents-questions). The ai-toolkit page
 [Always-On Agents](https://github.com/lekman/ai-toolkit/blob/main/practices/always-on/README.md)
 checks a whole setup against the article.
 
