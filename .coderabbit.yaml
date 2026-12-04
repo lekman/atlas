@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Settings not named here come from the settings in CodeRabbit's web app.
+inheritance: true
+reviews:
+  auto_review:
+    # Release Please pull requests only bump the version and write the
+    # changelog, so a review finds nothing to act on. The title catches the
+    # pull request when it opens, and the label once Release Please adds it.
+    ignore_title_keywords:
+      - "chore(release)"
+    labels:
+      - "!autorelease: pending"
