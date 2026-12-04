@@ -15,8 +15,9 @@ export interface MapSettingsProps {
 /**
  * The Map group in the console's settings: the Star Map's own controls
  * (view, detail and pace), the Fleet panel's two options, grouping by
- * status and hiding docked ships, and how old a beam may get before the
- * Beams panel leaves it out. They are the same settings the Map keeps
+ * status and hiding docked ships, Show stats, the cards at the top of
+ * the map, and how old a beam may get before the Beams panel leaves it
+ * out. They are the same settings the Map keeps
  * on this device, so a change here shows on the Map, and a change on the
  * Map shows here. The system in scope is the console's, so it is not here.
  */
@@ -57,6 +58,16 @@ export function MapSettings({
             className="console-toggle"
             checked={settings.hideIdle}
             onChange={(e) => set({ hideIdle: e.target.checked })}
+          />
+        </label>
+        <label className="console-settings-row">
+          <span>Show stats</span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="console-toggle"
+            checked={settings.showStats}
+            onChange={(e) => set({ showStats: e.target.checked })}
           />
         </label>
         <label className="console-settings-row">

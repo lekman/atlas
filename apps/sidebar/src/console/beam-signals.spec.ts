@@ -35,6 +35,28 @@ describe("BeamSignals", () => {
     expect(BeamSignals.askingAgent(undefined, [docked])).toBeNull();
   });
 
+  it("picks the agent of the ask's own client when two clients have one of that name", () => {
+    const ended = {
+      ...offline("2026-11-30T10:00:00Z"),
+      id: "halcyon-planner",
+      customer: "halcyon",
+    };
+    const busy = {
+      ...live("2026-11-30T08:00:00Z"),
+      name: "Depot Planner",
+      customer: "kestrel",
+    };
+    expect(
+      BeamSignals.askingAgent("depot-planner", [ended, busy], "kestrel"),
+    ).toBe(busy);
+    expect(BeamSignals.over(row(), [ended, busy])).toBeNull();
+    // Neither in the ask's client, or no client: too unsure to call it over.
+    expect(
+      BeamSignals.askingAgent("depot-planner", [ended, busy], "meridian"),
+    ).toBeNull();
+    expect(BeamSignals.askingAgent("depot-planner", [ended, busy])).toBeNull();
+  });
+
   it("calls a question over once its session went offline after it asked", () => {
     expect(BeamSignals.over(row(), [offline("2026-11-30T10:00:00Z")])).toBe(
       "session-ended",

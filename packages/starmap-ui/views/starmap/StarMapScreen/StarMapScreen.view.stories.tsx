@@ -9,6 +9,7 @@ import {
   STORY_NOW,
   STORY_OLD_BEAM,
 } from "../../stories/storyBeams";
+import { STORY_STATS } from "../../stories/storyStats";
 import { StoryTheme } from "../../stories/StoryTheme";
 import type { BeamFeed } from "../beams";
 import { StarMapSettingsStore } from "../designs";
@@ -45,6 +46,7 @@ const fresh: StarMapSettings = {
   groupByStatus: false,
   hideIdle: false,
   openComms: false,
+  showStats: true,
   clearBeamsAfter: 24,
   clearedBeams: [],
 };
@@ -201,6 +203,74 @@ export const OpenCommsKept: Story = {
     await expect(comms).toBeChecked();
     await userEvent.click(comms);
     await expect(kept.load()).toMatchObject({ openComms: false });
+  },
+};
+
+/** With stats: the pilot card at the top centre, clear of the Fleet panel and the controls. */
+export const WithStats: Story = {
+  args: { stats: STORY_STATS },
+  play: async ({ canvas }) => {
+    const pilot = canvas.getByRole("region", { name: "Your progress" });
+    await waitFor(() => expect(pilot).toBeVisible());
+    const box = pilot.getBoundingClientRect();
+    for (const name of ["Fleet", "Controls"]) {
+      const panel = canvas
+        .getByRole("region", { name })
+        .getBoundingClientRect();
+      const apart =
+        box.top >= panel.bottom ||
+        box.left >= panel.right ||
+        box.right <= panel.left;
+      await expect(apart).toBe(true);
+    }
+    await expect(canvas.queryByRole("region", { name: /stats$/ })).toBeNull();
+  },
+};
+
+/** Scoped to one system: its card shows under the pilot card. */
+export const WithSystemStats: Story = {
+  args: { stats: STORY_STATS, scope: "halcyon" },
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("region", { name: "Halcyon Labs stats" }),
+      ).toBeVisible(),
+    );
+  },
+};
+
+/** Show stats off in the fleet menu: the cards go, and the choice is kept. */
+export const StatsHidden: Story = {
+  args: { stats: STORY_STATS },
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("region", { name: "Your progress" }),
+      ).toBeVisible(),
+    );
+    const fleet = within(canvas.getByRole("region", { name: "Fleet" }));
+    await userEvent.click(fleet.getByRole("button", { name: "Fleet options" }));
+    await userEvent.click(
+      canvas.getByRole("menuitemcheckbox", { name: "Show stats" }),
+    );
+    await expect(
+      canvas.queryByRole("region", { name: "Your progress" }),
+    ).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(store.load()).toMatchObject({ showStats: false }),
+    );
+  },
+};
+
+/** No stats from the server: no cards, and the rest of the map works as before. */
+export const NoStats: Story = {
+  args: { stats: null },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("region", { name: "Fleet" })).toBeVisible();
+    await expect(
+      canvas.queryByRole("region", { name: "Your progress" }),
+    ).toBeNull();
   },
 };
 

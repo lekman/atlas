@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
+import { Settings } from "@atlas/starmap";
+
 import { BeamClearing } from "./beam-clearing";
 import type { BeamFeed, MapBeam } from "./beams";
 
@@ -104,6 +106,25 @@ describe("BeamClearing", () => {
       BeamClearing.id(fresh),
     ]);
     expect(BeamClearing.prune(cleared, feed([fresh, old]))).toBeNull();
+  });
+
+  it("saves Open comms and the pruned beams in one change, and nothing when neither moved", () => {
+    const settings = {
+      ...Settings.defaults(),
+      clearedBeams: [BeamClearing.id(old)],
+    };
+    const both = BeamClearing.kept(settings, true, feed([fresh]));
+    expect(both).toMatchObject({ openComms: true, clearedBeams: [] });
+    expect(BeamClearing.kept(settings, true, feed([old]))).toMatchObject({
+      openComms: true,
+      clearedBeams: [BeamClearing.id(old)],
+    });
+    expect(BeamClearing.kept(settings, false, feed([fresh]))).toMatchObject({
+      openComms: false,
+      clearedBeams: [],
+    });
+    expect(BeamClearing.kept(settings, false, feed([old]))).toBeNull();
+    expect(BeamClearing.kept(settings, false)).toBeNull();
   });
 
   it("forgets nothing while a source has not answered, or with no feed", () => {

@@ -25,6 +25,8 @@ const KEY: ReadonlyArray<[string, string]> = [
   ["Asteroid", "task"],
   ["Ship", "agent"],
   ["Tight beam", "message"],
+  ["XP", "value points"],
+  ["Ore", "effort points"],
 ];
 
 /**

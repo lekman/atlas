@@ -35,7 +35,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The Map group: the Star Map's view, detail and pace, and the Fleet panel's two switches, each reported as whole settings. */
+/** The Map group: the Star Map's view, detail and pace, the Fleet panel's two switches and Show stats, each reported as whole settings. */
 export const Choices: Story = {
   play: async ({ canvas, args }) => {
     await expect(canvas.getByRole("group", { name: "Map" })).toBeVisible();
@@ -49,11 +49,16 @@ export const Choices: Story = {
     await userEvent.click(
       canvas.getByRole("switch", { name: "Hide docked (idle) ships" }),
     );
+    await expect(
+      canvas.getByRole("switch", { name: "Show stats" }),
+    ).toBeChecked();
+    await userEvent.click(canvas.getByRole("switch", { name: "Show stats" }));
     await expect(args.onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({
         view: "chart",
         groupByStatus: true,
         hideIdle: true,
+        showStats: false,
       }),
     );
     await expect(

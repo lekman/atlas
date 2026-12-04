@@ -21,20 +21,25 @@ export function useBeamDesk(
     ...BeamDesk.initial(),
     comms: settings.openComms,
   }));
-  // Open comms is kept on this device, so it is still on after a restart.
+  // Open comms is kept on this device, so it is still on after a restart,
+  // and a cleared beam that is gone is forgotten. One save holds both, so
+  // neither overwrites the other when they change in the same render.
   useEffect(() => {
-    if (desk.comms !== settings.openComms)
-      change({ ...settings, openComms: desk.comms });
-  }, [desk.comms]);
-  useEffect(() => {
-    const kept = BeamClearing.prune(settings.clearedBeams, feed);
-    if (kept) change({ ...settings, clearedBeams: kept });
-  }, [feed]);
+    const next = BeamClearing.kept(settings, desk.comms, feed);
+    if (next) change(next);
+  }, [desk.comms, feed]);
+  const shown = feed && BeamClearing.feed(feed, settings);
   return {
     desk,
     setDesk,
     /** The feed without the beams left out, or undefined with no feed. */
-    feed: feed && BeamClearing.feed(feed, settings),
+    feed: shown,
+    /** Opens the beam a ship raised, with the list; false when it raised none the panel shows. */
+    pick: (ship: string) => {
+      const picked = BeamDesk.pickShip(desk, shown?.beams ?? [], ship);
+      if (picked) setDesk(picked);
+      return picked !== null;
+    },
     /** Clears the beam with this key from the panel. */
     clear: (key: string) => {
       const beam = feed?.beams.find((b) => b.key === key);

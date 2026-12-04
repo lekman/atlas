@@ -40,6 +40,12 @@ describe("Settings", () => {
     ).toMatchObject({ groupByStatus: true, hideIdle: false, openComms: true });
   });
 
+  it("reads settings kept before the stats cards, with stats shown", () => {
+    expect(Settings.parse({ view: "chart" }).showStats).toBe(true);
+    expect(Settings.parse({ showStats: false }).showStats).toBe(false);
+    expect(Settings.parse({ showStats: "no" }).showStats).toBe(true);
+  });
+
   it("clears beams after 24 hours unless told otherwise, and keeps no cleared beams", () => {
     expect(Settings.parse({ view: "chart" })).toMatchObject({
       clearBeamsAfter: 24,

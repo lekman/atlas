@@ -39,6 +39,8 @@ export interface StarMapSettings {
   hideIdle: boolean;
   /** Open comms in the Beams panel: the oldest beam opens by itself, and the next after each answer. */
   openComms: boolean;
+  /** The stats cards on the map: the reader's level and streak, and the system's tally when one is in scope. */
+  showStats: boolean;
   /** Beams that waited longer than this many hours leave the Beams panel; null keeps them. Nothing changes at their source. */
   clearBeamsAfter: BeamAge;
   /** Beams the reader cleared from the panel by hand, by `BeamClearing.id`. */

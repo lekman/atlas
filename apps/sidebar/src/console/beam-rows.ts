@@ -94,6 +94,18 @@ export class BeamRows {
     );
   }
 
+  /**
+   * Whether the asks are all in: the waiting asks were read with no source
+   * failing, and the agents with their terminals answered. Only then is an
+   * ask missing from the list gone, and not just unread.
+   */
+  static complete(
+    waiting: WaitingDoc | null,
+    agents: readonly AgentRecord[] | null,
+  ): boolean {
+    return waiting !== null && !waiting.errors?.length && agents !== null;
+  }
+
   /** Both lists together; null while neither has anything to show. */
   static all(
     waiting: readonly BeamRow[] | null,

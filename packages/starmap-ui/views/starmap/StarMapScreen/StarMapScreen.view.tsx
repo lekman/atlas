@@ -1,13 +1,13 @@
 import type { StarMapSettings } from "@atlas/starmap";
 import { useMemo, useState } from "react";
 
-import { BeamDesk } from "../beam-desk";
 import { BeamOptions } from "../BeamOptions";
 import { FleetOptions } from "../FleetOptions";
 import { FleetRoster } from "../FleetRoster";
 import { MapControls } from "../MapControls";
 import { MapBeams } from "../MapBeams";
 import { MapLegend } from "../MapLegend";
+import { MapStats } from "../MapStats";
 import { type Corner, MapPanel } from "../MapPanel";
 import type { FrameReading } from "../meter";
 import { Motion } from "../motion";
@@ -27,6 +27,8 @@ import type { StarMapScreenProps } from "./types";
  * beams cleared by hand and those older than its age limit. The view,
  * detail, pace, fleet and beams options, followed ship and collapsed
  * panels are kept on this device; the system in scope is the console's own.
+ * With stats, and Show stats on, the stats cards sit at the top centre
+ * between the two panels.
  */
 export function StarMapScreen(props: StarMapScreenProps) {
   const { dataset, palette, scope } = props;
@@ -34,7 +36,6 @@ export function StarMapScreen(props: StarMapScreenProps) {
   const [reading, setReading] = useState<FrameReading | null>(null);
   const beamsPanel = useBeamDesk(props.beams, settings, change);
   const { desk, setDesk } = beamsPanel;
-  const beams = beamsPanel.feed?.beams ?? [];
   const viewing = useMemo(() => ({ ...settings, scope }), [settings, scope]);
   const rows = useMemo(
     () => Roster.rows(dataset, props.statusNames, scope),
@@ -59,9 +60,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
         palette={palette}
         settings={viewing}
         onPick={(ship) => {
-          const picked = BeamDesk.pickShip(desk, beams, ship);
-          if (picked) setDesk(picked);
-          else props.onOpenAgent(ship);
+          if (!beamsPanel.pick(ship)) props.onOpenAgent(ship);
         }}
         captionRaised={Boolean(props.beams && (desk.listOpen || desk.open))}
         onUnavailable={props.onUnavailable}
@@ -72,11 +71,9 @@ export function StarMapScreen(props: StarMapScreenProps) {
         {...slot("roster", "Fleet", "top-left")}
         tools={
           <FleetOptions
-            groupByStatus={settings.groupByStatus}
-            hideIdle={settings.hideIdle}
+            options={settings}
             idleWord={props.statusNames.idle}
-            onGroupByStatus={(on) => change({ ...settings, groupByStatus: on })}
-            onHideIdle={(on) => change({ ...settings, hideIdle: on })}
+            onChange={(patch) => change({ ...settings, ...patch })}
           />
         }
       >
@@ -106,6 +103,11 @@ export function StarMapScreen(props: StarMapScreenProps) {
       <MapPanel {...slot("legend", "Legend", "bottom-right")}>
         <MapLegend marks={Screen.marks(palette)} />
       </MapPanel>
+      <MapStats
+        stats={props.stats}
+        settings={viewing}
+        names={dataset.clients}
+      />
       {beamsPanel.feed ? (
         <MapBeams
           feed={beamsPanel.feed}

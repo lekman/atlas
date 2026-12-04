@@ -60,6 +60,18 @@ describe("useBeamDesk", () => {
     expect(changes[1]!.clearBeamsAfter).toBeNull();
   });
 
+  it("picks a ship's beam only while the panel shows it", () => {
+    const release = STORY_BEAMS.find((b) => b.ship === "release")!;
+    const shown = firstRender(Settings.defaults(), feed).clearing;
+    expect(shown.pick("release")).toBe(true);
+    expect(shown.pick("no-such-ship")).toBe(false);
+    const cleared = {
+      ...Settings.defaults(),
+      clearedBeams: [BeamClearing.id(release)],
+    };
+    expect(firstRender(cleared, feed).clearing.pick("release")).toBe(false);
+  });
+
   it("has no feed and changes nothing without beams", () => {
     const { clearing, changes } = firstRender(Settings.defaults());
     clearing.clear("ask:atlas:q-schema");

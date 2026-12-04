@@ -9,3 +9,4 @@ export {
   sampleLogNow,
   sampleRecordedEvents,
 } from "./item-log";
+export { sampleMapStats, SampleStats } from "./stats";

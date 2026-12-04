@@ -9,11 +9,9 @@ const meta = {
   component: FleetOptions,
   tags: ["autodocs"],
   args: {
-    groupByStatus: false,
-    hideIdle: true,
+    options: { groupByStatus: false, hideIdle: true, showStats: true },
     idleWord: "docked",
-    onGroupByStatus: fn(),
-    onHideIdle: fn(),
+    onChange: fn(),
   },
   decorators: [
     (Story) => (
@@ -29,7 +27,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The "…" button opens two switches; each reports the new choice and the menu stays open. */
+/** The "…" button opens three switches; each reports the new choice and the menu stays open. */
 export const Choices: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.click(
@@ -45,7 +43,11 @@ export const Choices: Story = {
       }),
     ).toHaveAttribute("aria-checked", "true");
     await userEvent.click(group);
-    await expect(args.onGroupByStatus).toHaveBeenCalledWith(true);
+    await expect(args.onChange).toHaveBeenCalledWith({ groupByStatus: true });
+    await userEvent.click(
+      canvas.getByRole("menuitemcheckbox", { name: "Show stats" }),
+    );
+    await expect(args.onChange).toHaveBeenCalledWith({ showStats: false });
     await expect(
       canvas.getByRole("menu", { name: "Fleet options" }),
     ).toBeVisible();
@@ -70,7 +72,7 @@ export const Keyboard: Story = {
       }),
     ).toHaveFocus();
     await userEvent.keyboard(" ");
-    await expect(args.onHideIdle).toHaveBeenCalledWith(false);
+    await expect(args.onChange).toHaveBeenCalledWith({ hideIdle: false });
     await userEvent.keyboard("{Escape}");
     await expect(canvas.queryByRole("menu")).toBeNull();
     await expect(button).toHaveFocus();

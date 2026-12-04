@@ -26,21 +26,25 @@ export class BeamSignals {
   /**
    * The agent whose session asked: its id, its name, or its id without
    * `session-` equals the asker in address form, as the server counts an
-   * agent's open questions. Null when none matches.
+   * agent's open questions. Names repeat across clients, so of several
+   * matches the one in the ask's client wins, and with none there or
+   * several there the answer is null: a wrong agent could hide a live ask.
    */
   static askingAgent(
     worker: string | undefined,
     agents: readonly AgentRecord[],
+    client: string | null = null,
   ): AgentRecord | null {
     if (!worker) return null;
     const asker = address(worker);
-    return (
-      agents.find((a) =>
-        [a.id, a.name, a.id.replace(/^session-/, "")].some(
-          (n) => address(n) === asker,
-        ),
-      ) ?? null
+    const named = agents.filter((a) =>
+      [a.id, a.name, a.id.replace(/^session-/, "")].some(
+        (n) => address(n) === asker,
+      ),
     );
+    if (named.length === 1) return named[0]!;
+    const own = named.filter((a) => client !== null && a.customer === client);
+    return own.length === 1 ? own[0]! : null;
   }
 
   /**
@@ -54,7 +58,8 @@ export class BeamSignals {
     const { item } = row;
     if (item.kind !== "atlas") return null;
     const asked = Date.parse(item.since ?? "");
-    const session = BeamSignals.askingAgent(item.worker, agents)?.session;
+    const asking = BeamSignals.askingAgent(item.worker, agents, row.client);
+    const session = asking?.session;
     if (Number.isNaN(asked) || !session) return null;
     if (session.state === "offline")
       return Date.parse(session.since) > asked ? "session-ended" : null;

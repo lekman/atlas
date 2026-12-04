@@ -79,4 +79,23 @@ export class BeamClearing {
     const kept = cleared.filter((id) => live.has(id));
     return kept.length === cleared.length ? null : kept;
   }
+
+  /**
+   * The settings to save for the Beams panel's state: Open comms as the
+   * panel has it, and the cleared beams pruned against the feed. Null when
+   * neither differs from what is saved.
+   */
+  static kept(
+    settings: StarMapSettings,
+    comms: boolean,
+    feed?: BeamFeed,
+  ): StarMapSettings | null {
+    const clearedBeams = BeamClearing.prune(settings.clearedBeams, feed);
+    if (!clearedBeams && comms === settings.openComms) return null;
+    return {
+      ...settings,
+      openComms: comms,
+      clearedBeams: clearedBeams ?? settings.clearedBeams,
+    };
+  }
 }
