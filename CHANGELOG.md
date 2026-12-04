@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.16.0](https://github.com/lekman/atlas/compare/v0.15.0...v0.16.0) (2026-12-04)
+
+
+### Features
+
+* **console:** show the map tool's stats on the console's Star Map ([#203](https://github.com/lekman/atlas/issues/203)) ([910ef07](https://github.com/lekman/atlas/commit/910ef074c56037c9d5d51842054eb9c2b1b0a946))
+* **starmap:** a deep-space backdrop adapted from Starfall ([#206](https://github.com/lekman/atlas/issues/206)) ([ab91635](https://github.com/lekman/atlas/commit/ab916353379375b8b507df4a1cd4666a51bc76e0))
+* **starmap:** light planets and ships from the sky ([#208](https://github.com/lekman/atlas/issues/208)) ([b2838e4](https://github.com/lekman/atlas/commit/b2838e42ee1c70672492c0745fafc27393b1451d))
+* **starmap:** port Starfall's hull material to the ships ([#210](https://github.com/lekman/atlas/issues/210)) ([77659fe](https://github.com/lekman/atlas/commit/77659fe10d8d50909487a728663be608c7a6aa32))
+* **starmap:** ships a quarter the size and stars four times a planet ([#207](https://github.com/lekman/atlas/issues/207)) ([ef06cda](https://github.com/lekman/atlas/commit/ef06cda01cfeb1dd5228ccfd5bada39686ee1350))
+* **starmap:** stats cards on the Star Map ([#201](https://github.com/lekman/atlas/issues/201)) ([10ef520](https://github.com/lekman/atlas/commit/10ef5209c2c49d42e42038ce902b248e10c0bcd2))
+* **stats:** serve the Star Map's stats at /api/stats ([#202](https://github.com/lekman/atlas/issues/202)) ([6ff01f7](https://github.com/lekman/atlas/commit/6ff01f735777874c7753256f0f90e818f1031027))
+
+
+### Bug Fixes
+
+* **ci:** merge the release pull request when a rerun passes its checks ([#214](https://github.com/lekman/atlas/issues/214)) ([84acbdc](https://github.com/lekman/atlas/commit/84acbdcae3e9a97501778469f1ca41df38db0ede))
+* **ci:** wait for Quality Gate before merging the release pull request ([#211](https://github.com/lekman/atlas/issues/211)) ([516cce9](https://github.com/lekman/atlas/commit/516cce9a5568ce6caf74ea2b892b836df5904c98))
+* **console:** a message asks something only under a To do or Decide heading ([#199](https://github.com/lekman/atlas/issues/199)) ([0567d68](https://github.com/lekman/atlas/commit/0567d68936debe62425042588bd96d0bfec8fe3d))
+* **dependabot:** Bump @types/bun from 1.4.4 to 1.4.5 ([#173](https://github.com/lekman/atlas/issues/173)) ([8474369](https://github.com/lekman/atlas/commit/8474369e95bfed717e7664802b1e401052c8e622))
+* **dependabot:** Bump @types/react from 19.3.0 to 19.3.3 ([#174](https://github.com/lekman/atlas/issues/174)) ([b42a515](https://github.com/lekman/atlas/commit/b42a515357f1e3af048bb1a155426bb520f1c80d))
+* **dependabot:** Bump the all-actions group across 1 directory with 6 updates ([#172](https://github.com/lekman/atlas/issues/172)) ([54593a5](https://github.com/lekman/atlas/commit/54593a52b9d87c41189f4bda7d641d2e6168a0af))
+* **dependabot:** Bump the storybook group across 1 directory with 5 updates ([#171](https://github.com/lekman/atlas/issues/171)) ([26545ed](https://github.com/lekman/atlas/commit/26545edf7c6adb0ce422cf8d11b9f18192d189eb))
+* **dependabot:** Bump the vitest group across 1 directory with 3 updates ([#163](https://github.com/lekman/atlas/issues/163)) ([4711a2f](https://github.com/lekman/atlas/commit/4711a2fa10a879b4ae9fff99707e704e36e262de))
+* **dependabot:** Bump turbo from 2.11.11 to 2.11.13 ([#165](https://github.com/lekman/atlas/issues/165)) ([32e0ea3](https://github.com/lekman/atlas/commit/32e0ea3076125d70bad51a2d587c20fb6ee2e723))
+* **deps:** override ws, cross-spawn, glob and minimatch to patched versions ([#198](https://github.com/lekman/atlas/issues/198)) ([d4a343f](https://github.com/lekman/atlas/commit/d4a343f4ec49defeb9b8f94946bd13bb82d1daf7))
+* **host-network:** external address behind DNS interception, and spaces in program names ([#140](https://github.com/lekman/atlas/issues/140)) ([beac450](https://github.com/lekman/atlas/commit/beac4507d65124dbac09b4f5bc7f3c71a9d854bc))
+* **starmap:** clear stale beams from the Beams panel ([#204](https://github.com/lekman/atlas/issues/204)) ([9dbe22a](https://github.com/lekman/atlas/commit/9dbe22a342bb304168d2538993d9096ee830c668))
+* **stats:** strip unknown fields in MapStats instead of refusing them ([#205](https://github.com/lekman/atlas/issues/205)) ([e0575a9](https://github.com/lekman/atlas/commit/e0575a9b3bcb6b18e4e29cf7328ab96ef2febf34))
+
 ## [0.15.0](https://github.com/lekman/atlas/compare/v0.14.0...v0.15.0) (2026-12-03)
 
 
