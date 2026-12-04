@@ -18,6 +18,9 @@ export {
   type StarMapViewProps,
 } from "./starmap/StarMapView";
 export { BrowserSettingsStore } from "./starmap/store";
+export type { MapStatsView, StatsTally } from "./starmap/stats";
+export { PilotCard, type PilotCardProps } from "./starmap/PilotCard";
+export { SystemCard, type SystemCardProps } from "./starmap/SystemCard";
 export { MapControls, type MapControlsProps } from "./starmap/MapControls";
 export { useStarMapSettings } from "./starmap/useStarMapSettings";
 export {

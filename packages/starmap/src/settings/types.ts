@@ -33,6 +33,8 @@ export interface StarMapSettings {
   hideIdle: boolean;
   /** Open comms in the Beams panel: the oldest beam opens by itself, and the next after each answer. */
   openComms: boolean;
+  /** The stats cards on the map: the reader's level and streak, and the system's tally when one is in scope. */
+  showStats: boolean;
 }
 
 /** What one detail level costs the renderer: pixel ratio cap, planet texture width, sphere segments. */

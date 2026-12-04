@@ -40,6 +40,12 @@ describe("Settings", () => {
     ).toMatchObject({ groupByStatus: true, hideIdle: false, openComms: true });
   });
 
+  it("reads settings kept before the stats cards, with stats shown", () => {
+    expect(Settings.parse({ view: "chart" }).showStats).toBe(true);
+    expect(Settings.parse({ showStats: false }).showStats).toBe(false);
+    expect(Settings.parse({ showStats: "no" }).showStats).toBe(true);
+  });
+
   it("drops a pin with no ship", () => {
     expect(Settings.parse({ camera: "pinned", pinned: null }).camera).toBe(
       "auto",

@@ -7,6 +7,7 @@ export const THEME = {
   "--line": "rgba(94, 220, 255, 0.24)",
   "--text": "#d7e0f0",
   "--secondary": "#a9b6ce",
+  "--gold": "#e6d47a",
   "--face-label": '"IBM Plex Mono", ui-monospace, Menlo, monospace',
   background: "#060a12",
   color: "#d7e0f0",

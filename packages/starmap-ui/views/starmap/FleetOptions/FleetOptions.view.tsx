@@ -1,19 +1,16 @@
+import type { StarMapSettings } from "@atlas/starmap";
 import type { CSSProperties } from "react";
 
 import { useMenu } from "../useMenu";
 
 /** Props of the Fleet panel's options menu. */
 export type FleetOptionsProps = Readonly<{
-  /** Whether the roster shows its ships under status headings. */
-  groupByStatus: boolean;
-  /** Whether the roster leaves idle ships out. */
-  hideIdle: boolean;
+  /** The three choices as they stand: grouping by status, hiding idle ships, and the stats cards. */
+  options: Pick<StarMapSettings, "groupByStatus" | "hideIdle" | "showStats">;
   /** The world's word for idle, as "docked", for the entry's words. */
   idleWord: string;
-  /** Called with the new choice for grouping. */
-  onGroupByStatus(on: boolean): void;
-  /** Called with the new choice for idle ships. */
-  onHideIdle(on: boolean): void;
+  /** Called with the one choice that changed, as `{ hideIdle: true }`. */
+  onChange(change: Partial<FleetOptionsProps["options"]>): void;
 }>;
 
 const box: CSSProperties = {
@@ -55,25 +52,25 @@ const entry: CSSProperties = {
 
 /**
  * The Fleet panel's options, beside its close button: "…" opens a menu of
- * two switches, to group the ships by status and to hide the docked ones.
- * The button's name is the plain "Fleet options"; the "…" is only what it
- * shows. The menu sits on the page, so the panel's own scrolling never
- * clips it, and a choice keeps it open, so both can be set at once.
+ * three switches: group the ships by status, hide the docked ones, and
+ * show the stats cards at the top of the map. The button's name is the
+ * plain "Fleet options"; the "…" is only what it shows. The menu sits on
+ * the page, so the panel's own scrolling never clips it, and a choice
+ * keeps it open, so several can be set at once.
  */
 export function FleetOptions(props: FleetOptionsProps) {
   const menu = useMenu();
-  const items = [
-    {
-      label: "Group by status",
-      checked: props.groupByStatus,
-      pick: () => props.onGroupByStatus(!props.groupByStatus),
-    },
-    {
-      label: `Hide ${props.idleWord} (idle) ships`,
-      checked: props.hideIdle,
-      pick: () => props.onHideIdle(!props.hideIdle),
-    },
+  const { options, onChange } = props;
+  const entries: ReadonlyArray<[string, keyof typeof options]> = [
+    ["Group by status", "groupByStatus"],
+    [`Hide ${props.idleWord} (idle) ships`, "hideIdle"],
+    ["Show stats", "showStats"],
   ];
+  const items = entries.map(([label, key]) => ({
+    label,
+    checked: options[key],
+    pick: () => onChange({ [key]: !options[key] }),
+  }));
   return (
     <>
       <button
