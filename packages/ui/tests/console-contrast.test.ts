@@ -44,6 +44,7 @@ const texts = [
   "--blue",
   "--mint",
   "--coral",
+  "--gold",
 ];
 const grounds = ["--ground", "--panel", "--card", "--bar"];
 

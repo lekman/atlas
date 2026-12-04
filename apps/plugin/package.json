@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "service"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test tests/"

@@ -34,16 +34,26 @@ const configuration: StorybookConfig = {
         }
       : {}),
   },
-  // The stories live beside their components in the shared UI library. This
-  // app only configures, tests and publishes them.
+  // The stories live beside their components in the shared UI library, and
+  // beside the console's own parts in the sidebar app. This app only
+  // configures, tests and publishes them.
   stories: [
     "../../../packages/ui/src/**/*.mdx",
     "../../../packages/ui/src/**/*.stories.@(ts|tsx)",
+    "../../../packages/*/views/**/*.stories.@(ts|tsx)",
+    "../../sidebar/src/**/*.stories.@(ts|tsx)",
   ],
-  // Relative asset URLs in the production build, so the static site works
-  // when GitHub Pages serves it under the repository's subpath.
   viteFinal: (viteConfig, { configType }) => {
+    // Relative asset URLs in the production build, so the static site works
+    // when GitHub Pages serves it under the repository's subpath.
     if (configType === "PRODUCTION") viteConfig.base = "./";
+    // The sidebar's modules read the configuration its build writes in.
+    // Its stories pass their own invented configuration; this empty one
+    // only lets those modules load.
+    viteConfig.define = {
+      ...viteConfig.define,
+      __SIDEBAR_CONFIG__: JSON.stringify({ clients: [], trackers: [] }),
+    };
     return viteConfig;
   },
 };

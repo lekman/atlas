@@ -137,6 +137,7 @@ origin. Machine tokens, Litestream and the import are still to come.
 | `POST /api/events`               | Adds one event, writes its effect and streams it             |
 | `GET /api/stream`                | Server-sent events after `?after=`, then each new one        |
 | `GET /api/items/:id/log`         | One backlog item's log from the task database, newest first  |
+| `GET /api/stats`                 | The Star Map's stats cards: the pilot and each star system   |
 | `GET /api/digest`                | Open questions, agents idle with open work, then alerts      |
 | `GET /api/questions`             | Agents' questions, by `?state=open,answered,delivered`       |
 | `POST /api/questions/:id/answer` | Answers an agent's question; the first answer wins           |
@@ -264,8 +265,19 @@ The merge works one client at a time:
 - An agent's `workingOn` follows the task database's claims: the items whose
   `claim_by` names it and that are not done, earliest `claim_at` first. A
   claim names an agent by its id or its name, whatever the case; an id match
-  wins over a name match. Items of clients the task database does not hold
-  keep their place from SQLite, after the claims.
+  wins over a name match.
+- Many sessions never claim, but they log and update the item they work on.
+  After its claims, an agent's `workingOn` holds the open items it acted on
+  in the last two hours, most recent first. An action is an `item_log` entry,
+  or an `item_history` change of `state` or `edited`, whose `by` names the
+  agent. Moves, additions, claims and releases do not count, and neither
+  does a done item. `by` is matched as the session reader matches a session
+  name: the agent's id or name exactly, or followed by `-` (a second session),
+  with the name also tried in the task tools' stored form (`Harbour Watch`
+  is stored as `harbour-watch`). An author that names no agent is passed
+  over and is not an unknown claimer.
+- Items of clients the task database does not hold keep their place from
+  SQLite, after the claims and actions.
 - A claim that names no agent is never turned into one. Health counts them
   under `tasks.unknownClaimers`; the names they used are only in the
   `list_agents` reply, which needs a token, so the claimer can be told its
@@ -281,8 +293,11 @@ merged dataset, so `list_my_work` shows the same claims and open tasks as
 the map.
 
 The server reads the task database once before it listens, then every
-`ATLAS_TASKS_POLL_SECONDS`, all in one read-only transaction. When a read
-changes the records, the event stream sends `event: refresh` with no id,
+`ATLAS_TASKS_POLL_SECONDS`, all in one read-only transaction. The actions
+come from one query over the last two hours of `item_log` and
+`item_history`, grouped to the latest time for each item and author, so a
+poll never reads a whole item's log. When a read changes the records,
+claims and actions included, the event stream sends `event: refresh` with no id,
 so a page's place in the event log stays where it was, and the web app
 loads the dataset again. The `atlas` events are unchanged. If the task
 database cannot be reached, the server still starts and serves SQLite
@@ -328,6 +343,45 @@ Atlas only reads the task database. Task writes (add, update, claim,
 complete) belong to the task database's own tasks MCP server. Atlas's MCP
 tools stay for what agents tell the map: agents, status, messages,
 questions and vessels.
+
+### The Star Map's Stats
+
+`GET /api/stats` answers the `MapStats` shape in `@atlas/core`. It counts
+work as a mining game does: a finished task is ore (its effort points:
+XS 1, S 2, M 3, L 5, XL 8, unsized as M), its value points are XP (low 1,
+medium 2, high 3, very high 4, anything else 0), and the operator is a
+pilot whose level n starts at round(100 × (n − 1)^1.5) XP. No money is
+counted.
+
+- A task counts on the first day it reached `done`, in the operator's
+  time zone, and only while it is still done. A week starts on Monday.
+- A streak is working days in a row with a task done, ending today, or on
+  the working day before when nothing is done yet today. Weekends neither
+  count nor break it. Each client (star system) has its own.
+- `systems` lists each client with a task done in the last 14 days or a
+  streak above 0.
+- The last day, yield (XP per hour) and focus (1 − meeting hours ÷ hours)
+  come from the day log. A missing log, or a bad line in it, leaves those
+  fields null; it never fails the answer.
+- Estimated history from before the task database lives in the server's
+  own SQLite table `stats_backfill`. It counts before the cutover and the
+  task database from it on, so no task counts twice. When any of it
+  counts, `pilot.estimatedBefore` names the cutover.
+- Without a task database, a server seeded with the invented dataset
+  answers invented stats, so `task server` and the stories show the cards.
+
+| Variable               | What it sets                                                      |
+| ---------------------- | ----------------------------------------------------------------- |
+| `ATLAS_TIME_ZONE`      | The operator's time zone, which decides today; `Europe/Stockholm` |
+| `ATLAS_CAPACITY_FILE`  | The day log; `~/.claude/commander/capacity.jsonl` unless set      |
+| `ATLAS_BACKFILL_UNTIL` | The cutover, `YYYY-MM-DD`; `2026-11-01` unless set                |
+
+`bun run --cwd apps/server backfill:import <file.jsonl>` replaces the
+table's rows with the file's, in one transaction. Each line is
+`{"date", "clientId", "effort", "value", "estimated"}` and holds no title.
+A line that does not match is skipped and counted, and the command prints
+counts only. The route follows the same sign-in rule as the rest of
+`/api`, and answers `503` when the task database does not answer.
 
 ### GitHub State
 

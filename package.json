@@ -1,6 +1,6 @@
 {
   "name": "@lekman/atlas",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "type": "module",
   "private": true,
   "description": "A live map of agents, clients and work, drawn as a world you choose",
@@ -17,11 +17,12 @@
   ],
   "scripts": {
     "build": "turbo build",
-    "lint": "bash scripts/trunk-check.sh",
+    "lint": "bash scripts/trunk-check.sh && bun run architecture --changed",
+    "architecture": "bun packages/architecture/src/cli.ts",
     "format": "trunk fmt",
     "typecheck": "turbo typecheck",
-    "test": "bun test && bun test ./.claude/hooks && bash scripts/check-no-client-content.test.sh",
-    "test:coverage": "mkdir -p coverage && bun test --coverage --coverage-reporter=lcov --coverage-dir=coverage --reporter=junit --reporter-outfile=coverage/junit.xml && bun test ./.claude/hooks && bash scripts/check-no-client-content.test.sh",
+    "test": "bun test && bun test ./.claude/hooks && bash scripts/check-no-client-content.test.sh && python3 -m unittest discover -s apps/dashboard-host/tests",
+    "test:coverage": "mkdir -p coverage && bun test --coverage --coverage-reporter=lcov --coverage-dir=coverage --reporter=junit --reporter-outfile=coverage/junit.xml && bun test ./.claude/hooks && bash scripts/check-no-client-content.test.sh && python3 -m unittest discover -s apps/dashboard-host/tests",
     "test:stories": "bun run --cwd apps/storybook test",
     "storybook": "bun run --cwd apps/storybook storybook",
     "build-storybook": "bun run --cwd apps/storybook build-storybook",
@@ -31,7 +32,7 @@
   "devDependencies": {
     "@types/bun": "^1.4",
     "husky": "^9.1",
-    "turbo": "^2.11.11",
+    "turbo": "^2.11.13",
     "typescript": "^6.0"
   },
   "engines": {
@@ -41,10 +42,12 @@
     "hono": "^4.13.19",
     "@hono/node-server": "^2.1.9",
     "body-parser": "^2.4.0",
+    "cross-spawn": "^7.1.2",
     "esbuild": "^0.28.0",
     "fast-uri": "^3.1.9",
-    "glob": "^14.0.2",
-    "minimatch": "^11.0.1",
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.10",
+    "ws": "^8.23.1",
     "zod": "^4.6.7"
   }
 }

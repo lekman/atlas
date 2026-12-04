@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "design"
+  },
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
@@ -14,7 +17,10 @@
     "./sidebar": "./src/sidebar/index.ts",
     "./sidebar/fonts": "./src/sidebar/fonts.ts",
     "./console": "./src/console/index.ts",
-    "./console/fonts": "./src/console/fonts.ts"
+    "./console/fonts": "./src/console/fonts.ts",
+    "./console/section-memory": "./src/console/section-memory.ts",
+    "./console/map-herdr": "./src/console/map-herdr.ts",
+    "./console/map-settings": "./src/console/MapSettings/index.tsx"
   },
   "sideEffects": [
     "*.css",
@@ -29,6 +35,8 @@
   },
   "dependencies": {
     "@atlas/core": "workspace:*",
+    "@atlas/starmap": "workspace:*",
+    "@atlas/starmap-ui": "workspace:*",
     "@atlas/worlds": "workspace:*",
     "@fontsource/architects-daughter": "^5.2.0",
     "@fontsource/atkinson-hyperlegible-mono": "^5.2.0",
@@ -53,12 +61,13 @@
   "devDependencies": {
     "@atlas/fixtures": "workspace:*",
     "@atlas/runtime": "workspace:*",
+    "@atlas/starmap-scene": "workspace:*",
     "@types/bun": "^1.4",
-    "@types/react": "^19.2.18",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.7",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "storybook": "^10.6.7",
+    "storybook": "^10.6.9",
     "typescript": "^6.0"
   }
 }

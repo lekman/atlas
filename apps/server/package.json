@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "service"
+  },
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
@@ -13,8 +16,9 @@
   "scripts": {
     "start": "bun src/main.ts",
     "migrations": "drizzle-kit generate",
+    "backfill:import": "bun src/stats/backfill-command.ts",
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests/"
+    "test": "bun test tests/ src/ ./drizzle.config.spec.ts"
   },
   "dependencies": {
     "@atlas/collector": "workspace:*",

@@ -8,7 +8,12 @@ import {
 import { useId } from "react";
 
 import { SectionHeading } from "../SectionHeading";
-import { railSides, type RailSide } from "../layout";
+import {
+  focusRings,
+  railSides,
+  type FocusRing,
+  type RailSide,
+} from "../layout";
 import { SegmentedSwitch } from "../SegmentedSwitch";
 
 export interface ConsoleSettingsProps {
@@ -21,7 +26,15 @@ export interface ConsoleSettingsProps {
   /** The menu's edge, and a change to it. Leave out to show no menu choice. */
   railSide?: RailSide;
   onRailSide?(side: RailSide): void;
+  /** When the focus outline shows, and a change to it. Leave out to show no choice. */
+  focusRing?: FocusRing;
+  onFocusRing?(ring: FocusRing): void;
 }
+
+const focusRingNames: Record<FocusRing, string> = {
+  keyboard: "Keyboard only",
+  off: "Off",
+};
 
 const railSideNames: Record<RailSide, string> = {
   left: "Left",
@@ -47,7 +60,8 @@ const backgroundChoices: Array<{
 
 /**
  * The console's settings, as the sidebar keeps them on this device: where
- * the menu sits, the sound switches and volume, and the background ambience. The console has
+ * the menu sits, when the focus outline shows, the sound switches and
+ * volume, and the background ambience. The console has
  * one look, so there is no choice of world or lighting. A change applies
  * and is saved at once.
  */
@@ -58,6 +72,8 @@ export function ConsoleSettings({
   sync,
   railSide,
   onRailSide,
+  focusRing,
+  onFocusRing,
 }: ConsoleSettingsProps) {
   const id = useId();
   const set = (patch: Partial<SoundSettings>) =>
@@ -88,6 +104,22 @@ export function ConsoleSettings({
               onChange={onRailSide}
             />
           </div>
+          {focusRing && onFocusRing ? (
+            <div className="console-settings-row">
+              <span title="The outline around the control that has keyboard focus. Off hides it while you move with Tab too.">
+                Focus outline
+              </span>
+              <SegmentedSwitch
+                label="Focus outline"
+                options={focusRings.map((ring) => ({
+                  value: ring,
+                  name: focusRingNames[ring],
+                }))}
+                value={focusRing}
+                onChange={onFocusRing}
+              />
+            </div>
+          ) : null}
         </div>
       ) : null}
 

@@ -1,9 +1,17 @@
 import "@atlas/ui/console/fonts";
 
 import { Runtime } from "@atlas/runtime";
+import { ThreeScene, WebGlPipeline } from "@atlas/starmap-three";
+import {
+  type PlanetDesign,
+  StarMapCompanies,
+  StarMapDesigns,
+  StarMapScenes,
+} from "@atlas/starmap-ui";
 import { createRoot } from "react-dom/client";
 
 import { config, withoutConnectors } from "../config";
+import { PlanetChoices } from "./planets";
 import { ConsoleApp } from "./ConsoleApp";
 
 const root = document.getElementById("console");
@@ -13,5 +21,25 @@ if (root) {
   // but no claude.ai connectors, so panels that need one are left out.
   const pageConfig =
     runtime.present && !runtime.connectors ? withoutConnectors(config) : config;
-  createRoot(root).render(<ConsoleApp runtime={runtime} config={pageConfig} />);
+  // The Map draws with three.js; a canvas without WebGL draws nothing.
+  const scenes = (canvas: HTMLCanvasElement) => {
+    try {
+      return new ThreeScene(
+        (world, camera) => new WebGlPipeline(canvas, world, camera),
+      );
+    } catch {
+      return null;
+    }
+  };
+  // Planet designs the private config fixes, by client key and planet title.
+  const designs = PlanetChoices.of(pageConfig) as Record<string, PlanetDesign>;
+  createRoot(root).render(
+    <StarMapScenes.Provider value={scenes}>
+      <StarMapDesigns.Provider value={designs}>
+        <StarMapCompanies.Provider value={PlanetChoices.companies(pageConfig)}>
+          <ConsoleApp runtime={runtime} config={pageConfig} />
+        </StarMapCompanies.Provider>
+      </StarMapDesigns.Provider>
+    </StarMapScenes.Provider>,
+  );
 }

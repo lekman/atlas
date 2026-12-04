@@ -1,0 +1,101 @@
+import type { Runtime } from "@atlas/runtime";
+import type { Section } from "@atlas/ui/console";
+import { SectionMemory } from "@atlas/ui/console/section-memory";
+import { useEffect, useState } from "react";
+
+import type { SidebarConfig } from "../config";
+import { AgentLinks } from "./agent-links";
+import { ConsoleNavigation } from "./console-navigation";
+import { DetailChoice } from "./detail-choice";
+import { useAgents } from "./useAgents";
+import { useAgentSelection } from "./useAgentSelection";
+import { useBeam } from "./useBeam";
+import { useConsoleCore } from "./useConsoleCore";
+import { useConsoleTriage } from "./useConsoleTriage";
+import { useFrameSettings } from "./useFrameSettings";
+import { useHerdrChanges } from "./useHerdrChanges";
+import { useLogFeed } from "./useLogFeed";
+import { useAtlasEvents } from "./useAtlasEvents";
+import { useMapFeed } from "./useMapFeed";
+import { useMissions } from "./useMissions";
+import { useRadar } from "./useRadar";
+import { useScope } from "./useScope";
+import { useShields } from "./useShields";
+import { useTaskMenu } from "./useTaskMenu";
+
+/**
+ * Everything the console shows and does, on real data: what every section
+ * shares, each section's reads and state, the detail open, and the moves
+ * between sections. `fixedNow` fixes the time, and `opening` the section,
+ * for tests and stories; otherwise the console opens on the section the
+ * reader left open, and remembers the one they open.
+ */
+export function useConsole(
+  runtime: Runtime,
+  config: SidebarConfig,
+  fixedNow?: Date,
+  opening?: Section,
+) {
+  const core = useConsoleCore(runtime, config, fixedNow);
+  const { worklist, commander, items, relay, now } = core;
+  const triage = useConsoleTriage(runtime, worklist, commander);
+  const shields = useShields(runtime, worklist, relay, now);
+  const radar = useRadar(runtime, config, items, now);
+  const log = useLogFeed(runtime);
+  const [section, setSection] = useState<Section>(
+    () => opening ?? SectionMemory.read(),
+  );
+  useEffect(() => SectionMemory.write(section), [section]);
+  const frame = useFrameSettings();
+  const herdr = useHerdrChanges(runtime);
+  const agents = useAgents(runtime, section === "agents", herdr.tick);
+  const map = useMapFeed(runtime, section === "map", agents.terminals);
+  const mapEvents = useAtlasEvents(runtime, section === "map", map.sequence);
+  const beam = useBeam(runtime, config, commander, agents.all, herdr.bump);
+  const agent = useAgentSelection(runtime, agents.all);
+  const scope = useScope();
+  const missions = useMissions(runtime, items, commander);
+  const menu = useTaskMenu(commander, core.actions, relay, missions.range);
+  const go = ConsoleNavigation.of({
+    setSection,
+    setRange: missions.setRange,
+    setTask: missions.setSelected,
+    setAgent: agent.setSelected,
+    openAgent: agent.open,
+    setAsk: beam.setSelected,
+    openAsk: beam.openKey,
+    closeShield: () => shields.setSelected(null),
+    closeSettings: frame.closeSettings,
+    closeTriage: () => triage.setOpen(false),
+    taskFor: (ref) => AgentLinks.task(items, ref),
+  });
+  const detail = DetailChoice.of({
+    section,
+    triage: triage.showing,
+    shield: shields.selected !== null,
+    agent: agent.row !== null,
+    ask: beam.row !== null,
+    task: missions.task !== null,
+  });
+  return {
+    ...core,
+    section,
+    triage,
+    shields,
+    radar,
+    log,
+    frame,
+    map: { ...map, events: mapEvents },
+    agents,
+    beam,
+    agent,
+    scope,
+    missions,
+    menu,
+    go,
+    detail,
+  };
+}
+
+/** Everything the console's views draw from. */
+export type ConsoleState = ReturnType<typeof useConsole>;

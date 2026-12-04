@@ -1,0 +1,293 @@
+"""Tests for herdr.py: parsing `hc` output and transcripts, and the shell script that reads a transcript.
+
+Run with `python3 -m unittest discover -s apps/dashboard-host/tests`.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import herdr  # noqa: E402
+
+SESSION = "0a1b2c3d-0000-4000-8000-000000000001"
+
+
+class ParseQuestion(unittest.TestCase):
+    def test_question_with_options(self):
+        self.assertEqual(herdr.parse_question("answer: Which colour do you prefer? (Red · Blue)"),
+                         {"question": "Which colour do you prefer?", "options": ["Red", "Blue"]})
+
+    def test_text_after_a_hook_error(self):
+        message = "PreToolUse hook failed: bun: command not found answer: Ship it? (Yes · No · Later)"
+        self.assertEqual(herdr.parse_question(message),
+                         {"question": "Ship it?", "options": ["Yes", "No", "Later"]})
+
+    def test_brackets_without_options_stay_in_the_question(self):
+        self.assertEqual(herdr.parse_question("answer: Merge the change (the second one)?"),
+                         {"question": "Merge the change (the second one)?", "options": []})
+
+    def test_no_question(self):
+        self.assertIsNone(herdr.parse_question("trust this folder"))
+        self.assertIsNone(herdr.parse_question("answer:   "))
+
+
+class TerminalRecord(unittest.TestCase):
+    def test_remote_terminal(self):
+        record = herdr.terminal_record({"address": "server/t8", "agent": "claude-code", "cwd": "/Users/x/Repo/kestrel",
+                                        "state": "live", "status": "done", "turn": 3, "where": "Kestrel / 1"}, "macbook")
+        self.assertEqual(record["address"], "server/t8")
+        self.assertEqual(record["machine"], "server")
+        self.assertEqual(record["terminal"], "t8")
+        self.assertEqual(record["folder"], "kestrel")
+        self.assertEqual(record["session"], "Kestrel")
+        self.assertEqual(record["tab"], "1")
+
+    def test_local_terminal_gets_this_computers_name(self):
+        record = herdr.terminal_record({"address": "t3", "where": "Halcyon / review"}, "macbook")
+        self.assertEqual(record["address"], "macbook/t3")
+        self.assertEqual(record["machine"], "macbook")
+        self.assertEqual(record["space"], "Halcyon")
+        self.assertEqual(record["tab"], "review")
+
+    def test_space_name_with_a_slash(self):
+        record = herdr.terminal_record({"address": "t5", "where": "Ops / Portal / 2"}, "server")
+        self.assertEqual(record["space"], "Ops / Portal")
+        self.assertEqual(record["tab"], "2")
+
+
+def line(**fields) -> str:
+    return json.dumps(fields)
+
+
+class Entries(unittest.TestCase):
+    def test_keeps_the_conversation_and_drops_the_rest(self):
+        lines = [
+            line(type="user", timestamp="t1", message={"role": "user", "content": "Fix the test"}),
+            line(type="assistant", timestamp="t2", message={"content": [
+                {"type": "thinking", "thinking": "hidden"},
+                {"type": "tool_use", "name": "Bash", "input": {"command": "bun test", "description": "Run the tests"}},
+            ]}),
+            line(type="user", timestamp="t3", message={"content": [{"type": "tool_result", "content": "ok"}]}),
+            line(type="assistant", timestamp="t4", message={"content": [{"type": "text", "text": "Fixed."}]}),
+            line(type="system", subtype="away_summary", timestamp="t5", content="Tests pass."),
+            line(type="attachment", timestamp="t6"),
+            line(type="assistant", isSidechain=True, timestamp="t7", message={"content": [{"type": "text", "text": "x"}]}),
+            line(type="user", isMeta=True, timestamp="t8", message={"content": "caveat"}),
+            "not json",
+        ]
+        self.assertEqual(herdr.entries(lines), [
+            {"role": "user", "at": "t1", "text": "Fix the test"},
+            {"role": "tool", "at": "t2", "tool": "Bash", "text": "Run the tests"},
+            {"role": "assistant", "at": "t4", "text": "Fixed."},
+            {"role": "summary", "at": "t5", "text": "Tests pass."},
+        ])
+
+    def test_question_tool_shows_its_question(self):
+        lines = [line(type="assistant", timestamp="t", message={"content": [{"type": "tool_use", "name": "AskUserQuestion",
+                 "input": {"questions": [{"question": "Which colour?", "options": []}]}}]})]
+        self.assertEqual(herdr.entries(lines)[0]["text"], "Which colour?")
+
+    def test_long_text_is_cut(self):
+        text = herdr.entries([line(type="user", timestamp="t", message={"content": "x" * 5000})])[0]["text"]
+        self.assertEqual(len(text), herdr.TEXT_MAX)
+        self.assertTrue(text.endswith("…"))
+
+
+class LastSaid(unittest.TestCase):
+    def test_the_last_message_when_nothing_was_typed_after(self):
+        read = {"entries": [{"role": "user", "at": "1", "text": "go"},
+                            {"role": "assistant", "at": "2", "text": "Do: 1. merge"},
+                            {"role": "tool", "at": "3", "tool": "Bash", "text": "x"}]}
+        self.assertEqual(herdr.last_said(read), {"at": "2", "text": "Do: 1. merge"})
+
+    def test_nothing_once_the_reader_answered(self):
+        read = {"entries": [{"role": "assistant", "at": "1", "text": "Do: 1. merge"},
+                            {"role": "user", "at": "2", "text": "done"}]}
+        self.assertIsNone(herdr.last_said(read))
+
+
+class ShortEnds(unittest.TestCase):
+    def test_keeps_the_end_of_a_long_message(self):
+        text = "start " + "x" * 5000 + " Do: 1. merge it"
+        cut = herdr.short_ends(text, 400)
+        self.assertTrue(cut.startswith("start"))
+        self.assertTrue(cut.endswith("Do: 1. merge it"))
+        self.assertLessEqual(len(cut), 400)
+
+    def test_short_text_stays(self):
+        self.assertEqual(herdr.short_ends("hello", 400), "hello")
+
+
+SCREEN = """ ☐ Colour
+
+Which colour do you prefer?
+
+  1. Red
+     Select red.
+❯ 2. Blue
+     Select blue.
+  3. Type something.
+  4. Chat about this
+
+Enter to select"""
+
+
+class Answering(unittest.TestCase):
+    def test_reads_the_choices_and_the_cursor(self):
+        rows = herdr.option_rows(SCREEN, "Which colour do you prefer?")
+        self.assertEqual(rows, [(1, "Red", False), (2, "Blue", True), (3, "Type something.", False),
+                                (4, "Chat about this", False)])
+
+    def test_moves_from_the_cursor_to_the_choice(self):
+        rows = herdr.option_rows(SCREEN, "Which colour do you prefer?")
+        self.assertEqual(herdr.answer_keys(rows, "Red", False), ["up", "enter"])
+        self.assertEqual(herdr.answer_keys(rows, "blue", False), ["enter"])
+        self.assertEqual(herdr.answer_keys(rows, None, True), ["down"])
+
+    def test_refuses_a_choice_not_on_the_screen(self):
+        rows = herdr.option_rows(SCREEN, "Which colour do you prefer?")
+        with self.assertRaises(herdr.HerdrError):
+            herdr.answer_keys(rows, "Green", False)
+        with self.assertRaises(herdr.HerdrError):
+            herdr.answer_keys([], "Red", False)
+
+
+PERMISSION = """ Bash command
+
+   git push -q
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for git push commands in /work/kestrel
+   3. No, and tell Claude what to do differently (esc)
+"""
+
+
+class Permission(unittest.TestCase):
+    def setUp(self):
+        self.pressed = []
+        self.saved = herdr.hc
+        herdr.hc = lambda *args, timeout=20: PERMISSION if args[0] == "read" else self.pressed.append(args[2:])
+
+    def tearDown(self):
+        herdr.hc = self.saved
+
+    def test_approve_picks_the_plain_yes(self):
+        rows = herdr.permission_rows(PERMISSION)
+        self.assertEqual(rows[0], (1, "Yes", True))
+        got = herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Approve")
+        self.assertEqual(self.pressed, [("enter",)])
+        self.assertEqual(got["choice"], "Approve")
+
+    def test_reject_presses_escape(self):
+        herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "reject")
+        self.assertEqual(self.pressed, [("esc",)])
+
+    def test_nothing_is_pressed_when_the_prompt_changed_or_the_choice_is_neither(self):
+        with self.assertRaises(herdr.HerdrError):
+            herdr.answer_permission("t3", {"msg": "Approve Bash: rm notes.md"}, "Approve Bash: git push -q", "Approve")
+        with self.assertRaises(herdr.HerdrError):
+            herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Yes")
+        self.assertEqual(self.pressed, [])
+
+    def test_no_prompt_on_the_screen(self):
+        with self.assertRaises(herdr.HerdrError):
+            herdr.permission_rows(SCREEN)
+
+
+class Events(unittest.TestCase):
+    def test_snapshot_then_changes(self):
+        seen = {}
+        herdr.apply_event({"seq": 1, "terminals": [
+            {"address": "t6", "state": "live", "status": {"state": "idle"}}]}, seen)
+        before = herdr.status_digest(list(seen.values()))
+        herdr.apply_event({"method": "event", "params": {
+            "terminal": "t6", "type": "status", "data": {"status": {"state": "blocked", "msg": "answer: Go? (Yes · No)"}}}}, seen)
+        after = herdr.status_digest(list(seen.values()))
+        self.assertNotEqual(before, after)
+        self.assertEqual(seen["t6"]["status"]["state"], "blocked")
+
+    def test_a_working_message_is_not_a_change(self):
+        one = herdr.status_digest([{"address": "t1", "state": "live", "status": {"state": "working", "msg": "a"}}])
+        two = herdr.status_digest([{"address": "t1", "state": "live", "status": {"state": "working", "msg": "b"}}])
+        self.assertEqual(one, two)
+
+    def test_other_lines_are_ignored(self):
+        self.assertFalse(herdr.apply_event({"method": "hello"}, {}))
+
+
+class ThreadScript(unittest.TestCase):
+    """Runs the transcript script against a made-up home folder."""
+
+    def setUp(self):
+        self.home = tempfile.TemporaryDirectory()
+        account = os.path.join(self.home.name, ".claude-second")
+        os.makedirs(os.path.join(account, "sessions"))
+        os.makedirs(os.path.join(account, "projects", "-Users-x-Repo-kestrel"))
+        with open(os.path.join(account, "sessions", "4242.json"), "w") as f:
+            json.dump({"pid": 4242, "sessionId": SESSION, "cwd": "/Users/x/Repo/kestrel"}, f, separators=(",", ":"))
+        self.transcript = os.path.join(account, "projects", "-Users-x-Repo-kestrel", SESSION + ".jsonl")
+        with open(self.transcript, "w") as f:
+            f.write("first\nsecond\nthird\n")
+
+    def tearDown(self):
+        self.home.cleanup()
+
+    def run_script(self, pid: str, after: int, most: int) -> subprocess.CompletedProcess:
+        return subprocess.run(["/bin/sh", "-c", herdr.THREAD_SCRIPT, "sh", pid, str(after), str(most)],
+                              capture_output=True, env={"HOME": self.home.name, "PATH": "/usr/bin:/bin"})
+
+    def read(self, after: int, most: int) -> list[str]:
+        return self.run_script("4242", after, most).stdout.decode().split("\n", 4)
+
+    def test_reads_from_the_cursor(self):
+        out = self.read(6, 1000)
+        self.assertEqual(out[0], SESSION)
+        self.assertEqual(out[1], self.transcript)
+        self.assertEqual(out[2:4], ["19", "6"])
+        self.assertEqual(out[4], "second\nthird\n")
+
+    def test_a_cut_starts_one_byte_early(self):
+        # The last 6 bytes are "third\n"; the byte before them is the newline that ends "second".
+        out = self.read(0, 6)
+        self.assertEqual(out[3], "12")
+        self.assertEqual(out[4], "\nthird\n")
+
+    def test_a_cursor_past_the_end_starts_again(self):
+        out = self.read(500, 1000)
+        self.assertEqual(out[2:], ["19", "0", "first\nsecond\nthird\n"])
+
+    def test_nothing_new(self):
+        self.assertEqual(self.read(19, 1000)[2:], ["19", "19", ""])
+
+    def test_unknown_process(self):
+        run = self.run_script("1", 0, 1000)
+        self.assertEqual(run.returncode, 3)
+        self.assertEqual(run.stdout, b"")
+
+
+class CompleteLines(unittest.TestCase):
+    def test_from_the_cursor_keeps_every_line(self):
+        self.assertEqual(herdr.complete_lines(b"a\nb\n", 10, 10), (b"a\nb\n", 10, 14))
+
+    def test_a_cut_on_a_line_start_keeps_the_first_line(self):
+        self.assertEqual(herdr.complete_lines(b"\nthird\n", 12, 0), (b"third\n", 13, 19))
+
+    def test_a_cut_inside_a_line_drops_its_part(self):
+        self.assertEqual(herdr.complete_lines(b"ond\nthird\n", 9, 0), (b"third\n", 13, 19))
+
+    def test_a_line_still_being_written_waits_for_the_next_read(self):
+        self.assertEqual(herdr.complete_lines(b"a\n{\"half", 10, 10), (b"a\n", 10, 12))
+
+    def test_a_cut_with_no_newline_reads_nothing(self):
+        self.assertEqual(herdr.complete_lines(b"middle", 5, 0), (b"", 11, 11))
+
+
+if __name__ == "__main__":
+    unittest.main()

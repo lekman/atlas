@@ -1,0 +1,67 @@
+import type { Design } from "../types";
+
+/** The two views: 3D, which flies to the action, and Chart, calm and seen from above. */
+export type View = "3d" | "chart";
+
+/** Who moves the camera: the director, the reader, or a pin on one ship. */
+export type CameraMode = "auto" | "free" | "pinned";
+
+/** How much the renderer draws. */
+export type Detail = "low" | "medium" | "high";
+
+/** How many hours a beam may wait before the Beams panel leaves it out; null for never. */
+export type BeamAge = 6 | 24 | null;
+
+/** The choices for how old a beam may get, as Settings and the Beams menu offer them. */
+export const BEAM_AGES: readonly BeamAge[] = [6, 24, null];
+
+/** The four panels, each of which can collapse into a pill. */
+export type Panel = "roster" | "controls" | "log" | "legend";
+
+/** What the reader chose, kept on the device. */
+export interface StarMapSettings {
+  view: View;
+  camera: CameraMode;
+  /** The ship the camera follows when pinned. */
+  pinned: string | null;
+  /** The one system the camera stays in, or null for the whole galaxy. */
+  scope: string | null;
+  detail: Detail;
+  /** From 0.2 to 1.0; 1.0 is the fastest the owner approved. */
+  pace: number;
+  /** Panels collapsed into their pill. */
+  collapsed: Panel[];
+  /** Designs fixed by planet name. */
+  designs: Record<string, Design>;
+  /** The Fleet panel shows its ships under a heading for each status. */
+  groupByStatus: boolean;
+  /** The Fleet panel leaves idle ships out; the map still draws them. */
+  hideIdle: boolean;
+  /** Open comms in the Beams panel: the oldest beam opens by itself, and the next after each answer. */
+  openComms: boolean;
+  /** The stats cards on the map: the reader's level and streak, and the system's tally when one is in scope. */
+  showStats: boolean;
+  /** Beams that waited longer than this many hours leave the Beams panel; null keeps them. Nothing changes at their source. */
+  clearBeamsAfter: BeamAge;
+  /** Beams the reader cleared from the panel by hand, by `BeamClearing.id`. */
+  clearedBeams: string[];
+}
+
+/** What one detail level costs the renderer: pixel ratio cap, planet texture width, sphere segments. */
+export interface DetailLevel {
+  pixelRatio: number;
+  textureWidth: number;
+  segments: number;
+}
+
+/** What each detail level costs the renderer: pixel ratio cap, planet texture width, sphere segments. */
+export const DETAIL_LEVELS: Readonly<
+  Record<Detail, { pixelRatio: number; textureWidth: number; segments: number }>
+> = {
+  low: { pixelRatio: 1, textureWidth: 256, segments: 32 },
+  medium: { pixelRatio: 1.5, textureWidth: 512, segments: 64 },
+  high: { pixelRatio: 2, textureWidth: 1024, segments: 128 },
+};
+
+/** The slowest and fastest pace. */
+export const PACE: readonly [number, number] = [0.2, 1];

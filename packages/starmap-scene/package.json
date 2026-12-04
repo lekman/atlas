@@ -1,0 +1,26 @@
+{
+  "name": "@atlas/starmap-scene",
+  "version": "0.0.0",
+  "description": "The Star Map's port: what a renderer must do with a frame, and where settings are kept, with versions that draw and keep nothing for tests",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "architecture": {
+    "role": "port"
+  },
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src/"
+  },
+  "devDependencies": {
+    "@atlas/core": "workspace:*",
+    "@atlas/fixtures": "workspace:*",
+    "@atlas/starmap": "workspace:*",
+    "@types/bun": "^1.4",
+    "typescript": "^6.0"
+  }
+}

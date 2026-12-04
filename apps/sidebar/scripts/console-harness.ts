@@ -421,6 +421,28 @@ try {
       problems.push(`${at}: Agents shows no agent`);
     if (await tab.getByText("Gone Agent", { exact: true }).isVisible())
       problems.push(`${at}: Agents shows an offline agent`);
+    // The focus outline is for the keyboard: none after a click on a menu
+    // and one of its items, which hands focus back in code; one after Tab.
+    const outline = () =>
+      tab.evaluate(() => {
+        const el = document.activeElement;
+        return el ? getComputedStyle(el).outlineStyle : "none";
+      });
+    await tab
+      .getByRole("button", { name: /^Filter/ })
+      .first()
+      .click();
+    await tab.getByRole("menuitemcheckbox", { name: /^Hide idle/ }).click();
+    if ((await outline()) !== "none")
+      problems.push(`${at}: a click leaves the focus outline on`);
+    await tab.keyboard.press("Tab");
+    if ((await outline()) === "none")
+      problems.push(`${at}: Tab shows no focus outline`);
+    await tab
+      .getByRole("button", { name: /^Filter/ })
+      .first()
+      .click();
+    await tab.getByRole("menuitemcheckbox", { name: /^Hide idle/ }).click();
     // Agents group by system; a heading folds its group; the filter hides idle ones.
     const heading = tab
       .getByRole("button", { name: /Kestrel Freight/ })
@@ -452,6 +474,112 @@ try {
       )) as Calls
     ).some((c) => c.tool === "agent_message" && c.args.nudge === true);
     if (!nudged) problems.push(`${at}: Nudge did not reach agent_message`);
+    // Herdr: an agent's terminal shows as a chip; a terminal with no Atlas
+    // agent shows on its own, with the question it waits on; a shell does not.
+    if (
+      !(await tab
+        .getByText("Herdr server · t8")
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false))
+    )
+      problems.push(`${at}: Field Laptop has no Herdr chip`);
+    if (
+      !(await tab
+        .getByText("Question: Which queue first?")
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false))
+    )
+      problems.push(
+        `${at}: a blocked Herdr terminal does not show its question`,
+      );
+    // Checked once the Herdr rows above have loaded, so a pass means hidden.
+    if (await tab.getByText("Shell", { exact: true }).isVisible())
+      problems.push(`${at}: a plain shell shows as an agent`);
+    await tab
+      .getByRole("button", { name: /^Scratch/ })
+      .first()
+      .click();
+    if (
+      !(await tab
+        .getByRole("list", { name: "Choices" })
+        .getByText("Yard", { exact: true })
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false))
+    )
+      problems.push(`${at}: the blocked terminal's choices are missing`);
+    // Its detail shows the conversation from Herdr, tool calls hidden.
+    if (
+      !(await tab
+        .getByText("Both queues are ready; I need to know which goes first.")
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false))
+    )
+      problems.push(`${at}: the Herdr conversation is missing`);
+    if (await tab.getByText("List the alert queues").isVisible())
+      problems.push(`${at}: the conversation shows tool calls by default`);
+    // A finished agent whose last message hands you a Do list is holding.
+    const backAgain = tab.locator(".console-back");
+    if (await backAgain.isVisible().catch(() => false)) await backAgain.click();
+    if (
+      !(await tab
+        .getByText(/^Holding · To do: Approve the yard queue change/)
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false))
+    )
+      problems.push(`${at}: a holding agent does not show what it hands you`);
+    // Beam lists Herdr's asks with the others: the question and the holding one.
+    await tab.getByRole("button", { name: /^Beam/ }).first().click();
+    for (const text of [/Which queue first\?/, /Approve the yard queue change/])
+      if (
+        !(await tab
+          .getByText(text)
+          .first()
+          .waitFor({ timeout: 5000 })
+          .then(() => true)
+          .catch(() => false))
+      )
+        problems.push(`${at}: Beam does not list the Herdr ask ${text}`);
+    // A Herdr question is answered from Beam: the choice goes to herdr_answer.
+    await tab
+      .getByRole("button", { name: /Which queue first\?/ })
+      .first()
+      .click();
+    await tab.getByRole("radio", { name: /^Yard/ }).check();
+    await tab.getByRole("button", { name: "Send", exact: true }).click();
+    await tab.waitForTimeout(300);
+    const herdrAnswered = (
+      (await tab.evaluate(
+        () => (window as unknown as { __calls?: Calls }).__calls ?? [],
+      )) as Calls
+    ).some(
+      (c) =>
+        c.tool === "herdr_answer" &&
+        c.args.choice === "Yard" &&
+        c.args.question === "Which queue first?",
+    );
+    if (!herdrAnswered)
+      problems.push(
+        `${at}: Beam's answer to a Herdr question did not reach herdr_answer`,
+      );
+    const backFromBeam = tab.locator(".console-back");
+    if (await backFromBeam.isVisible().catch(() => false))
+      await backFromBeam.click();
+    await tab
+      .getByRole("button", { name: /^Agents/ })
+      .first()
+      .click();
+    if (process.env.SHOTS)
+      await tab.screenshot({
+        path: join(process.env.SHOTS, `herdr-${size.width}.png`),
+      });
+    // On one pane the detail hides the list; back returns to it.
+    const back = tab.locator(".console-back");
+    if (await back.isVisible().catch(() => false)) await back.click();
     // The agent's detail shows its live view and its open messages.
     await tab
       .getByRole("button", { name: /^Ops Desk/ })
@@ -637,5 +765,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `✓ one file, ${Math.round(source.length / 1024)} KB; sidebar, folding phone closed and open, and laptop render with no errors; Status to Done, Grade, Move, Radar's Plan, a Triage round trip, a Beam answer, an Agents nudge, an agent's live view and messages, the Log (and without one), the task detail with its page and pull request, Shields and an offline move work`,
+  `✓ one file, ${Math.round(source.length / 1024)} KB; sidebar, folding phone closed and open, and laptop render with no errors; Status to Done, Grade, Move, Radar's Plan, a Triage round trip, a Beam answer, an Agents nudge, Herdr terminals with a blocked one's question, an agent's live view and messages, the Log (and without one), the task detail with its page and pull request, Shields and an offline move work`,
 );

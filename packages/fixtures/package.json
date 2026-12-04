@@ -5,13 +5,16 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "tooling"
+  },
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests/"
+    "test": "bun test tests/ src/"
   },
   "dependencies": {
     "@atlas/core": "workspace:*"

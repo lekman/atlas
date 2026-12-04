@@ -1,0 +1,115 @@
+import type { Fleet, Ship } from "../fleet";
+import { ShipPlaces } from "../fleet";
+import { GalaxyLayout } from "../layout";
+import { Heading } from "./heading";
+import type { Galaxy, Vector } from "../types";
+import {
+  BEAM_LIFE,
+  type PlanetDraw,
+  type ShipDraw,
+  type TaskDraw,
+} from "./types";
+
+/**
+ * The draw lists for one moment: every ship where the fleet puts it, with
+ * its laser on the rock it works, and every task's rock. Under reduced
+ * motion, planets hold still and ships sit at their targets.
+ */
+export class Draw {
+  /** The time the layout uses: still under reduced motion. */
+  static clock(now: number, reducedMotion: boolean): number {
+    return reducedMotion ? 0 : now;
+  }
+
+  /** Every ship as the renderer draws it. */
+  static ships(
+    fleet: Fleet,
+    galaxy: Galaxy,
+    now: number,
+    reducedMotion: boolean,
+  ): ShipDraw[] {
+    const at = Draw.clock(now, reducedMotion);
+    return [...fleet.ships.values()].map((ship) => {
+      const position = reducedMotion
+        ? Draw.still(fleet, galaxy, ship, at)
+        : (fleet.position(ship.id, now) ?? [0, 0, 0]);
+      const task =
+        ship.mode === "working" && ship.target.kind === "task"
+          ? galaxy.tasks.find((t) => t.id === ship.target.id)
+          : undefined;
+      const laser = task ? GalaxyLayout.taskAt(galaxy, task, at) : null;
+      return {
+        id: ship.id,
+        name: ship.name,
+        systemId: ShipPlaces.systemOf(fleet.ships, ship),
+        position,
+        mode: reducedMotion && ship.trip ? "parked" : ship.mode,
+        status: ship.status,
+        laser,
+        ...Heading.of(fleet, ship, position, laser, now, reducedMotion),
+      };
+    });
+  }
+
+  /** Where a ship sits under reduced motion: at its target, or beside its parent for a craft with no work of its own. */
+  static still(fleet: Fleet, galaxy: Galaxy, ship: Ship, at: number): Vector {
+    const parent =
+      ship.parent && !ship.workingOn.length
+        ? fleet.ships.get(ship.parent)
+        : undefined;
+    if (parent) {
+      const beside = Draw.still(fleet, galaxy, parent, at);
+      return [beside[0] + 3, beside[1] + 1, beside[2] + 3];
+    }
+    return ShipPlaces.at(galaxy, ship.target, ship.systemId, ship.slot, at);
+  }
+
+  /** Every task's rock. */
+  static tasks(
+    galaxy: Galaxy,
+    now: number,
+    reducedMotion: boolean,
+  ): TaskDraw[] {
+    const at = Draw.clock(now, reducedMotion);
+    return galaxy.tasks.map((task) => ({
+      id: task.id,
+      position: GalaxyLayout.taskAt(galaxy, task, at),
+      size: task.size,
+    }));
+  }
+
+  /** Every planet where it is on its orbit. */
+  static planets(
+    galaxy: Galaxy,
+    now: number,
+    reducedMotion: boolean,
+  ): PlanetDraw[] {
+    const at = Draw.clock(now, reducedMotion);
+    return galaxy.planets.map((planet) => ({
+      id: planet.id,
+      position: GalaxyLayout.planetAt(galaxy, planet, at),
+    }));
+  }
+
+  /**
+   * How a beam of a given age looks: the line fades in and out, and a pulse
+   * crosses in the first 4 seconds. Under reduced motion the line simply
+   * shows for its life, and no pulse moves.
+   */
+  static beam(
+    age: number,
+    reducedMotion = false,
+  ): { opacity: number; pulse: number; pulseOpacity: number } {
+    if (reducedMotion) return { opacity: 0.9, pulse: 0.5, pulseOpacity: 0 };
+    const smooth = (t: number) => {
+      const c = Math.min(1, Math.max(0, t));
+      return c * c * (3 - 2 * c);
+    };
+    return {
+      opacity:
+        0.9 * smooth(age / 0.8) * (1 - smooth((age - (BEAM_LIFE - 2)) / 2)),
+      pulse: smooth(age / 4),
+      pulseOpacity: age < 4 ? 1 : 1 - smooth((age - 4) / 1.5),
+    };
+  }
+}

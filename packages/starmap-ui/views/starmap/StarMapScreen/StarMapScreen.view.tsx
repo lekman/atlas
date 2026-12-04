@@ -1,0 +1,133 @@
+import type { StarMapSettings } from "@atlas/starmap";
+import { useMemo, useState } from "react";
+
+import { BeamOptions } from "../BeamOptions";
+import { FleetOptions } from "../FleetOptions";
+import { FleetRoster } from "../FleetRoster";
+import { MapControls } from "../MapControls";
+import { MapBeams } from "../MapBeams";
+import { MapLegend } from "../MapLegend";
+import { MapStats } from "../MapStats";
+import { type Corner, MapPanel } from "../MapPanel";
+import type { FrameReading } from "../meter";
+import { Motion } from "../motion";
+import { Roster } from "../roster";
+import { Screen } from "../screen";
+import { StarMapView } from "../StarMapView";
+import { useBeamDesk } from "../useBeamDesk";
+import { useStarMapSettings } from "../useStarMapSettings";
+import type { StarMapScreenProps } from "./types";
+
+/**
+ * The Star Map with its panels: the fleet roster top left, the controls top
+ * right, Beams bottom left and the legend bottom right, each collapsing
+ * to a pill. A click on a ship with an open beam opens the beam. The fleet
+ * keeps to the system in scope, as the map does; its "…" options group it
+ * by status and hide docked ships, from the roster only. Beams leaves out
+ * beams cleared by hand and those older than its age limit. The view,
+ * detail, pace, fleet and beams options, followed ship and collapsed
+ * panels are kept on this device; the system in scope is the console's own.
+ * With stats, and Show stats on, the stats cards sit at the top centre
+ * between the two panels.
+ */
+export function StarMapScreen(props: StarMapScreenProps) {
+  const { dataset, palette, scope } = props;
+  const [settings, change] = useStarMapSettings();
+  const [reading, setReading] = useState<FrameReading | null>(null);
+  const beamsPanel = useBeamDesk(props.beams, settings, change);
+  const { desk, setDesk } = beamsPanel;
+  const viewing = useMemo(() => ({ ...settings, scope }), [settings, scope]);
+  const rows = useMemo(
+    () => Roster.rows(dataset, props.statusNames, scope),
+    [dataset, props.statusNames, scope],
+  );
+  const shown = Roster.shown(rows, settings.hideIdle);
+  const still = Motion.reduced();
+  type Id = StarMapSettings["collapsed"][number];
+  // One panel's place and state: collapsed as kept, toggled by its close button or pill.
+  const slot = (id: Id, label: string, corner: Corner) => ({
+    id,
+    label,
+    corner,
+    still,
+    collapsed: settings.collapsed.includes(id),
+    onToggle: (which: Id) => change(Screen.toggle(settings, which)),
+  });
+  return (
+    <div style={{ position: "absolute", inset: 0 }}>
+      <StarMapView
+        dataset={dataset}
+        palette={palette}
+        settings={viewing}
+        onPick={(ship) => {
+          if (!beamsPanel.pick(ship)) props.onOpenAgent(ship);
+        }}
+        captionRaised={Boolean(props.beams && (desk.listOpen || desk.open))}
+        onUnavailable={props.onUnavailable}
+        onMeter={setReading}
+        events={props.events}
+      />
+      <MapPanel
+        {...slot("roster", "Fleet", "top-left")}
+        tools={
+          <FleetOptions
+            options={settings}
+            idleWord={props.statusNames.idle}
+            onChange={(patch) => change({ ...settings, ...patch })}
+          />
+        }
+      >
+        <FleetRoster
+          rows={shown}
+          grouped={settings.groupByStatus}
+          hidden={rows.length - shown.length}
+          palette={palette}
+          following={settings.pinned}
+          onFollow={(id) => change(Screen.follow(settings, id))}
+        />
+      </MapPanel>
+      <MapPanel {...slot("controls", "Controls", "top-right")}>
+        <MapControls
+          view={settings.view}
+          detail={settings.detail}
+          pace={settings.pace}
+          reading={reading}
+          scope={scope}
+          systems={props.systems}
+          onView={(view) => change({ ...settings, view })}
+          onDetail={(detail) => change({ ...settings, detail })}
+          onPace={(pace) => change({ ...settings, pace })}
+          onScope={props.onScope}
+        />
+      </MapPanel>
+      <MapPanel {...slot("legend", "Legend", "bottom-right")}>
+        <MapLegend marks={Screen.marks(palette)} />
+      </MapPanel>
+      <MapStats
+        stats={props.stats}
+        settings={viewing}
+        names={dataset.clients}
+      />
+      {beamsPanel.feed ? (
+        <MapBeams
+          feed={beamsPanel.feed}
+          desk={desk}
+          onDesk={setDesk}
+          waiting={palette.waiting}
+          still={still}
+          onClear={beamsPanel.clear}
+          options={
+            <BeamOptions
+              clearAfter={settings.clearBeamsAfter}
+              onClearAfter={beamsPanel.clearAfter}
+            />
+          }
+          onFollow={(ship) => {
+            const next = Screen.followBeam(settings, ship);
+            if (next) change(next);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Local MCP server for the Dashboard artifact (stdio, standard library only).
 
-Tools: release_status (the release check in the configuration folder's release_state.py, read-only `gh api` calls), worklist (Dashboard.md
+Tools: release_status (the release check in the configuration folder's release_state.py, read-only `gh api` calls),
+atlas_events (Atlas's event log after a sequence, for the star map, see atlas_events.py), herdr_agents, herdr_thread, herdr_changes, herdr_answer and herdr_send (Herdr's terminals, the Claude transcripts behind them, a wait for the next change, and answering or messaging an agent, see herdr.py), worklist (Dashboard.md
 merged with the clients that live in the task database, see tasks_source.py), task_done and task_move
 (edit Dashboard.md, or the task database for its items), commander_send and commander_requests, and
 sync_now (the Refresh button).
@@ -884,10 +885,12 @@ def agents(args: dict) -> dict:
     return result
 
 
-def _atlas_get(path: str) -> dict:
+def _atlas_get(path: str, headers: dict | None = None) -> dict:
     req = urllib.request.Request(_atlas_url() + path, headers={"Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
+            if headers is not None:
+                headers.update({k.lower(): v for k, v in r.headers.items()})
             return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as ex:
         raise RuntimeError(f"Atlas answered HTTP {ex.code}") from None
@@ -900,7 +903,8 @@ def _atlas_get(path: str) -> dict:
 def atlas_map(args: dict) -> dict:
     """The map's data from the Atlas server: clients, groups, agents and workstreams as served, and only the
     open work items, without their history or summary, since the map draws neither done work nor summaries."""
-    dataset = _atlas_get("/api/dataset")
+    seen: dict = {}
+    dataset = _atlas_get("/api/dataset", seen)
     if not isinstance(dataset, dict) or not isinstance(dataset.get("items"), list):
         raise RuntimeError("Atlas's dataset had no items")
     dataset["items"] = [{k: v for k, v in {**i, "history": []}.items() if k != "summary"}
@@ -908,8 +912,21 @@ def atlas_map(args: dict) -> dict:
     import tasks_source
     conf = tasks_source.config() or {"clients": {}}
     # The page's system key for each Atlas client, so a tap can narrow the page to it.
+    sequence = seen.get("x-atlas-sequence", "")
+    # The last event the dataset includes, so the map asks atlas_events for what came after it.
     return {"dataset": dataset, "systems": dict(conf.get("clients") or {}),
+            "sequence": int(sequence) if sequence.isdigit() else None,
+            "stats": _atlas_stats(),
             "fetchedAt": datetime.now(timezone.utc).isoformat()}
+
+
+def _atlas_stats() -> dict | None:
+    """The map's stats cards from Atlas's /api/stats, or None when they can't be read, so the map still draws."""
+    try:
+        stats = _atlas_get("/api/stats")
+    except Exception:  # noqa: BLE001 - any failure leaves the cards out, never the map
+        return None
+    return stats if isinstance(stats, dict) and isinstance(stats.get("pilot"), dict) else None
 
 
 def agent_feed(args: dict) -> dict:
@@ -945,6 +962,63 @@ def agent_message(args: dict) -> dict:
 
 
 TOOLS = [{
+    "name": "herdr_agents",
+    "title": "Herdr agents",
+    "description": "Every terminal Herdr runs on this computer and on the machines added to it: address (server/t8), "
+                   "machine, agent, folder, state, status (working, blocked, done, idle, error) and where (space and "
+                   "tab; the space is the session name). A blocked terminal carries blocked: {kind, message, question, "
+                   "options}. Read-only.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "herdr_thread",
+    "title": "A Herdr agent's conversation",
+    "description": "The newer part of the Claude transcript behind one Herdr terminal: what was typed, what Claude "
+                   "wrote, its tool calls and away summaries, oldest first. Pass the size from the previous call as "
+                   "after to read only what is new. Read-only.",
+    "inputSchema": {"type": "object", "properties": {
+        "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
+        "after": {"type": "integer", "minimum": 0, "description": "The size an earlier call returned"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 500, "description": "At most this many entries, newest kept"},
+        "maxBytes": {"type": "integer", "minimum": 4096, "maximum": 2097152, "description": "At most this much of the transcript"},
+    }, "required": ["address"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "herdr_changes",
+    "title": "Wait for a change in Herdr",
+    "description": "Follows Herdr's events and answers as soon as a terminal's state or status changes from what "
+                   "the seq in since saw, or after wait seconds (at most 25). Returns {seq, changedAt, following}; "
+                   "pass seq back as since. Read-only.",
+    "inputSchema": {"type": "object", "properties": {
+        "since": {"type": "integer", "description": "The seq an earlier call returned"},
+        "wait": {"type": "number", "minimum": 0, "maximum": 25, "description": "Seconds to wait for a change"},
+    }, "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "herdr_answer",
+    "title": "Answer a Herdr agent's question",
+    "description": "Answers the question a Herdr terminal waits on: picks one of its choices, or types an answer "
+                   "in your own words. The question is read again first and nothing is pressed unless the same "
+                   "question still waits. A permission prompt takes choice Approve, which allows this one action, or "
+                   "Reject, which presses Escape; it is read again the same way first.",
+    "inputSchema": {"type": "object", "properties": {
+        "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
+        "question": {"type": "string", "maxLength": 2000, "description": "The question as the console showed it"},
+        "choice": {"type": "string", "maxLength": 200, "description": "One of the question's choices; Approve or Reject for a permission prompt"},
+        "text": {"type": "string", "maxLength": 2000, "description": "An answer in your own words, instead of a choice"},
+    }, "required": ["address", "question"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+}, {
+    "name": "herdr_send",
+    "title": "Message a Herdr agent",
+    "description": "Sends a message to the agent in a Herdr terminal, as if typed, when its turn is over (done "
+                   "or idle), such as an agent in a holding pattern. Refused while it works or waits on a prompt.",
+    "inputSchema": {"type": "object", "properties": {
+        "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
+        "text": {"type": "string", "maxLength": 4000, "description": "The message"},
+    }, "required": ["address", "text"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+}, {
     "name": "release_status",
     "title": "Release status",
     "description": "Which release-matrix repositories have drifted: development not on main's head, or "
@@ -1122,9 +1196,23 @@ TOOLS = [{
     "name": "atlas_map",
     "title": "Atlas map",
     "description": "The star map's data from the Atlas server: {dataset: {clients, accounts, groups, agents, requirements, "
-                   "workstreams, items, questions, decisions}, systems: {clientId: the page's system key}, fetchedAt}. Items are the open ones only, with history "
-                   "and summary left out. Changes nothing.",
+                   "workstreams, items, questions, decisions}, systems: {clientId: the page's system key}, stats, fetchedAt}. Items are the open ones only, with history "
+                   "and summary left out. stats is Atlas's /api/stats for the map's cards: {asOf, pilot: {level, xp, levelFloor, levelCeiling, "
+                   "today, week, streak, lastDay, yield, focus, estimatedBefore}, systems: [{clientId, today, week, streak}]}, where today and "
+                   "week are {done, xp, ore}; it is null when Atlas can't give it. Changes nothing.",
     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "atlas_events",
+    "title": "Atlas events for the map",
+    "description": "Waits up to wait seconds (at most 25) for Atlas events after the sequence in after, and answers "
+                   "{events: [{sequence, receivedAt, event}], last}. Events are the ones the star map draws: "
+                   "agent-message, external, status-change, agent-launched and agent-returned. Pass last back as "
+                   "after. Start from atlas_map's sequence. Changes nothing.",
+    "inputSchema": {"type": "object", "properties": {
+        "after": {"type": "integer", "minimum": 0, "description": "The sequence to read after"},
+        "wait": {"type": "number", "minimum": 0, "maximum": 25, "description": "Seconds to wait for events"},
+    }, "required": ["after"], "additionalProperties": False},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},
 }, {
     "name": "agent_feed",
@@ -1263,6 +1351,28 @@ def handle(msg: dict):
                       "agents": agents, "agent_message": agent_message,
                       "agent_feed": agent_feed}[name]
                 result = fn(params.get("arguments") or {})
+                return {"content": [{"type": "text", "text": json.dumps(result)}], "structuredContent": result, "isError": False}
+            except Exception as ex:
+                log(name, "failed:", ex)
+                return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
+        if name == "atlas_events":
+            try:
+                import atlas_events
+                result = atlas_events.events(params.get("arguments") or {}, _atlas_get)
+                return {"content": [{"type": "text", "text": json.dumps({"events": len(result["events"]), "last": result["last"]})}],
+                        "structuredContent": result, "isError": False}
+            except Exception as ex:
+                log(name, "failed:", ex)
+                return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
+        if name in ("herdr_agents", "herdr_thread", "herdr_changes", "herdr_answer", "herdr_send"):
+            try:
+                import herdr
+                arguments = params.get("arguments") or {}
+                result = {"herdr_agents": lambda: herdr.agents(),
+                          "herdr_thread": lambda: herdr.thread(arguments),
+                          "herdr_changes": lambda: herdr.changes(arguments),
+                          "herdr_answer": lambda: herdr.answer(arguments),
+                          "herdr_send": lambda: herdr.send(arguments)}[name]()
                 return {"content": [{"type": "text", "text": json.dumps(result)}], "structuredContent": result, "isError": False}
             except Exception as ex:
                 log(name, "failed:", ex)

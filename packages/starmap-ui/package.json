@@ -1,0 +1,37 @@
+{
+  "name": "@atlas/starmap-ui",
+  "version": "0.0.0",
+  "description": "The Star Map's views: the canvas that runs the engine and hands its frames to a renderer, and the panels around it",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "architecture": {
+    "role": "design"
+  },
+  "main": "./views/index.ts",
+  "exports": {
+    ".": "./views/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test views/"
+  },
+  "dependencies": {
+    "@atlas/starmap": "workspace:*",
+    "@atlas/starmap-scene": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@atlas/core": "workspace:*",
+    "@atlas/fixtures": "workspace:*",
+    "@types/bun": "^1.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.2.7",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "typescript": "^6.0"
+  }
+}

@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "architecture": {
+    "role": "app"
+  },
   "exports": {
     "./index.html": "./index.html"
   },
@@ -21,7 +24,7 @@
   "devDependencies": {
     "@atlas/fixtures": "workspace:*",
     "@types/bun": "^1.4",
-    "@types/react": "^19.2.18",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.7",
     "typescript": "^6.0"
   }

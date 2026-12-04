@@ -4,6 +4,7 @@
  * drawn with `currentColor` strokes so it takes the colour of its button.
  */
 
+/** Every section the console has, the Map included. */
 export const sections = [
   "map",
   "radar",
@@ -13,13 +14,15 @@ export const sections = [
   "shields",
   "log",
 ] as const;
+/** One of the console's sections. */
 export type Section = (typeof sections)[number];
 
 /**
- * The sections the rail offers, in its order. The Map is left out until it
- * has a clear use; its code stays, and nothing else changes for it.
+ * The sections the rail offers, in its order: the Map first, the 3D Star
+ * Map of every system, then the work.
  */
 export const railSections: readonly Section[] = [
+  "map",
   "missions",
   "beam",
   "radar",
@@ -53,6 +56,7 @@ export const sectionPurposes: Record<Section, string> = {
 const stroke =
   'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
 
+/** The line icons, by name, as the inner markup of a 24 by 24 SVG. */
 export const consoleIcons = {
   map: `<g ${stroke}><circle cx="12" cy="12" r="8.5"/><path d="M12 6.5l2.2 5.5L12 17.5 9.8 12z"/></g>`,
   radar: `<g ${stroke}><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></g><circle cx="12" cy="12" r="1.3" fill="currentColor"/>`,
@@ -71,4 +75,5 @@ export const consoleIcons = {
   more: `<circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/>`,
   logo: `<circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-24 12 12)" ${stroke}/>`,
 } as const;
+/** The name of one of the console's icons. */
 export type ConsoleIconName = keyof typeof consoleIcons;

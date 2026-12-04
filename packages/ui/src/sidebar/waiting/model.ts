@@ -17,8 +17,11 @@ export interface AskOption {
 }
 
 export interface WaitingItem {
-  /** `atlas`: a question an agent asked through Atlas, answered back through it. */
-  kind: "task" | "commander" | "question" | "atlas";
+  /**
+   * `atlas`: a question an agent asked through Atlas, answered back through it.
+   * `herdr`: an agent in a Herdr terminal that waits on the reader, read by the console.
+   */
+  kind: "task" | "commander" | "question" | "atlas" | "herdr";
   /** A task's reference, to open its details. */
   ref?: string;
   /** A Commander request's or question's id. */
@@ -44,6 +47,16 @@ export interface WaitingItem {
    * answer names each part by its question text, exactly as here.
    */
   parts?: AskPart[];
+  /**
+   * For a Herdr ask: the terminal, and whether the agent paused mid-turn on
+   * a question or a permission prompt, or finished its turn in a holding
+   * pattern, with the items its last message hands the reader.
+   */
+  herdr?: {
+    address: string;
+    mode: "question" | "permission" | "holding";
+    items?: string[];
+  };
 }
 
 /** One part of a question that asks several things. */
@@ -123,7 +136,9 @@ export function waitingSource(item: WaitingItem, clientName: string): string[] {
         ? "Commander asks"
         : item.kind === "atlas"
           ? `Atlas · ${item.worker || "an agent"}`
-          : `Commander · ${item.worker || "worker"}`;
+          : item.kind === "herdr"
+            ? `Herdr · ${item.worker || "an agent"} · ${item.herdr?.address ?? ""}`
+            : `Commander · ${item.worker || "worker"}`;
   const since = item.since ? new Date(item.since) : null;
   return [
     who,

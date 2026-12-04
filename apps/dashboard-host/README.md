@@ -22,6 +22,7 @@ path.
 | `dashboard_mcp.py`  | The server: the tool list, the worklist, task actions, Commander requests |
 | `host_config.py`    | Where the configuration folder and the vault are, and the client maps     |
 | `tasks_source.py`   | Reads and writes the task database through its MCP server                 |
+| `herdr.py`          | Reads Herdr's terminals and the Claude transcripts behind them            |
 | `sync_tasks.py`     | Parses `Dashboard.md` into worklist items                                 |
 | `dashboard_edit.py` | Ticks or moves one `Dashboard.md` item                                    |
 | `sync_events.py`    | Reads the calendar feeds for the Refresh button                           |
@@ -97,3 +98,34 @@ Each copy is also signed in to its own Claude account, with its own
 claude.ai connectors (Google Calendar, Microsoft 365, monday.com, GitHub,
 Cloudflare D1). A panel that needs a connector says it "isn't connected"
 until that account connects it, even when `dashboard` works.
+
+## Herdr Agents
+
+`herdr_agents` and `herdr_thread` read [Herdr](https://herdr.dev), which
+runs coding agents in terminals on each machine. They call herdr-core's
+`hc` command by its full path, `~/.local/bin/hc`, because apps that launchd
+or the Claude app start have no `~/.local/bin` on their `PATH`. Set
+`HERDR_HC` to use another path. Without `hc`, both tools answer that Herdr
+isn't installed.
+
+| Tool           | Reads                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `herdr_agents` | `hc ls`: every terminal on this computer and on the machines added to it. For a blocked terminal, `hc get` adds the reason and the waiting question   |
+| `herdr_thread` | The Claude transcript behind one terminal, from the session record of the terminal's foreground process, on that terminal's machine through `hc exec` |
+
+On a hub (a machine with the other machines added), one call sees every
+machine. The Claude app on the MacBook asks the MacBook's Herdr, and the
+Atlas server's `/sidebar` asks the Mac mini's.
+
+`herdr_thread` reads at most 512 KB from the end of the transcript, and
+returns `size`, the end of the last whole line it read. Pass that back as
+`after` to read only what was written since. A line Claude is still writing
+is left for the next read. A single line longer than the read window (a
+large tool result) cannot be read whole, so it is skipped, finished or not,
+and the cursor moves past it. It runs `tail` through `hc exec`, because
+`hc file read` refuses files over 64 MB and long transcripts are larger.
+It searches every account folder in the home folder (`~/.claude`,
+`~/.claude-*`), so a session started with a `CLAUDE_CONFIG_DIR` elsewhere is
+not found.
+
+Run the tests with `python3 -m unittest discover -s apps/dashboard-host/tests`.

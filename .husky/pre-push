@@ -6,6 +6,9 @@
 . ./.husky/ensure-toolchain.sh
 
 bash scripts/trunk-check.sh
+# The architecture rule: roles and dependencies, and every file this branch
+# touched inside a workspace (.claude/rules/architecture.md).
+bun run architecture --changed
 bun run typecheck
 bun run test
 # Stories run through Vitest in Chromium, which `bun test` does not discover.

@@ -1,0 +1,31 @@
+{
+  "name": "@atlas/starmap-three",
+  "version": "0.0.0",
+  "description": "The Star Map drawn with three.js: stars, planets, belts, ships, lasers, tight beams and bloom, behind the Scene port",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "architecture": {
+    "role": "adapter"
+  },
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src/"
+  },
+  "dependencies": {
+    "@atlas/starmap-scene": "workspace:*",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@atlas/core": "workspace:*",
+    "@atlas/fixtures": "workspace:*",
+    "@atlas/starmap": "workspace:*",
+    "@types/bun": "^1.4",
+    "@types/three": "0.187.0",
+    "typescript": "^6.0"
+  }
+}
