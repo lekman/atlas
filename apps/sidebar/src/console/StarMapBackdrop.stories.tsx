@@ -51,7 +51,11 @@ const empty = (time: number): SceneFrame => ({
   caption: null,
 });
 
-/** The backdrop with no galaxy in front of it, drawn from a fixed camera. */
+/**
+ * The backdrop with no galaxy in front of it, drawn once from a fixed
+ * camera: nothing in it moves without an event, so one frame shows it all,
+ * and a story test's software WebGL is not kept busy.
+ */
 function SkyAlone() {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -60,12 +64,7 @@ function SkyAlone() {
     if (!element || !scene) return;
     const box = element.getBoundingClientRect();
     scene.resize(box.width, box.height, window.devicePixelRatio);
-    let request = 0;
-    const tick = (at: number) => {
-      scene.draw(empty(at / 1000));
-      request = requestAnimationFrame(tick);
-    };
-    request = requestAnimationFrame(tick);
+    const request = requestAnimationFrame(() => scene.draw(empty(0)));
     return () => {
       cancelAnimationFrame(request);
       scene.dispose();
