@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/lekman/atlas/compare/v0.16.1...v0.17.0) (2026-12-04)
+
+
+### Features
+
+* **starmap:** fly each kind of worker in its own hull class ([#212](https://github.com/lekman/atlas/issues/212)) ([4a43b74](https://github.com/lekman/atlas/commit/4a43b74fe6518007cb27a87461afeb9415512dd6))
+
 ## [0.16.1](https://github.com/lekman/atlas/compare/v0.16.0...v0.16.1) (2026-12-04)
 
 
