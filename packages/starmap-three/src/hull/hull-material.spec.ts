@@ -27,14 +27,16 @@ describe("HullMaterial", () => {
     expect(shader.fragmentShader).toContain("iblIrradiance = mix(");
   });
 
-  it("reports a step this three.js no longer has, and leaves the rest working", () => {
+  it("reports a step this three.js no longer has, and then applies none, so the shader still compiles", () => {
     const shader = {
       vertexShader: "#include <common>\n",
-      fragmentShader: "#include <common>\n",
+      fragmentShader: "#include <common>\n#include <map_fragment>\n",
     };
     const missing = HullMaterial.patch(shader);
     expect(missing).toContain("#include <begin_vertex>");
-    expect(missing).toContain("#include <map_fragment>");
+    expect(missing).not.toContain("#include <map_fragment>");
+    expect(shader.vertexShader).toBe("#include <common>\n");
+    expect(shader.fragmentShader).not.toContain("sfFinish");
   });
 
   it("is one shared material that keeps its own shader when the sky lights it", () => {

@@ -11,7 +11,7 @@ const STATUS = ["#ffb340", "#5dffa0", "#59c8ff", "#ff4f64"] as const;
 const LIGHT = [0, 0.1, 0.3, 0.6, 1, 1.5, 2.5] as const;
 
 describe("BandColour", () => {
-  it("holds every status hue within 5° of itself from shadow to sun", () => {
+  it("holds every status hue within 5° of itself from shadow to sun, for a fully painted band under white light", () => {
     for (const css of STATUS) {
       const own = ColourMath.hsv(ColourMath.fromHex(css)).hue;
       for (const light of LIGHT)

@@ -77,7 +77,7 @@ export class HullMaterial {
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       const missing = HullMaterial.patch(shader);
-      // A newer three.js may rename a step; the hull then loses that part of its look, and says so once.
+      // A newer three.js may rename a step; the hull then draws as plain standard material, and says so once.
       if (missing.length && !warned) {
         warned = true;
         console.warn(`Hull material: three.js has no ${missing.join(", ")}`);
@@ -88,7 +88,12 @@ export class HullMaterial {
     return material;
   }
 
-  /** Applies the hull's changes and the sky light's pull to grey; returns the steps three.js no longer has. */
+  /**
+   * Applies the hull's changes and the sky light's pull to grey; returns the
+   * steps three.js no longer has. The changes depend on each other, as the
+   * colour step calls functions the declarations add, so when any step is
+   * missing none is applied and the hull draws as plain standard material.
+   */
   static patch(
     shader: Pick<
       WebGLProgramParametersWithUniforms,
@@ -103,9 +108,12 @@ export class HullMaterial {
       shader.fragmentShader,
       HullGlslHooks.FRAGMENT,
     );
-    shader.vertexShader = vertex.source;
-    shader.fragmentShader = fragment.source;
+    const missing = [...vertex.missing, ...fragment.missing];
+    if (!missing.length) {
+      shader.vertexShader = vertex.source;
+      shader.fragmentShader = fragment.source;
+    }
     SkyLight.pull(shader);
-    return [...vertex.missing, ...fragment.missing];
+    return missing;
   }
 }

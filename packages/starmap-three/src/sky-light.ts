@@ -57,6 +57,29 @@ export class SkyLight {
     });
   }
 
+  /**
+   * Takes `environment` off every standard material under `root` and in
+   * `also` that still holds it, as its scene goes, so no shared material
+   * keeps a texture that is about to be freed. A material another scene has
+   * since lit from its own sky keeps that sky.
+   */
+  static release(
+    root: Object3D,
+    environment: Texture | null,
+    also: readonly MeshStandardMaterial[] = [],
+  ): void {
+    if (!environment) return;
+    const materials = new Set(also);
+    root.traverse((object) =>
+      standard(object).forEach((m) => materials.add(m)),
+    );
+    for (const material of materials)
+      if (material.envMap === environment) {
+        material.envMap = null;
+        material.needsUpdate = true;
+      }
+  }
+
   /** Pulls the sky's light toward grey in a standard material's shader. */
   static pull(
     shader: Pick<WebGLProgramParametersWithUniforms, "fragmentShader">,

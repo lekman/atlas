@@ -27,9 +27,7 @@ export class HullInstances {
       if (name === "aHullR") values.fill(radius);
       geometry.setAttribute(name, new InstancedBufferAttribute(values, size));
     }
-    const mesh = new InstancedMesh(geometry, material, count);
-    mesh.frustumCulled = false;
-    return mesh;
+    return new InstancedMesh(geometry, material, count);
   }
 
   /** Paints instance `index` with a band of `colour`, a hex number in sRGB. */

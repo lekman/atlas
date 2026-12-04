@@ -27,8 +27,12 @@ export const BAND = {
 const EXPOSURE = 1.05;
 
 /**
- * What the band shows on screen, worked out on the CPU, so a spec can hold
- * each status colour to its hue across the light a hull meets.
+ * The band's colour as glow plus a share of the light, run through ACES on
+ * the CPU, so a spec can hold each status colour to its hue across the
+ * light a hull meets. It models a fully painted band under white light.
+ * The shader also blends the band's soft edges into the plating and lights
+ * it from the sky, which is pulled toward grey but keeps a quarter of its
+ * colour; those pixels are measured on screenshots, not here.
  */
 export class BandColour {
   /** The band's light in the scene, linear, for a CSS colour under `light` (0 in shadow, about 1.5 in full sun). */
