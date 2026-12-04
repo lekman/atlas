@@ -20,11 +20,39 @@ describe("StoredDocuments", () => {
 
   it("takes a map whose dataset has every list the map draws", () => {
     const doc = { dataset: sampleDataset, systems: { halcyon: "halcyon" } };
-    expect(StoredDocuments.map(doc)).toBe(doc);
+    expect(StoredDocuments.map(doc)).toEqual({ ...doc, stats: null });
     expect(
       StoredDocuments.map({ dataset: { ...sampleDataset, items: undefined } }),
     ).toBeNull();
     expect(StoredDocuments.map({})).toBeNull();
     expect(StoredDocuments.map(null)).toBeNull();
+  });
+
+  it("keeps the map's stats when the cards can draw them, and drops them to null otherwise", () => {
+    const stats = {
+      asOf: "2026-10-19T09:30:00Z",
+      pilot: {
+        level: 2,
+        xp: 150,
+        levelFloor: 100,
+        levelCeiling: 300,
+        today: { done: 1, xp: 10, ore: 3 },
+        week: { done: 3, xp: 40, ore: 12 },
+        streak: 1,
+        lastDay: null,
+        yield: { lastDay: null, average30: null },
+        focus: { lastDay: null, average30: null },
+        estimatedBefore: null,
+      },
+      systems: [],
+    };
+    const map = (value: unknown) =>
+      StoredDocuments.map({ dataset: sampleDataset, stats: value });
+    expect(map(stats)?.stats).toBe(stats);
+    expect(map({ asOf: stats.asOf, pilot: { level: 2 } })?.dataset).toBe(
+      sampleDataset,
+    );
+    expect(map({ asOf: stats.asOf, pilot: { level: 2 } })?.stats).toBeNull();
+    expect(map(undefined)?.stats).toBeNull();
   });
 });

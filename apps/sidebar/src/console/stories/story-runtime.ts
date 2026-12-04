@@ -332,7 +332,8 @@ const tools: Record<string, ToolHandler> = {
   }),
 };
 
-/** A fresh runtime for one story, so one story's changes never reach another. */
-export function storyRuntime(): Runtime {
-  return new Runtime(createFakeRuntime({ tools }), { connectors: false });
+/** A fresh runtime for one story, so one story's changes never reach another; `extra` answers in place of these tools. */
+export function storyRuntime(extra: Record<string, ToolHandler> = {}): Runtime {
+  const all = { ...tools, ...extra };
+  return new Runtime(createFakeRuntime({ tools: all }), { connectors: false });
 }

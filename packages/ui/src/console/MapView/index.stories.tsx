@@ -5,6 +5,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
+import { storyMapStats } from "../stories/map-stats";
 import { MapView } from ".";
 
 /** The renderers made for the story on screen, newest last, so a play checks its own mount. */
@@ -56,6 +57,44 @@ export const Default: Story = {
     ).toBeInTheDocument();
     const mine = made[made.length - 1]!;
     await waitFor(() => expect(mine.calls).toContain("draw"));
+  },
+};
+
+/** With stats from the host: the pilot card at the top of the map. */
+export const WithStats: Story = {
+  args: { stats: storyMapStats },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await waitFor(() =>
+      expect(page.getByRole("region", { name: "Your progress" })).toBeVisible(),
+    );
+  },
+};
+
+/** Narrowed to Kestrel Freight with stats: its card shows under the pilot card. */
+export const WithSystemStats: Story = {
+  args: { stats: storyMapStats, scope: "kestrel" },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await waitFor(() =>
+      expect(
+        page.getByRole("region", { name: "Kestrel Freight stats" }),
+      ).toBeVisible(),
+    );
+  },
+};
+
+/** No stats from the host, as an older server sends: the map draws with no cards. */
+export const StatsMissing: Story = {
+  args: { stats: null },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(
+      page.getByRole("img", { name: /Star map/ }),
+    ).toBeInTheDocument();
+    await expect(
+      page.queryByRole("region", { name: "Your progress" }),
+    ).toBeNull();
   },
 };
 

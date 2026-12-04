@@ -39,6 +39,7 @@ export function MapSection({ state }: MapSectionProps) {
         now: state.now,
       }}
       events={map.events}
+      stats={map.stats}
     />
   );
 }

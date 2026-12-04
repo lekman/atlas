@@ -5,6 +5,7 @@
  */
 import "@atlas/ui/console/fonts";
 
+import type { ToolHandler } from "@atlas/runtime";
 import type { Section } from "@atlas/ui/console";
 import { type ReactNode, useEffect, useState } from "react";
 
@@ -26,6 +27,7 @@ export function StoryConsole({
   section,
   open,
   width = 402,
+  tools,
   children,
 }: {
   /** The section the console opens on. */
@@ -34,10 +36,12 @@ export function StoryConsole({
   open?: (state: ConsoleState) => void;
   /** The frame's width in pixels; a phone's by default. */
   width?: number;
+  /** Tools that answer in place of the stories' own, as a host in another version would. */
+  tools?: Record<string, ToolHandler>;
   /** Draws the part the story shows from the console's state. */
   children: (state: ConsoleState) => ReactNode;
 }) {
-  const [runtime] = useState(storyRuntime);
+  const [runtime] = useState(() => storyRuntime(tools));
   const state = useConsole(runtime, storyConfig, STORY_NOW, section);
   // Once, with the first render's setters, which never change.
   useEffect(() => open?.(state), []);
