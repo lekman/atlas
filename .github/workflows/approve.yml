@@ -12,19 +12,25 @@
 # main must start release.yml to publish the release. Auto-merge is off in
 # this repository, so the job waits until Quality Gate and the other
 # required checks pass, and then merges.
+#
+# The job also runs when a check workflow finishes on the release branch.
+# A failed check that passes on a rerun then still merges the pull request.
 name: Merge Release Please PR
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
+  workflow_run:
+    workflows: [Continuous Integration, Client Content]
+    types: [completed]
 
 permissions:
   contents: read
   pull-requests: read
 
-# A new push to the release branch replaces the wait for the old one.
+# A newer run for the same branch replaces the wait of the older one.
 concurrency:
-  group: release-pr-merge-${{ github.event.pull_request.number }}
+  group: release-pr-merge-${{ github.event.pull_request.head.ref || github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
@@ -33,21 +39,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     if: >-
-      startsWith(github.head_ref, 'release-please--') &&
-      github.event.pull_request.user.login == 'lekman-release-please-bot[bot]' &&
-      contains(github.event.pull_request.labels.*.name, 'autorelease: pending')
+      (github.event_name == 'pull_request' &&
+        startsWith(github.head_ref, 'release-please--')) ||
+      (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        startsWith(github.event.workflow_run.head_branch, 'release-please--'))
     steps:
-      - name: Check the files
+      - name: Check the pull request and its files
         id: files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref || github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           allowed='^(CHANGELOG\.md|package\.json|release/\.release-please-manifest\.json)$'
-          # One query for the files and the head they belong to. A failed
-          # query stops the job here.
-          pr=$(gh pr view "$PR_URL" --json files,headRefOid)
+          # One query for the open pull request on the branch, its author,
+          # labels, files and head. A failed query stops the job here.
+          pr=$(gh pr list -R "$REPOSITORY" --head "$BRANCH" --state open --limit 1 \
+            --json url,author,labels,files,headRefOid --jq '.[0] // empty')
+          if [ -z "$pr" ]; then
+            echo "::notice title=Release merge::no open pull request on $BRANCH"
+            exit 0
+          fi
+          author=$(jq -r '.author.login' <<<"$pr")
+          if [ "$author" != "app/lekman-release-please-bot" ]; then
+            echo "::notice title=Release merge::opened by $author, not the release App"
+            exit 0
+          fi
+          if ! jq -e '[.labels[].name] | index("autorelease: pending")' <<<"$pr" >/dev/null; then
+            echo "::notice title=Release merge::no 'autorelease: pending' label"
+            exit 0
+          fi
+          url=$(jq -r '.url' <<<"$pr")
           head=$(jq -r '.headRefOid' <<<"$pr")
           files=$(jq -r '.files[].path' <<<"$pr")
           if [ -z "$files" ] || [ -z "$head" ]; then
@@ -63,9 +87,13 @@ jobs:
             echo "$other"
             exit 1
           fi
-          echo "head=$head" >> "$GITHUB_OUTPUT"
+          {
+            echo "url=$url"
+            echo "head=$head"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Make the release App's token
+        if: steps.files.outputs.url != ''
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -74,9 +102,10 @@ jobs:
           owner: ${{ github.repository_owner }}
 
       - name: Wait for the required checks, then merge
+        if: steps.files.outputs.url != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_URL: ${{ steps.files.outputs.url }}
           HEAD_SHA: ${{ steps.files.outputs.head }}
         run: |
           set -euo pipefail

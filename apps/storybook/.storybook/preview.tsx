@@ -12,7 +12,32 @@ import "@atlas/ui/atlas.css";
 // from a fake host, and under the full suite's load one second is not always enough.
 configure({ asyncUtilTimeout: 5000 });
 
+/**
+ * Forgets every choice an earlier story kept in this browser, so each story
+ * starts on a fresh device. The story tests run every story file on one
+ * origin, so storage is shared between files. Without this, the scope the
+ * Scope Panel story picks narrows any console story that runs after it to
+ * Kestrel Freight, and Radar and Agents then miss what they look for. Every
+ * key Atlas keeps starts with "atlas"; Storybook's own keys are left alone.
+ */
+function forgetAtlasStorage() {
+  for (const name of ["localStorage", "sessionStorage"] as const) {
+    try {
+      // Reading the storage itself throws where it is blocked, so it sits inside the `try`.
+      const storage = globalThis[name];
+      const keys = Array.from({ length: storage.length }, (_, i) =>
+        storage.key(i),
+      );
+      for (const key of keys)
+        if (key?.startsWith("atlas")) storage.removeItem(key);
+    } catch {
+      // Storage is blocked here, so no earlier story could keep anything.
+    }
+  }
+}
+
 const preview: Preview = {
+  beforeEach: forgetAtlasStorage,
   globalTypes: {
     world: {
       description: "The world components are shown in",
