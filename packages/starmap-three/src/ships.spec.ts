@@ -1,6 +1,11 @@
 import { describe, expect, it } from "bun:test";
 
-import { PerspectiveCamera } from "three";
+import {
+  type Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Texture,
+} from "three";
 
 import { SHIP_SCALE } from "./ship-size";
 import { Ships } from "./ships";
@@ -53,6 +58,21 @@ describe("Ships", () => {
     expect(
       ships.group.children.filter((c) => c.type === "Line" && c.visible),
     ).toHaveLength(0);
+  });
+
+  it("lights every ship from the sky, those that come later too", () => {
+    const ships = new Ships();
+    ships.setPalette(palette);
+    ships.update([ship("a")], 0, false);
+    const sky = new Texture();
+    ships.light(sky);
+    ships.update([ship("a"), ship("b")], 1, false);
+    for (const hull of ships.hulls())
+      hull.traverse((o) => {
+        const material = (o as Mesh).material;
+        if (material instanceof MeshStandardMaterial)
+          expect(material.envMap).toBe(sky);
+      });
   });
 
   it("keeps its true scale up close and grows to the floor from afar", () => {
