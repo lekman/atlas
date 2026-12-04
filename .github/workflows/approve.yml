@@ -37,18 +37,32 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'autorelease: pending')
     steps:
       - name: Check the files
+        id: files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
           set -euo pipefail
           allowed='^(CHANGELOG\.md|package\.json|release/\.release-please-manifest\.json)$'
-          other=$(gh pr view "$PR_URL" --json files --jq '.files[].path' | grep -Ev "$allowed" || true)
+          # One query for the files and the head they belong to. A failed
+          # query stops the job here.
+          pr=$(gh pr view "$PR_URL" --json files,headRefOid)
+          head=$(jq -r '.headRefOid' <<<"$pr")
+          files=$(jq -r '.files[].path' <<<"$pr")
+          if [ -z "$files" ] || [ -z "$head" ]; then
+            echo "::error title=Release merge::could not read the files or the head commit"
+            exit 1
+          fi
+          # grep exits 1 when every file is allowed; any other failure stops.
+          status=0
+          other=$(grep -Ev "$allowed" <<<"$files") || status=$?
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
           if [ -n "$other" ]; then
             echo "::error title=Release merge::other files changed, so a person must review it:"
             echo "$other"
             exit 1
           fi
+          echo "head=$head" >> "$GITHUB_OUTPUT"
 
       - name: Make the release App's token
         id: app-token
@@ -62,9 +76,12 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ steps.files.outputs.head }}
         run: |
           set -euo pipefail
           # Give the other workflows time to report their checks first.
           sleep 30
           gh pr checks "$PR_URL" --required --watch --interval 30
-          gh pr merge "$PR_URL" --squash
+          # Merges only the head whose files were checked. A newer push
+          # fails this merge, and the run for that push checks it again.
+          gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
