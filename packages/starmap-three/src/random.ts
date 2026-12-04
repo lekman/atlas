@@ -6,6 +6,14 @@ export class Seeded {
     this.state = seed >>> 0 || 1;
   }
 
+  /** A seed from a piece of text, such as an id, the same on every load (FNV-1a). */
+  static hash(text: string): number {
+    let hash = 2_166_136_261;
+    for (let i = 0; i < text.length; i++)
+      hash = Math.imul(hash ^ text.charCodeAt(i), 16_777_619);
+    return hash >>> 0;
+  }
+
   /** The next number from 0 up to 1. */
   next(): number {
     this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0;

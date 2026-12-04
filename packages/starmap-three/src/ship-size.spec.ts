@@ -45,6 +45,14 @@ describe("ShipSize", () => {
     expect(ShipSize.scale(meets * 1.01, 50, 720)).toBeGreaterThan(SHIP_SCALE);
   });
 
+  it("draws a class its factor times the frigate up close, and every class at the same floor from afar", () => {
+    expect(ShipSize.scale(8, 50, 720, 2.4)).toBeCloseTo(SHIP_SCALE * 2.4);
+    expect(ShipSize.scale(8, 50, 720, 0.6)).toBeCloseTo(SHIP_SCALE * 0.6);
+    const far = ShipSize.scale(6000, 50, 720);
+    expect(ShipSize.scale(6000, 50, 720, 2.4)).toBe(far);
+    expect(ShipSize.scale(6000, 50, 720, 0.6)).toBe(far);
+  });
+
   it("gives the same scale for the same view, and survives a zero height", () => {
     expect(ShipSize.scale(740, 50, 720)).toBe(ShipSize.scale(740, 50, 720));
     expect(Number.isFinite(ShipSize.scale(740, 50, 0))).toBe(true);

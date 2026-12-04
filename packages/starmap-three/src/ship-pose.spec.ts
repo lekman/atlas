@@ -22,6 +22,7 @@ const ship = (over: object = {}) => ({
   laser: null,
   heading: [1, 0, 0] as const,
   thrust: 1,
+  kind: "agent" as const,
   ...over,
 });
 

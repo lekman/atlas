@@ -28,6 +28,8 @@ export {
   OutsideEvents,
   PARKING,
   type Ship,
+  type ShipKind,
+  ShipKinds,
   type ShipMode,
   ShipPlaces,
   type Target,

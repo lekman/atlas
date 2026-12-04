@@ -25,17 +25,31 @@ export interface ShipView {
  * Plain arithmetic that allocates nothing, so it runs for every ship each frame.
  */
 export class ShipSize {
-  /** The scale for a ship `distance` from a camera with a vertical field of view of `fov` degrees, on a view `height` pixels tall. */
-  static scale(distance: number, fov: number, height: number): number {
+  /**
+   * The scale for a ship `distance` from a camera with a vertical field of
+   * view of `fov` degrees, on a view `height` pixels tall. Up close its hull
+   * class makes it `factor` times the frigate's length; from afar every
+   * class holds at the same floor.
+   */
+  static scale(
+    distance: number,
+    fov: number,
+    height: number,
+    factor = 1,
+  ): number {
     const perPixel =
       (2 * distance * Math.tan((fov * Math.PI) / 360)) / Math.max(1, height);
-    return Math.max(SHIP_SCALE, (SHIP_FLOOR * perPixel) / SHIP_LENGTH);
+    return Math.max(SHIP_SCALE * factor, (SHIP_FLOOR * perPixel) / SHIP_LENGTH);
   }
 
-  /** The scale for a ship at `position` seen through `view`; its true scale without one. */
-  static seen(position: Vector3, view: ShipView | undefined): number {
-    if (!view) return SHIP_SCALE;
+  /** The scale for a ship at `position` seen through `view`, `factor` times the frigate's length up close; its true scale without a view. */
+  static seen(
+    position: Vector3,
+    view: ShipView | undefined,
+    factor = 1,
+  ): number {
+    if (!view) return SHIP_SCALE * factor;
     const distance = position.distanceTo(view.camera.position);
-    return ShipSize.scale(distance, view.camera.fov, view.size.height);
+    return ShipSize.scale(distance, view.camera.fov, view.size.height, factor);
   }
 }

@@ -66,7 +66,7 @@ export class HullMaterial {
       uSfHullMetal: { value: linear(COLOURS.metal) },
       uSfGlass: { value: linear(COLOURS.glass) },
       uSfWindow: { value: linear(COLOURS.window) },
-      uSfDrive: { value: new Vector3(0.5, 0.5, 0.5) },
+      uSfDrive: { value: new Vector3(0.35, 0.35, 0.35) },
       uSfBaseTint: { value: new Vector3(0.72, 0.742, 0.792) },
       uSfBand: {
         value: new Vector4(BAND.start, BAND.end, BAND.soft, BAND.glow),

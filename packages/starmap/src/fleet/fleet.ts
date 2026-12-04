@@ -4,6 +4,7 @@ import { Travel } from "../travel";
 import type { Galaxy, Vector } from "../types";
 import { FleetEvents } from "./events";
 import { ShipPlaces } from "./places";
+import { ShipKinds } from "./ship-kind";
 import {
   HOLD,
   type Happening,
@@ -34,7 +35,7 @@ export class Fleet {
         clientOf.get(agent.groupId) ?? "",
         agent.status,
         agent.workingOn,
-      );
+      ).kind = ShipKinds.of(agent, dataset.accounts);
     return fleet;
   }
 
@@ -61,6 +62,7 @@ export class Fleet {
       target,
       trip: null,
       parent: null,
+      kind: "agent",
     };
     this.ships.set(id, ship);
     return ship;

@@ -28,6 +28,7 @@ const ship = (id: string, over: object = {}) => ({
   laser: null,
   heading: [0, 0, 1] as const,
   thrust: 0,
+  kind: "agent" as const,
   ...over,
 });
 
@@ -91,6 +92,23 @@ describe("Ships", () => {
       if (material instanceof MeshStandardMaterial)
         expect(material.envMap).toBe(sky);
     });
+  });
+
+  it("flies each kind of worker in its own class, the commander largest", () => {
+    const ships = new Ships();
+    ships.setPalette(palette);
+    ships.update(
+      [
+        ship("s", { kind: "script" }),
+        ship("a"),
+        ship("c", { kind: "commander" }),
+      ],
+      0,
+      false,
+    );
+    const [script, agent, commander] = ships.hulls().map((g) => g.scale.x);
+    expect(script!).toBeLessThan(agent!);
+    expect(commander!).toBeGreaterThan(agent! * 2);
   });
 
   it("keeps its true scale up close and grows to the floor from afar", () => {
