@@ -6,3 +6,4 @@ export * from "./markdown";
 export * from "./model";
 export * from "./planning";
 export * from "./records";
+export * from "./stats";

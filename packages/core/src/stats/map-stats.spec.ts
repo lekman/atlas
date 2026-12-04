@@ -1,0 +1,45 @@
+import { describe, expect, test } from "bun:test";
+
+import { MapStats } from "./map-stats";
+
+const tally = { done: 2, xp: 4, ore: 5 };
+const stats = {
+  asOf: "2026-12-03T15:00:00.000Z",
+  pilot: {
+    level: 2,
+    xp: 150,
+    levelFloor: 100,
+    levelCeiling: 283,
+    today: tally,
+    week: tally,
+    streak: 3,
+    lastDay: {
+      date: "2026-12-02",
+      done: 6,
+      xp: 12,
+      ore: 15,
+      hours: 7.5,
+      meetingHours: 1,
+    },
+    yield: { lastDay: 1.6, average30: 1.4 },
+    focus: { lastDay: 0.87, average30: null },
+    estimatedBefore: null,
+  },
+  systems: [{ clientId: "kestrel", today: tally, week: tally, streak: 3 }],
+};
+
+describe("MapStats", () => {
+  test("accepts the stats the route answers", () => {
+    expect(MapStats.parse(stats)).toEqual(stats);
+  });
+
+  test("refuses a level below 1, a missing field or an extra one", () => {
+    const pilot = { ...stats.pilot, level: 0 };
+    expect(MapStats.safeParse({ ...stats, pilot }).success).toBe(false);
+    const { estimatedBefore: _, ...withoutCutover } = stats.pilot;
+    expect(
+      MapStats.safeParse({ ...stats, pilot: withoutCutover }).success,
+    ).toBe(false);
+    expect(MapStats.safeParse({ ...stats, money: 1 }).success).toBe(false);
+  });
+});
