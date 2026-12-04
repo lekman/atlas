@@ -1,0 +1,57 @@
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import dashboard_mcp  # noqa: E402
+import tasks_source  # noqa: E402
+
+DATASET = {"clients": [{"id": "kestrel"}], "items": [
+    {"id": "open-one", "state": "doing", "summary": "left out", "history": [{"on": "2026-12-01"}]},
+    {"id": "done-one", "state": "done"},
+]}
+STATS = {"asOf": "2026-12-03T15:00:00.000Z", "pilot": {"level": 3, "xp": 300}, "systems": []}
+
+
+def atlas(stats):
+    """A stand-in for the Atlas server: the dataset, and stats as given (an exception is raised)."""
+    def get(path, headers=None):
+        if path == "/api/dataset":
+            if headers is not None:
+                headers["x-atlas-sequence"] = "42"
+            return dict(DATASET)
+        if path == "/api/stats":
+            if isinstance(stats, Exception):
+                raise stats
+            return stats
+        raise AssertionError(f"unexpected path {path}")
+    return get
+
+
+class AtlasMapTest(unittest.TestCase):
+    def run_map(self, stats):
+        with mock.patch.object(dashboard_mcp, "_atlas_get", atlas(stats)), \
+                mock.patch.object(tasks_source, "config", lambda: {"clients": {"kestrel": "k"}}):
+            return dashboard_mcp.atlas_map({})
+
+    def test_adds_the_stats_beside_the_dataset(self):
+        got = self.run_map(STATS)
+        self.assertEqual(got["stats"], STATS)
+        self.assertEqual(got["sequence"], 42)
+        self.assertEqual([i["id"] for i in got["dataset"]["items"]], ["open-one"])
+
+    def test_gives_null_stats_when_atlas_cannot_answer_them(self):
+        for failure in (RuntimeError("Atlas answered HTTP 503"), ValueError("not JSON"), ["a list"], {"error": "no pilot"}):
+            got = self.run_map(failure)
+            self.assertIsNone(got["stats"])
+            self.assertEqual(got["systems"], {"kestrel": "k"})
+
+    def test_describes_the_stats_in_the_tool_list(self):
+        tool = next(t for t in dashboard_mcp.TOOLS if t["name"] == "atlas_map")
+        self.assertIn("stats", tool["description"])
+        self.assertIn("estimatedBefore", tool["description"])
+
+
+if __name__ == "__main__":
+    unittest.main()
