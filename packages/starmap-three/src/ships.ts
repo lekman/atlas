@@ -3,6 +3,7 @@ import type { StatusPalette } from "@atlas/starmap-scene";
 import { Group, type Texture } from "three";
 
 import { Colours } from "./colours";
+import { HullMaterial } from "./hull/hull-material";
 import { Disposal } from "./disposal";
 import { HullClasses } from "./hull/hull-classes";
 import { type ShipParts, ShipModel } from "./ship-model";
@@ -49,6 +50,12 @@ export class Ships {
   light(environment: Texture | null): void {
     this.sky = environment;
     SkyLight.light(this.group, environment);
+  }
+
+  /** Takes this scene's sky off the ships' materials, the shared hull included, as the scene goes. */
+  release(): void {
+    SkyLight.release(this.group, this.sky, [HullMaterial.shared()]);
+    this.sky = null;
   }
 
   /** The ships' groups, for picking. */

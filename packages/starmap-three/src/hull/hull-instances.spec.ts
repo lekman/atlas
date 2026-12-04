@@ -22,6 +22,13 @@ describe("HullInstances", () => {
     expect(attribute(made, "aSeed").count).toBe(3);
   });
 
+  it("is culled by its geometry's bounds, so a hull out of view costs nothing", () => {
+    const made = mesh();
+    expect(made.frustumCulled).toBe(true);
+    made.computeBoundingSphere();
+    expect(made.boundingSphere!.radius).toBeCloseTo(Math.sqrt(3) / 2, 5);
+  });
+
   it("paints a band in the linear colour, and uploads only when it changes", () => {
     const made = mesh();
     const band = attribute(made, "aBand");

@@ -83,22 +83,18 @@ export class PlateBake {
           Math.sin(Math.PI * ((u - plate.x0) / (plate.x1 - plate.x0))) *
           Math.sin(Math.PI * ((v - plate.y0) / (plate.y1 - plate.y0)));
         const i = y * size + x;
-        tile.detail.set(
-          [seam, 0.5 + (value - 0.5) * (0.3 + 0.4 * busy), grime, bolt].map(
-            byte,
-          ),
-          i * 4,
-        );
+        const { detail, surface } = tile;
+        detail[i * 4] = byte(seam);
+        detail[i * 4 + 1] = byte(0.5 + (value - 0.5) * (0.3 + 0.4 * busy));
+        detail[i * 4 + 2] = byte(grime);
+        detail[i * 4 + 3] = byte(bolt);
         const wear = near * TileNoise.fbm(u, v, 16, 3, seed + 20);
-        tile.surface.set(
-          [
-            ROUGH_MEAN + (finish - 0.5) * 0.34 + grime * 0.08,
-            0.5 + (metal - 0.5) * 0.5,
-            wear,
-            0,
-          ].map(byte),
-          i * 4,
+        surface[i * 4] = byte(
+          ROUGH_MEAN + (finish - 0.5) * 0.34 + grime * 0.08,
         );
+        surface[i * 4 + 1] = byte(0.5 + (metal - 0.5) * 0.5);
+        surface[i * 4 + 2] = byte(wear);
+        surface[i * 4 + 3] = 0;
         tile.height[i] = level + dome * 0.0012 - seam * 0.006 + bolt * 0.0025;
       }
   }

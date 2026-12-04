@@ -138,6 +138,7 @@ export class ThreeScene implements Scene {
   }
 
   dispose(): void {
+    this.ships.release();
     this.backdrop.dispose();
     this.pipeline.dispose();
     Disposal.free(this.world);

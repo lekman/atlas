@@ -18,11 +18,11 @@ export class NormalBake {
         const dx = clamp((at(x + 1, y) - at(x - 1, y)) / span);
         const dy = clamp((at(x, y + 1) - at(x, y - 1)) / span);
         const length = Math.hypot(dx, dy, 1);
-        const normal = [-dx / length, -dy / length, 1 / length, 1];
-        out.set(
-          normal.map((n, i) => Math.round((i < 3 ? n * 0.5 + 0.5 : n) * 255)),
-          (y * size + x) * 4,
-        );
+        const i = (y * size + x) * 4;
+        out[i] = Math.round((-dx / length) * 127.5 + 127.5);
+        out[i + 1] = Math.round((-dy / length) * 127.5 + 127.5);
+        out[i + 2] = Math.round((1 / length) * 127.5 + 127.5);
+        out[i + 3] = 255;
       }
     return out;
   }
