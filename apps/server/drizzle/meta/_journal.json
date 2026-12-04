@@ -78,6 +78,13 @@
       "when": 1794238982393,
       "tag": "0010_sidebar_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796342233087,
+      "tag": "0011_stats_backfill",
+      "breakpoints": true
     }
   ]
 }

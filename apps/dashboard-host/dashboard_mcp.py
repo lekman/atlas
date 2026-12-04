@@ -916,7 +916,17 @@ def atlas_map(args: dict) -> dict:
     # The last event the dataset includes, so the map asks atlas_events for what came after it.
     return {"dataset": dataset, "systems": dict(conf.get("clients") or {}),
             "sequence": int(sequence) if sequence.isdigit() else None,
+            "stats": _atlas_stats(),
             "fetchedAt": datetime.now(timezone.utc).isoformat()}
+
+
+def _atlas_stats() -> dict | None:
+    """The map's stats cards from Atlas's /api/stats, or None when they can't be read, so the map still draws."""
+    try:
+        stats = _atlas_get("/api/stats")
+    except Exception:  # noqa: BLE001 - any failure leaves the cards out, never the map
+        return None
+    return stats if isinstance(stats, dict) and isinstance(stats.get("pilot"), dict) else None
 
 
 def agent_feed(args: dict) -> dict:
@@ -1186,8 +1196,10 @@ TOOLS = [{
     "name": "atlas_map",
     "title": "Atlas map",
     "description": "The star map's data from the Atlas server: {dataset: {clients, accounts, groups, agents, requirements, "
-                   "workstreams, items, questions, decisions}, systems: {clientId: the page's system key}, fetchedAt}. Items are the open ones only, with history "
-                   "and summary left out. Changes nothing.",
+                   "workstreams, items, questions, decisions}, systems: {clientId: the page's system key}, stats, fetchedAt}. Items are the open ones only, with history "
+                   "and summary left out. stats is Atlas's /api/stats for the map's cards: {asOf, pilot: {level, xp, levelFloor, levelCeiling, "
+                   "today, week, streak, lastDay, yield, focus, estimatedBefore}, systems: [{clientId, today, week, streak}]}, where today and "
+                   "week are {done, xp, ore}; it is null when Atlas can't give it. Changes nothing.",
     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},
 }, {
