@@ -15,6 +15,8 @@ export interface Pipeline {
   resize(width: number, height: number, pixelRatio: number): void;
   /** Draws a frame with bloom of this strength. */
   render(bloom: number): void;
+  /** The WebGL renderer, for one-off work such as baking the sky, or null when there is none. */
+  renderer(): WebGLRenderer | null;
   dispose(): void;
 }
 
@@ -24,15 +26,15 @@ export interface Pipeline {
  * glow and the starfield stays crisp.
  */
 export class WebGlPipeline implements Pipeline {
-  private readonly renderer: WebGLRenderer;
+  private readonly webgl: WebGLRenderer;
   private readonly composer: EffectComposer;
   private readonly bloom: UnrealBloomPass;
 
   constructor(canvas: HTMLCanvasElement, world: ThreeWorld, camera: Camera) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: true });
-    this.renderer.toneMapping = ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
-    this.composer = new EffectComposer(this.renderer);
+    this.webgl = new WebGLRenderer({ canvas, antialias: true });
+    this.webgl.toneMapping = ACESFilmicToneMapping;
+    this.webgl.toneMappingExposure = 1.05;
+    this.composer = new EffectComposer(this.webgl);
     this.composer.addPass(new RenderPass(world, camera));
     this.bloom = new UnrealBloomPass(new Vector2(256, 256), 0.85, 0.55, 0.62);
     this.composer.addPass(this.bloom);
@@ -40,8 +42,8 @@ export class WebGlPipeline implements Pipeline {
   }
 
   resize(width: number, height: number, pixelRatio: number): void {
-    this.renderer.setPixelRatio(pixelRatio);
-    this.renderer.setSize(width, height, false);
+    this.webgl.setPixelRatio(pixelRatio);
+    this.webgl.setSize(width, height, false);
     this.composer.setPixelRatio(pixelRatio);
     this.composer.setSize(width, height);
   }
@@ -51,8 +53,12 @@ export class WebGlPipeline implements Pipeline {
     this.composer.render();
   }
 
+  renderer(): WebGLRenderer {
+    return this.webgl;
+  }
+
   dispose(): void {
     this.composer.dispose();
-    this.renderer.dispose();
+    this.webgl.dispose();
   }
 }
