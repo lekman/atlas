@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
+import { WebGLCoordinateSystem } from "three";
+
 import { Seeded } from "../random";
 import { ColourMath } from "./colour-math";
 import { SkyBake } from "./sky-bake";
@@ -25,5 +27,32 @@ describe("SkyBake", () => {
     expect(() =>
       SkyBake.run(null as never, 16, SkyFrames.make(new Seeded(1))),
     ).toThrow();
+  });
+
+  it("puts the renderer's target back when a face fails to draw", () => {
+    const before = { target: "frame", face: 0, level: 0 };
+    let bound = { ...before } as {
+      target: unknown;
+      face: number;
+      level: number;
+    };
+    const renderer = {
+      coordinateSystem: WebGLCoordinateSystem,
+      xr: { enabled: true },
+      getRenderTarget: () => bound.target,
+      getActiveCubeFace: () => bound.face,
+      getActiveMipmapLevel: () => bound.level,
+      setRenderTarget: (target: unknown, face = 0, level = 0) => {
+        bound = { target, face, level };
+      },
+      render: () => {
+        throw new Error("lost context");
+      },
+    };
+    expect(() =>
+      SkyBake.run(renderer as never, 16, SkyFrames.make(new Seeded(1))),
+    ).toThrow("lost context");
+    expect(bound).toEqual(before);
+    expect(renderer.xr.enabled).toBe(true);
   });
 });

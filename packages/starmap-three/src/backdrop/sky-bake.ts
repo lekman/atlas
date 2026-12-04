@@ -59,6 +59,25 @@ export class SkyBake {
     };
   }
 
+  /**
+   * Runs `draw`, then puts back the renderer's target, cube face, mip level
+   * and XR switch, even when `draw` throws. `CubeCamera.update` restores
+   * them only when every face draws, so a throw would leave the frame's
+   * composer bound to a cube the bake then frees.
+   */
+  static keepingTarget(renderer: WebGLRenderer, draw: () => void): void {
+    const target = renderer.getRenderTarget();
+    const face = renderer.getActiveCubeFace();
+    const level = renderer.getActiveMipmapLevel();
+    const xr = renderer.xr.enabled;
+    try {
+      draw();
+    } finally {
+      renderer.setRenderTarget(target, face, level);
+      renderer.xr.enabled = xr;
+    }
+  }
+
   /** Bakes the sky for `frame` into a cube `size` pixels a face, on `renderer`. On failure it frees what it made, then throws. */
   static run(renderer: WebGLRenderer, size: number, frame: SkyFrame): BakedSky {
     const cube = new WebGLCubeRenderTarget(size, {
@@ -83,7 +102,9 @@ export class SkyBake {
     sphere.frustumCulled = false;
     let environment: WebGLRenderTarget;
     try {
-      new CubeCamera(1, 100, cube).update(renderer, new Scene().add(sphere));
+      SkyBake.keepingTarget(renderer, () =>
+        new CubeCamera(1, 100, cube).update(renderer, new Scene().add(sphere)),
+      );
       const pmrem = new PMREMGenerator(renderer);
       try {
         environment = pmrem.fromCubemap(cube.texture);
