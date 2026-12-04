@@ -36,14 +36,23 @@ export class HullDetail {
     return (length / span) * height;
   }
 
-  /** The level for a hull `pixels` long on screen, given the level it drew at last. */
+  /**
+   * The level for a hull `pixels` long on screen, given the level it drew
+   * at last. From the last level it steps one level at a time, and only
+   * across a threshold it has passed by the margin, so a jump across two
+   * thresholds holds each one's margin.
+   */
   static level(pixels: number, previous?: HullLevel): HullLevel {
-    const raw = HULL_LEVELS.findIndex((l) => pixels >= l.from) as HullLevel;
-    if (previous === undefined || raw === previous) return raw;
-    const finer = raw < previous;
-    const edge = finer
-      ? HULL_LEVELS[raw].from * (1 + MARGIN)
-      : HULL_LEVELS[previous].from * (1 - MARGIN);
-    return (finer ? pixels >= edge : pixels < edge) ? raw : previous;
+    if (previous === undefined)
+      return HULL_LEVELS.findIndex((l) => pixels >= l.from) as HullLevel;
+    let level: number = previous;
+    while (level > 0 && pixels >= HULL_LEVELS[level - 1]!.from * (1 + MARGIN))
+      level--;
+    while (
+      level < HULL_LEVELS.length - 1 &&
+      pixels < HULL_LEVELS[level]!.from * (1 - MARGIN)
+    )
+      level++;
+    return level as HullLevel;
   }
 }

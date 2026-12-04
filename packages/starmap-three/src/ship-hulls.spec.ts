@@ -27,6 +27,18 @@ describe("ShipHulls", () => {
     expect(hulls.counts()).toEqual({ "agent:0": 1, "agent:2": 1 });
   });
 
+  it("measures a hull by its depth along the view, so one at the edge draws at the level of one in the middle", () => {
+    const camera = new PerspectiveCamera(50, 16 / 9, 0.5, 60_000);
+    camera.position.set(0, 0, 0);
+    camera.lookAt(0, 0, -1);
+    const hulls = new ShipHulls({ camera, size: { height: 900 } });
+    const middle = at("middle", -15);
+    const edge = at("edge", -15);
+    edge.group.position.x = 10;
+    hulls.draw([middle, edge]);
+    expect(hulls.counts()).toEqual({ "agent:0": 2 });
+  });
+
   it("keeps a ship's level as it nears a threshold, and changes it once it is past", () => {
     const camera = new PerspectiveCamera(50, 1, 0.5, 60_000);
     camera.position.set(0, 0, 0);

@@ -1,4 +1,4 @@
-import { Frustum, Matrix4, Sphere } from "three";
+import { Frustum, Matrix4, Sphere, Vector3 } from "three";
 
 import { FleetHulls, type HullSlot } from "./hull/fleet-hulls";
 import { HullDetail, type HullLevel } from "./hull/hull-detail";
@@ -11,6 +11,9 @@ const REACH = 0.6;
 /**
  * Hands each ship's hull to `FleetHulls` every frame, at the detail level
  * its length on screen calls for, and leaves out hulls outside the view.
+ * The length on screen comes from the hull's depth along the camera's
+ * view, as a perspective projection scales it, so a hull at the edge of
+ * the view is not measured smaller than it draws.
  * Without a view, as in tests, every hull draws at full detail.
  */
 export class ShipHulls {
@@ -19,6 +22,8 @@ export class ShipHulls {
   private readonly levels = new Map<string, HullLevel>();
   private readonly frustum = new Frustum();
   private readonly sphere = new Sphere();
+  private readonly facing = new Vector3();
+  private readonly ahead = new Vector3();
 
   /** `view` is the camera and view size the ships are seen through. */
   constructor(private readonly view?: ShipView) {}
@@ -28,6 +33,7 @@ export class ShipHulls {
     const camera = this.view?.camera;
     if (camera) {
       camera.updateMatrixWorld();
+      camera.getWorldDirection(this.facing);
       this.frustum.setFromProjectionMatrix(
         new Matrix4().multiplyMatrices(
           camera.projectionMatrix,
@@ -46,7 +52,9 @@ export class ShipHulls {
       const pixels = camera
         ? HullDetail.pixels(
             length,
-            camera.position.distanceTo(group.position),
+            this.ahead
+              .subVectors(group.position, camera.position)
+              .dot(this.facing),
             camera.fov,
             this.view!.size.height,
           )

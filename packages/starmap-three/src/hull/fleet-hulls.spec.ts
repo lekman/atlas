@@ -47,6 +47,38 @@ describe("FleetHulls", () => {
     expect(fleet.all.get("agent:1")!.count).toBe(1);
   });
 
+  it("replaces a mesh that grows, frees the old one, and keeps every hull in place", () => {
+    const fleet = new FleetHulls();
+    fleet.draw([slot("agent", 1, 1)]);
+    const small = fleet.all.get("agent:1")!;
+    let freed = false;
+    small.geometry.addEventListener("dispose", () => void (freed = true));
+    const many = Array.from({ length: 12 }, (_, i) => slot("agent", 1, i));
+    fleet.draw(many);
+    const grown = fleet.all.get("agent:1")!;
+    expect(grown).not.toBe(small);
+    expect(freed).toBe(true);
+    expect(fleet.group.children).toEqual([grown]);
+    const at = new Matrix4();
+    grown.getMatrixAt(11, at);
+    expect(new Vector3().setFromMatrixPosition(at).x).toBe(11);
+    const seed = grown.geometry.getAttribute(
+      "aSeed",
+    ) as InstancedBufferAttribute;
+    expect(seed.getX(11)).toBeCloseTo(0.11, 6);
+  });
+
+  it("gives back room it no longer needs", () => {
+    const fleet = new FleetHulls();
+    fleet.draw(Array.from({ length: 40 }, (_, i) => slot("agent", 2, i)));
+    expect(fleet.all.get("agent:2")!.instanceMatrix.count).toBe(80);
+    fleet.draw([slot("agent", 2, 0)]);
+    expect(fleet.all.get("agent:2")!.instanceMatrix.count).toBe(8);
+    fleet.draw(Array.from({ length: 40 }, (_, i) => slot("agent", 2, i)));
+    fleet.draw([]);
+    expect(fleet.all.has("agent:2")).toBe(false);
+  });
+
   it("makes a larger mesh when a class has more ships than room, and keeps one mesh for it", () => {
     const fleet = new FleetHulls();
     const many = Array.from({ length: 20 }, (_, i) => slot("commander", 1, i));

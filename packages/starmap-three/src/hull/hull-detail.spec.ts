@@ -18,6 +18,15 @@ describe("HullDetail", () => {
     expect(HullDetail.level(30, 1)).toBe(2);
   });
 
+  it("holds each threshold's margin when a hull jumps across two levels at once", () => {
+    expect(HullDetail.level(400, 2)).toBe(0);
+    expect(HullDetail.level(170, 2)).toBe(1);
+    expect(HullDetail.level(50, 2)).toBe(2);
+    expect(HullDetail.level(10, 0)).toBe(2);
+    expect(HullDetail.level(45, 0)).toBe(1);
+    expect(HullDetail.level(140, 0)).toBe(0);
+  });
+
   it("measures a hull's length on screen from its distance and the camera", () => {
     const half = Math.tan((50 * Math.PI) / 360);
     expect(HullDetail.pixels(2 * half * 10, 10, 50, 900)).toBeCloseTo(900, 6);

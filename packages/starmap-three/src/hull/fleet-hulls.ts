@@ -26,8 +26,9 @@ const keyOf = (slot: Pick<HullSlot, "kind" | "level">) =>
  * Every hull on the map, drawn as one instanced mesh for each class and
  * level, as Starfall's fleet renderer batches its ships (MIT, e01.ai). So
  * any number of ships costs at most nine draws. Each frame names the hulls
- * to draw; a mesh is made again, twice as large, when its class and level
- * have more ships than it has room for. The meshes span the whole map, so
+ * to draw. A mesh is made again with room for twice its hulls when it is
+ * too small or four times too large, and a class and level that draws no
+ * hull gives its grown mesh back. The meshes span the whole map, so
  * three.js does not cull them; the caller leaves out hulls out of view.
  */
 export class FleetHulls {
@@ -53,6 +54,8 @@ export class FleetHulls {
     for (const [key, mesh] of this.meshes) {
       mesh.count = used.get(key) ?? 0;
       mesh.instanceMatrix.needsUpdate = true;
+      // A class and level with no hulls this frame gives back a mesh grown past its first size.
+      if (!mesh.count && mesh.instanceMatrix.count > FIRST_ROOM) this.drop(key);
     }
   }
 
@@ -65,7 +68,10 @@ export class FleetHulls {
   private room(slot: Pick<HullSlot, "kind" | "level">, need: number) {
     const key = keyOf(slot);
     const held = this.meshes.get(key);
-    if (held && held.instanceMatrix.count >= need) return held;
+    const room = held?.instanceMatrix.count ?? 0;
+    // A mesh is made again when it is too small, or four times larger than it needs.
+    if (held && room >= need && room <= Math.max(FIRST_ROOM, need * 4))
+      return held;
     const mesh = HullInstances.make(
       HullClasses.geometry(slot.kind, slot.level),
       HullMaterial.shared(),
@@ -73,13 +79,19 @@ export class FleetHulls {
       HullClasses.of(slot.kind).length / 2,
     );
     mesh.frustumCulled = false;
-    if (held) {
-      this.group.remove(held);
-      held.geometry.dispose();
-      held.dispose();
-    }
+    this.drop(key);
     this.meshes.set(key, mesh);
     this.group.add(mesh);
     return mesh;
+  }
+
+  /** Takes the mesh for `key` away and frees its buffers. */
+  private drop(key: string): void {
+    const mesh = this.meshes.get(key);
+    if (!mesh) return;
+    this.group.remove(mesh);
+    mesh.geometry.dispose();
+    mesh.dispose();
+    this.meshes.delete(key);
   }
 }
