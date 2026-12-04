@@ -16,6 +16,8 @@ import { SkyLight } from "./sky-light";
 interface Craft extends Laser {
   parts: ShipParts;
   motion: ShipMotion;
+  /** The class its hull was built for. */
+  kind: ShipKind;
 }
 
 /**
@@ -78,6 +80,8 @@ export class Ships {
     const seen = new Set<string>();
     for (const ship of ships) {
       seen.add(ship.id);
+      // A ship whose kind changed, as when the carrier list changes, gets the new class's hull.
+      if (this.craft.get(ship.id)?.kind !== ship.kind) this.remove(ship.id);
       const craft = this.craft.get(ship.id) ?? this.add(ship.id, ship.kind);
       ShipPose.apply(
         craft.parts,
@@ -99,7 +103,7 @@ export class Ships {
         colour: Colours.parse(this.palette?.running ?? ""),
       });
     }
-    this.removeUnseen(seen);
+    for (const id of this.craft.keys()) if (!seen.has(id)) this.remove(id);
     this.hullDraw.draw([...this.craft.values()].map((c) => c.parts));
   }
 
@@ -108,14 +112,13 @@ export class Ships {
     return this.hullDraw.counts();
   }
 
-  private removeUnseen(seen: ReadonlySet<string>): void {
-    for (const [id, craft] of this.craft)
-      if (!seen.has(id)) {
-        this.group.remove(craft.parts.group, craft.laser, craft.impact);
-        for (const part of [craft.parts.group, craft.laser, craft.impact])
-          Disposal.free(part);
-        this.craft.delete(id);
-      }
+  private remove(id: string): void {
+    const craft = this.craft.get(id);
+    if (!craft) return;
+    this.group.remove(craft.parts.group, craft.laser, craft.impact);
+    for (const part of [craft.parts.group, craft.laser, craft.impact])
+      Disposal.free(part);
+    this.craft.delete(id);
   }
 
   private add(id: string, kind: ShipKind): Craft {
@@ -126,6 +129,7 @@ export class Ships {
       parts,
       laser,
       impact,
+      kind,
       motion: {
         thrust: 0,
         phase: (id.length * 1.7) % (Math.PI * 2),

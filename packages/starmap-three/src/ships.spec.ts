@@ -139,6 +139,18 @@ describe("Ships", () => {
     HullMaterial.shared().envMap = null;
   });
 
+  it("builds a new hull when a ship's kind changes, as when it is made the carrier", () => {
+    const ships = new Ships();
+    ships.setPalette(palette);
+    ships.update([ship("a")], 0, false);
+    const before = ships.hulls()[0]!;
+    ships.update([ship("a", { kind: "commander" })], 1, false);
+    const after = ships.hulls();
+    expect(after).toHaveLength(1);
+    expect(after[0]).not.toBe(before);
+    expect(ships.group.children).not.toContain(before);
+  });
+
   it("keeps its true scale up close and grows to the floor from afar", () => {
     const camera = new PerspectiveCamera(50, 16 / 9, 0.5, 60_000);
     const ships = new Ships({ camera, size: { height: 720 } });

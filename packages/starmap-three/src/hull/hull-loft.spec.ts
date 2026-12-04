@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { Vector3 } from "three";
+import { ShapeUtils, Vector2, Vector3 } from "three";
 
 import { HullLoft } from "./hull-loft";
 
@@ -31,6 +31,31 @@ describe("HullLoft", () => {
         new Vector3().fromBufferAttribute(normal, i).dot(out),
       ).toBeGreaterThan(0);
     }
+  });
+
+  it("caps a section with a notch inside its outline, facing the way a convex cap does", () => {
+    const notched = [
+      [0.4, -1],
+      [1, -0.3],
+      [0.5, 0],
+      [1, 0.3],
+      [0.4, 1],
+    ] as const;
+    const ring = [
+      ...notched,
+      ...[...notched].reverse().map(([x, y]) => [-x, y] as const),
+    ];
+    const contour = ring.map(([x, y]) => new Vector2(x, y));
+    const whole = ShapeUtils.area(contour);
+    const caps = HullLoft.cap(ring);
+    expect(caps).toHaveLength(ring.length - 2);
+    let covered = 0;
+    for (const [a, b, c] of caps) {
+      const area = ShapeUtils.area([contour[a]!, contour[b]!, contour[c]!]);
+      expect(Math.sign(area)).toBe(Math.sign(whole));
+      covered += area;
+    }
+    expect(covered).toBeCloseTo(whole, 9);
   });
 
   it("stretches each ring to its station and sets it off to the side", () => {
