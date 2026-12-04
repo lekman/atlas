@@ -40,9 +40,12 @@ describe("HullInstances", () => {
     expect(band.version).toBe(version);
   });
 
-  it("seeds one instance", () => {
+  it("seeds one instance, and uploads only when the seed changes", () => {
     const made = mesh();
     HullInstances.seed(made, 2, 0.25);
     expect(attribute(made, "aSeed").getX(2)).toBe(0.25);
+    const version = attribute(made, "aSeed").version;
+    HullInstances.seed(made, 2, 0.25);
+    expect(attribute(made, "aSeed").version).toBe(version);
   });
 });

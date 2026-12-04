@@ -4,7 +4,6 @@ import {
   ConeGeometry,
   DoubleSide,
   Group,
-  type InstancedMesh,
   Mesh,
   MeshBasicMaterial,
   Sprite,
@@ -19,8 +18,14 @@ import { RingTexture } from "./ring-texture";
 /** The parts of a ship the renderer moves and lights each frame. */
 export interface ShipParts {
   group: Group;
-  /** The hull, one instance, its band painted in the status colour. */
-  hull: InstancedMesh;
+  /** The hull as the group holds it: unseen, for picking and for where `FleetHulls` draws it. */
+  hull: Mesh;
+  /** The hull class this ship flies. */
+  kind: ShipKind;
+  /** The ship's seed for its armour layout and lit windows. */
+  seed: number;
+  /** The band's colour this frame, sRGB hex, set from the ship's status. */
+  band: number;
   glow: Sprite;
   plume: Mesh;
   beacon: Sprite;
@@ -29,7 +34,7 @@ export interface ShipParts {
 
 /**
  * A ship, nose along +z: the hull its kind of worker flies (see
- * `HullClasses`), with a band in its status colour, an engine glow and a
+ * `HullClasses`, drawn by `FleetHulls`), with a band in its status colour, an engine glow and a
  * plume that burn white with its thrust, a beacon above it, and the ring
  * that pulses while it needs the reader.
  */
@@ -37,7 +42,7 @@ export class ShipModel {
   /** A ship of the given size and kind, its name on every part for picking. */
   static build(id: string, scale: number, kind: ShipKind = "agent"): ShipParts {
     const group = new Group();
-    const { hull, aft } = ShipHull.make(id, kind);
+    const { hull, aft, seed } = ShipHull.make(id, kind);
     group.add(hull);
     const glow = Textures.glow(ENGINE_GLOW, 1.6, 0);
     glow.position.z = aft - 0.05;
@@ -70,6 +75,6 @@ export class ShipModel {
     group.add(glow, plume, beacon, ring);
     group.traverse((o) => void (o.name = id));
     group.scale.setScalar(scale);
-    return { group, hull, glow, plume, beacon, ring };
+    return { group, hull, kind, seed, band: 0, glow, plume, beacon, ring };
   }
 }

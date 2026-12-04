@@ -38,6 +38,23 @@ describe("HullKit", () => {
     }
   });
 
+  it("leaves out parts short against the hull, and gives tubes fewer sides, at a coarser level", () => {
+    const build = (level: 0 | 2) =>
+      new HullKit(level, 100)
+        .box([0, 0, 0], [50, 5, 5], "plate", 1)
+        .box([0, 6, 0], [2, 2, 2], "metal", 1)
+        .tube([0, 0], [50, 60], [3, 3], "drive", 1, { sides: 16 })
+        .build();
+    const fine = build(0).getAttribute("position").count;
+    const coarse = build(2).getAttribute("position").count;
+    expect(fine).toBe(36 + 36 + 16 * 12);
+    expect(coarse).toBe(36);
+    const tube = new HullKit(1, 10)
+      .tube([0, 0], [0, 10], [3, 3], "plate", 1, { sides: 16 })
+      .build();
+    expect(tube.getAttribute("position").count).toBe(8 * 12);
+  });
+
   it("stands a tube upright when asked", () => {
     const geometry = new HullKit()
       .tube([0, 0], [4, 6], [1, 1], "metal", 1, { upright: true })

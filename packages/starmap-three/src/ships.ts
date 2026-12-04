@@ -10,6 +10,7 @@ import { type ShipParts, ShipModel } from "./ship-model";
 import { type Laser, ShipLaser } from "./ship-laser";
 import { type ShipMotion, ShipPose } from "./ship-pose";
 import { SHIP_SCALE, ShipSize, type ShipView } from "./ship-size";
+import { ShipHulls } from "./ship-hulls";
 import { SkyLight } from "./sky-light";
 
 interface Craft extends Laser {
@@ -24,7 +25,8 @@ interface Craft extends Laser {
  * with a laser in the working colour from its nose to the rock it works
  * and a glow where the laser hits. Ships come and go as the frames name them.
  * Each ship grows with its distance from the camera once its true size
- * would draw under the floor in `ShipSize`.
+ * would draw under the floor in `ShipSize`. The hulls draw together in
+ * `ShipHulls`, at a detail level set by each one's size on screen.
  */
 export class Ships {
   /** The group that holds every ship. */
@@ -34,8 +36,13 @@ export class Ships {
   private last: number | null = null;
   private sky: Texture | null = null;
 
+  private readonly hullDraw: ShipHulls;
+
   /** `view` sizes ships for the screen; without one they keep their true scale. */
-  constructor(private readonly view?: ShipView) {}
+  constructor(private readonly view?: ShipView) {
+    this.hullDraw = new ShipHulls(view);
+    this.group.add(this.hullDraw.fleet.group);
+  }
 
   /** The status colours to paint with. */
   setPalette(palette: StatusPalette): void {
@@ -97,6 +104,12 @@ export class Ships {
       });
     }
     for (const id of this.craft.keys()) if (!seen.has(id)) this.remove(id);
+    this.hullDraw.draw([...this.craft.values()].map((c) => c.parts));
+  }
+
+  /** How many hulls drew last frame for each class and detail level, as `kind:level`. */
+  hullCounts(): Record<string, number> {
+    return this.hullDraw.counts();
   }
 
   private remove(id: string): void {
