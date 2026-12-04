@@ -1,0 +1,35 @@
+Atlas
+Licensed under the MIT License; see LICENSE for its copyright and terms.
+
+This product includes work adapted from third-party software.
+
+--------------------------------------------------------------------------------
+Starfall
+https://github.com/e01-ai/starfall
+
+Adapted in packages/starmap-three/src/backdrop: the nebula sky shader and its
+cube bake, the environment map, the noise helpers, the blackbody star colours,
+the star magnitude spread and galactic band, the dust motes, and the quality
+tiers. Each adapted module says in its documentation what it adapts.
+
+MIT License
+
+Copyright (c) 2026 e01.ai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

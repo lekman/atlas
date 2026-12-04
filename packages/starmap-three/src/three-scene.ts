@@ -3,18 +3,20 @@ import type { Scene, StatusPalette } from "@atlas/starmap-scene";
 import {
   PerspectiveCamera,
   Raycaster,
+  type Texture,
   Scene as ThreeWorld,
   Vector2,
   Vector3,
 } from "three";
 
+import { Backdrop } from "./backdrop/backdrop";
+import { BackdropTiers } from "./backdrop/tiers";
 import { Beams } from "./beams";
-import { Disposal } from "./disposal";
 import { Bodies } from "./bodies";
+import { Disposal } from "./disposal";
 import type { Pipeline } from "./pipeline";
 import { Rocks } from "./rocks";
 import { Ships } from "./ships";
-import { Starfield } from "./starfield";
 
 /** Bloom in 3D view, and in the calmer Chart view. */
 const BLOOM = { "3d": 0.85, chart: 0.45 } as const;
@@ -30,6 +32,7 @@ export class ThreeScene implements Scene {
   private readonly ships = new Ships();
   private readonly rocks = new Rocks();
   private readonly beams = new Beams();
+  private readonly backdrop = new Backdrop();
   private galaxy: Galaxy | null = null;
   private size = { width: 1, height: 1, pixelRatio: 1 };
   private detail = { segments: 64, textureWidth: 512 };
@@ -41,7 +44,8 @@ export class ThreeScene implements Scene {
     pipeline: (world: ThreeWorld, camera: PerspectiveCamera) => Pipeline,
   ) {
     this.world.add(
-      Starfield.build(4000, 26_000),
+      this.backdrop.rig,
+      this.backdrop.motes.points,
       this.bodies.group,
       this.rocks.group,
       this.ships.group,
@@ -65,6 +69,7 @@ export class ThreeScene implements Scene {
       textureWidth: level.textureWidth,
     };
     this.cap = level.pixelRatio;
+    this.backdrop.setTier(BackdropTiers.for(level));
     if (this.galaxy) this.bodies.build(this.galaxy, this.detail);
     this.resize(this.size.width, this.size.height, this.size.pixelRatio);
   }
@@ -91,6 +96,12 @@ export class ThreeScene implements Scene {
     );
     this.ships.update(frame.ships, frame.time, frame.reducedMotion);
     this.beams.update(frame.beams, frame.camera.position);
+    this.backdrop.update(this.camera, {
+      height: this.size.height,
+      pixelRatio: Math.min(this.size.pixelRatio, this.cap),
+      reducedMotion: frame.reducedMotion,
+    });
+    this.backdrop.prepare(this.pipeline.renderer());
     this.pipeline.render(BLOOM[frame.view]);
   }
 
@@ -124,7 +135,13 @@ export class ThreeScene implements Scene {
     );
   }
 
+  /** The environment map baked from the sky, for lighting planets and ships from it, or null before the first frame. */
+  environment(): Texture | null {
+    return this.backdrop.environment;
+  }
+
   dispose(): void {
+    this.backdrop.dispose();
     this.pipeline.dispose();
     Disposal.free(this.world);
     this.world.clear();
