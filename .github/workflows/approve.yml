@@ -1,44 +1,70 @@
-# Approves and merges the Release Please pull request.
+# Merges the Release Please pull request once its required checks pass.
 #
 # That pull request only bumps the version and writes the changelog, so a
 # person reviewing it adds no judgement, and one left open is how releases
-# stop happening. Approval still has conditions: the author, the label and
-# the files touched. A release pull request that changes anything else fails
-# them and waits for a person.
-name: Auto Approve Release Please PR
+# stop happening. The ruleset on main asks for no approving review, so no
+# approval is needed. The merge still has conditions: the author, the label
+# and the files touched. A release pull request that changes anything else
+# fails them and waits for a person.
+#
+# The merge runs as the release App, through the same token release.yml
+# makes. A merge with GITHUB_TOKEN would start no workflow, and the push to
+# main must start release.yml to publish the release. Auto-merge is off in
+# this repository, so the job waits for the required checks and then merges.
+name: Merge Release Please PR
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: read
+
+# A new push to the release branch replaces the wait for the old one.
+concurrency:
+  group: release-pr-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  auto-approve:
-    name: Auto approve
+  merge:
+    name: Merge release pull request
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    if: startsWith(github.head_ref, 'release-please--')
+    timeout-minutes: 30
+    if: >-
+      startsWith(github.head_ref, 'release-please--') &&
+      github.event.pull_request.user.login == 'lekman-release-please-bot[bot]' &&
+      contains(github.event.pull_request.labels.*.name, 'autorelease: pending')
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - name: Check the files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          allowed='^(CHANGELOG\.md|package\.json|release/\.release-please-manifest\.json)$'
+          other=$(gh pr view "$PR_URL" --json files --jq '.files[].path' | grep -Ev "$allowed" || true)
+          if [ -n "$other" ]; then
+            echo "::error title=Release merge::other files changed, so a person must review it:"
+            echo "$other"
+            exit 1
+          fi
 
-      # No continue-on-error, so an expired token fails here where it is seen.
-      # This job only runs on release-please branches, so it blocks nothing
-      # else.
-      - name: Auto approve and merge
-        uses: lekman/auto-approve-action@9630d92156fed35862afaa5cae07be96e9d831ea # v1
+      - name: Make the release App's token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          # A different identity from the App that opens the pull request,
-          # because GitHub refuses a self-approval.
-          github-token: ${{ secrets.CODE_OWNER_TOKEN }}
-          # Since v1.3.3 the action also accepts this App written as
-          # "app/lekman-release-please-bot", as `gh pr view` prints it.
-          allowed-authors: "lekman-release-please-bot[bot]"
-          required-labels: "autorelease: pending"
-          label-match-mode: "all"
-          merge-method: "squash"
-          path-filters: "release/.release-please-manifest.json,CHANGELOG.md,package.json"
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Wait for the required checks, then merge
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          # Give the other workflows time to report their checks first.
+          sleep 30
+          gh pr checks "$PR_URL" --required --watch --interval 30
+          gh pr merge "$PR_URL" --squash
