@@ -1,0 +1,41 @@
+import { describe, expect, it } from "bun:test";
+
+import {
+  BoxGeometry,
+  type InstancedBufferAttribute,
+  MeshBasicMaterial,
+} from "three";
+
+import { HullInstances } from "./hull-instances";
+
+const mesh = () =>
+  HullInstances.make(new BoxGeometry(), new MeshBasicMaterial(), 3, 54);
+const attribute = (made: ReturnType<typeof mesh>, name: string) =>
+  made.geometry.getAttribute(name) as InstancedBufferAttribute;
+
+describe("HullInstances", () => {
+  it("gives every instance the hull's radius and room for a band and a seed", () => {
+    const made = mesh();
+    expect(made.count).toBe(3);
+    expect([...attribute(made, "aHullR").array]).toEqual([54, 54, 54]);
+    expect(attribute(made, "aBand").itemSize).toBe(3);
+    expect(attribute(made, "aSeed").count).toBe(3);
+  });
+
+  it("paints a band in the linear colour, and uploads only when it changes", () => {
+    const made = mesh();
+    const band = attribute(made, "aBand");
+    HullInstances.paint(made, 1, 0xffb340);
+    expect(band.getX(1)).toBeCloseTo(1);
+    expect(band.getY(1)).toBeCloseTo(0.451, 2);
+    const version = band.version;
+    HullInstances.paint(made, 1, 0xffb340);
+    expect(band.version).toBe(version);
+  });
+
+  it("seeds one instance", () => {
+    const made = mesh();
+    HullInstances.seed(made, 2, 0.25);
+    expect(attribute(made, "aSeed").getX(2)).toBe(0.25);
+  });
+});

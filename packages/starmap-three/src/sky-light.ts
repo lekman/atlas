@@ -49,6 +49,8 @@ export class SkyLight {
         if (!material.envMap !== !environment) material.needsUpdate = true;
         material.envMap = environment;
         material.envMapIntensity = SKY_LIGHT.intensity;
+        // A material with a shader of its own, such as the hull, pulls the light itself.
+        if (material.userData.ownShader) continue;
         material.onBeforeCompile = SkyLight.pull;
         material.customProgramCacheKey = () => "atlas-sky-light";
       }

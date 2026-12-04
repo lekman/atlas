@@ -4,6 +4,7 @@ import type { StatusPalette } from "@atlas/starmap-scene";
 import { Quaternion, Vector3 } from "three";
 
 import { Colours } from "./colours";
+import { HullInstances } from "./hull/hull-instances";
 import type { ShipParts } from "./ship-model";
 
 /** Statuses that need the reader, and so light the beacon and pulse the ring. */
@@ -62,8 +63,7 @@ export class ShipPose {
     parts.glow.material.opacity = 0.15 + motion.thrust * 0.85;
     parts.glow.scale.setScalar(0.9 + motion.thrust * 1.6);
     const colour = Colours.parse(palette?.[ship.status] ?? "");
-    parts.band.color.setHex(colour);
-    parts.band.emissive.setHex(colour);
+    HullInstances.paint(parts.hull, 0, colour);
     const needs = NEEDS.includes(ship.status);
     parts.beacon.material.color.setHex(colour);
     parts.beacon.material.opacity = needs
