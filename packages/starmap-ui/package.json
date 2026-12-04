@@ -28,7 +28,7 @@
     "@atlas/core": "workspace:*",
     "@atlas/fixtures": "workspace:*",
     "@types/bun": "^1.4",
-    "@types/react": "^19.2.18",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.7",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
