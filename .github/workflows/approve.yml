@@ -10,7 +10,8 @@
 # The merge runs as the release App, through the same token release.yml
 # makes. A merge with GITHUB_TOKEN would start no workflow, and the push to
 # main must start release.yml to publish the release. Auto-merge is off in
-# this repository, so the job waits for the required checks and then merges.
+# this repository, so the job waits until Quality Gate and the other
+# required checks pass, and then merges.
 name: Merge Release Please PR
 
 on:
@@ -79,9 +80,31 @@ jobs:
           HEAD_SHA: ${{ steps.files.outputs.head }}
         run: |
           set -euo pipefail
-          # Give the other workflows time to report their checks first.
-          sleep 30
-          gh pr checks "$PR_URL" --required --watch --interval 30
-          # Merges only the head whose files were checked. A newer push
-          # fails this merge, and the run for that push checks it again.
-          gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
+          # Quality Gate is a job that starts only after the others finish,
+          # so it is missing from the checks for the first minutes. Wait
+          # until it and every other required check have passed, then merge.
+          verdict='if any(.[]; .bucket == "fail" or .bucket == "cancel") then "fail"
+            elif any(.[]; .name == "Quality Gate") and all(.[]; .bucket == "pass") then "pass"
+            else "wait" end'
+          for _ in $(seq 1 50); do
+            sleep 30
+            head=$(gh pr view "$PR_URL" --json headRefOid --jq '.headRefOid')
+            if [ "$head" != "$HEAD_SHA" ]; then
+              echo "::notice title=Release merge::a newer push replaced the checked head; its own run takes over"
+              exit 0
+            fi
+            # gh exits 8 while checks are pending, so read the output only.
+            state=$(gh pr checks "$PR_URL" --required --json name,bucket --jq "$verdict" || true)
+            case "$state" in
+              fail)
+                echo "::error title=Release merge::a required check failed"
+                exit 1
+                ;;
+              pass)
+                # Merges only the head whose files were checked.
+                if gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"; then exit 0; fi
+                ;;
+            esac
+          done
+          echo "::error title=Release merge::the required checks did not pass within 25 minutes"
+          exit 1
