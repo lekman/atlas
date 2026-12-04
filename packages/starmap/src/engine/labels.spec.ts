@@ -4,6 +4,7 @@ import { sampleDataset } from "@atlas/fixtures";
 
 import { Fleet } from "../fleet";
 import { GalaxyLayout } from "../layout";
+import { STAR_RADIUS } from "../types";
 import { Draw } from "./draw";
 import { Labels } from "./labels";
 
@@ -22,7 +23,7 @@ describe("Labels", () => {
     expect(Labels.fade(1e9, 0)).toBe(1);
   });
 
-  it("names every system from afar, with the real term underneath", () => {
+  it("names every system from afar, above its star, with the real term underneath", () => {
     const far = {
       position: [0, 1e6, 0] as const,
       target: [0, 0, 0] as const,
@@ -37,6 +38,10 @@ describe("Labels", () => {
       expect(l.detail).toBe(
         l.id === home ? "system · company" : "system · client",
       );
+    for (const l of labels) {
+      const star = galaxy.systems.find((s) => s.id === l.id)!.position;
+      expect(l.position[1] - star[1]).toBeGreaterThan(STAR_RADIUS);
+    }
   });
 
   it("names a planet and its rocks close up, and more from the Chart view", () => {

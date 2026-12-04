@@ -56,9 +56,15 @@ export const LADDER: readonly ("ship" | "planet" | "system" | "galaxy")[] = [
   "galaxy",
 ];
 
-/** The ship shot's orbit: radians per second, and distance from the ship, working and in transit. */
+/**
+ * The ship shot's orbit: radians per second, and its distance from what it
+ * looks at, for a ship working a rock, a ship on its own, and a ship in
+ * transit. A ship is about one unit long and a rock three to four across, so
+ * the working shot stands back far enough to hold both.
+ */
 export const SHIP_ORBIT = {
   speed: 0.035,
-  distance: 12,
-  transitDistance: 17,
+  working: 8,
+  alone: 5,
+  transit: 7,
 } as const;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
+import { SHIP_ORBIT } from "../director";
 import { Vectors } from "../vectors";
 import { CameraRig } from "./rig";
 import type { Stage } from "./types";
@@ -10,7 +11,9 @@ const stage: Stage = {
       ? { position: [0, 0, 0], transit: false, task: [10, 0, 0] }
       : id === "b"
         ? { position: [100, 0, 0], transit: true, task: null }
-        : null,
+        : id === "c"
+          ? { position: [0, 50, 0], transit: false, task: null }
+          : null,
   planet: (id) => (id === "p" ? { position: [200, 0, 0], radius: 10 } : null),
   system: (id) => (id === "s" ? [0, 0, 0] : id === "t" ? [2470, 0, 0] : null),
   systems: () => [
@@ -29,23 +32,26 @@ describe("CameraRig", () => {
     )!;
     expect(pose.target).toEqual([4, 0, 0]);
     expect(Vectors.distance(pose.position, pose.target)).toBeCloseTo(
-      Math.hypot(12, 12 * 0.36),
+      Math.hypot(SHIP_ORBIT.working, SHIP_ORBIT.working * 0.36),
       6,
     );
     expect(pose.fov).toBe(50);
   });
 
-  it("stands farther off a ship in transit", () => {
-    const pose = CameraRig.shot(
-      { kind: "ship-transit", subject: "b", systems: ["s"] },
-      stage,
-      0,
-      0,
-    )!;
-    expect(Vectors.distance(pose.position, pose.target)).toBeCloseTo(
-      Math.hypot(17, 17 * 0.36),
-      6,
-    );
+  it("comes closest to a ship on its own, and stands back from one in transit", () => {
+    const away = (subject: string) => {
+      const pose = CameraRig.shot(
+        { kind: "ship-working", subject, systems: ["s"] },
+        stage,
+        0,
+        0,
+      )!;
+      return Vectors.distance(pose.position, pose.target);
+    };
+    const tilt = Math.hypot(1, 0.36);
+    expect(away("b")).toBeCloseTo(SHIP_ORBIT.transit * tilt, 6);
+    expect(away("c")).toBeCloseTo(SHIP_ORBIT.alone * tilt, 6);
+    expect(away("c")).toBeLessThan(away("b"));
   });
 
   it("looks across a beam from the side, at its middle", () => {

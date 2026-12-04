@@ -106,6 +106,8 @@ export interface Galaxy {
   colours: PlanetColours;
   /** Where every system's belt starts and ends, from its star. */
   belt: readonly [number, number];
+  /** Every star's radius. */
+  starRadius: number;
 }
 
 /** The distance between neighbouring systems. */
@@ -116,3 +118,9 @@ export const BELT: readonly [number, number] = [330, 385];
 
 /** The nearest and farthest planet orbits. */
 export const PLANET_ORBITS: readonly [number, number] = [150, 255];
+
+/** The smallest and largest planet keep-out radius. */
+export const PLANET_RADIUS: readonly [number, number] = [9, 11.5];
+
+/** A star's radius, four times the middle planet radius of 10.25. */
+export const STAR_RADIUS = 41;

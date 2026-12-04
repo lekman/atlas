@@ -1,6 +1,6 @@
 import type { Pose } from "../camera";
 import type { View } from "../settings";
-import type { Galaxy, Vector } from "../types";
+import { type Galaxy, STAR_RADIUS, type Vector } from "../types";
 import { Vectors } from "../vectors";
 import {
   LABEL_REACH,
@@ -21,8 +21,8 @@ const DETAIL: Readonly<Record<LabelDraw["kind"], string>> = {
 /** The words under the operator's own company: a system, but not a client. */
 const COMPANY = "system · company";
 
-/** A star's label sits above it, clear of its 16-unit sphere. */
-const STAR_CLEARANCE = 24;
+/** A star's label sits this far above its centre, 8 units clear of its sphere. */
+const LABEL_LIFT = STAR_RADIUS + 8;
 
 /**
  * The labels for one moment: every system, planet, task and ship, named
@@ -66,7 +66,7 @@ export class Labels {
       ...galaxy.systems.flatMap((s) =>
         label(s.id, "system", s.name, [
           s.position[0],
-          s.position[1] + STAR_CLEARANCE,
+          s.position[1] + LABEL_LIFT,
           s.position[2],
         ]).map((l) => (s.company ? { ...l, detail: COMPANY } : l)),
       ),

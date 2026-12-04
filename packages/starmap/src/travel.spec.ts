@@ -1,11 +1,17 @@
 import { describe, expect, it } from "bun:test";
 
+import { PARKING } from "./fleet/types";
 import { Travel } from "./travel";
-import type { Trip, Vector } from "./types";
+import {
+  BELT,
+  PLANET_ORBITS,
+  STAR_RADIUS,
+  type Trip,
+  type Vector,
+} from "./types";
 import { Vectors } from "./vectors";
 
 const STAR: Vector = [0, 0, 0];
-const STAR_RADIUS = 16;
 const at = (radius: number, angle: number): Vector => [
   Math.cos(angle) * radius,
   0,
@@ -63,5 +69,25 @@ describe("Travel", () => {
           if (nearest({ ...trip, arc: 0 }) <= STAR_RADIUS) crossedWithoutArc++;
         }
     expect(crossedWithoutArc).toBeGreaterThan(0);
+  });
+
+  it("never takes a ship through the star to or from its parking ring, from any orbit or the belt", () => {
+    // As ShipPlaces parks a ship at a star: slot s at this radius and angle s × 2.4.
+    const parked = Array.from({ length: 6 }, (_, s) =>
+      at(
+        STAR_RADIUS + PARKING.star + PARKING.offset + PARKING.slot * s,
+        s * 2.4,
+      ),
+    );
+    for (const radius of [...PLANET_ORBITS, ...BELT])
+      for (let a = 0; a < 48; a++)
+        for (const spot of parked) {
+          const out = at(radius, (a * Math.PI) / 24);
+          for (const trip of [
+            Travel.plan(out, spot, STAR),
+            Travel.plan(spot, out, STAR),
+          ])
+            expect(nearest(trip)).toBeGreaterThan(STAR_RADIUS);
+        }
   });
 });
