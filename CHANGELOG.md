@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/lekman/atlas/compare/v0.16.0...v0.16.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **storybook:** start every story with no Atlas storage from an earlier story ([#215](https://github.com/lekman/atlas/issues/215)) ([64c3ef8](https://github.com/lekman/atlas/commit/64c3ef83ec18a1e6ced79e9f8331349ae1f8cb46))
+
 ## [0.16.0](https://github.com/lekman/atlas/compare/v0.15.0...v0.16.0) (2026-12-04)
 
 
