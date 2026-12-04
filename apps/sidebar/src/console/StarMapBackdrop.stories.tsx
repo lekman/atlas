@@ -53,8 +53,7 @@ const empty = (time: number): SceneFrame => ({
 
 /**
  * The backdrop with no galaxy in front of it, drawn once from a fixed
- * camera: nothing in it moves without an event, so one frame shows it all,
- * and a story test's software WebGL is not kept busy.
+ * camera: nothing in it moves without an event, so one frame shows it all.
  */
 function SkyAlone() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -80,10 +79,19 @@ function SkyAlone() {
   );
 }
 
+/**
+ * Both stories draw with the console's real renderer, so they are left
+ * out of the story tests. The tests' browser draws WebGL in software, and
+ * on a CI runner the sky's bake alone took 16 s and starved the stories
+ * running beside it; the whole map, with or without this backdrop, takes
+ * longer than a test may run. The backdrop's logic has unit specs in
+ * `@atlas/starmap-three`, and the Star Map View's own stories test the
+ * view with a renderer that draws nothing.
+ */
 const meta = {
   title: "Star Map/Backdrop",
   component: StarMapView,
-  tags: ["autodocs"],
+  tags: ["autodocs", "!test"],
   args: { dataset: sampleDataset, palette, settings: Settings.defaults() },
   decorators: [
     (Story) => (
@@ -111,16 +119,8 @@ export const TheSkyAlone: Story = {
   },
 };
 
-/**
- * The Star Map View on the invented dataset with the console's real
- * renderer, so the sky sits behind systems, ships and their status rings.
- * It is left out of the story tests: their browser draws WebGL in
- * software, where the whole map, with or without this backdrop, takes
- * longer to load than a test may run. The Star Map View's own stories
- * test the view with a renderer that draws nothing.
- */
+/** The Star Map View on the invented dataset with the console's real renderer, so the sky sits behind systems, ships and their status rings. */
 export const OnTheSampleData: Story = {
-  tags: ["!test"],
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("img", { name: /Star map/ })).toBeVisible();
   },
