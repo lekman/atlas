@@ -34,6 +34,17 @@ describe("BeamRows", () => {
     ]);
   });
 
+  it("is complete once the asks, read with no source failing, and the agents answered", () => {
+    const agents = [agent("ops-desk")];
+    expect(BeamRows.complete({ items: [] }, agents)).toBe(true);
+    expect(BeamRows.complete({ items: [], errors: [] }, [])).toBe(true);
+    expect(
+      BeamRows.complete({ items: [], errors: ["kestrel: timed out"] }, agents),
+    ).toBe(false);
+    expect(BeamRows.complete(null, agents)).toBe(false);
+    expect(BeamRows.complete({ items: [] }, null)).toBe(false);
+  });
+
   it("is null while nothing answered, and empty once the read failed", () => {
     expect(
       BeamRows.waiting({ data: null, failure: null }, () => null),

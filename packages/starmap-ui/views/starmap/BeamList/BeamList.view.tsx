@@ -14,7 +14,22 @@ export type BeamListProps = Readonly<{
   onSelect(key: string): void;
   /** What happened to the last answer, under the list, or null. */
   notice?: string | null;
+  /** Called with a beam the reader cleared from the list; without it there is no Clear button. */
+  onClear?(key: string): void;
 }>;
+
+const clearButton = {
+  alignSelf: "start",
+  margin: "4px 0 0 4px",
+  padding: "2px 6px",
+  font: "inherit",
+  fontSize: "0.85em",
+  color: "var(--secondary)",
+  background: "none",
+  border: "1px solid var(--line)",
+  borderRadius: 4,
+  cursor: "pointer",
+} as const;
 
 const clip = {
   display: "block",
@@ -29,6 +44,7 @@ const clip = {
  * filled dot marks an agent that holds until it is answered, a hollow dot
  * an aside, where the agent keeps working. Each row names the agent, its
  * system, task, holding state and wait, and the question cut to one line.
+ * Clear takes a beam off the list without answering it.
  */
 export function BeamList({
   beams,
@@ -37,6 +53,7 @@ export function BeamList({
   now,
   onSelect,
   notice = null,
+  onClear,
 }: BeamListProps) {
   const said = notice ? (
     <p role="status" style={{ margin: "8px 0 0", color: "var(--secondary)" }}>
@@ -66,13 +83,14 @@ export function BeamList({
         {beams.map((beam) => {
           const picked = beam.key === open;
           return (
-            <li key={beam.key}>
+            <li key={beam.key} style={{ display: "flex", minWidth: 0 }}>
               <button
                 type="button"
                 aria-pressed={picked}
                 onClick={() => onSelect(beam.key)}
                 style={{
-                  width: "100%",
+                  flex: 1,
+                  minWidth: 0,
                   display: "grid",
                   gridTemplateColumns: "10px minmax(0, 1fr)",
                   gap: 8,
@@ -110,6 +128,17 @@ export function BeamList({
                   </span>
                 </span>
               </button>
+              {onClear ? (
+                <button
+                  type="button"
+                  aria-label={`Clear ${beam.asker} asks`}
+                  title="Take it off the list without answering"
+                  onClick={() => onClear(beam.key)}
+                  style={clearButton}
+                >
+                  Clear
+                </button>
+              ) : null}
             </li>
           );
         })}

@@ -4,9 +4,14 @@ import { MemorySettingsStore, NoopScene } from "@atlas/starmap-scene";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
-import { STORY_BEAMS, STORY_NOW } from "../../stories/storyBeams";
+import {
+  STORY_BEAMS,
+  STORY_NOW,
+  STORY_OLD_BEAM,
+} from "../../stories/storyBeams";
 import { STORY_STATS } from "../../stories/storyStats";
 import { StoryTheme } from "../../stories/StoryTheme";
+import type { BeamFeed } from "../beams";
 import { StarMapSettingsStore } from "../designs";
 import { StarMapScenes } from "../scenes";
 import { BrowserSettingsStore } from "../store";
@@ -42,6 +47,8 @@ const fresh: StarMapSettings = {
   hideIdle: false,
   openComms: false,
   showStats: true,
+  clearBeamsAfter: 24,
+  clearedBeams: [],
 };
 const store = new MemorySettingsStore(fresh);
 const kept = new MemorySettingsStore({ ...fresh, openComms: true });
@@ -117,18 +124,19 @@ export const BlockedStorage: Story = {
   },
 };
 
+/** The invented beams with answers that always go out, as the stories with beams hand the screen. */
+const storyFeed: BeamFeed = {
+  beams: STORY_BEAMS,
+  now: STORY_NOW,
+  pending: null,
+  failed: null,
+  onSend: fn(async () => true),
+  onCopy: fn(async () => true),
+};
+
 /** With beams waiting: the Beams pill at bottom centre counts them, collapsed until the reader opens it. */
 export const WithBeams: Story = {
-  args: {
-    beams: {
-      beams: STORY_BEAMS,
-      now: STORY_NOW,
-      pending: null,
-      failed: null,
-      onSend: fn(async () => true),
-      onCopy: fn(async () => true),
-    },
-  },
+  args: { beams: storyFeed },
   play: async ({ canvas }) => {
     await userEvent.click(
       canvas.getByRole("button", {
@@ -263,5 +271,49 @@ export const NoStats: Story = {
     await expect(
       canvas.queryByRole("region", { name: "Your progress" }),
     ).toBeNull();
+  },
+};
+
+/** An old beam among fresh ones: past the 24-hour limit it is left out, and picking Never in the Beams "…" menu brings it back and keeps the choice. */
+export const OldBeams: Story = {
+  args: {
+    beams: {
+      ...storyFeed,
+      beams: [...STORY_BEAMS, STORY_OLD_BEAM],
+      complete: true,
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^Show Beams\s*,\s*3 waiting/ }),
+    );
+    const panel = within(await canvas.findByRole("region", { name: "Beams" }));
+    await expect(panel.queryByText("Ledger asks")).toBeNull();
+    await userEvent.click(panel.getByRole("button", { name: "Beams options" }));
+    await userEvent.click(canvas.getByRole("menuitemradio", { name: "Never" }));
+    await expect(await panel.findByText("Ledger asks")).toBeInTheDocument();
+    await expect(store.load()).toMatchObject({ clearBeamsAfter: null });
+  },
+};
+
+/** Clear takes one beam off the list without answering it; the choice is kept, and nothing is sent. */
+export const ClearBeam: Story = {
+  args: {
+    beams: { ...storyFeed, complete: true },
+  },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /^Show Beams/ }));
+    const panel = within(await canvas.findByRole("region", { name: "Beams" }));
+    await userEvent.click(
+      panel.getByRole("button", { name: "Clear Depot planner asks" }),
+    );
+    await waitFor(() =>
+      expect(panel.queryByText("Depot planner asks")).toBeNull(),
+    );
+    await expect(panel.getByText("Release asks")).toBeInTheDocument();
+    await expect((store.load() as StarMapSettings).clearedBeams).toHaveLength(
+      1,
+    );
+    await expect(args.beams?.onSend).not.toHaveBeenCalled();
   },
 };

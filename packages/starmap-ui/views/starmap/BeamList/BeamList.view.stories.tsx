@@ -58,6 +58,18 @@ export const Open: Story = {
   },
 };
 
+/** Each row has Clear, named for who asks: it reports the beam to take off the list, and picks nothing. */
+export const Clear: Story = {
+  args: { onClear: fn() },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Clear Depot planner asks" }),
+    );
+    await expect(args.onClear).toHaveBeenCalledWith("ask:herdr:depot");
+    await expect(args.onSelect).not.toHaveBeenCalled();
+  },
+};
+
 /** Nothing waits, and the last answer went out. */
 export const Empty: Story = {
   args: { beams: [], notice: "Sent to Release." },

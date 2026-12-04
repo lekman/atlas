@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { BeamAnswer } from "../BeamAnswer";
 import { BeamDesk, type BeamDeskState } from "../beam-desk";
@@ -8,6 +8,7 @@ import { BEAM_LIMIT, type BeamFeed, Beams } from "../beams";
 import { BeamWindow } from "../BeamWindow";
 import { MapPanel } from "../MapPanel";
 import { OpenComms } from "../OpenComms";
+import { useHeight } from "../useHeight";
 
 /** Props of the Map's Beams panel and its details window. */
 export type MapBeamsProps = Readonly<{
@@ -22,20 +23,11 @@ export type MapBeamsProps = Readonly<{
   waiting: string;
   /** Still under reduced motion: no shrink, grow or pulse. */
   still: boolean;
+  /** Called with a beam cleared from the list by hand; without it there is no Clear. */
+  onClear?(key: string): void;
+  /** More of the panel's options, after Open comms. */
+  options?: ReactNode;
 }>;
-
-/** The height of a box in pixels, kept as it changes; zero where nothing can measure it. */
-function useHeight(box: RefObject<HTMLElement | null>): number {
-  const [height, setHeight] = useState(0);
-  useEffect(() => {
-    const element = box.current;
-    if (!element || typeof ResizeObserver === "undefined") return;
-    const watch = new ResizeObserver(() => setHeight(element.offsetHeight));
-    watch.observe(element);
-    return () => watch.disconnect();
-  }, [box]);
-  return height;
-}
 
 /**
  * Beams at bottom left: agents' questions, one in a window above. The
@@ -50,6 +42,8 @@ export function MapBeams({
   onFollow,
   waiting,
   still,
+  onClear,
+  options,
 }: MapBeamsProps) {
   const box = useRef<HTMLElement>(null);
   const latest = useRef(feed.beams);
@@ -98,10 +92,15 @@ export function MapBeams({
           counted: "waiting on you",
         }}
         tools={
-          <OpenComms
-            on={desk.comms}
-            onChange={(on) => onDesk((d) => BeamDesk.comms(d, feed.beams, on))}
-          />
+          <>
+            <OpenComms
+              on={desk.comms}
+              onChange={(on) =>
+                onDesk((d) => BeamDesk.comms(d, feed.beams, on))
+              }
+            />
+            {options}
+          </>
         }
       >
         <BeamList
@@ -111,6 +110,7 @@ export function MapBeams({
           now={feed.now}
           onSelect={(key) => onDesk((d) => BeamDesk.select(d, key))}
           notice={notice?.key === null ? notice.text : null}
+          onClear={onClear}
         />
       </MapPanel>
       {beam ? (

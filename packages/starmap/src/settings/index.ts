@@ -1,5 +1,6 @@
 export { PANELS, Settings } from "./settings";
 export type {
+  BeamAge,
   CameraMode,
   Detail,
   DetailLevel,
@@ -7,4 +8,4 @@ export type {
   StarMapSettings,
   View,
 } from "./types";
-export { DETAIL_LEVELS, PACE } from "./types";
+export { BEAM_AGES, DETAIL_LEVELS, PACE } from "./types";

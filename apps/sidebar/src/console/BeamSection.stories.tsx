@@ -37,6 +37,10 @@ export const Asks: Story = {
       await canvas.findByText(/Which day suits the Kestrel depot review/),
     ).toBeVisible();
     await expect(await canvas.findByText(/Which queue first/)).toBeVisible();
+    // An Atlas question whose session has ended stays here; only the Map's Beams leaves it out.
+    await expect(
+      await canvas.findByText(/Should the lab notes move/),
+    ).toBeVisible();
   },
 };
 

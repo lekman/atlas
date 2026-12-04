@@ -20,6 +20,8 @@ const DEFAULTS: StarMapSettings = {
   hideIdle: false,
   openComms: false,
   showStats: true,
+  clearBeamsAfter: 24,
+  clearedBeams: [],
 };
 
 const fields = {
@@ -35,6 +37,8 @@ const fields = {
   hideIdle: z.boolean(),
   openComms: z.boolean(),
   showStats: z.boolean(),
+  clearBeamsAfter: z.union([z.literal(6), z.literal(24), z.null()]),
+  clearedBeams: z.array(z.string().max(200)).max(500),
 };
 
 /**

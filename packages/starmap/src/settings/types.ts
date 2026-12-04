@@ -9,6 +9,12 @@ export type CameraMode = "auto" | "free" | "pinned";
 /** How much the renderer draws. */
 export type Detail = "low" | "medium" | "high";
 
+/** How many hours a beam may wait before the Beams panel leaves it out; null for never. */
+export type BeamAge = 6 | 24 | null;
+
+/** The choices for how old a beam may get, as Settings and the Beams menu offer them. */
+export const BEAM_AGES: readonly BeamAge[] = [6, 24, null];
+
 /** The four panels, each of which can collapse into a pill. */
 export type Panel = "roster" | "controls" | "log" | "legend";
 
@@ -35,6 +41,10 @@ export interface StarMapSettings {
   openComms: boolean;
   /** The stats cards on the map: the reader's level and streak, and the system's tally when one is in scope. */
   showStats: boolean;
+  /** Beams that waited longer than this many hours leave the Beams panel; null keeps them. Nothing changes at their source. */
+  clearBeamsAfter: BeamAge;
+  /** Beams the reader cleared from the panel by hand, by `BeamClearing.id`. */
+  clearedBeams: string[];
 }
 
 /** What one detail level costs the renderer: pixel ratio cap, planet texture width, sphere segments. */

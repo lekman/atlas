@@ -66,3 +66,22 @@ export const Choices: Story = {
     ).toHaveAttribute("aria-pressed", "true");
   },
 };
+
+/** How old a beam may get before the Beams panel leaves it out: 24 hours unless picked, and Never keeps every beam. */
+export const ClearBeamsOlderThan: Story = {
+  play: async ({ canvas, args }) => {
+    const age = canvas.getByRole("combobox", {
+      name: "Clear beams older than",
+    });
+    await expect(age).toHaveDisplayValue("24 hours");
+    await userEvent.selectOptions(age, "6 hours");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ clearBeamsAfter: 6 }),
+    );
+    await userEvent.selectOptions(age, "Never");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ clearBeamsAfter: null }),
+    );
+    await expect(age).toHaveDisplayValue("Never");
+  },
+};

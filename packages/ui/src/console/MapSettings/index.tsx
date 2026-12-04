@@ -1,5 +1,5 @@
-import type { StarMapSettings } from "@atlas/starmap";
-import { MapControls } from "@atlas/starmap-ui";
+import { BEAM_AGES, type StarMapSettings } from "@atlas/starmap";
+import { BeamClearing, MapControls } from "@atlas/starmap-ui";
 import { astronomer } from "@atlas/worlds";
 
 /** Props of the Map group in the console's settings. */
@@ -15,8 +15,9 @@ export interface MapSettingsProps {
 /**
  * The Map group in the console's settings: the Star Map's own controls
  * (view, detail and pace), the Fleet panel's two options, grouping by
- * status and hiding docked ships, and Show stats, the cards at the top of
- * the map. They are the same settings the Map keeps
+ * status and hiding docked ships, Show stats, the cards at the top of
+ * the map, and how old a beam may get before the Beams panel leaves it
+ * out. They are the same settings the Map keeps
  * on this device, so a change here shows on the Map, and a change on the
  * Map shows here. The system in scope is the console's, so it is not here.
  */
@@ -68,6 +69,27 @@ export function MapSettings({
             checked={settings.showStats}
             onChange={(e) => set({ showStats: e.target.checked })}
           />
+        </label>
+        <label className="console-settings-row">
+          <span>Clear beams older than</span>
+          <select
+            className="console-state"
+            aria-label="Clear beams older than"
+            data-state="set"
+            value={String(settings.clearBeamsAfter)}
+            onChange={(e) =>
+              set({
+                clearBeamsAfter:
+                  BEAM_AGES.find((h) => String(h) === e.target.value) ?? null,
+              })
+            }
+          >
+            {BEAM_AGES.map((hours) => (
+              <option key={String(hours)} value={String(hours)}>
+                {BeamClearing.ageWords(hours)}
+              </option>
+            ))}
+          </select>
         </label>
       </fieldset>
     </div>

@@ -9,8 +9,8 @@ import {
 } from "../sidebar/waiting/model";
 import { type BeamRow, beamKey } from "./Beam";
 
-/** What the console hands the Map's Beams: its asks, and the same answer calls Beam uses. */
-export interface MapBeamSource {
+/** What the console hands the Map's Beams: its asks, whether every source answered, and the same answer calls Beam uses. */
+export interface MapBeamSource extends Pick<BeamFeed, "complete"> {
   /** The asks that wait and are not answered yet, or null before the host answered. */
   rows: readonly BeamRow[] | null;
   /** The operator's name, as asks address them. */
@@ -63,13 +63,11 @@ export class MapBeamRows {
    */
   static shipOf(worker: string | undefined, dataset: Dataset): string | null {
     if (!worker) return null;
-    const asker = address(worker);
+    const named = (n: string) => address(n) === address(worker);
     const agent = dataset.agents.find(
       (a) =>
         !a.parentId &&
-        [a.id, a.name, a.id.replace(/^session-/, "")].some(
-          (n) => address(n) === asker,
-        ),
+        [a.id, a.name, a.id.replace(/^session-/, "")].some(named),
     );
     return agent?.id ?? null;
   }
@@ -132,6 +130,7 @@ export class MapBeamRows {
       now: source.now,
       pending: source.pending,
       failed: source.failed,
+      complete: source.complete,
       onSend: (key, text) => {
         const item = itemOf(key);
         if (!item) return Promise.resolve(false);

@@ -57,7 +57,10 @@ export const Beams: Story = {
       }),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: /kestrel planner asks/ }),
+      canvas.getByRole("button", {
+        name: /kestrel planner asks/,
+        pressed: false,
+      }),
     );
     const window = within(canvas.getByRole("region", { name: "Beam details" }));
     await userEvent.click(window.getByRole("button", { name: "Thursday" }));
@@ -65,9 +68,22 @@ export const Beams: Story = {
     await waitFor(() =>
       expect(canvas.getByText("Sent to kestrel planner.")).toBeVisible(),
     );
+    await expect(canvas.queryByText("kestrel planner asks")).toBeNull();
+  },
+};
+
+/** An Atlas question whose session went offline after it asked is over: Beam still lists it, the Map's Beams leaves it out. */
+export const EndedSessionLeftOut: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: /^Show Beams/ }),
+    );
+    const panel = within(canvas.getByRole("region", { name: "Beams" }));
     await expect(
-      canvas.queryByRole("button", { name: /kestrel planner asks/ }),
-    ).toBeNull();
+      await panel.findByText("kestrel planner asks"),
+    ).toBeInTheDocument();
+    await expect(panel.queryByText(/^lab.notes asks$/i)).toBeNull();
   },
 };
 

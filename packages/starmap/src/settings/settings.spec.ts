@@ -46,6 +46,22 @@ describe("Settings", () => {
     expect(Settings.parse({ showStats: "no" }).showStats).toBe(true);
   });
 
+  it("clears beams after 24 hours unless told otherwise, and keeps no cleared beams", () => {
+    expect(Settings.parse({ view: "chart" })).toMatchObject({
+      clearBeamsAfter: 24,
+      clearedBeams: [],
+    });
+    expect(Settings.parse({ clearBeamsAfter: null }).clearBeamsAfter).toBe(
+      null,
+    );
+    expect(Settings.parse({ clearBeamsAfter: 6 }).clearBeamsAfter).toBe(6);
+    expect(Settings.parse({ clearBeamsAfter: 12 }).clearBeamsAfter).toBe(24);
+    expect(Settings.parse({ clearedBeams: ["a", 4] }).clearedBeams).toEqual([]);
+    expect(Settings.parse({ clearedBeams: ["a-1"] }).clearedBeams).toEqual([
+      "a-1",
+    ]);
+  });
+
   it("drops a pin with no ship", () => {
     expect(Settings.parse({ camera: "pinned", pinned: null }).camera).toBe(
       "auto",

@@ -2,6 +2,7 @@ import { MapView } from "@atlas/ui/console";
 import { askReference } from "@atlas/ui/sidebar";
 
 import { copyText } from "../useTaskActions";
+import { BeamSignals } from "./beam-signals";
 import type { ConsoleState } from "./useConsole";
 
 /** What the Map draws from. */
@@ -13,8 +14,9 @@ export interface MapSectionProps {
 /**
  * The Map: Atlas's own dataset, drawn wide. Narrowing here lasts the page;
  * an agent or a task on the map opens in its own section. Its Beams panel
- * shows the asks Beam shows that are not answered yet, and answers them
- * through Beam's own calls.
+ * shows the asks Beam shows that are not answered yet, without the Atlas
+ * questions whose session has ended, and answers them through Beam's own
+ * calls.
  */
 export function MapSection({ state }: MapSectionProps) {
   const { map, scope, beam } = state;
@@ -29,7 +31,11 @@ export function MapSection({ state }: MapSectionProps) {
       onOpenAgent={state.go.openAgentFromMap}
       onOpenTask={state.go.openTask}
       beams={{
-        rows: beam.rows?.filter((r) => !beam.isAnswered(r.item)) ?? null,
+        rows: BeamSignals.open(
+          beam.rows?.filter((r) => !beam.isAnswered(r.item)) ?? null,
+          state.agents.all,
+        ),
+        complete: beam.complete,
         operator: beam.operator,
         systemName: state.systemName,
         pending: beam.answering.pending,
