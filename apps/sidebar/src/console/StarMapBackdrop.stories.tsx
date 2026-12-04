@@ -119,8 +119,9 @@ export const TheSkyAlone: Story = {
   },
 };
 
-/** The Star Map View on the invented dataset with the console's real renderer, so the sky sits behind systems, ships and their status rings. */
+/** The Star Map View on the invented dataset with the console's real renderer, so the sky sits behind systems, ships and their status rings. The invented Invoices agent flies the carrier, as the commander would. */
 export const OnTheSampleData: Story = {
+  args: { settings: { ...Settings.defaults(), carrierAgents: ["invoices"] } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("img", { name: /Star map/ })).toBeVisible();
   },

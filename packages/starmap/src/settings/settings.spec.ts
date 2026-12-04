@@ -71,6 +71,16 @@ describe("Settings", () => {
     );
   });
 
+  it("draws no carrier unless one is set, and keeps a list of agent ids", () => {
+    expect(Settings.defaults().carrierAgents).toEqual([]);
+    expect(
+      Settings.parse({ carrierAgents: ["invoices"] }).carrierAgents,
+    ).toEqual(["invoices"]);
+    expect(Settings.parse({ carrierAgents: "invoices" }).carrierAgents).toEqual(
+      [],
+    );
+  });
+
   it("never throws on storage it does not recognise", () => {
     for (const saved of [null, "text", 42, [], { view: {} }])
       expect(() => Settings.parse(saved)).not.toThrow();

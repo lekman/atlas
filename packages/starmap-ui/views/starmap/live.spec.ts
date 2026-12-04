@@ -33,6 +33,24 @@ describe("LiveEngine", () => {
     expect(LiveEngine.next(same.live, idle, ownDesign).rebuilt).toBe(true);
   });
 
+  it("flies the app's carriers and the reader's own as the carrier, and starts again when the list changes", () => {
+    const plain = LiveEngine.next(null, sampleDataset, inputs);
+    expect(plain.live.engine.fleet.ships.get("invoices")?.kind).toBe("agent");
+    const fromApp = LiveEngine.next(plain.live, sampleDataset, {
+      ...inputs,
+      carriers: ["invoices"],
+    });
+    expect(fromApp.rebuilt).toBe(true);
+    const ships = fromApp.live.engine.fleet.ships;
+    expect(ships.get("invoices")?.kind).toBe("commander");
+    const own = {
+      ...inputs,
+      settings: { ...inputs.settings, carrierAgents: ["release"] },
+    };
+    const fromReader = LiveEngine.next(null, sampleDataset, own).live.engine;
+    expect(fromReader.fleet.ships.get("release")?.kind).toBe("commander");
+  });
+
   it("keeps the engine when tasks and work change, and starts again when an agent goes", () => {
     const first = LiveEngine.next(null, sampleDataset, inputs);
     const [done, ...rest] = sampleDataset.items;

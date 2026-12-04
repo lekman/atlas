@@ -43,7 +43,11 @@ export class StarMapEngine {
     this.designs = settings.designs;
     const open = Renewal.open(dataset);
     this.galaxy = GalaxyLayout.build(open, settings.designs, companies);
-    this.fleet = Fleet.fromDataset(dataset, this.galaxy);
+    this.fleet = Fleet.fromDataset(
+      dataset,
+      this.galaxy,
+      settings.carrierAgents,
+    );
   }
 
   /**

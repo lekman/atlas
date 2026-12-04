@@ -24,8 +24,12 @@ export class Fleet {
 
   constructor(readonly galaxy: Galaxy) {}
 
-  /** The fleet for a dataset, each ship already where its status puts it. */
-  static fromDataset(dataset: Dataset, galaxy: Galaxy): Fleet {
+  /** The fleet for a dataset, each ship where its status puts it; `carriers` are the agents drawn as the carrier. */
+  static fromDataset(
+    dataset: Dataset,
+    galaxy: Galaxy,
+    carriers: readonly string[] = [],
+  ): Fleet {
     const fleet = new Fleet(galaxy);
     const clientOf = new Map(dataset.groups.map((g) => [g.id, g.clientId]));
     for (const agent of dataset.agents)
@@ -35,7 +39,7 @@ export class Fleet {
         clientOf.get(agent.groupId) ?? "",
         agent.status,
         agent.workingOn,
-      ).kind = ShipKinds.of(agent, dataset.accounts);
+      ).kind = ShipKinds.of(agent, dataset.accounts, carriers);
     return fleet;
   }
 
@@ -81,11 +85,8 @@ export class Fleet {
         continue;
       ship.trip = null;
       ship.mode = HOLD[ship.status];
-      arrived.push({
-        kind: "arrived",
-        ship: ship.id,
-        systems: [ship.systemId],
-      });
+      const systems = [ship.systemId];
+      arrived.push({ kind: "arrived", ship: ship.id, systems });
     }
     return arrived;
   }

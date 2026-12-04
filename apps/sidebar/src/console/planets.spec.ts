@@ -20,4 +20,11 @@ describe("PlanetChoices", () => {
       }),
     ).toEqual(["home"]);
   });
+
+  it("lists the agents the config draws as the carrier, and none when it names none", () => {
+    expect(
+      PlanetChoices.carriers({ clients: [], carrierAgents: ["lead"] }),
+    ).toEqual(["lead"]);
+    expect(PlanetChoices.carriers({ clients: [] })).toEqual([]);
+  });
 });

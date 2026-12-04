@@ -43,6 +43,7 @@ const fresh: StarMapSettings = {
   pace: 1,
   collapsed: [],
   designs: {},
+  carrierAgents: [],
   groupByStatus: false,
   hideIdle: false,
   openComms: false,
