@@ -4,6 +4,8 @@ import { BeamDecision } from "../BeamDecision";
 import { BeamPager } from "../BeamPager";
 import type { MapBeam } from "../beams";
 import { ReadyAnswers } from "../ReadyAnswers";
+import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 
 /** Props of a beam's answer form. */
 export type BeamAnswerProps = Readonly<{
@@ -26,16 +28,7 @@ export type BeamAnswerProps = Readonly<{
   onCopy(): Promise<boolean>;
 }>;
 
-const button = {
-  minHeight: 30,
-  padding: "6px 10px",
-  font: "inherit",
-  color: "inherit",
-  background: "none",
-  border: "1px solid var(--line)",
-  borderRadius: 4,
-  cursor: "pointer",
-} as const;
+const button = HudControls.button();
 
 /**
  * A beam's answer: its ready answers, the answer box, and Send, Copy
@@ -80,7 +73,7 @@ export function BeamAnswer({
             onSend={send}
             disabled={pending}
           />
-          <label htmlFor={box} style={{ color: "var(--secondary)" }}>
+          <label htmlFor={box} style={HudShape.label}>
             Your answer
           </label>
           <textarea
@@ -98,11 +91,10 @@ export function BeamAnswer({
               send(draft);
             }}
             style={{
-              ...button,
+              ...HudControls.field,
               minHeight: 64,
+              lineHeight: 1.5,
               resize: "vertical",
-              cursor: "text",
-              background: "var(--map-ground, #060a12)",
             }}
           />
         </>
@@ -120,11 +112,7 @@ export function BeamAnswer({
             type="button"
             aria-disabled={!ready || undefined}
             onClick={() => send(draft)}
-            style={{
-              ...button,
-              background: ready ? "var(--text)" : "none",
-              color: ready ? "var(--map-ground, #060a12)" : "var(--secondary)",
-            }}
+            style={HudControls.primary(ready)}
           >
             {pending ? "Sending…" : "Send"}
           </button>
@@ -135,7 +123,7 @@ export function BeamAnswer({
         <BeamPager beams={beams} current={beam.key} onSelect={onSelect} />
       </div>
       {said ? (
-        <p role="status" style={{ margin: 0, color: "var(--secondary)" }}>
+        <p role="status" style={{ margin: 0, ...HudShape.quiet }}>
           {said}
         </p>
       ) : null}

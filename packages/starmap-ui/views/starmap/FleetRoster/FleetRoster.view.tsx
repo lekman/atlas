@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 
 import { FleetRow, ROW } from "../FleetRow";
 import { Roster, type RosterRow } from "../roster";
+import { HudShape } from "../hud";
 
 /** The rows the list shows before it scrolls. */
 const FLEET_SHOWN = 5;
@@ -50,16 +51,12 @@ const heading: CSSProperties = {
   height: HEADING,
   margin: 0,
   padding: 0,
-  lineHeight: `${HEADING}px`,
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
-  background: "var(--panel)",
-  color: "var(--secondary)",
-  font: "inherit",
-  fontSize: 11,
-  letterSpacing: "0.14em",
-  textTransform: "uppercase",
+  ...HudShape.label,
+  lineHeight: `${HEADING}px`,
+  background: "var(--hud-menu)",
 };
 
 /**
@@ -74,7 +71,7 @@ export function FleetRoster(props: FleetRosterProps) {
   const { rows, palette, following, onFollow, hidden = 0 } = props;
   if (!rows.length)
     return (
-      <p style={{ margin: 0, color: "var(--secondary)" }}>
+      <p style={{ margin: 0, ...HudShape.quiet }}>
         {hidden ? `No ships to show; ${hidden} hidden.` : "No ships yet."}
       </p>
     );

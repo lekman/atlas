@@ -68,6 +68,12 @@ export function StarMapScreen(props: StarMapScreenProps) {
         onMeter={setReading}
         events={props.events}
       />
+      {/* Before the panels, so on a narrow map an open panel draws over the cards rather than moving them. */}
+      <MapStats
+        stats={props.stats}
+        settings={viewing}
+        names={dataset.clients}
+      />
       <MapPanel
         {...slot("roster", "Fleet", "top-left")}
         tools={
@@ -105,11 +111,6 @@ export function StarMapScreen(props: StarMapScreenProps) {
       <MapPanel {...slot("legend", "Legend", "bottom-right")}>
         <MapLegend marks={Screen.marks(palette)} />
       </MapPanel>
-      <MapStats
-        stats={props.stats}
-        settings={viewing}
-        names={dataset.clients}
-      />
       {beamsPanel.feed ? (
         <MapBeams
           feed={beamsPanel.feed}

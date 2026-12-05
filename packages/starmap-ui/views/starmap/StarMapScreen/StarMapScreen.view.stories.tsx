@@ -79,10 +79,13 @@ const meta = {
     store.save(structuredClone(fresh) as never);
   },
   decorators: [
-    (Story) => (
+    (Story, { parameters }) => (
       <StarMapScenes.Provider value={() => new NoopScene()}>
         <StarMapSettingsStore.Provider value={store}>
-          <StoryTheme height={640}>
+          <StoryTheme
+            width={parameters.mapWidth ?? 640}
+            height={parameters.mapHeight ?? 640}
+          >
             <Story />
           </StoryTheme>
         </StarMapSettingsStore.Provider>
@@ -217,25 +220,72 @@ export const OpenCommsKept: Story = {
   },
 };
 
-/** With stats: the pilot card at the top centre, clear of the Fleet panel and the controls. */
+/** With stats: the pilot card at the top centre of the map; on this narrow map the open panels draw over its edges. */
 export const WithStats: Story = {
   args: { stats: STORY_STATS },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const pilot = canvas.getByRole("region", { name: "Your progress" });
     await waitFor(() => expect(pilot).toBeVisible());
+    const map = canvasElement.querySelector(".starmap-stats")!.parentElement!;
     const box = pilot.getBoundingClientRect();
-    for (const name of ["Fleet", "Controls"]) {
-      const panel = canvas
-        .getByRole("region", { name })
-        .getBoundingClientRect();
-      const apart =
-        box.top >= panel.bottom ||
-        box.left >= panel.right ||
-        box.right <= panel.left;
-      await expect(apart).toBe(true);
-    }
+    const ground = map.getBoundingClientRect();
+    await expect(
+      Math.abs(box.left + box.width / 2 - (ground.left + ground.width / 2)),
+    ).toBeLessThan(1);
+    await expect(box.top - ground.top).toBe(12);
     await expect(canvas.queryByRole("region", { name: /stats$/ })).toBeNull();
   },
+};
+
+/**
+ * Opens and closes Controls, the Fleet panel, the legend and Beams, and
+ * checks after each press, and again once the panel has finished moving,
+ * that the stats cards have not moved.
+ */
+const statsStayPut: Story["play"] = async ({ canvas, canvasElement }) => {
+  const pilot = canvas.getByRole("region", { name: "Your progress" });
+  await waitFor(() => expect(pilot).toBeVisible());
+  const map = canvasElement.querySelector(".starmap-stats")!.parentElement!;
+  // Measured from the map's corner, so a click that scrolls the page does not count as a move.
+  const where = () => {
+    const box = pilot.getBoundingClientRect();
+    const ground = map.getBoundingClientRect();
+    return {
+      left: box.left - ground.left,
+      top: box.top - ground.top,
+      width: box.width,
+    };
+  };
+  const start = where();
+  const presses = [
+    /^Hide Controls$/,
+    /^Show Controls/,
+    /^Hide Fleet$/,
+    /^Show Fleet/,
+    /^Hide Legend$/,
+    /^Show Legend/,
+    /^Show Beams/,
+  ];
+  for (const name of presses) {
+    await userEvent.click(canvas.getByRole("button", { name }));
+    await expect(where()).toEqual(start);
+    await new Promise((settled) => setTimeout(settled, 400));
+    await expect(where()).toEqual(start);
+  }
+};
+
+/** On a laptop: the stats cards keep their place at the top centre while Controls, the Fleet panel, the legend and Beams open and close around them. */
+export const StatsStayPutOnALaptop: Story = {
+  args: { stats: STORY_STATS, beams: storyFeed },
+  parameters: { mapWidth: 1280, mapHeight: 720 },
+  play: statsStayPut,
+};
+
+/** On a phone: the same presses, and the cards still do not move; an open panel draws over them instead. */
+export const StatsStayPutOnAPhone: Story = {
+  args: { stats: STORY_STATS, beams: storyFeed },
+  parameters: { mapWidth: 390, mapHeight: 700 },
+  play: statsStayPut,
 };
 
 /** Scoped to one system: its card shows under the pilot card. */

@@ -4,58 +4,35 @@ import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { Motion } from "../motion";
 import { PilotCard } from "../PilotCard";
 import { type MapStatsView, StatsWords } from "../stats";
-import { StatsPlace, type StatsSide, type StatsSpot } from "../stats-place";
+import { StatsPlace, type StatsSpot } from "../stats-place";
 import { SystemCard } from "../SystemCard";
 
 /** Props of the map's stats cards. */
 export type MapStatsProps = Readonly<{
   /** The stats from the server; with none, nothing shows. */
   stats?: MapStatsView | null;
-  /** The map's settings, with the system in scope: Show stats, and which panels are collapsed. */
-  settings: Pick<StarMapSettings, "showStats" | "scope" | "collapsed">;
+  /** The map's settings: Show stats, and the system in scope. */
+  settings: Pick<StarMapSettings, "showStats" | "scope">;
   /** The systems' names from the map's own data, by client id. */
   names: ReadonlyArray<{ id: string; name: string }>;
 }>;
 
-/** One top panel, found by the class its MapPanel carries, as the stats see it. */
-const side = (map: HTMLElement, id: string, open: boolean): StatsSide => {
-  const box = map.querySelector<HTMLElement>(`.starmap-panel-${id}`);
-  return {
-    open,
-    width: box?.offsetWidth ?? 0,
-    height: box?.offsetHeight ?? 0,
-  };
-};
-
-/** The cards' spot, kept as the map and its two top panels change size. */
-function useSpot(
-  stack: RefObject<HTMLElement | null>,
-  collapsed: readonly string[],
-): StatsSpot | null {
+/** The cards' spot, kept as the map changes size; the panels play no part, so opening one never moves the cards. */
+function useSpot(stack: RefObject<HTMLElement | null>): StatsSpot | null {
   const [spot, setSpot] = useState<StatsSpot | null>(null);
-  const roster = !collapsed.includes("roster");
-  const controls = !collapsed.includes("controls");
   useLayoutEffect(() => {
     const map = stack.current?.parentElement;
     if (!map) return;
     const measure = () =>
       setSpot(
-        StatsPlace.spot(
-          { width: map.clientWidth, height: map.clientHeight },
-          side(map, "roster", roster),
-          side(map, "controls", controls),
-        ),
+        StatsPlace.spot({ width: map.clientWidth, height: map.clientHeight }),
       );
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const watch = new ResizeObserver(measure);
     watch.observe(map);
-    for (const box of map.querySelectorAll(
-      ".starmap-panel-roster, .starmap-panel-controls",
-    ))
-      watch.observe(box);
     return () => watch.disconnect();
-  }, [stack, roster, controls]);
+  }, [stack]);
   return spot;
 }
 
@@ -66,54 +43,46 @@ function StatsStack({
   names,
 }: MapStatsProps & { stats: MapStatsView }) {
   const stack = useRef<HTMLDivElement>(null);
-  const spot = useSpot(stack, settings.collapsed);
+  const spot = useSpot(stack);
   const [expanded, setExpanded] = useState(false);
   const system = StatsWords.system(stats, settings.scope);
   const name = names.find((s) => s.id === settings.scope)?.name ?? null;
-  const { maxHeight, ...place } = spot ?? { top: 12, left: 12, right: 12 };
-  // The outer box spans the gap and lets clicks through to the map; the
-  // column inside takes clicks and scrolls when the map is too short.
+  // Anchored to the map's top centre, not placed between the panels, so
+  // the cards keep their place whatever opens or closes around them.
   return (
     <div
       ref={stack}
+      className="starmap-stats"
       style={{
         position: "absolute",
-        ...place,
+        top: spot?.top ?? 12,
+        left: "50%",
+        translate: "-50% 0",
         visibility: spot ? "visible" : "hidden",
-        display: "flex",
-        justifyContent: "center",
-        pointerEvents: "none",
+        display: "grid",
+        gap: 10,
+        width: "min(280px, calc(100% - 24px))",
+        maxHeight: spot?.maxHeight,
+        overflowY: "auto",
       }}
     >
-      <div
-        className="starmap-stats"
-        style={{
-          display: "grid",
-          gap: 8,
-          width: "min(280px, 100%)",
-          maxHeight,
-          overflowY: "auto",
-          pointerEvents: "auto",
-        }}
-      >
-        <PilotCard
-          pilot={stats.pilot}
-          expanded={expanded}
-          onExpand={setExpanded}
-          still={Motion.reduced()}
-        />
-        {system && name ? <SystemCard name={name} system={system} /> : null}
-      </div>
+      <PilotCard
+        pilot={stats.pilot}
+        expanded={expanded}
+        onExpand={setExpanded}
+        still={Motion.reduced()}
+      />
+      {system && name ? <SystemCard name={name} system={system} /> : null}
     </div>
   );
 }
 
 /**
  * The stats cards at the top centre: the pilot card, and under it the card
- * of the system in scope. They keep between the Fleet panel and the
- * controls, or below them when the map is too narrow, so they never cover
- * either; Beams and the legend sit at the bottom. Nothing shows without
- * stats, or with Show stats off.
+ * of the system in scope. They are anchored to the map's top centre and
+ * never move when a panel opens or closes; the panels open around them,
+ * and on a narrow map a panel draws over them. Beams and the legend sit at
+ * the bottom. Nothing shows without stats, or with Show stats off.
  */
 export function MapStats(props: MapStatsProps) {
   const { stats } = props;

@@ -20,7 +20,7 @@ export function OpenComms({ on, onChange }: OpenCommsProps) {
         alignItems: "center",
         gap: 6,
         marginRight: 8,
-        color: on ? "var(--text)" : "var(--secondary)",
+        color: on ? "var(--hud-text)" : "var(--hud-label)",
         cursor: "pointer",
       }}
     >
@@ -28,7 +28,7 @@ export function OpenComms({ on, onChange }: OpenCommsProps) {
         type="checkbox"
         checked={on}
         onChange={(event) => onChange(event.target.checked)}
-        style={{ margin: 0, accentColor: "var(--text)" }}
+        style={{ margin: 0, accentColor: "var(--hud-text)" }}
       />
       Open comms
     </label>

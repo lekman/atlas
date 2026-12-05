@@ -1,6 +1,8 @@
 import type { StatusPalette } from "@atlas/starmap-scene";
 
 import type { RosterRow } from "../roster";
+import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 
 /** One row's height in pixels: the name over its status line, or the Follow button. */
 export const ROW = 34;
@@ -17,17 +19,6 @@ export type FleetRowProps = Readonly<{
   /** Called with the ship to open as an agent in Agents; without it there is no Open agent button. */
   onOpen?(id: string): void;
 }>;
-
-/** A row's button: a 28 px target with a hairline border. */
-const button = {
-  minHeight: 28,
-  padding: "2px 8px",
-  font: "inherit",
-  color: "inherit",
-  border: "1px solid var(--line)",
-  borderRadius: 4,
-  cursor: "pointer",
-} as const;
 
 /**
  * One ship in the fleet roster: a status dot, its name over its status in
@@ -75,8 +66,8 @@ export function FleetRow({
         </span>
         <small
           style={{
+            ...HudShape.dense,
             display: "block",
-            color: "var(--secondary)",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -92,7 +83,11 @@ export function FleetRow({
           followed ? `Stop following ${row.name}` : `Follow ${row.name}`
         }
         onClick={() => onFollow(followed ? null : row.id)}
-        style={{ ...button, background: followed ? "var(--line)" : "none" }}
+        style={{
+          ...HudControls.button(followed),
+          minHeight: 28,
+          padding: "2px 8px",
+        }}
       >
         {followed ? "Following" : "Follow"}
       </button>
@@ -101,7 +96,11 @@ export function FleetRow({
           type="button"
           aria-label={`Open agent ${row.name}`}
           onClick={() => onOpen(row.id)}
-          style={{ ...button, background: "none" }}
+          style={{
+            ...HudControls.button(false),
+            minHeight: 28,
+            padding: "2px 8px",
+          }}
         >
           Open agent
         </button>

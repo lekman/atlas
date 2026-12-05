@@ -3,12 +3,14 @@ import type React from "react";
 import { useState } from "react";
 import { expect, userEvent } from "storybook/test";
 
+import { HUD } from "../../stories/StoryTheme";
 import type { PlacedLabel } from "../labels";
 
 import { LabelOverlay } from "./LabelOverlay.view";
 
 /** The console theme's ground and text colours, which the app sets on the page. */
 const THEME = {
+  ...HUD,
   "--map-ground": "#060a12",
   "--text": "#d7e0f0",
   "--secondary": "#a9b6ce",
@@ -78,9 +80,10 @@ export const ThreeKinds: Story = {
     );
     await expect(canvasElement.textContent).toContain("planet · workstream");
     // A long title wraps within 240 px and stops at three lines.
-    const title = canvasElement.querySelector(".starmap-label-task span")!;
-    const lineHeight =
-      Number.parseFloat(getComputedStyle(title).fontSize) * 1.2;
+    const title = canvasElement.querySelector(
+      ".starmap-label-task .starmap-label-title",
+    )!;
+    const lineHeight = Number.parseFloat(getComputedStyle(title).lineHeight);
     await expect(title.getBoundingClientRect().width).toBeLessThanOrEqual(240);
     await expect(title.getBoundingClientRect().height).toBeLessThanOrEqual(
       lineHeight * 3 + 1,

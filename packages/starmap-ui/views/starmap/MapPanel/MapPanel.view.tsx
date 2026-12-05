@@ -2,6 +2,8 @@ import type { Panel } from "@atlas/starmap";
 import type { CSSProperties, ReactNode, Ref } from "react";
 
 import { MapPill, type MapPillProps } from "../MapPill";
+import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 
 /** The corner a panel sits in, and shrinks towards when it collapses; bottom-center is the middle of the bottom edge. */
 export type Corner =
@@ -40,8 +42,8 @@ const place = (corner: Corner): CSSProperties =>
       };
 
 /**
- * A Star Map panel: a label and a square close button in one header, the
- * same in every panel. Closing shrinks it to 14% towards its own corner in
+ * A Star Map panel: a caps label and a square close button in one header,
+ * the same in every panel, over a ground framed by corner brackets. Closing shrinks it to 14% towards its own corner in
  * 0.34 s while a small pill fades in there; the pill reads as a tag, not a
  * button, and opens the panel again.
  */
@@ -76,11 +78,7 @@ export function MapPanel({
           width,
           maxHeight: "calc(50% - 24px)",
           overflow: "auto",
-          background: "var(--panel)",
-          border: "1px solid var(--line)",
-          borderRadius: 8,
-          color: "var(--text)",
-          font: "400 12px/1.4 var(--face-label)",
+          ...HudShape.box(12),
           transformOrigin: corner.replace("-", " "),
           transform: collapsed ? "scale(0.14)" : "none",
           opacity: collapsed ? 0 : 1,
@@ -93,9 +91,8 @@ export function MapPanel({
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            padding: "8px 10px",
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
+            padding: "10px 12px 8px",
+            ...HudShape.title,
           }}
         >
           <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
@@ -104,21 +101,12 @@ export function MapPanel({
             type="button"
             aria-label={`Hide ${label}`}
             onClick={() => onToggle(id)}
-            style={{
-              width: 24,
-              height: 24,
-              font: "inherit",
-              color: "inherit",
-              background: "none",
-              border: "1px solid var(--line)",
-              borderRadius: 4,
-              cursor: "pointer",
-            }}
+            style={HudControls.square}
           >
             ×
           </button>
         </header>
-        <div style={{ padding: "0 10px 10px" }}>{children}</div>
+        <div style={{ padding: "0 12px 12px" }}>{children}</div>
       </section>
       {collapsed ? (
         <MapPill

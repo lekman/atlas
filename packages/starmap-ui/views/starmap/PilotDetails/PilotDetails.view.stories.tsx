@@ -16,7 +16,7 @@ const meta = {
   args: { pilot: STORY_STATS.pilot, id: "pilot-details" },
   decorators: [
     (Story) => (
-      <StoryTheme height={240}>
+      <StoryTheme height={320}>
         <div style={{ padding: 12, width: 280 }}>
           <Story />
         </div>

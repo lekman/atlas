@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/lekman/atlas/compare/v0.19.0...v0.20.0) (2026-12-05)
+
+
+### Features
+
+* **starmap:** draw the Star Map's panels as a hairline HUD ([#223](https://github.com/lekman/atlas/issues/223)) ([7285c57](https://github.com/lekman/atlas/commit/7285c57f5941f763a4ab95e0086ebf6a83c3db46))
+
 ## [0.19.0](https://github.com/lekman/atlas/compare/v0.18.0...v0.19.0) (2026-12-05)
 
 
