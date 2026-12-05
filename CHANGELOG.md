@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/lekman/atlas/compare/v0.18.0...v0.19.0) (2026-12-05)
+
+
+### Features
+
+* **starmap:** redesign the commander's carrier with ribbed flanks and flight pods ([#219](https://github.com/lekman/atlas/issues/219)) ([6beac98](https://github.com/lekman/atlas/commit/6beac987d78d06dd6176b6ea06c2dc9e8ff991c5))
+
 ## [0.18.0](https://github.com/lekman/atlas/compare/v0.17.0...v0.18.0) (2026-12-04)
 
 
