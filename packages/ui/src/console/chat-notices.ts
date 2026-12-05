@@ -1,3 +1,5 @@
+import { TagText } from "./tag-text";
+
 /** A step in the user's turn that was not written by the person: a short label, and the rest to fold away. */
 export interface ChatNotice {
   /** One short line, such as "Task notification · Tests finished". */
@@ -20,17 +22,10 @@ const KNOWN: Readonly<Record<string, string>> = {
   "user-prompt-submit-hook": "Hook",
 };
 
-const FIRST = /^<([a-z][\w-]*)(?:\s[^>]*)?>/;
-const PAIR = /<([a-z][\w-]*)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g;
 const INTERRUPTED = /^\[Request interrupted by user[^\]]*\]$/;
 
-/** The text inside one tag, or null. */
-const inner = (text: string, tag: string): string | null => {
-  const found = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`).exec(
-    text,
-  );
-  return found ? found[1]!.trim() : null;
-};
+/** Blank lines run together, as in a short note. */
+const tidy = (text: string) => text.replace(/\n{3,}/g, "\n\n").trim();
 
 /** "user-prompt-submit-hook" as "User prompt submit hook". */
 const words = (tag: string) =>
@@ -49,34 +44,37 @@ export class ChatNotices {
     const text = raw.trim();
     if (INTERRUPTED.test(text)) return { label: "Interrupted", text: "" };
     // Only tags, one after another, with nothing written between them.
-    const tag = FIRST.exec(text)?.[1];
-    if (!tag || text.replace(PAIR, "").trim()) return null;
+    const tokens = TagText.tokens(text);
+    const first = tokens[0];
+    if (first?.kind !== "open") return null;
+    const root = TagText.tree(tokens);
+    if (!TagText.onlyTags(root)) return null;
+    const tag = first.name;
+    const inner = (name: string) => {
+      const node = TagText.find(root, name);
+      return node ? TagText.words(node).trim() : null;
+    };
     const base = KNOWN[tag] ?? words(tag);
     if (tag === "task-notification") {
-      const what = inner(text, "summary") ?? inner(text, "status");
+      const what = inner("summary") ?? inner("status");
+      const body = TagText.find(root, tag);
       return {
         label: what ? `${base} · ${what}` : base,
-        text: ChatNotices.plain(inner(text, tag) ?? ""),
+        text: body ? tidy(TagText.plain(body)) : "",
       };
     }
     if (tag === "command-name" || tag === "command-message") {
-      const name = inner(text, "command-name") ?? inner(text, tag) ?? "";
-      const args = inner(text, "command-args") ?? "";
+      const name = inner("command-name") ?? inner(tag) ?? "";
+      const args = inner("command-args") ?? "";
       return { label: `${base} · ${`${name} ${args}`.trim()}`, text: "" };
     }
     if (tag === "bash-input")
-      return { label: `${base} · ${inner(text, tag) ?? ""}`, text: "" };
+      return { label: `${base} · ${inner(tag) ?? ""}`, text: "" };
     return { label: base, text: ChatNotices.plain(text) };
   }
 
   /** Tagged text as plain lines: "<status>done</status>" reads "status: done", and other tags go. */
   static plain(text: string): string {
-    return text
-      .replace(PAIR, (_, tag: string, value: string) =>
-        value.includes("<") ? value : `${tag}: ${value.trim()}`,
-      )
-      .replace(/<\/?[a-z][\w-]*(?:\s[^>]*)?>/g, "")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
+    return tidy(TagText.plain(TagText.tree(TagText.tokens(text))));
   }
 }
