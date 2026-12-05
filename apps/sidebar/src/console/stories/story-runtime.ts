@@ -5,7 +5,11 @@
  * here is made up; see .claude/rules/client-content.md. Tools it does not
  * answer fail as a connector this page lacks, as on the phone.
  */
-import { sampleDataset } from "@atlas/fixtures";
+import {
+  sampleDataset,
+  sampleTerminalAddress,
+  sampleTerminalScreen,
+} from "@atlas/fixtures";
 import { createFakeRuntime, Runtime, type ToolHandler } from "@atlas/runtime";
 
 import type { SidebarConfig } from "../../config";
@@ -196,6 +200,19 @@ const tools: Record<string, ToolHandler> = {
         },
       ],
     },
+  }),
+  "host:dashboard/herdr_screen": (args) => ({
+    structuredContent: {
+      address: args?.address,
+      text:
+        args?.address === sampleTerminalAddress ? sampleTerminalScreen : "> ",
+      complete: true,
+      how: "screen",
+      fetchedAt: ago(0),
+    },
+  }),
+  "host:dashboard/herdr_send": (args) => ({
+    structuredContent: { address: args?.address, sent: true, at: ago(0) },
   }),
   "host:dashboard/agent_feed": (args) => ({
     structuredContent: {

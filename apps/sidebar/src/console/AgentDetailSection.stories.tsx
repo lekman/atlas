@@ -1,5 +1,6 @@
+import type { ToolHandler } from "@atlas/runtime";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 
 import { AgentDetailSection } from "./AgentDetailSection";
 import {
@@ -7,6 +8,24 @@ import {
   fromConsole,
   StoryConsole,
 } from "./stories/StoryConsole";
+
+/** The agent open in Agents, drawn from the console's state on the stories' runtime. */
+const openOn = (id: string, tools?: Record<string, ToolHandler>) => () => (
+  <StoryConsole
+    section="agents"
+    width={1100}
+    {...(tools ? { tools } : {})}
+    open={(state) => state.agent.open(id)}
+  >
+    {(state) =>
+      state.agent.row ? (
+        <AgentDetailSection state={state} agent={state.agent.row} />
+      ) : (
+        <p>Reading the agents…</p>
+      )
+    }
+  </StoryConsole>
+);
 
 const meta = {
   title: "Components/Console App/Agent Detail Section",
@@ -19,50 +38,103 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An agent outside Herdr: the messages it sent Atlas, with its open question. */
-export const Messages: Story = {
-  render: () => (
-    <StoryConsole
-      section="agents"
-      open={(state) => state.agent.setSelected("ops-desk")}
-    >
-      {(state) =>
-        state.agent.row ? (
-          <AgentDetailSection state={state} agent={state.agent.row} />
-        ) : (
-          <p>Reading the agents…</p>
-        )
-      }
-    </StoryConsole>
-  ),
+/** An agent in a Herdr terminal opens on Session: its live screen, read through the host, and a line sent to it. */
+export const SessionLive: Story = {
+  name: "Session, Live",
+  render: openOn("field"),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const screen = await canvas.findByRole("region", {
+      name: "Terminal screen of Field Laptop",
+    });
+    await expect(
+      await within(screen).findByText(/Shall I move the depot alerts next/),
+    ).toBeVisible();
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "A line for Field Laptop" }),
+      "Yes, the depot next",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(await canvas.findByText("Sent to server/t8.")).toBeVisible();
+  },
+};
+
+/** Before the host has answered the first read. */
+export const SessionWaiting: Story = {
+  name: "Session, Waiting",
+  render: openOn("field", {
+    "host:dashboard/herdr_screen": () => new Promise(() => {}),
+  }),
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByText("Reading the screen…"),
+    ).toBeVisible();
+  },
+};
+
+/** The host could not read the terminal: a quiet line with its reason. */
+export const SessionNotReachable: Story = {
+  name: "Session, Not Reachable",
+  render: openOn("field", {
+    "host:dashboard/herdr_screen": () => {
+      throw {
+        code: "tool_error",
+        message: "Herdr isn't installed on this computer",
+      };
+    },
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText("Terminal not reachable"),
+    ).toBeVisible();
+    await expect(
+      await canvas.findByText(/Herdr isn't installed on this computer/),
+    ).toBeVisible();
+  },
+};
+
+/** Plan: what it is doing and the tasks it works on; the switch keeps its choice while the agent is open. */
+export const Plan: Story = {
+  render: openOn("ops-desk"),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const view = await canvas.findByRole("group", { name: "View" });
+    await userEvent.click(within(view).getByRole("button", { name: "Plan" }));
+    await expect(
+      within(view).getByRole("button", { name: "Plan" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      await canvas.findByText("Moving the depot alerts to the new queue"),
+    ).toBeVisible();
+    const [task] = await canvas.findAllByRole("button", {
+      name: /Move the depot alerts to the new queue/,
+    });
+    await expect(task).toBeVisible();
+  },
+};
+
+/** An agent outside Herdr: no screen, a message through Commander, and the messages it sent Atlas on the right. */
+export const OutsideHerdr: Story = {
+  name: "Outside Herdr",
+  render: openOn("ops-desk"),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByText("Move the alerts tonight or tomorrow?"),
     ).toBeVisible();
+    await expect(
+      canvas.getByRole("form", { name: "Message Ops Desk" }),
+    ).toBeVisible();
   },
 };
 
-/** An agent in a Herdr terminal: its conversation, read from the terminal. */
+/** The conversation behind its terminal sits in the metadata column, smaller. */
 export const Conversation: Story = {
-  render: () => (
-    <StoryConsole
-      section="agents"
-      open={(state) => state.agent.setSelected("field")}
-    >
-      {(state) =>
-        state.agent.row ? (
-          <AgentDetailSection state={state} agent={state.agent.row} />
-        ) : (
-          <p>Reading the agents…</p>
-        )
-      }
-    </StoryConsole>
-  ),
+  render: openOn("field"),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
     await expect(
-      await canvas.findByText(/Both queues are ready/),
+      await within(canvasElement).findByText(/Both queues are ready/),
     ).toBeVisible();
   },
 };

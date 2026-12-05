@@ -2,7 +2,7 @@
 """Local MCP server for the Dashboard artifact (stdio, standard library only).
 
 Tools: release_status (the release check in the configuration folder's release_state.py, read-only `gh api` calls),
-atlas_events (Atlas's event log after a sequence, for the star map, see atlas_events.py), herdr_agents, herdr_thread, herdr_changes, herdr_answer and herdr_send (Herdr's terminals, the Claude transcripts behind them, a wait for the next change, and answering or messaging an agent, see herdr.py), worklist (Dashboard.md
+atlas_events (Atlas's event log after a sequence, for the star map, see atlas_events.py), herdr_agents, herdr_thread, herdr_screen, herdr_changes, herdr_answer and herdr_send (Herdr's terminals, the Claude transcripts behind them, a terminal's screen, a wait for the next change, and answering or messaging an agent, see herdr.py), worklist (Dashboard.md
 merged with the clients that live in the task database, see tasks_source.py), task_done and task_move
 (edit Dashboard.md, or the task database for its items), commander_send and commander_requests, and
 sync_now (the Refresh button).
@@ -984,6 +984,17 @@ TOOLS = [{
     }, "required": ["address"], "additionalProperties": False},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},
 }, {
+    "name": "herdr_screen",
+    "title": "A Herdr terminal's screen",
+    "description": "The text on one Herdr terminal's screen, as hc read gives it: plain text with the screen's own "
+                   "line breaks, no colour. lines adds that many lines of history above the screen (at most 1000). "
+                   "Returns {address, machine, terminal, text, complete, how, lines, fetchedAt}. Read-only.",
+    "inputSchema": {"type": "object", "properties": {
+        "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
+        "lines": {"type": "integer", "minimum": 0, "maximum": 1000, "description": "Lines of history above the screen"},
+    }, "required": ["address"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
     "name": "herdr_changes",
     "title": "Wait for a change in Herdr",
     "description": "Follows Herdr's events and answers as soon as a terminal's state or status changes from what "
@@ -1364,12 +1375,13 @@ def handle(msg: dict):
             except Exception as ex:
                 log(name, "failed:", ex)
                 return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
-        if name in ("herdr_agents", "herdr_thread", "herdr_changes", "herdr_answer", "herdr_send"):
+        if name in ("herdr_agents", "herdr_thread", "herdr_screen", "herdr_changes", "herdr_answer", "herdr_send"):
             try:
                 import herdr
                 arguments = params.get("arguments") or {}
                 result = {"herdr_agents": lambda: herdr.agents(),
                           "herdr_thread": lambda: herdr.thread(arguments),
+                          "herdr_screen": lambda: herdr.screen(arguments),
                           "herdr_changes": lambda: herdr.changes(arguments),
                           "herdr_answer": lambda: herdr.answer(arguments),
                           "herdr_send": lambda: herdr.send(arguments)}[name]()

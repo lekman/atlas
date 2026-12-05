@@ -2218,27 +2218,6 @@
   }
 }
 
-/* Agents: one column, or two side by side once the pane is wide. */
-.console-agent-body {
-  grid-template-areas: none;
-}
-
-.console-agent-column {
-  min-width: 0;
-}
-
-@container (min-width: 820px) {
-  .console-agent-body {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas: none;
-  }
-
-  .console-agent-column > :first-child {
-    margin-top: 0;
-  }
-}
-
 /* Agents: the messages an agent sent, newest first. */
 .console-agent-feed-meta {
   display: flex;
@@ -2327,7 +2306,7 @@
   cursor: default;
 }
 
-/* An agent's facts sit in two columns once there is room; Doing takes a full row. */
+/* An agent's facts sit in two columns once there is room. */
 .console-agent-facts {
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   column-gap: 20px;
@@ -2335,10 +2314,6 @@
 
 .console-agent-facts > div {
   grid-template-columns: 84px minmax(0, 1fr);
-}
-
-.console-agent-fact-wide {
-  grid-column: 1 / -1;
 }
 
 /* Triage: disabled while Commander suggests or when nothing needs it; a dot once suggestions wait. */
@@ -2557,4 +2532,296 @@
   margin: 10px 0 0;
   color: var(--secondary);
   overflow-wrap: anywhere;
+}
+
+/*
+ * Agents: the open agent as a hairline HUD, in the Star Map's look (the
+ * --hud-* tokens at the top): 1 px rules, corner marks in place of full
+ * boxes, spaced capitals for short labels only, tabular figures, and a
+ * faint dot grid on the metadata column. Text keeps the console's own
+ * colours, so its contrast is the tested one: --text 13.9:1, --secondary
+ * 9.0:1 and --label 6.3:1 on the panel, and higher on --map-ground. Body
+ * text, terminal text and long labels stay in sentence case at weight 400.
+ */
+.console-agent-workspace {
+  --arm: 10px;
+  --hairline: var(--hud-stroke-width) solid var(--hud-faint);
+}
+
+/* Four corner marks, each two hairline arms, laid over the element's own ground. */
+.console-hud-corners,
+.console-session-screen,
+.console-agents .console-agent[data-selected] {
+  --corner: linear-gradient(var(--hud-stroke), var(--hud-stroke));
+  background-image:
+    var(--corner), var(--corner), var(--corner), var(--corner), var(--corner),
+    var(--corner), var(--corner), var(--corner);
+  background-position:
+    top left,
+    top left,
+    top right,
+    top right,
+    bottom left,
+    bottom left,
+    bottom right,
+    bottom right;
+  background-size:
+    var(--arm, 10px) var(--hud-stroke-width),
+    var(--hud-stroke-width) var(--arm, 10px),
+    var(--arm, 10px) var(--hud-stroke-width),
+    var(--hud-stroke-width) var(--arm, 10px),
+    var(--arm, 10px) var(--hud-stroke-width),
+    var(--hud-stroke-width) var(--arm, 10px),
+    var(--arm, 10px) var(--hud-stroke-width),
+    var(--hud-stroke-width) var(--arm, 10px);
+  background-repeat: no-repeat;
+}
+
+.console-agent-workspace .console-detail-head {
+  padding-bottom: 10px;
+  border-bottom: var(--hairline);
+}
+
+/* The short labels: spaced capitals at weight 400. */
+.console-agent-workspace .console-label,
+.console-agent-workspace .console-facts dt,
+.console-agent-workspace .console-segments > button,
+.console-session-state {
+  font: 400 11px/1.6 var(--face-label);
+  letter-spacing: var(--hud-tracking);
+  text-transform: uppercase;
+}
+
+.console-agent-workspace .console-facts dd,
+.console-session-address {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The page: the view, and the metadata in a column of its own once the pane is wide. */
+.console-agent-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@container (min-width: 820px) {
+  .console-agent-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  }
+
+  .console-agent-aside {
+    padding-left: 20px;
+    border-left: var(--hairline);
+  }
+}
+
+.console-agent-main,
+.console-agent-aside {
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+/* The Session and Plan switch: hairlines, square, the view shown underlined. */
+.console-agent-workspace .console-segments {
+  justify-self: start;
+  border: 0;
+  border-bottom: var(--hairline);
+  border-radius: 0;
+}
+
+.console-agent-workspace .console-segments > button {
+  padding: 0 14px;
+  color: var(--label);
+}
+
+.console-agent-workspace .console-segments > button + button {
+  border-left: 0;
+}
+
+.console-agent-workspace .console-segments > button[aria-pressed="true"] {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 calc(-1 * var(--hud-stroke-width)) 0 var(--hud-stroke);
+}
+
+.console-agent-view > :first-child,
+.console-agent-plan > :first-child {
+  margin-top: 0;
+}
+
+/* Session: the terminal, a status line above it and one line to send under it. */
+.console-session {
+  display: grid;
+  gap: 8px;
+}
+
+.console-session-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.console-session-address {
+  color: var(--secondary);
+  font: 400 12px/1.4 var(--face-label);
+}
+
+.console-session-state {
+  margin-left: auto;
+  color: var(--label);
+}
+
+.console-session-state[data-state="live"] {
+  color: var(--mint);
+}
+
+.console-session-state[data-state="live"]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+  vertical-align: 1px;
+}
+
+.console-session-reason {
+  margin: 0;
+}
+
+/* The screen keeps its own line breaks; a wide one scrolls sideways. */
+.console-session-screen {
+  --arm: 12px;
+  margin: 0;
+  height: clamp(280px, calc(100vh - 340px), 960px);
+  padding: 12px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background-color: var(--map-ground);
+  color: var(--text);
+  font: 400 12.5px/1.45 var(--face-label);
+  white-space: pre;
+  tab-size: 8;
+}
+
+.console-session-screen[data-empty] {
+  color: var(--label);
+}
+
+.console-session-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  border-bottom: var(--hud-stroke-width) solid var(--hud-hairline);
+}
+
+.console-session-prompt {
+  color: var(--label);
+  font: 400 13px/1 var(--face-label);
+}
+
+.console-session-line input {
+  min-width: 0;
+  min-height: var(--target);
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/1.4 var(--face-label);
+}
+
+.console-session-line input::placeholder {
+  color: var(--label);
+}
+
+.console-session-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+.console-session-input .console-beam-status {
+  margin: 4px 0 0;
+}
+
+/* The metadata column: facts in one column, the terminal under a hairline, the conversation smaller. */
+.console-agent-aside {
+  background-image: radial-gradient(
+    circle,
+    var(--hud-grid) 0.75px,
+    transparent 1.25px
+  );
+  background-size: 16px 16px;
+}
+
+.console-agent-meta {
+  display: grid;
+  gap: 12px;
+}
+
+.console-agent-aside .console-agent-facts {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.console-agent-aside .console-herdr-card {
+  padding-top: 10px;
+  border-top: var(--hairline);
+}
+
+.console-agent-aside .console-herdr-card .console-agent-facts {
+  justify-self: stretch;
+}
+
+.console-agent-said {
+  padding-top: 10px;
+  border-top: var(--hairline);
+  font-size: 12px;
+}
+
+.console-agent-said .console-detail-section {
+  margin-top: 0;
+}
+
+.console-agent-said .console-agent-feed-item {
+  padding: 6px 8px;
+  border-radius: 0;
+  border-color: var(--hud-faint);
+  background: transparent;
+}
+
+/* The agents list: square rows on hairlines, the open one in corner marks. */
+.console-agents .console-agent {
+  border-color: var(--hud-faint);
+  border-radius: 0;
+}
+
+.console-agents .console-agent[data-selected] {
+  --arm: 10px;
+  border-color: var(--hud-hairline);
+  background-color: var(--card);
+}
+
+/* Beam: who asked, and Open agent. */
+.console-ask-agent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: var(--hud-stroke-width) solid var(--hud-faint);
+  color: var(--secondary);
+}
+
+/* The conversation's heading holds an address, so it keeps its own case. */
+.console-agent-workspace .console-agent-said .console-label {
+  letter-spacing: normal;
+  text-transform: none;
 }

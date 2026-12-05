@@ -112,6 +112,16 @@ export const Panels: Story = {
   },
 };
 
+/** Open agent in the fleet roster reports the ship, so the console opens its agent in Agents. */
+export const OpenAgent: Story = {
+  name: "Open Agent",
+  play: async ({ canvas, args }) => {
+    const [open] = canvas.getAllByRole("button", { name: /^Open agent / });
+    await userEvent.click(open!);
+    await expect(args.onOpenAgent).toHaveBeenCalledTimes(1);
+  },
+};
+
 /** Storage that throws on every call: the screen opens on the defaults and works. */
 export const BlockedStorage: Story = {
   decorators: [

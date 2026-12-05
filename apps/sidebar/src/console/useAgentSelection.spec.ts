@@ -24,6 +24,18 @@ describe("useAgentSelection", () => {
     );
   });
 
+  it("opens on Session, with no terminal and nothing read before an agent is open", () => {
+    const { runtime, fake } = fakeRuntime();
+    const selection = probe(() =>
+      useAgentSelection(runtime, [agent("ops-desk")]),
+    );
+    expect(selection.view).toBe("session");
+    expect(selection.address).toBeNull();
+    expect(selection.screen).toEqual({ text: null, state: "waiting" });
+    expect(selection.terminal.pending).toBeNull();
+    expect(fake.calls).toEqual([]);
+  });
+
   it("keeps the switch for hiding idle agents", async () => {
     const { runtime } = fakeRuntime();
     const kept = await withStorage(() =>

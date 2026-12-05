@@ -116,6 +116,7 @@ describe("the dashboard tool route", () => {
       "herdr_agents",
       "herdr_answer",
       "herdr_changes",
+      "herdr_screen",
       "herdr_send",
       "herdr_thread",
       "host_network",

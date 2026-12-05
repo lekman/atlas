@@ -10,3 +10,4 @@ export {
   sampleRecordedEvents,
 } from "./item-log";
 export { sampleMapStats, SampleStats } from "./stats";
+export { sampleTerminalAddress, sampleTerminalScreen } from "./terminal-screen";

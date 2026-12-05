@@ -42,4 +42,17 @@ export class FailureWords {
       "",
     );
   }
+
+  /**
+   * What a failed line to a terminal means. The dashboard host refuses
+   * before it types anything, so a refusal is "Not sent". When the host
+   * stopped answering or the answer was lost, the line may have gone.
+   */
+  static notSent(error: { code?: string; message?: string }): string {
+    const unclear =
+      error.code === "upstream_error" || error.code === "server_unavailable";
+    return unclear
+      ? `It may have been sent, and no answer came back: ${FailureWords.refused(error)}. Check the screen before you send it again.`
+      : `Not sent: ${FailureWords.refused(error)}.`;
+  }
 }

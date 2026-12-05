@@ -79,4 +79,13 @@ describe("FailureWords", () => {
       "the dashboard host refused it",
     );
   });
+
+  it("says a refused line was not sent, and a lost answer may have been", () => {
+    expect(
+      FailureWords.notSent({ code: "tool_error", message: "The turn is on." }),
+    ).toBe("Not sent: The turn is on.");
+    expect(FailureWords.notSent({ code: "server_unavailable" })).toMatch(
+      /^It may have been sent.*Check the screen/,
+    );
+  });
 });
