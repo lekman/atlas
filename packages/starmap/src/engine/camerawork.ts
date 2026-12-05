@@ -1,4 +1,10 @@
-import { CameraRig, type Pose, type Stage } from "../camera";
+import {
+  type CameraNudge,
+  CameraOffset,
+  CameraRig,
+  type Pose,
+  type Stage,
+} from "../camera";
 import { PlanetDesigns } from "../designs";
 import { Blend, type Shot } from "../director";
 import type { StarMapSettings } from "../settings";
@@ -11,7 +17,10 @@ const phase = (subject: string) =>
 /**
  * Where the camera is at each moment: the Chart spin, a pinned ship, or the
  * director's shot, blended from the last pose whenever the shot changes.
- * Under reduced motion it jumps instead of blending, and holds still.
+ * Under reduced motion it jumps instead of blending, and holds still. In
+ * 3D view the reader's fingers turn, tilt and zoom the shot around what it
+ * looks at; that adjustment lasts as long as the shot, so a pinned ship
+ * keeps it and the director's next shot starts from its own framing.
  */
 export class Camerawork {
   private shown: {
@@ -26,6 +35,19 @@ export class Camerawork {
     blend: 0,
   };
   private last: Pose | null = null;
+  /** The current shot's own pose, before the reader's adjustment; null in Chart view. */
+  private base: Pose | null = null;
+  private readonly offset = new CameraOffset();
+
+  /** The reader's adjustment as it stands, for tests and stories. */
+  get adjustment(): CameraNudge {
+    return this.offset.state;
+  }
+
+  /** Adds a nudge from the reader's fingers to the current 3D shot; in Chart view it changes nothing. */
+  nudge(delta: CameraNudge): void {
+    if (this.base) this.offset.nudge(delta, this.base);
+  }
 
   /** The pose for `now`. `direct` asks the director for its shot, only when the view needs one. */
   pose(
@@ -36,7 +58,8 @@ export class Camerawork {
     settings: StarMapSettings,
     direct: () => Shot | null,
   ): Pose {
-    if (settings.view === "chart")
+    if (settings.view === "chart") {
+      this.base = null;
       return (this.last = CameraRig.chart(
         stage,
         settings.scope,
@@ -44,6 +67,7 @@ export class Camerawork {
         0,
         aspect,
       ));
+    }
     const shot: Shot | null =
       settings.camera === "pinned" && settings.pinned
         ? { kind: "ship-working", subject: settings.pinned, systems: [] }
@@ -67,14 +91,18 @@ export class Camerawork {
       };
     }
     const elapsed = now - this.shown.since;
+    const own = this.shown.shot;
+    this.offset.follow(own ? `${own.kind}:${own.subject}` : null);
+    this.base =
+      own &&
+      CameraRig.shot(
+        own,
+        stage,
+        reducedMotion ? 0 : elapsed,
+        phase(own.subject),
+      );
     const pose =
-      (this.shown.shot &&
-        CameraRig.shot(
-          this.shown.shot,
-          stage,
-          reducedMotion ? 0 : elapsed,
-          phase(this.shown.shot.subject),
-        )) ??
+      (this.base && this.offset.apply(this.base)) ??
       this.last ??
       CameraRig.chart(stage, settings.scope, 0, 0, aspect);
     this.last =

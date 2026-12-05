@@ -1,6 +1,7 @@
 import type { AtlasEvent, Dataset } from "@atlas/core";
 
 import { Captions } from "../captions";
+import type { CameraNudge } from "../camera";
 import { CameraDirector } from "../director";
 import { Fleet, type Happening } from "../fleet";
 import { GalaxyLayout } from "../layout";
@@ -78,6 +79,11 @@ export class StarMapEngine {
     const happened = this.fleet.apply(event, now);
     this.narrate(happened, now);
     return happened;
+  }
+
+  /** Turns, tilts or zooms the 3D view from the reader's fingers; see `Camerawork`. */
+  nudge(delta: CameraNudge): void {
+    this.camerawork.nudge(delta);
   }
 
   /** The frame for `now`, for a screen of the given aspect. */
