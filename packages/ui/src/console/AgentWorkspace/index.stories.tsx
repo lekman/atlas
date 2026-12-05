@@ -7,6 +7,7 @@ import { worklistItems } from "../../sidebar/stories/worklist";
 import { AgentFacts } from "../AgentFacts";
 import { AgentPlan } from "../AgentPlan";
 import { AgentSession } from "../AgentSession";
+import { SessionState } from "../AgentSession/SessionState";
 import type { AgentView } from "../agent-view";
 import { fieldAgent, STORY_NOW, systemName } from "../stories/agents";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
@@ -14,7 +15,7 @@ import { AgentWorkspace } from ".";
 
 /** The parts of the page, drawn from the stories' invented agent. */
 const parts = {
-  session: (
+  terminal: (
     <AgentSession
       agentName={fieldAgent.name}
       address={sampleTerminalAddress}
@@ -37,7 +38,13 @@ const meta = {
   title: "Components/Console/Agent Workspace",
   tags: ["autodocs"],
   component: AgentWorkspace,
-  args: { name: fieldAgent.name, view: "session", onView: fn(), ...parts },
+  args: {
+    name: fieldAgent.name,
+    view: "terminal",
+    onView: fn(),
+    ...parts,
+    status: <SessionState address={sampleTerminalAddress} state="live" />,
+  },
   render: function Render(args) {
     const [view, setView] = useState<AgentView>(args.view);
     return (
@@ -58,13 +65,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Session first: the terminal in the main column, the facts on the right. Plan switches the main column. */
-export const Session: Story = {
+/** Terminal first: one header row with the name, the switch and the terminal's line; the facts on the right. Plan switches the main column. */
+export const Terminal: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const view = canvas.getByRole("group", { name: "View" });
-    const session = within(view).getByRole("button", { name: "Session" });
-    await expect(session).toHaveAttribute("aria-pressed", "true");
+    const terminal = within(view).getByRole("button", { name: "Terminal" });
+    await expect(terminal).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      canvas.getByRole("heading", { name: "Field Laptop" }).closest("header"),
+    ).toContainElement(canvas.getByText("Live"));
     await expect(
       canvas.getByRole("region", { name: "Terminal screen of Field Laptop" }),
     ).toBeVisible();
@@ -86,19 +96,19 @@ const longScreen = Array.from({ length: 4 }, () => sampleTerminalScreen).join(
 export const BackToTheEnd: Story = {
   name: "Back to the End",
   render: function Render(args) {
-    const [view, setView] = useState<AgentView>("session");
+    const [view, setView] = useState<AgentView>("terminal");
     return (
       <ConsoleComponentFrame width={1100}>
         <AgentWorkspace
           {...args}
           view={view}
           onView={setView}
-          session={
+          terminal={
             <AgentSession
               agentName={fieldAgent.name}
               address={sampleTerminalAddress}
               screen={{ text: longScreen, state: "live" }}
-              shown={view === "session"}
+              shown={view === "terminal"}
               onSend={fn()}
             />
           }
@@ -120,7 +130,7 @@ export const BackToTheEnd: Story = {
     const view = canvas.getByRole("group", { name: "View" });
     await userEvent.click(within(view).getByRole("button", { name: "Plan" }));
     await userEvent.click(
-      within(view).getByRole("button", { name: "Session" }),
+      within(view).getByRole("button", { name: "Terminal" }),
     );
     await waitFor(() => expect(fromEnd()).toBeLessThanOrEqual(1));
   },

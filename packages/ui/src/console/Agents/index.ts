@@ -27,6 +27,10 @@ export {
   type SessionInputProps,
 } from "../AgentSession/SessionInput";
 export {
+  SessionState,
+  type SessionStateProps,
+} from "../AgentSession/SessionState";
+export {
   AgentMessageForm,
   type AgentMessageFormProps,
 } from "../AgentMessageForm";

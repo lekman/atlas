@@ -9,27 +9,27 @@
 export const SHOW_LIVE_RADIAL = false;
 
 /** The two views of an open agent: its live terminal, or its plan. */
-export type AgentView = "session" | "plan";
+export type AgentView = "terminal" | "plan";
 
 /**
- * The views of an open agent and which one shows. Session, the live
+ * The views of an open agent and which one shows. Terminal, the live
  * terminal, is what an agent opens on, from the list, the Map or Beam;
  * Plan holds what it is doing, what it hands the reader, and its tasks.
  */
 export class AgentViews {
   /** The switch's choices in order, with the word each is shown by. */
   static readonly options: ReadonlyArray<{ value: AgentView; name: string }> = [
-    { value: "session", name: "Session" },
+    { value: "terminal", name: "Terminal" },
     { value: "plan", name: "Plan" },
   ];
 
   /** The view an agent opens on. */
   static opening(): AgentView {
-    return "session";
+    return "terminal";
   }
 
   /** Whether the agent's live terminal is on screen, so its screen is worth reading. */
-  static showsSession(view: AgentView, hasTerminal: boolean): boolean {
-    return view === "session" && hasTerminal;
+  static showsTerminal(view: AgentView, hasTerminal: boolean): boolean {
+    return view === "terminal" && hasTerminal;
   }
 }

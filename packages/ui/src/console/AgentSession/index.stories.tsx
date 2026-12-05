@@ -1,6 +1,6 @@
 import { sampleTerminalAddress, sampleTerminalScreen } from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { AgentSession } from ".";
@@ -48,7 +48,7 @@ export const Waiting: Story = {
   args: { screen: { text: null, state: "waiting" } },
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByText("Reading the screen…"),
+      within(canvasElement).getByText("No screen read yet."),
     ).toBeVisible();
   },
 };
@@ -65,7 +65,6 @@ export const NotReachable: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Terminal not reachable")).toBeVisible();
     await expect(
       canvas.getByText(/Herdr isn't installed on this computer/),
     ).toBeVisible();
@@ -101,5 +100,36 @@ export const Refused: Story = {
     );
     await expect(reason).toBeVisible();
     await expect(reason.nextElementSibling).toHaveClass("console-session-line");
+  },
+};
+
+/**
+ * A long screen at its end, then a message of several lines: the box
+ * grows, the screen above it shrinks, and the screen keeps its last line
+ * in view.
+ */
+export const KeepsItsEnd: Story = {
+  name: "Keeps Its End",
+  args: {
+    screen: {
+      text: Array.from({ length: 4 }, () => sampleTerminalScreen).join("\n"),
+      state: "live",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const screen = canvas.getByRole("region", {
+      name: "Terminal screen of Field Laptop",
+    });
+    const fromEnd = () =>
+      screen.scrollHeight - screen.scrollTop - screen.clientHeight;
+    await waitFor(() => expect(fromEnd()).toBeLessThanOrEqual(1));
+    const before = screen.clientHeight;
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "A message for Field Laptop" }),
+      "One{Shift>}{Enter}{/Shift}two{Shift>}{Enter}{/Shift}three{Shift>}{Enter}{/Shift}four",
+    );
+    await waitFor(() => expect(screen.clientHeight).toBeLessThan(before));
+    await waitFor(() => expect(fromEnd()).toBeLessThanOrEqual(1));
   },
 };

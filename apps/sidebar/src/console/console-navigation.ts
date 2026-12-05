@@ -57,7 +57,7 @@ export class ConsoleNavigation {
         to.setSection("agents");
         to.openAgent(id);
       },
-      /** From an ask in Beam to the agent that asked, on Session; the ask closes. */
+      /** From an ask in Beam to the agent that asked, on Terminal; the ask closes. */
       openAgentOfAsk: (id: string) => {
         to.setSection("agents");
         to.setAsk(null);

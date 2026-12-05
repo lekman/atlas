@@ -38,9 +38,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An agent in a Herdr terminal opens on Session: its live screen, read through the host, and a line sent to it. */
-export const SessionLive: Story = {
-  name: "Session, Live",
+/** An agent in a Herdr terminal opens on Terminal: its live screen, read through the host, and a line sent to it. */
+export const TerminalLive: Story = {
+  name: "Terminal, Live",
   render: openOn("field"),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -60,8 +60,8 @@ export const SessionLive: Story = {
 };
 
 /** The host refused the message: the reason shows above the box, and the text stays to send again. */
-export const SessionRefused: Story = {
-  name: "Session, Refused",
+export const TerminalRefused: Story = {
+  name: "Terminal, Refused",
   render: openOn("field", {
     "host:dashboard/herdr_send": (args) => {
       throw {
@@ -84,8 +84,8 @@ export const SessionRefused: Story = {
 };
 
 /** A host error that came back as text, not as a failure: it reads as not sent, never as Sent. */
-export const SessionErrorAsText: Story = {
-  name: "Session, Error as Text",
+export const TerminalErrorAsText: Story = {
+  name: "Terminal, Error as Text",
   render: openOn("field", {
     "host:dashboard/herdr_send": () => "hc send took longer than 15 seconds",
   }),
@@ -105,8 +105,8 @@ export const SessionErrorAsText: Story = {
 };
 
 /** Before the host has answered the first read. */
-export const SessionWaiting: Story = {
-  name: "Session, Waiting",
+export const TerminalWaiting: Story = {
+  name: "Terminal, Waiting",
   render: openOn("field", {
     "host:dashboard/herdr_screen": () => new Promise(() => {}),
   }),
@@ -118,8 +118,8 @@ export const SessionWaiting: Story = {
 };
 
 /** The host could not read the terminal: a quiet line with its reason. */
-export const SessionNotReachable: Story = {
-  name: "Session, Not Reachable",
+export const TerminalNotReachable: Story = {
+  name: "Terminal, Not Reachable",
   render: openOn("field", {
     "host:dashboard/herdr_screen": () => {
       throw {

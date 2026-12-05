@@ -17,8 +17,8 @@ import { useTerminalSend } from "./useTerminalSend";
 /**
  * The Agents section's state: the agent open and its view, its live
  * terminal and the lines sent to it, its conversation and the messages
- * sent to it, and the list's filters. An agent opens on Session. Its
- * screen is read only while Agents is open on Session. Showing closed
+ * sent to it, and the list's filters. An agent opens on Terminal. Its
+ * screen is read only while Agents is open on Terminal. Showing closed
  * messages and hiding idle agents are kept on this device; the rest lasts
  * the page.
  */
@@ -40,14 +40,14 @@ export function useAgentSelection(
   const screen = useAgentScreen(
     runtime,
     address,
-    inAgents && AgentViews.showsSession(view, address !== null),
+    inAgents && AgentViews.showsTerminal(view, address !== null),
   );
   const terminal = useTerminalSend(runtime, screen.refresh);
   return {
     selected,
     /** Opens an agent, or closes it, keeping the view and the last results. */
     setSelected,
-    /** Opens an agent on Session, forgetting the results of messages to the last one. */
+    /** Opens an agent on Terminal, forgetting the results of messages to the last one. */
     open: (id: string) => {
       messages.clearResult();
       terminal.clearResult();

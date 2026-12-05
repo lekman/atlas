@@ -1,6 +1,6 @@
 /**
  * Calls that wait their turn: each starts only once every call started
- * before it has settled. The Session view reads a terminal through one
+ * before it has settled. The Terminal view reads a terminal through one
  * of these, so a poller started again (the page shown again, Plan and
  * back, another agent) never has two host reads out at once.
  */

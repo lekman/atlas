@@ -3,7 +3,7 @@ import { backIfSingle, type Check, openSection, shows } from "./page";
 /**
  * Herdr in Agents: an agent's terminal shows as a chip; a terminal with no
  * Atlas agent shows on its own with the question it waits on, and a plain
- * shell does not. The blocked terminal opens on Session, and its Plan
+ * shell does not. The blocked terminal opens on Terminal, and its Plan
  * holds the question's choices; its conversation shows without tool
  * calls. A finished agent that hands you a Do list is holding.
  */
@@ -16,14 +16,19 @@ export async function checkHerdr({ tab, at, problems }: Check): Promise<void> {
   if (await tab.getByText("Shell", { exact: true }).isVisible())
     problems.push(`${at}: a plain shell shows as an agent`);
   await openSection(tab, "Scratch");
-  // An agent opens on Session; what it waits on, with the choices, is on Plan.
+  // An agent opens on Terminal; what it waits on, with the choices, is on Plan.
   const views = tab.getByRole("group", { name: "View" });
-  const session = views.getByRole("button", { name: "Session", exact: true });
-  if (!(await shows(session)))
-    problems.push(`${at}: the blocked terminal has no Session and Plan switch`);
+  const terminal = views.getByRole("button", {
+    name: "Terminal",
+    exact: true,
+  });
+  if (!(await shows(terminal)))
+    problems.push(
+      `${at}: the blocked terminal has no Terminal and Plan switch`,
+    );
   else {
-    if ((await session.getAttribute("aria-pressed")) !== "true")
-      problems.push(`${at}: the blocked terminal does not open on Session`);
+    if ((await terminal.getAttribute("aria-pressed")) !== "true")
+      problems.push(`${at}: the blocked terminal does not open on Terminal`);
     await views.getByRole("button", { name: "Plan", exact: true }).click();
   }
   const choices = tab.getByRole("list", { name: "Choices" });

@@ -24,12 +24,12 @@ describe("useAgentSelection", () => {
     );
   });
 
-  it("opens on Session, with no terminal and nothing read before an agent is open", () => {
+  it("opens on Terminal, with no terminal and nothing read before an agent is open", () => {
     const { runtime, fake } = fakeRuntime();
     const selection = probe(() =>
       useAgentSelection(runtime, [agent("ops-desk")]),
     );
-    expect(selection.view).toBe("session");
+    expect(selection.view).toBe("terminal");
     expect(selection.address).toBeNull();
     expect(selection.screen).toEqual({ text: null, state: "waiting" });
     expect(selection.terminal.pending).toBeNull();

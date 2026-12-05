@@ -19,7 +19,7 @@ const pageTimers = {
 /**
  * An agent's terminal screen, read through the dashboard host's
  * `herdr_screen` every 1.5 seconds with backoff on errors. It reads only
- * while `showing` is true (the Session view is on screen) and the page is
+ * while `showing` is true (the Terminal view is on screen) and the page is
  * visible, and stops as soon as either turns false. Reads take turns, so
  * a poller started again waits for the last one's read to come back, and
  * a read still waiting its turn when its poller stops never starts. The

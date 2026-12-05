@@ -8,6 +8,7 @@ import {
   type AgentRecord,
   HerdrConversation,
   LiveMap,
+  SessionState,
   SHOW_LIVE_RADIAL,
 } from "@atlas/ui/console";
 
@@ -23,10 +24,10 @@ export interface AgentDetailSectionProps {
 }
 
 /**
- * Session: the agent's live terminal and a line to send it, or, for an
+ * Terminal: the agent's live screen and a box to write it, or, for an
  * agent outside Herdr, a message through Commander's relay.
  */
-function Session({ state, agent }: AgentDetailSectionProps) {
+function Terminal({ state, agent }: AgentDetailSectionProps) {
   const { address, screen, terminal, messages } = state.agent;
   if (!address)
     return (
@@ -50,7 +51,7 @@ function Session({ state, agent }: AgentDetailSectionProps) {
       agentName={agent.name}
       address={address}
       screen={screen}
-      shown={state.agent.view === "session"}
+      shown={state.agent.view === "terminal"}
       onSend={(text) => terminal.send(address, text)}
       pending={terminal.pending !== null}
       result={terminal.result?.address === address ? terminal.result : null}
@@ -94,7 +95,7 @@ function Aside({ state, agent }: AgentDetailSectionProps) {
 }
 
 /**
- * The agent open in Agents: Session (its live terminal) or Plan (what it
+ * The agent open in Agents: Terminal (its live screen) or Plan (what it
  * is doing, what it hands you, its tasks) in the main column, and its
  * metadata and conversation on the right. A question in its messages
  * opens in Beam; a task opens in Missions.
@@ -106,7 +107,15 @@ export function AgentDetailSection({ state, agent }: AgentDetailSectionProps) {
       name={agent.name}
       view={state.agent.view}
       onView={state.agent.setView}
-      session={<Session state={state} agent={agent} />}
+      terminal={<Terminal state={state} agent={agent} />}
+      status={
+        state.agent.address ? (
+          <SessionState
+            address={state.agent.address}
+            state={state.agent.screen.state}
+          />
+        ) : null
+      }
       plan={
         <AgentPlan
           agent={agent}

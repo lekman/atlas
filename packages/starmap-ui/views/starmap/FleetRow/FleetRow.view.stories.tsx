@@ -65,7 +65,7 @@ export const Followed: Story = {
   },
 };
 
-/** With Open agent, as on the Map: it reports the ship whose agent opens in Agents, on Session. */
+/** With Open agent, as on the Map: it reports the ship whose agent opens in Agents, on Terminal. */
 export const OpenAgent: Story = {
   name: "Open Agent",
   args: { onOpen: fn() },

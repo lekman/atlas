@@ -12,7 +12,7 @@ export interface PollTimers {
 }
 
 /**
- * How often the Session view reads an agent's terminal, and what each
+ * How often the Terminal view reads an agent's terminal, and what each
  * read means for what it shows. A read every 1.5 seconds while the screen
  * answers; after a failure the wait doubles, up to 30 seconds, and the
  * first good read brings it back to 1.5.
