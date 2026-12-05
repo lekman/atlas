@@ -87,5 +87,8 @@ describe("FailureWords", () => {
     expect(FailureWords.notSent({ code: "server_unavailable" })).toMatch(
       /^It may have been sent.*Check the screen/,
     );
+    expect(FailureWords.notSent({ code: "timeout" })).toMatch(
+      /^No answer came back in time.*Check the screen/,
+    );
   });
 });

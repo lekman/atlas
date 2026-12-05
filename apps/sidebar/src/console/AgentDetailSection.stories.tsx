@@ -51,11 +51,56 @@ export const SessionLive: Story = {
       await within(screen).findByText(/Shall I move the depot alerts next/),
     ).toBeVisible();
     await userEvent.type(
-      canvas.getByRole("textbox", { name: "A line for Field Laptop" }),
+      canvas.getByRole("textbox", { name: "A message for Field Laptop" }),
       "Yes, the depot next",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(await canvas.findByText("Sent to server/t8.")).toBeVisible();
+  },
+};
+
+/** The host refused the message: the reason shows above the box, and the text stays to send again. */
+export const SessionRefused: Story = {
+  name: "Session, Refused",
+  render: openOn("field", {
+    "host:dashboard/herdr_send": (args) => {
+      throw {
+        code: "tool_error",
+        message: `${String(args?.address)} waits on a prompt; answer it from Beam, so Enter does not pick a choice by mistake`,
+      };
+    },
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = await canvas.findByRole("textbox", {
+      name: "A message for Field Laptop",
+    });
+    await userEvent.type(box, "Yes, the depot next{Enter}");
+    await expect(
+      await canvas.findByText(/^Not sent: server\/t8 waits on a prompt/),
+    ).toBeVisible();
+    await expect(box).toHaveValue("Yes, the depot next");
+  },
+};
+
+/** A host error that came back as text, not as a failure: it reads as not sent, never as Sent. */
+export const SessionErrorAsText: Story = {
+  name: "Session, Error as Text",
+  render: openOn("field", {
+    "host:dashboard/herdr_send": () => "hc send took longer than 15 seconds",
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      await canvas.findByRole("textbox", {
+        name: "A message for Field Laptop",
+      }),
+      "Yes, the depot next{Enter}",
+    );
+    await expect(
+      await canvas.findByText("Not sent: hc send took longer than 15 seconds."),
+    ).toBeVisible();
+    await expect(canvas.queryByText("Sent to server/t8.")).toBeNull();
   },
 };
 

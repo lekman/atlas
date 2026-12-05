@@ -2652,10 +2652,17 @@
   margin-top: 0;
 }
 
-/* Session: the terminal, a status line above it and one line to send under it. */
+/*
+ * Session: the terminal, a status line above it and the box to write it
+ * under it. The column has a set height and the screen takes what the rest
+ * leaves, so the box, its status line and its hint stay on screen above the
+ * menu as the box grows.
+ */
 .console-session {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  height: clamp(380px, calc(100vh - 230px), 1100px);
 }
 
 .console-session-bar {
@@ -2697,8 +2704,9 @@
 /* The screen keeps its own line breaks; a wide one scrolls sideways. */
 .console-session-screen {
   --arm: 12px;
+  flex: 1 1 auto;
+  min-height: 140px;
   margin: 0;
-  height: clamp(280px, calc(100vh - 340px), 960px);
   padding: 12px 14px;
   overflow: auto;
   overscroll-behavior: contain;
@@ -2713,32 +2721,46 @@
   color: var(--label);
 }
 
+.console-session-input {
+  flex: none;
+}
+
 .console-session-line {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: end;
   gap: 8px;
   padding: 2px 0;
   border-bottom: var(--hud-stroke-width) solid var(--hud-hairline);
 }
 
 .console-session-prompt {
+  align-self: start;
+  padding-top: 12px;
   color: var(--label);
   font: 400 13px/1 var(--face-label);
 }
 
-.console-session-line input {
+/* Grows with its text (set in code) up to five lines of 1.4, then scrolls. */
+.console-session-line textarea {
   min-width: 0;
   min-height: var(--target);
-  padding: 0 4px;
+  max-height: calc(5 * 1.4 * 13px + 20px);
+  padding: 10px 4px;
   border: 0;
   background: transparent;
   color: var(--text);
   font: 400 13px/1.4 var(--face-label);
+  resize: none;
+  overflow-y: auto;
 }
 
-.console-session-line input::placeholder {
+.console-session-line textarea::placeholder {
   color: var(--label);
+}
+
+.console-session-line button {
+  touch-action: manipulation;
 }
 
 .console-session-hint {
@@ -2746,8 +2768,9 @@
   font-size: 12px;
 }
 
-.console-session-input .console-beam-status {
-  margin: 4px 0 0;
+.console-session-input .console-session-status {
+  min-height: 1.4em;
+  margin: 0 0 4px;
 }
 
 /* The metadata column: facts in one column, the terminal under a hairline, the conversation smaller. */

@@ -1,0 +1,35 @@
+import { describe, expect, it } from "bun:test";
+
+import { SEND_TIMED_OUT, TerminalSend } from "./terminal-send";
+
+describe("TerminalSend", () => {
+  it("counts a message as sent only when the host says sent", () => {
+    expect(TerminalSend.outcome({ address: "t3", sent: true })).toEqual({
+      sent: true,
+    });
+    expect(TerminalSend.outcome({ address: "t3" }).sent).toBe(false);
+    expect(TerminalSend.outcome(null).sent).toBe(false);
+  });
+
+  it("gives a tool error that came back as text as the reason", () => {
+    expect(TerminalSend.outcome(" t3 waits on a prompt ")).toEqual({
+      sent: false,
+      reason: "t3 waits on a prompt",
+    });
+    expect(TerminalSend.outcome({})).toEqual({
+      sent: false,
+      reason: "the dashboard host did not say the message went",
+    });
+  });
+
+  it("waits longer than the host's own limits for hc", () => {
+    expect(TerminalSend.WAIT).toBeGreaterThan(25_000);
+  });
+
+  it("gives the answer that comes in time, and a timeout for one that never comes", async () => {
+    expect(await TerminalSend.within(Promise.resolve("went"), 50)).toBe("went");
+    await expect(TerminalSend.within(new Promise(() => {}), 5)).rejects.toBe(
+      SEND_TIMED_OUT,
+    );
+  });
+});

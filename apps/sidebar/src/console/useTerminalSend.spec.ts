@@ -51,4 +51,29 @@ describe("useTerminalSend", () => {
       ),
     ).toBe(false);
   });
+
+  it("does not call a tool error that came back as text a success", async () => {
+    const { runtime } = fakeRuntime({
+      "host:dashboard/herdr_send": () => ({
+        content: [{ type: "text", text: "t3 waits on a prompt" }],
+        isError: true,
+      }),
+    });
+    expect(await probe(() => useTerminalSend(runtime)).send("t3", "Go")).toBe(
+      false,
+    );
+  });
+
+  it("keeps line breaks, so a message of several lines goes as one", async () => {
+    const { runtime, fake } = fakeRuntime({
+      "host:dashboard/herdr_send": () => ({
+        structuredContent: { sent: true },
+      }),
+    });
+    await probe(() => useTerminalSend(runtime)).send("t3", "first\nsecond\n");
+    expect(fake.calls[0]?.args).toEqual({
+      address: "t3",
+      text: "first\nsecond",
+    });
+  });
 });
