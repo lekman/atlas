@@ -66,6 +66,8 @@ export function SlashMenu({
           setActive(0);
         }}
         onKeyDown={(e) => {
+          // An input method that is composing takes its own keys, Enter among them.
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
             const step = e.key === "ArrowDown" ? 1 : -1;

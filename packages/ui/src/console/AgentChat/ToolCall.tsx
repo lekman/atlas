@@ -14,6 +14,8 @@ export interface ToolCallProps {
   output: string | null;
   /** Whether its result is an error. */
   failed: boolean;
+  /** Whether it still runs; a call with no output that does not run has an output the host did not send. */
+  running?: boolean;
   /** Whether it starts open, for stories. */
   startOpen?: boolean;
 }
@@ -42,13 +44,14 @@ export function ToolCall({
   input,
   output,
   failed,
+  running = output === null,
   startOpen = false,
 }: ToolCallProps) {
   const [open, setOpen] = useState(startOpen);
   const [all, setAll] = useState(false);
   const id = useId();
   const clipped = output === null ? null : ChatItems.clip(output);
-  const state = failed ? "Failed" : output === null ? "Running" : null;
+  const state = failed ? "Failed" : running ? "Running" : null;
   return (
     <div className="console-chat-tool" data-failed={failed || undefined}>
       <button
@@ -77,7 +80,9 @@ export function ToolCall({
           ) : null}
           <p className="console-chat-tool-label">Output</p>
           {clipped === null ? (
-            <p className="console-note">No output yet.</p>
+            <p className="console-note">
+              {running ? "No output yet." : "No output was read."}
+            </p>
           ) : (
             <>
               <Text>{all ? (output ?? "") : clipped.shown}</Text>

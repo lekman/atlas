@@ -85,6 +85,18 @@ describe("Transcript.merge", () => {
     expect(Transcript.merge(book, cut, 100).entries).toEqual([step("y")]);
   });
 
+  it("reads a new session's end again, as the old cursor skipped its start", () => {
+    const fresh = {
+      sessionId: "s2",
+      size: 300,
+      from: 100,
+      entries: [step("z")],
+    };
+    const next = Transcript.merge(book, fresh, 100);
+    expect(next.size).toBeNull();
+    expect(Transcript.args("server/t8", next)).not.toHaveProperty("after");
+  });
+
   it("takes an older host's whole answer each time", () => {
     const old = { sessionId: null, size: null, from: null, entries: [] };
     expect(Transcript.merge(book, old, undefined).entries).toEqual([]);

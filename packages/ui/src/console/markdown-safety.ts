@@ -3,6 +3,7 @@ export interface MarkdownNode {
   type: string;
   value?: string;
   url?: string;
+  identifier?: string;
   alt?: string | null;
   title?: string | null;
   children?: MarkdownNode[];
@@ -22,13 +23,18 @@ export class MarkdownSafety {
     return (tree) => MarkdownSafety.clean(tree);
   }
 
-  /** Changes the tree in place: HTML to text, and images to links. */
+  /** Changes the tree in place: HTML to text, and images, written inline or by reference, to links. */
   static clean(node: MarkdownNode): void {
     for (const child of node.children ?? []) {
       if (child.type === "html") child.type = "text";
       else if (child.type === "image") {
         const words = child.alt || child.url || "image";
         child.type = "link";
+        child.children = [{ type: "text", value: words }];
+        delete child.alt;
+      } else if (child.type === "imageReference") {
+        const words = child.alt || child.identifier || "image";
+        child.type = "linkReference";
         child.children = [{ type: "text", value: words }];
         delete child.alt;
       } else MarkdownSafety.clean(child);

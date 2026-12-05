@@ -503,6 +503,15 @@ class Send(unittest.TestCase):
         self.assertTrue(got["unsure"])
         self.assertIn("15 seconds", got["reason"])
 
+    def test_sends_a_long_message_whole_and_refuses_one_over_the_limit(self):
+        text = "x" * 4000 + "\n\n@/tmp/atlas-uploads/t3/up.A/notes.md"
+        herdr.send({"address": "t3", "text": text})
+        self.assertEqual(self.ran[-1], ("send", "t3", text))
+        self.ran.clear()
+        with self.assertRaisesRegex(herdr.HerdrError, "over 8000 characters"):
+            herdr.send({"address": "t3", "text": "x" * (herdr.SEND_MAX + 1)})
+        self.assertEqual(self.ran, [])
+
     def test_a_bad_address_or_no_text_runs_nothing(self):
         for args in ({"address": "t3; rm -rf /", "text": "x"}, {"address": "t3", "text": "  "}):
             with self.assertRaises(herdr.HerdrError):

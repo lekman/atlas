@@ -49,6 +49,18 @@ describe("TurnStats.last", () => {
     });
   });
 
+  it("starts no turn at a task notification", () => {
+    const notified: TranscriptEntry[] = [
+      ...steps,
+      {
+        role: "user",
+        at: at(80),
+        text: "<task-notification><summary>Done</summary></task-notification>",
+      },
+    ];
+    expect(TurnStats.last(notified)?.startedAt).toBe(at(10));
+  });
+
   it("has no turn before anything was typed", () => {
     expect(TurnStats.last([])).toBeNull();
     expect(TurnStats.last([steps[1]!])).toBeNull();

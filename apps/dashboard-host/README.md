@@ -149,7 +149,8 @@ With `detail`, `herdr_thread` returns each step with an `id`, a tool call's
 input as indented JSON and its `toolUseId`, each result joined to its call,
 and, for the agent's steps, the reply's `messageId` and
 `usage.output_tokens` as `outputTokens`. Thinking is returned as a step
-without its text. Long inputs and outputs keep their start and end.
+with its first 4,000 characters, which the chat keeps folded. Long inputs
+and outputs keep their start and end.
 
 `herdr_commands` is called once per terminal for the life of the console
 page: when an agent's page opens, for the slash menu and the Shortcuts

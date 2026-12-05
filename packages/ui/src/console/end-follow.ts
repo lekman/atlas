@@ -32,7 +32,7 @@ export class EndFollower {
     if (shown && this.following) this.toEnd(box);
   }
 
-  /** After the box changed size, as when the input under it grows: a box that follows keeps its end in view. */
+  /** After the box or its content changed size, as when the input under it grows or a tool call opens: a box that follows keeps its end in view. */
   resized(box: ScrollBox): void {
     if (this.following && box.clientHeight > 0) this.toEnd(box);
   }
@@ -70,6 +70,8 @@ export function useEndFollow(
     if (!el || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => follower.resized(el));
     observer.observe(el);
+    // Content that grows inside the box, as a tool call opening, changes no size of the box itself.
+    for (const child of Array.from(el.children)) observer.observe(child);
     return () => observer.disconnect();
   }, [follower, ref]);
   return () => {

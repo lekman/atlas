@@ -22,6 +22,8 @@ export type ChatItem =
       input: string | null;
       /** Its result, or null while it runs or when the host sent none. */
       output: string | null;
+      /** Whether it still runs: no result yet, and nothing the agent or the person wrote after it. */
+      running: boolean;
       /** Whether its result is an error. */
       failed: boolean;
     });
@@ -65,7 +67,11 @@ export class ChatItems {
       return `${base}:${n}`;
     };
     const items: ChatItem[] = [];
-    for (const e of entries) {
+    // A call with no result after the last message ran out of view, or on an older host that sends no results.
+    const lastSaid = entries.findLastIndex(
+      (e) => e.role === "assistant" || e.role === "user",
+    );
+    for (const [i, e] of entries.entries()) {
       const line = { id: idOf(e), at: e.at };
       if (e.role === "result") continue;
       if (e.role === "tool") {
@@ -77,6 +83,7 @@ export class ChatItems {
           summary: ChatItems.inFolder(e.text, folder),
           input: e.input ?? null,
           output: result ? result.text : null,
+          running: !result && i > lastSaid,
           failed: result?.isError === true,
         });
       } else if (!e.text.trim()) continue;

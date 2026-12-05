@@ -97,7 +97,8 @@ export class Transcript {
    * that carries on from the book's end adds its steps; any other (a new
    * session, a transcript that was cut, an older host with no cursor)
    * replaces them. A read with nothing new keeps the same book, so a view
-   * keyed on it does not draw again.
+   * keyed on it does not draw again. A new session's first read leaves no
+   * cursor, so the read after it takes the session's end whole.
    */
   static merge(
     book: TranscriptBook | null,
@@ -114,9 +115,12 @@ export class Transcript {
     const before = carriesOn ? book.entries : [];
     const known = new Set(before.map((e) => e.id).filter(Boolean));
     const added = doc.entries.filter((e) => !e.id || !known.has(e.id));
+    // A new session read from the old session's cursor misses its start; the next read takes its end again.
+    const newSession =
+      book !== null && after !== undefined && doc.sessionId !== book.sessionId;
     return {
       sessionId: doc.sessionId,
-      size: doc.size,
+      size: newSession ? null : doc.size,
       entries: [...before, ...added].slice(-Transcript.KEEP),
     };
   }

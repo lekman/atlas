@@ -83,9 +83,11 @@ enabled=$(cat "$dir/settings.json" "$cwd/.claude/settings.json" "$cwd/.claude/se
   grep -o '"[^"]*@[^"]*"[ \t]*:[ \t]*true' | sed 's/^"\([^"]*\)".*/\1/')
 installed="$dir/plugins/installed_plugins.json"
 [ -f "$installed" ] || exit 0
-awk 'match($0, /"[^"]+@[^"]+"[ \t]*:[ \t]*[\[{]/) { k = substr($0, RSTART + 1); sub(/".*/, "", k); key = k }
-  /"installPath"/ { p = $0; sub(/.*"installPath"[ \t]*:[ \t]*"/, "", p); sub(/".*/, "", p); if (key != "") print key "\t" p }' \
-  "$installed" | while IFS='	' read -r key path; do
+# One JSON token a line, whether the file is indented or compact: a plugin's key ends its line with ":".
+tr '{},[]' '\n\n\n\n\n' < "$installed" |
+awk 'match($0, /"[^"]+@[^"]+"[ \t]*:[ \t]*$/) { k = substr($0, RSTART + 1); sub(/".*/, "", k); key = k }
+  /"installPath"/ { p = $0; sub(/.*"installPath"[ \t]*:[ \t]*"/, "", p); sub(/".*/, "", p); if (key != "") print key "\t" p }' |
+  while IFS='	' read -r key path; do
   printf '%s\n' "$enabled" | grep -qxF "$key" || continue
   plugin=${key%@*}
   skills plugin "$path/skills" "$plugin:"

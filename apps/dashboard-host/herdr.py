@@ -367,7 +367,7 @@ def detail_entries(lines: list[str]) -> list[dict]:
                 data = block.get("input") if isinstance(block.get("input"), dict) else {}
                 out.append({**step, "role": "tool", "tool": str(block.get("name") or ""), "text": tool_summary(block),
                             "toolUseId": str(block.get("id") or ""),
-                            "input": short(json.dumps(data, indent=2, ensure_ascii=False), DETAIL_INPUT_MAX)})
+                            "input": short_ends(json.dumps(data, indent=2, ensure_ascii=False), DETAIL_INPUT_MAX)})
             elif kind == "user" and block.get("type") == "tool_result":
                 out.append({**step, "role": "result", "toolUseId": str(block.get("tool_use_id") or ""),
                             "text": short_ends(result_text(block.get("content")), DETAIL_OUTPUT_MAX),
@@ -563,6 +563,8 @@ def send(args: dict) -> dict:
         raise HerdrError("no terminal address")
     if not text.strip():
         raise HerdrError("nothing to send")
+    if len(text.strip()) > SEND_MAX:
+        raise HerdrError("the message is over %d characters; send it in parts" % SEND_MAX)
     got = hc_json("get", address, timeout=10) or {}
     state = (got.get("status") or {}).get("state")
     if state == "blocked":
@@ -572,12 +574,14 @@ def send(args: dict) -> dict:
         raise HerdrError("%s is %s; a message goes only to an agent that is idle, working or done"
                          % (address, state or "not running an agent"))
     try:
-        hc("send", address, text.strip()[:4000], timeout=15)
+        hc("send", address, text.strip(), timeout=15)
     except HerdrTimeout as ex:
         return {"address": address, "sent": None, "unsure": True, "reason": str(ex),
                 "at": datetime.now(timezone.utc).isoformat()}
     return {"address": address, "sent": True, "at": datetime.now(timezone.utc).isoformat()}
 
+
+SEND_MAX = 8000  # characters one message holds: the box's 4,000 and the @path mentions of its files
 
 SCREEN_LINES_MAX = 1000  # lines of history `herdr_screen` reads above the screen, at most
 SCREEN_TEXT_MAX = 256 * 1024  # characters of screen text one call returns, the newest kept

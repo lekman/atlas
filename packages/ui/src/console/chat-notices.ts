@@ -22,6 +22,9 @@ const KNOWN: Readonly<Record<string, string>> = {
   "user-prompt-submit-hook": "Hook",
 };
 
+/** The tags of what the person did in Claude Code, which start a turn of the agent's. */
+const TURN_TAGS = ["command-name", "command-message", "bash-input"];
+
 const INTERRUPTED = /^\[Request interrupted by user[^\]]*\]$/;
 
 /** Blank lines run together, as in a short note. */
@@ -54,14 +57,20 @@ export class ChatNotices {
       const node = TagText.find(root, name);
       return node ? TagText.words(node).trim() : null;
     };
-    const base = KNOWN[tag] ?? words(tag);
+    const base = Object.hasOwn(KNOWN, tag) ? KNOWN[tag]! : words(tag);
     if (tag === "task-notification") {
       const what = inner("summary") ?? inner("status");
-      const body = TagText.find(root, tag);
-      return {
-        label: what ? `${base} · ${what}` : base,
-        text: body ? tidy(TagText.plain(body)) : "",
-      };
+      // Each notice's own lines, so a step holding two keeps both.
+      const text = root.parts
+        .map((p) =>
+          typeof p === "string"
+            ? p
+            : TagText.plain(
+                p.tag === tag ? p : { ...p, tag: null, parts: [p] },
+              ),
+        )
+        .join("");
+      return { label: what ? `${base} · ${what}` : base, text: tidy(text) };
     }
     if (tag === "command-name" || tag === "command-message") {
       const name = inner("command-name") ?? inner(tag) ?? "";
@@ -71,6 +80,19 @@ export class ChatNotices {
     if (tag === "bash-input")
       return { label: `${base} · ${inner(tag) ?? ""}`, text: "" };
     return { label: base, text: ChatNotices.plain(text) };
+  }
+
+  /**
+   * Whether a step in the user's turn starts a turn of the agent's: what
+   * the person wrote, a slash command or a shell line does; a task
+   * notification, a reminder or a command's output does not.
+   */
+  static startsTurn(text: string): boolean {
+    const tag = TagText.tokens(text.trim())[0];
+    const notice = ChatNotices.of(text);
+    return (
+      notice === null || (tag?.kind === "open" && TURN_TAGS.includes(tag.name))
+    );
   }
 
   /** Tagged text as plain lines: "<status>done</status>" reads "status: done", and other tags go. */

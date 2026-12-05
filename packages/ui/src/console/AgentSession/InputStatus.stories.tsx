@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, waitFor, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
@@ -14,14 +15,20 @@ const startedAgo = (seconds: number) => {
   };
 };
 
+/** The status line with a turn made as it first draws, so the time it shows does not depend on when the stories loaded. */
+function Fresh(props: Parameters<typeof InputStatus>[0]) {
+  const [turn] = useState(() => startedAgo(911));
+  return <InputStatus {...props} turn={turn} />;
+}
+
 const meta = {
   title: "Components/Console/Agent Session/Input Status",
   tags: ["autodocs"],
   component: InputStatus,
-  args: { sending: false, result: null, turn: startedAgo(911) },
+  args: { sending: false, result: null },
   render: (args) => (
     <ConsoleComponentFrame>
-      <InputStatus {...args} />
+      <Fresh {...args} />
     </ConsoleComponentFrame>
   ),
 } satisfies Meta<typeof InputStatus>;

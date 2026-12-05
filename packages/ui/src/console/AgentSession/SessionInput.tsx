@@ -72,7 +72,7 @@ export function SessionInput({
       .then((went) => {
         if (went === false) return;
         setText((now) => (Lines.message(now) === message ? "" : now));
-        setFiles((now) => (now === sent ? [] : now));
+        setFiles((now) => now.filter((f) => !sent.includes(f)));
       })
       .finally(() => {
         inFlight.current = false;

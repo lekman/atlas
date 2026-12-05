@@ -53,9 +53,11 @@ export function useAgentTerminal(
   const on = Boolean(address) && showing && visible;
   const source: TerminalSource =
     wantScreen || (address !== null && missing === address) ? "screen" : "chat";
+  // Forgotten when the view goes, or another terminal opens, so the next visit tries the transcript again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the address is a trigger here, not a value read.
   useEffect(() => {
     if (!on) setMissing(null);
-  }, [on]);
+  }, [on, address]);
   useEffect(() => {
     if (!on || !address) return;
     const call = (tool: string, args: Record<string, unknown>) =>

@@ -52,6 +52,19 @@ def safe_name(name: str) -> str:
     return base or "file"
 
 
+def numbered(name: str, n: int) -> str:
+    """`name` with `-n` before its extension, cut so it stays within NAME_MAX: the stem gives way first, then a
+    long extension."""
+    stem, dot, ext = name.rpartition(".")
+    if not dot or not stem:
+        stem, ext = name, ""
+    suffix = "-%d" % n
+    ext = ("." + ext) if ext else ""
+    if len(ext) > NAME_MAX // 2:
+        ext = ext[: NAME_MAX // 2]
+    return stem[: NAME_MAX - len(suffix) - len(ext)] + suffix + ext
+
+
 def terminal_folder(address: str) -> str:
     """The terminal's own folder name: `server/t8` is `server-t8`."""
     return re.sub(r"[^A-Za-z0-9._-]", "-", address).strip(".-") or "terminal"
@@ -79,10 +92,9 @@ def decode(files) -> list[tuple[str, bytes]]:
         total += len(data)
         if total > TOTAL_MAX:
             raise herdr.HerdrError("the files are over the %d MB limit for one message" % (TOTAL_MAX // 2**20))
-        stem, dot, ext = name.rpartition(".")
         unique, n = name, 2
         while unique in seen:
-            unique = "%s-%d.%s" % (stem, n, ext) if dot else "%s-%d" % (name, n)
+            unique = numbered(name, n)
             n += 1
         seen.add(unique)
         out.append((unique, data))

@@ -44,6 +44,7 @@ describe("ChatItems.from", () => {
         input: '{"command": "bun test"}',
         output: "1 fail",
         failed: true,
+        running: false,
       },
     ]);
   });
@@ -52,7 +53,20 @@ describe("ChatItems.from", () => {
     const [item] = ChatItems.from([
       { role: "tool", at, tool: "Read", text: "notes.md" },
     ]);
-    expect(item).toMatchObject({ kind: "tool", input: null, output: null });
+    expect(item).toMatchObject({
+      kind: "tool",
+      input: null,
+      output: null,
+      running: true,
+    });
+  });
+
+  it("says a call with no result is done once the agent wrote after it", () => {
+    const [call] = ChatItems.from([
+      { role: "tool", at, tool: "Read", text: "notes.md" },
+      { role: "assistant", at, text: "Read it." },
+    ]);
+    expect(call).toMatchObject({ kind: "tool", output: null, running: false });
   });
 
   it("drops a result whose call it never read", () => {

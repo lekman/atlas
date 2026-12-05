@@ -47,6 +47,34 @@ describe("ChatNotices.of", () => {
     ).toEqual({ label: "Interrupted", text: "" });
   });
 
+  it("keeps every notice a step holds", () => {
+    expect(
+      ChatNotices.of(
+        "<task-notification><summary>first</summary></task-notification>\n<task-notification><summary>second</summary></task-notification>",
+      ),
+    ).toEqual({
+      label: "Task notification · first",
+      text: "summary: first\nsummary: second",
+    });
+  });
+
+  it("names a tag that is also an object's property in words", () => {
+    expect(ChatNotices.of("<constructor>kept</constructor>")?.label).toBe(
+      "Constructor",
+    );
+  });
+
+  it("knows which steps start a turn", () => {
+    expect(ChatNotices.startsTurn("Move the alerts")).toBe(true);
+    expect(ChatNotices.startsTurn("<command-name>/clear</command-name>")).toBe(
+      true,
+    );
+    expect(
+      ChatNotices.startsTurn("<task-notification>done</task-notification>"),
+    ).toBe(false);
+    expect(ChatNotices.startsTurn("[Request interrupted by user]")).toBe(false);
+  });
+
   it("names an unknown tag in words", () => {
     expect(ChatNotices.of("<memory-note>kept</memory-note>")?.label).toBe(
       "Memory note",

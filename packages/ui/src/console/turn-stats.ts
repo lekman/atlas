@@ -1,3 +1,4 @@
+import { ChatNotices } from "./chat-notices";
 import type { TranscriptEntry } from "./transcript";
 
 /** The agent's latest turn, as the transcript shows it. */
@@ -17,8 +18,9 @@ const ms = (at: string) => {
 
 /**
  * The status line under the send box, as Claude Code's own status shows
- * it: "15m 11s · ↓ 266.5k tokens". A turn starts at the last step in the
- * user's turn (a message, a command or a task notification), and runs
+ * it: "15m 11s · ↓ 266.5k tokens". A turn starts at the last thing the
+ * person did (a message, a slash command or a shell line; a task
+ * notification or a reminder starts none), and runs
  * to the transcript's last step. Its tokens are the sum, over each reply
  * in the turn, of `usage.output_tokens`. Claude Code writes each block of
  * a reply as a record of its own carrying the reply's usage, so each
@@ -30,7 +32,10 @@ export class TurnStats {
   static last(entries: readonly TranscriptEntry[]): Turn | null {
     let start = -1;
     for (let i = entries.length - 1; i >= 0; i--)
-      if (entries[i]!.role === "user") {
+      if (
+        entries[i]!.role === "user" &&
+        ChatNotices.startsTurn(entries[i]!.text)
+      ) {
         start = i;
         break;
       }

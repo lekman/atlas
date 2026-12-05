@@ -72,6 +72,15 @@ class CommandsScript(unittest.TestCase):
         self.assertNotIn("/off:hidden", found)
         self.assertEqual(found["/clear"]["source"], "built-in")
 
+    def test_reads_compact_plugin_records_as_indented_ones(self):
+        indented = herdr_commands.parse(self.run_script())
+        path = os.path.join(self.home.name, ".claude", "plugins", "installed_plugins.json")
+        with open(path) as f:
+            records = json.load(f)
+        write(path, json.dumps(records, separators=(",", ":")))
+        self.assertEqual(herdr_commands.parse(self.run_script()), indented)
+        self.assertNotIn("/git:hidden", [c["name"] for c in indented])
+
     def test_reads_out_nothing_but_names_and_descriptions(self):
         out = self.run_script()
         self.assertNotIn("SECRET", out)
@@ -109,6 +118,14 @@ class UploadNames(unittest.TestCase):
         self.assertEqual(herdr_upload.safe_name(""), "file")
         self.assertTrue(herdr_upload.safe_name("x" * 300 + ".png").endswith(".png"))
         self.assertLessEqual(len(herdr_upload.safe_name("x" * 300 + ".png")), herdr_upload.NAME_MAX)
+
+    def test_repeated_long_names_stay_within_the_limit(self):
+        for name in ("a" * 96 + ".txt", "a" * 100, "a." + "b" * 97):
+            got = herdr_upload.decode([{"name": name, "data": encoded(b"1")}] * 12)
+            names = [n for n, _ in got]
+            self.assertEqual(len(set(names)), 12)
+            self.assertTrue(all(len(n) <= herdr_upload.NAME_MAX for n in names), names)
+            herdr_upload.archive(got)
 
     def test_repeated_names_get_a_number(self):
         got = herdr_upload.decode([{"name": "a.txt", "data": encoded(b"1")}, {"name": "a.txt", "data": encoded(b"2")}])

@@ -60,6 +60,14 @@ describe("Markdown drawn with the plugin", () => {
     expect(html).toContain('<a href="https://example.com/chart.png">');
   });
 
+  it("links an image written by reference instead of loading it", () => {
+    const html = draw(
+      "![Queue chart][chart]\n\n[chart]: https://example.com/chart.png",
+    );
+    expect(html).not.toContain("<img");
+    expect(html).toContain('<a href="https://example.com/chart.png">');
+  });
+
   it("drops a javascript: link's address", () => {
     expect(draw("[run](javascript:alert(1))")).not.toContain("javascript:");
   });
