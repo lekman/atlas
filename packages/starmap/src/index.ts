@@ -1,4 +1,16 @@
-export { CameraRig, CHART, FOV, type Pose, type Stage } from "./camera";
+export {
+  ADJUST,
+  type CameraNudge,
+  CameraOffset,
+  CameraRig,
+  CHART,
+  FOV,
+  type Pose,
+  type Stage,
+  TOUCH,
+  TouchGesture,
+  type TouchPoint,
+} from "./camera";
 export {
   CAPTION_FADE,
   CAPTION_HOLD,

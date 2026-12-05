@@ -13,6 +13,8 @@ export type StarMapCanvasProps = Readonly<{
 /**
  * The canvas the renderer draws the Star Map on: a named picture for
  * screen readers that fills its box, and reports where it was clicked.
+ * The page never scrolls or zooms under a finger on it, so two fingers
+ * can move the view.
  */
 export function StarMapCanvas({
   canvasRef,
@@ -25,7 +27,12 @@ export function StarMapCanvas({
       className="starmap-canvas"
       role="img"
       aria-label={label}
-      style={{ display: "block", width: "100%", height: "100%" }}
+      style={{
+        display: "block",
+        width: "100%",
+        height: "100%",
+        touchAction: "none",
+      }}
       onClick={(event) => {
         const box = event.currentTarget.getBoundingClientRect();
         onPoint(event.clientX - box.left, event.clientY - box.top);
