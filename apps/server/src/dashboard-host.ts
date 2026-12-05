@@ -2,59 +2,21 @@
  * The dashboard MCP server, for the sidebar page the server serves. In the
  * Claude desktop app the sidebar reaches it as the local server
  * `host:dashboard`; here the Atlas server starts it over stdio and forwards
- * the sidebar's calls, only for the tools the sidebar uses.
+ * the sidebar's calls, only for the tools the sidebar uses
+ * (`dashboard-tools.ts`).
  *
  * The process starts on the first call and again on the next call after it
- * exits. Its stderr is dropped, so nothing it prints reaches this log.
+ * exits (`dashboard-connector.ts`).
  */
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import type { DashboardConnector } from "./dashboard-connector";
+import type { DashboardTool } from "./dashboard-tools";
 
-import { splitCommand } from "./task-database";
-
-/**
- * The tools the sidebar calls on `host:dashboard`, from `apps/sidebar/src`.
- * Any other name is refused before it reaches the dashboard server.
- */
-export const dashboardTools = [
-  "agent_feed",
-  "agent_message",
-  "agents",
-  "atlas_map",
-  "commander_answer",
-  "commander_plan",
-  "commander_requests",
-  "commander_send",
-  "commander_triage",
-  "details_read",
-  "herdr_agents",
-  "herdr_answer",
-  "herdr_changes",
-  "herdr_send",
-  "herdr_thread",
-  "host_network",
-  "host_stats",
-  "release_status",
-  "sync_now",
-  "task_assess",
-  "task_done",
-  "task_grade_many",
-  "task_log",
-  "task_move",
-  "task_move_many",
-  "task_prs",
-  "task_state",
-  "waiting_on_you",
-  "worklist",
-] as const;
-
-export type DashboardTool = (typeof dashboardTools)[number];
-
-const allowed = new Set<string>(dashboardTools);
-
-export function isDashboardTool(name: string): name is DashboardTool {
-  return allowed.has(name);
-}
+export { type DashboardConnector, stdioConnector } from "./dashboard-connector";
+export {
+  dashboardTools,
+  type DashboardTool,
+  isDashboardTool,
+} from "./dashboard-tools";
 
 /** A call's outcome: the tool's result as MCP sent it, or why there is none. */
 export type DashboardAnswer =
@@ -65,51 +27,13 @@ export type DashboardAnswer =
       message: string;
     };
 
+/** The dashboard server as the sidebar's routes use it: a tool call, and a close. */
 export interface DashboardHost {
   call(
     tool: DashboardTool,
     args: Record<string, unknown>,
   ): Promise<DashboardAnswer>;
   close(): Promise<void>;
-}
-
-/** How a host reaches an MCP client; tests pass their own. */
-export type DashboardConnector = () => Promise<{
-  callTool(
-    tool: string,
-    args: Record<string, unknown>,
-  ): Promise<{ isError?: unknown; content?: unknown }>;
-  close(): Promise<void>;
-  /** Called when the connection ends by itself. */
-  onClose(listener: () => void): void;
-}>;
-
-/** Starts the command with the MCP SDK's stdio transport. */
-export function stdioConnector(
-  command: string,
-  timeoutMilliseconds = 120_000,
-): DashboardConnector {
-  const [program, ...programArguments] = splitCommand(command);
-  if (!program) throw new Error("ATLAS_DASHBOARD_MCP_COMMAND is empty");
-  return async () => {
-    const transport = new StdioClientTransport({
-      command: program,
-      args: programArguments,
-      stderr: "ignore",
-    });
-    const client = new Client({ name: "atlas-server", version: "1" });
-    await client.connect(transport);
-    return {
-      callTool: async (tool, args) =>
-        (await client.callTool({ name: tool, arguments: args }, undefined, {
-          timeout: timeoutMilliseconds,
-        })) as { isError?: unknown; content?: unknown },
-      close: () => client.close(),
-      onClose(listener) {
-        client.onclose = listener;
-      },
-    };
-  };
 }
 
 /** The text of an error result, which the dashboard server writes for a person. */
@@ -125,6 +49,11 @@ function errorText(content: unknown): string {
   return text.slice(0, 500) || "the dashboard server reported an error";
 }
 
+/**
+ * The dashboard server behind one connector. A call starts the server when
+ * none runs, and a call that fails drops it, so the next call starts it
+ * again. A tool's own error comes back as `tool_error`, in its words.
+ */
 export function createDashboardHost(
   connect: DashboardConnector,
 ): DashboardHost {

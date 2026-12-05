@@ -101,17 +101,23 @@ until that account connects it, even when `dashboard` works.
 
 ## Herdr Agents
 
-`herdr_agents` and `herdr_thread` read [Herdr](https://herdr.dev), which
-runs coding agents in terminals on each machine. They call herdr-core's
-`hc` command by its full path, `~/.local/bin/hc`, because apps that launchd
-or the Claude app start have no `~/.local/bin` on their `PATH`. Set
-`HERDR_HC` to use another path. Without `hc`, both tools answer that Herdr
-isn't installed.
+`herdr_agents`, `herdr_thread` and `herdr_screen` read
+[Herdr](https://herdr.dev), which runs coding agents in terminals on each
+machine. They call herdr-core's `hc` command by its full path,
+`~/.local/bin/hc`, because apps that launchd or the Claude app start have
+no `~/.local/bin` on their `PATH`. Set `HERDR_HC` to use another path.
+Without `hc`, each tool answers that Herdr isn't installed.
 
 | Tool           | Reads                                                                                                                                                 |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `herdr_agents` | `hc ls`: every terminal on this computer and on the machines added to it. For a blocked terminal, `hc get` adds the reason and the waiting question   |
 | `herdr_thread` | The Claude transcript behind one terminal, from the session record of the terminal's foreground process, on that terminal's machine through `hc exec` |
+| `herdr_screen` | `hc read --json`: the text on one terminal's screen, plain with no colour. `lines` (at most 1000) adds that many lines of history above the screen    |
+
+The console's Session view calls `herdr_screen` every 1.5 seconds while it
+is on screen and the page is visible, and less often after an error. The
+screen text is returned as `hc` gives it, cut to its last 262,144
+characters; the console removes control characters before it shows it.
 
 On a hub (a machine with the other machines added), one call sees every
 machine. The Claude app on the MacBook asks the MacBook's Herdr, and the

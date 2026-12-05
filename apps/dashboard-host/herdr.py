@@ -474,6 +474,33 @@ def send(args: dict) -> dict:
     return {"address": address, "sent": True, "at": datetime.now(timezone.utc).isoformat()}
 
 
+SCREEN_LINES_MAX = 1000  # lines of history `herdr_screen` reads above the screen, at most
+SCREEN_TEXT_MAX = 256 * 1024  # characters of screen text one call returns, the newest kept
+
+
+def screen(args: dict) -> dict:
+    """The text on a terminal's screen, as `hc read --json` gives it: plain text, no colour. `lines` adds
+    that many lines of history above the screen. Changes nothing."""
+    address = str(args.get("address") or "").strip()
+    if not ADDRESS.fullmatch(address):
+        raise HerdrError("address must be a Herdr terminal address, such as t3 or server/t8")
+    lines = args.get("lines")
+    lines = max(0, min(lines, SCREEN_LINES_MAX)) if isinstance(lines, int) and not isinstance(lines, bool) else 0
+    local = local_machine()
+    if local and address.startswith(local + "/"):
+        address = address[len(local) + 1:]
+    machine, terminal = split_address(address, local)
+    more = ["--lines", str(lines)] if lines else []
+    got = hc_json("read", address, *more, timeout=10)
+    if not isinstance(got, dict) or not isinstance(got.get("text"), str):
+        raise HerdrError("hc read gave no screen for %s" % address)
+    text = got["text"]
+    return {"address": address if "/" in address else "%s/%s" % (local, address) if local else address,
+            "machine": machine, "terminal": terminal, "text": text[-SCREEN_TEXT_MAX:],
+            "complete": got.get("complete") is not False, "how": str(got.get("how") or "screen"),
+            "lines": lines, "fetchedAt": datetime.now(timezone.utc).isoformat()}
+
+
 # Herdr's own events, followed in the background, so the console hears a change at once instead of on
 # its next poll. Only what the console shows counts as a change: a terminal's state, its status, and
 # what a blocked one asks.

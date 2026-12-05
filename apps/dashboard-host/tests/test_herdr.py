@@ -201,6 +201,85 @@ class Permission(unittest.TestCase):
             herdr.permission_rows(SCREEN)
 
 
+class Screen(unittest.TestCase):
+    """herdr_screen: `hc read --json` for one terminal, with its history lines."""
+
+    def setUp(self):
+        self.ran = []
+        self.saved = (herdr.hc, dict(herdr._local_name))
+        herdr._local_name.clear()
+        herdr._local_name["name"] = "macbook"
+        self.answer = json.dumps({"complete": True, "how": "screen", "text": "> ls\n  depot\n> "})
+
+        def fake(*args, timeout=20):
+            self.ran.append((args, timeout))
+            return self.answer
+        herdr.hc = fake
+
+    def tearDown(self):
+        herdr.hc = self.saved[0]
+        herdr._local_name.clear()
+        herdr._local_name.update(self.saved[1])
+
+    def test_reads_a_remote_screen(self):
+        got = herdr.screen({"address": "server/t8"})
+        self.assertEqual(self.ran, [(("read", "server/t8", "--json"), 10)])
+        self.assertEqual(got["address"], "server/t8")
+        self.assertEqual(got["machine"], "server")
+        self.assertEqual(got["terminal"], "t8")
+        self.assertEqual(got["text"], "> ls\n  depot\n> ")
+        self.assertTrue(got["complete"])
+        self.assertEqual(got["lines"], 0)
+
+    def test_a_local_address_loses_this_computers_name_for_hc_and_keeps_it_in_the_answer(self):
+        got = herdr.screen({"address": "macbook/t3"})
+        self.assertEqual(self.ran[0][0], ("read", "t3", "--json"))
+        self.assertEqual(got["address"], "macbook/t3")
+
+    def test_history_lines_are_passed_and_capped(self):
+        herdr.screen({"address": "t3", "lines": 200})
+        herdr.screen({"address": "t3", "lines": 5000})
+        herdr.screen({"address": "t3", "lines": -4})
+        herdr.screen({"address": "t3", "lines": True})
+        self.assertEqual([r[0] for r in self.ran], [
+            ("read", "t3", "--lines", "200", "--json"),
+            ("read", "t3", "--lines", "1000", "--json"),
+            ("read", "t3", "--json"),
+            ("read", "t3", "--json"),
+        ])
+
+    def test_a_bad_address_runs_nothing(self):
+        for address in ("", "t3; rm -rf /", "-x", "a/b/c", None):
+            with self.assertRaises(herdr.HerdrError):
+                herdr.screen({"address": address})
+        self.assertEqual(self.ran, [])
+
+    def test_an_answer_without_text_is_an_error(self):
+        self.answer = json.dumps({"complete": True})
+        with self.assertRaises(herdr.HerdrError):
+            herdr.screen({"address": "t3"})
+        self.answer = "not json"
+        with self.assertRaises(herdr.HerdrError):
+            herdr.screen({"address": "t3"})
+
+    def test_a_long_screen_keeps_its_end(self):
+        self.answer = json.dumps({"text": "x" * (herdr.SCREEN_TEXT_MAX + 10) + "end"})
+        text = herdr.screen({"address": "t3"})["text"]
+        self.assertEqual(len(text), herdr.SCREEN_TEXT_MAX)
+        self.assertTrue(text.endswith("end"))
+
+
+class ScreenWithoutHerdr(unittest.TestCase):
+    def test_says_herdr_is_not_installed(self):
+        saved = herdr.HC
+        herdr.HC = "/nonexistent/hc"
+        try:
+            with self.assertRaisesRegex(herdr.HerdrError, "isn't installed"):
+                herdr.screen({"address": "t3"})
+        finally:
+            herdr.HC = saved
+
+
 class Events(unittest.TestCase):
     def test_snapshot_then_changes(self):
         seen = {}
