@@ -23,7 +23,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** XP and ore in gold, each naming its real term in a tooltip, then the tasks done. */
+/** XP and ore as figures, each naming its real term in a tooltip, then the tasks done. */
 export const Today: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByTitle("XP · value points")).toBeVisible();

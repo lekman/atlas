@@ -15,8 +15,8 @@ const stand = {
   border: "1px dashed var(--line)",
 } as const;
 
-/** The settings the stories start from: Show stats on, the galaxy in view, every panel open. */
-const galaxy = { showStats: true, scope: null, collapsed: [] };
+/** The settings the stories start from: Show stats on, the galaxy in view. */
+const galaxy = { showStats: true, scope: null };
 
 /** A map of the given size, with two stand-ins for the Fleet panel and the controls, which the cards keep clear of. */
 function StandIns({
@@ -52,7 +52,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The galaxy view: the pilot card alone, between the two top panels; Details opens it in place. */
+/** The galaxy view: the pilot card alone at the top centre, clear of both top panels on a wide map; Details opens it in place. */
 export const Galaxy: Story = {
   play: async ({ canvas }) => {
     const pilot = canvas.getByRole("region", { name: "Your progress" });
@@ -106,7 +106,7 @@ export const Hidden: Story = {
   },
 };
 
-/** A short, narrow map: the cards drop below the panels, stay inside the map, and scroll, so the system card's last row can be reached. */
+/** A short map: the cards stay at the top centre, inside the map, and scroll, so the system card's last row can be reached. */
 export const ShortMap: Story = {
   args: { settings: { ...galaxy, scope: "halcyon" } },
   render: (args) => <StandIns {...args} width={640} height={300} />,
@@ -115,7 +115,7 @@ export const ShortMap: Story = {
     await waitFor(() => expect(pilot).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
     const column = canvasElement.querySelector<HTMLElement>(".starmap-stats")!;
-    const map = column.parentElement!.parentElement!;
+    const map = column.parentElement!;
     await expect(column.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       map.getBoundingClientRect().bottom,
     );

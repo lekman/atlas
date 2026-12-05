@@ -1,3 +1,5 @@
+import { HudShape } from "../hud";
+
 /** Props of the legend. */
 export type MapLegendProps = Readonly<{
   /** CSS colours of the marks the map draws. */
@@ -42,10 +44,9 @@ export function MapLegend({ marks }: MapLegendProps) {
           margin: 0,
           padding: 0,
           display: "grid",
-          gap: 4,
-          textTransform: "uppercase",
-          letterSpacing: "0.08em",
-          fontSize: 11,
+          gap: 6,
+          ...HudShape.title,
+          letterSpacing: "var(--hud-tracking-dense)",
         }}
       >
         {LINES.map(([mark, words]) => (
@@ -72,7 +73,7 @@ export function MapLegend({ marks }: MapLegendProps) {
         {KEY.map(([themed, real]) => (
           <div key={themed} style={{ display: "contents" }}>
             <dt>{themed}</dt>
-            <dd style={{ margin: 0, color: "var(--secondary)" }}>{real}</dd>
+            <dd style={{ margin: 0, ...HudShape.quiet }}>{real}</dd>
           </div>
         ))}
       </dl>

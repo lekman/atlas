@@ -1,4 +1,6 @@
 import { Beams, type MapBeam } from "../beams";
+import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 
 /** Props of the Beams list. */
 export type BeamListProps = Readonly<{
@@ -19,16 +21,9 @@ export type BeamListProps = Readonly<{
 }>;
 
 const clearButton = {
+  ...HudControls.small,
   alignSelf: "start",
   margin: "4px 0 0 4px",
-  padding: "2px 6px",
-  font: "inherit",
-  fontSize: "0.85em",
-  color: "var(--secondary)",
-  background: "none",
-  border: "1px solid var(--line)",
-  borderRadius: 4,
-  cursor: "pointer",
 } as const;
 
 const clip = {
@@ -56,14 +51,14 @@ export function BeamList({
   onClear,
 }: BeamListProps) {
   const said = notice ? (
-    <p role="status" style={{ margin: "8px 0 0", color: "var(--secondary)" }}>
+    <p role="status" style={{ margin: "8px 0 0", ...HudShape.quiet }}>
       {notice}
     </p>
   ) : null;
   if (!beams.length)
     return (
       <>
-        <p style={{ margin: 0, color: "var(--secondary)" }}>
+        <p style={{ margin: 0, ...HudShape.quiet }}>
           No agent is waiting on you.
         </p>
         {said}
@@ -98,7 +93,7 @@ export function BeamList({
                   textAlign: "left",
                   font: "inherit",
                   color: "inherit",
-                  background: picked ? "var(--line)" : "none",
+                  background: picked ? "var(--hud-selected)" : "none",
                   border: 0,
                   borderLeft: `2px solid ${picked ? waiting : "transparent"}`,
                   cursor: "pointer",
@@ -120,10 +115,10 @@ export function BeamList({
                 />
                 <span style={{ minWidth: 0 }}>
                   <span style={clip}>{beam.asker} asks</span>
-                  <small style={{ ...clip, color: "var(--secondary)" }}>
+                  <small style={{ ...clip, ...HudShape.dense }}>
                     {Beams.meta(beam, now)}
                   </small>
-                  <span style={{ ...clip, color: "var(--secondary)" }}>
+                  <span style={{ ...clip, ...HudShape.quiet }}>
                     {beam.question}
                   </span>
                 </span>

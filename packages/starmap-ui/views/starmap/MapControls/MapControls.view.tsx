@@ -1,6 +1,8 @@
 import { type Detail, PACE, type View } from "@atlas/starmap";
 
 import { type FrameReading, FrameMeter } from "../meter";
+import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 
 /** Props of the Star Map's controls. */
 export type MapControlsProps = Readonly<{
@@ -21,14 +23,9 @@ export type MapControlsProps = Readonly<{
 }>;
 
 const button = (pressed: boolean) => ({
+  ...HudControls.button(pressed),
   minHeight: 28,
   padding: "2px 8px",
-  font: "inherit",
-  color: "inherit",
-  background: pressed ? "var(--line)" : "none",
-  border: "1px solid var(--line)",
-  borderRadius: 4,
-  cursor: "pointer",
 });
 
 const DETAILS: ReadonlyArray<[Detail, string]> = [
@@ -69,20 +66,11 @@ export function MapControls(props: MapControlsProps) {
       </div>
       {onScope ? (
         <label style={{ display: "grid", gap: 4 }}>
-          <span style={{ color: "var(--secondary)" }}>
-            Systems the camera shows
-          </span>
+          <span style={HudShape.label}>Systems the camera shows</span>
           <select
             value={scope ?? ""}
             onChange={(e) => onScope(e.target.value || null)}
-            style={{
-              minHeight: 28,
-              font: "inherit",
-              color: "inherit",
-              background: "var(--map-ground)",
-              border: "1px solid var(--line)",
-              borderRadius: 4,
-            }}
+            style={{ ...HudControls.field, minHeight: 28 }}
           >
             <option value="">All systems</option>
             {systems.map((s) => (
@@ -114,7 +102,7 @@ export function MapControls(props: MapControlsProps) {
           gap: 8,
         }}
       >
-        <span style={{ color: "var(--secondary)" }}>Pace</span>
+        <span style={HudShape.label}>Pace</span>
         <input
           type="range"
           min={PACE[0]}
@@ -122,11 +110,12 @@ export function MapControls(props: MapControlsProps) {
           step={0.05}
           value={pace}
           onChange={(e) => props.onPace(Number(e.target.value))}
+          style={{ accentColor: "var(--hud-text)" }}
         />
-        <output>{pace.toFixed(2)}×</output>
+        <output style={HudShape.figure}>{pace.toFixed(2)}×</output>
       </label>
       {props.reading === undefined ? null : (
-        <p style={{ margin: 0, color: "var(--secondary)" }}>
+        <p style={{ margin: 0, ...HudShape.quiet }}>
           Drawing:{" "}
           <output aria-label="Drawing speed">
             {props.reading ? FrameMeter.words(props.reading) : "measuring"}

@@ -1,4 +1,5 @@
 import type { CaptionFrame } from "@atlas/starmap";
+import { HudShape } from "../hud";
 
 /** Props of the centre announcement. */
 export type CaptionBannerProps = Readonly<{
@@ -29,23 +30,15 @@ export function CaptionBanner({ frame, raised = false }: CaptionBannerProps) {
         pointerEvents: "none",
         transform: `translate(-50%, -50%) scale(${frame?.scale ?? 1})`,
         opacity: frame?.opacity ?? 0,
-        color: "var(--text)",
-        font: "600 16px/1.3 var(--face-label)",
-        letterSpacing: "0.06em",
-        textShadow: "0 0 6px var(--map-ground, #000)",
+        color: "var(--hud-text)",
+        font: "400 18px/1.3 var(--hud-face)",
+        letterSpacing: "0.02em",
+        textShadow: "0 0 6px var(--map-ground)",
       }}
     >
       {caption?.text}
       {caption?.detail ? (
-        <small
-          style={{
-            display: "block",
-            color: "var(--secondary)",
-            fontSize: 11,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
-          }}
-        >
+        <small style={{ ...HudShape.label, display: "block", marginTop: 4 }}>
           {caption.detail}
         </small>
       ) : null}
