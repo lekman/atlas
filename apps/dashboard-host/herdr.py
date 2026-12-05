@@ -457,9 +457,17 @@ def answer(args: dict) -> dict:
             "at": datetime.now(timezone.utc).isoformat()}
 
 
+# The states `hc get` reports in status.state for an agent: idle, working, blocked and done. A message
+# goes to an agent that is idle or done, and to one that is working: Claude Code takes typed input during
+# a turn and holds it for its next step. A blocked agent waits on a permission prompt or a question, where
+# the Enter after the text could pick a choice, so it is refused; Beam answers those.
+SEND_STATES = ("idle", "working", "done")
+
+
 def send(args: dict) -> dict:
-    """Sends a message to the agent in a terminal, as if typed, when its turn is over: for an agent in a
-    holding pattern, whose last message handed you something. Refused while it works or waits on a prompt."""
+    """Sends a message to the agent in a terminal, as if typed: `hc send` pastes the text, line breaks
+    and all, as one bracketed paste and then presses Enter once. Sent while the agent is idle, done or
+    working; refused while it is blocked on a prompt or a question, or is no agent at all."""
     address = str(args.get("address") or "")
     text = args.get("text") if isinstance(args.get("text"), str) else ""
     if not ADDRESS.fullmatch(address):
@@ -468,8 +476,12 @@ def send(args: dict) -> dict:
         raise HerdrError("nothing to send")
     got = hc_json("get", address, timeout=10) or {}
     state = (got.get("status") or {}).get("state")
-    if state not in ("idle", "done"):
-        raise HerdrError("%s is %s; a message goes only to an agent whose turn is over" % (address, state or "not ready"))
+    if state == "blocked":
+        raise HerdrError("%s waits on a prompt; answer it from Beam, so Enter does not pick a choice by mistake"
+                         % address)
+    if state not in SEND_STATES:
+        raise HerdrError("%s is %s; a message goes only to an agent that is idle, working or done"
+                         % (address, state or "not running an agent"))
     hc("send", address, text.strip()[:4000], timeout=15)
     return {"address": address, "sent": True, "at": datetime.now(timezone.utc).isoformat()}
 
