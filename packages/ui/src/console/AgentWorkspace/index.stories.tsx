@@ -1,7 +1,7 @@
 import { sampleTerminalAddress, sampleTerminalScreen } from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { worklistItems } from "../../sidebar/stories/worklist";
 import { AgentFacts } from "../AgentFacts";
@@ -71,6 +71,58 @@ export const Session: Story = {
     await userEvent.click(within(view).getByRole("button", { name: "Plan" }));
     await expect(args.onView).toHaveBeenCalledWith("plan");
     await expect(canvas.getByText("Holding pattern · To do")).toBeVisible();
+  },
+};
+
+/** A screen long enough to scroll, so the reader can scroll up from its end. */
+const longScreen = Array.from({ length: 4 }, () => sampleTerminalScreen).join(
+  "\n",
+);
+
+/**
+ * Scrolled up to read, then a look at Plan and back: Session is at the
+ * end of its screen again and follows new output, as its `shown` prop says.
+ */
+export const BackToTheEnd: Story = {
+  name: "Back to the End",
+  render: function Render(args) {
+    const [view, setView] = useState<AgentView>("session");
+    return (
+      <ConsoleComponentFrame width={1100}>
+        <AgentWorkspace
+          {...args}
+          view={view}
+          onView={setView}
+          session={
+            <AgentSession
+              agentName={fieldAgent.name}
+              address={sampleTerminalAddress}
+              screen={{ text: longScreen, state: "live" }}
+              shown={view === "session"}
+              onSend={fn()}
+            />
+          }
+        />
+      </ConsoleComponentFrame>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const screen = canvas.getByRole("region", {
+      name: "Terminal screen of Field Laptop",
+    });
+    const fromEnd = () =>
+      screen.scrollHeight - screen.scrollTop - screen.clientHeight;
+    await waitFor(() => expect(fromEnd()).toBeLessThanOrEqual(1));
+    screen.scrollTop = 0;
+    screen.dispatchEvent(new Event("scroll"));
+    await expect(fromEnd()).toBeGreaterThan(100);
+    const view = canvas.getByRole("group", { name: "View" });
+    await userEvent.click(within(view).getByRole("button", { name: "Plan" }));
+    await userEvent.click(
+      within(view).getByRole("button", { name: "Session" }),
+    );
+    await waitFor(() => expect(fromEnd()).toBeLessThanOrEqual(1));
   },
 };
 

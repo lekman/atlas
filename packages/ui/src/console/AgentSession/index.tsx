@@ -24,7 +24,7 @@ export interface AgentSessionProps extends Omit<
   address: string;
   /** The screen as last read. */
   screen: SessionScreen;
-  /** Whether the Session view is on screen; it scrolls to the end again when shown. */
+  /** Whether the Session view is on screen; shown again, it scrolls to the end and follows, even after the reader scrolled up. */
   shown?: boolean;
 }
 
@@ -38,7 +38,8 @@ const stateWords = {
  * An agent's live terminal, read through Herdr: the screen as plain text in
  * the theme's monospace face with its own line breaks, scrolled to the end.
  * New output follows while the reader is at the end, and waits once they
- * scroll up. Under it, one line to send the agent. The text is only ever
+ * scroll up; shown again after a look at Plan, it goes back to the end.
+ * Under it, one line to send the agent. The text is only ever
  * rendered as text, so nothing on a screen can run in the page.
  */
 export function AgentSession({
@@ -50,7 +51,11 @@ export function AgentSession({
 }: AgentSessionProps) {
   const box = useRef<HTMLPreElement>(null);
   const following = useRef(true);
+  const wasShown = useRef(shown);
   useLayoutEffect(() => {
+    // Shown again, as after a look at Plan: back to the end, and follow.
+    if (shown && !wasShown.current) following.current = true;
+    wasShown.current = shown;
     const el = box.current;
     if (el && shown && following.current) el.scrollTop = ScreenFollow.end(el);
   }, [screen.text, shown]);

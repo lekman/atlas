@@ -60,8 +60,9 @@ export class ScreenPoll {
 /**
  * Reads a terminal's screen again and again: at once on start, then after
  * each answer by `ScreenPoll.delay`. One read is out at a time; `now`
- * reads again as soon as the current read is back. After `stop`, a read
- * still out reports nothing.
+ * reads again as soon as the current read is back. `stop` aborts the
+ * signal each read was given, so a read still waiting its turn never
+ * starts, and a read still out reports nothing.
  */
 export class ScreenPoller {
   #failures = 0;
@@ -69,14 +70,17 @@ export class ScreenPoller {
   #running = false;
   #reading = false;
   #again = false;
-  #round = 0;
-  readonly #read: () => Promise<unknown>;
+  #stopped: AbortController | null = null;
+  readonly #read: (signal: AbortSignal) => Promise<unknown>;
   readonly #report: (result: ScreenResult) => void;
   readonly #timers: PollTimers;
 
-  /** `read` reads the screen once; `report` hears how each read went. */
+  /**
+   * `read` reads the screen once, and starts no read once its signal is
+   * aborted; `report` hears how each read went.
+   */
   constructor(
-    read: () => Promise<unknown>,
+    read: (signal: AbortSignal) => Promise<unknown>,
     report: (result: ScreenResult) => void,
     timers: PollTimers,
   ) {
@@ -89,13 +93,15 @@ export class ScreenPoller {
   start(): void {
     if (this.#running) return;
     this.#running = true;
+    this.#stopped = new AbortController();
     this.#tick();
   }
 
-  /** Stops reading; nothing more is reported. */
+  /** Stops reading: no read starts after this, and nothing more is reported. */
   stop(): void {
+    this.#stopped?.abort();
+    this.#stopped = null;
     this.#running = false;
-    this.#round++;
     this.#reading = false;
     this.#again = false;
     if (this.#timer !== null) this.#timers.clear(this.#timer);
@@ -115,16 +121,17 @@ export class ScreenPoller {
   }
 
   #tick(): void {
-    const round = this.#round;
+    const signal = this.#stopped?.signal ?? AbortSignal.abort();
     this.#reading = true;
-    this.#read().then(
-      (value) => this.#done(round, { ok: true, value }),
-      (error: RuntimeError) => this.#done(round, { ok: false, error }),
+    this.#read(signal).then(
+      (value) => this.#done(signal, { ok: true, value }),
+      (error: RuntimeError) => this.#done(signal, { ok: false, error }),
     );
   }
 
-  #done(round: number, result: ScreenResult): void {
-    if (round !== this.#round || !this.#running) return;
+  /** A read whose signal was aborted is from a stopped run, and reports nothing. */
+  #done(signal: AbortSignal, result: ScreenResult): void {
+    if (signal.aborted) return;
     this.#reading = false;
     // An answer with no screen counts as a failure, so it backs off too.
     const good = result.ok && ScreenText.read(result.value) !== null;
