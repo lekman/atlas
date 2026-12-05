@@ -33,6 +33,7 @@ export class HudShape {
       i % 2 === 0 ? `${arm}px ${width}` : `${width} ${arm}px`,
     );
     return {
+      boxSizing: "border-box",
       backgroundColor: "var(--hud-panel)",
       backgroundImage: [
         ...CORNERS.map(() => STROKE),

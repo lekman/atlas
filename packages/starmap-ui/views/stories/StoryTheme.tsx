@@ -36,19 +36,21 @@ export const THEME = {
   font: '400 12px/1.4 "IBM Plex Mono", ui-monospace, Menlo, monospace',
 } as CSSProperties;
 
-/** A dark box in the console's theme, `height` high, that holds a story. */
+/** A dark box in the console's theme, `width` wide (640 unless set) and `height` high, that holds a story. */
 export function StoryTheme({
   height,
+  width = 640,
   children,
 }: {
   height: number;
+  width?: number;
   children: ReactNode;
 }) {
   return (
     <div
       style={{
         position: "relative",
-        width: 640,
+        width,
         height,
         overflow: "auto",
         ...THEME,
