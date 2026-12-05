@@ -80,9 +80,10 @@ export const ThreeKinds: Story = {
     );
     await expect(canvasElement.textContent).toContain("planet · workstream");
     // A long title wraps within 240 px and stops at three lines.
-    const title = canvasElement.querySelector(".starmap-label-task span")!;
-    const lineHeight =
-      Number.parseFloat(getComputedStyle(title).fontSize) * 1.2;
+    const title = canvasElement.querySelector(
+      ".starmap-label-task .starmap-label-title",
+    )!;
+    const lineHeight = Number.parseFloat(getComputedStyle(title).lineHeight);
     await expect(title.getBoundingClientRect().width).toBeLessThanOrEqual(240);
     await expect(title.getBoundingClientRect().height).toBeLessThanOrEqual(
       lineHeight * 3 + 1,

@@ -84,6 +84,7 @@ export function LabelOverlay({ labels }: LabelOverlayProps) {
           >
             <span aria-hidden="true" style={leader} />
             <span
+              className="starmap-label-title"
               style={{
                 display: "-webkit-box",
                 WebkitBoxOrient: "vertical",
