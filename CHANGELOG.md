@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.3](https://github.com/lekman/atlas/compare/v0.22.2...v0.22.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **console:** keep host calls inside Claude desktop's limit, and stop the GET /mcp loop ([#233](https://github.com/lekman/atlas/issues/233)) ([241c8be](https://github.com/lekman/atlas/commit/241c8beeaaeb089cc2af94c2e86e017d6ee27fca))
+
 ## [0.22.2](https://github.com/lekman/atlas/compare/v0.22.1...v0.22.2) (2026-12-05)
 
 
