@@ -10,7 +10,10 @@ https://github.com/e01-ai/starfall
 Adapted in packages/starmap-three/src/backdrop: the nebula sky shader and its
 cube bake, the environment map, the noise helpers, the blackbody star colours,
 the star magnitude spread and galactic band, the dust motes, and the quality
-tiers. Each adapted module says in its documentation what it adapts.
+tiers. Adapted in packages/starmap-three/src/hull: the hull material and its
+procedural textures, the corvette and frigate hulls from its ship library, and
+drawing each class at three levels of detail in batches. Each adapted module
+says in its documentation what it adapts.
 
 MIT License
 
