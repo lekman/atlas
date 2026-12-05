@@ -2,7 +2,7 @@
 """Local MCP server for the Dashboard artifact (stdio, standard library only).
 
 Tools: release_status (the release check in the configuration folder's release_state.py, read-only `gh api` calls),
-atlas_events (Atlas's event log after a sequence, for the star map, see atlas_events.py), herdr_agents, herdr_thread, herdr_screen, herdr_changes, herdr_answer and herdr_send (Herdr's terminals, the Claude transcripts behind them, a terminal's screen, a wait for the next change, and answering or messaging an agent, see herdr.py), worklist (Dashboard.md
+atlas_events (Atlas's event log after a sequence, for the star map, see atlas_events.py), herdr_agents, herdr_thread, herdr_screen, herdr_changes, herdr_answer and herdr_send (Herdr's terminals, the Claude transcripts behind them, a terminal's screen, a wait for the next change, and answering or messaging an agent, see herdr.py), herdr_commands (an agent's slash commands, see herdr_commands.py) and herdr_upload (files sent with a message, see herdr_upload.py), worklist (Dashboard.md
 merged with the clients that live in the task database, see tasks_source.py), task_done and task_move
 (edit Dashboard.md, or the task database for its items), commander_send and commander_requests, and
 sync_now (the Refresh button).
@@ -975,10 +975,12 @@ TOOLS = [{
     "title": "A Herdr agent's conversation",
     "description": "The newer part of the Claude transcript behind one Herdr terminal: what was typed, what Claude "
                    "wrote, its tool calls and away summaries, oldest first. Pass the size from the previous call as "
-                   "after to read only what is new. Read-only.",
+                   "after to read only what is new. detail adds each step's id, each tool call's input and result, "
+                   "and thinking, for the console's chat. Read-only.",
     "inputSchema": {"type": "object", "properties": {
         "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
         "after": {"type": "integer", "minimum": 0, "description": "The size an earlier call returned"},
+        "detail": {"type": "boolean", "description": "Add ids, tool input and results, and thinking"},
         "limit": {"type": "integer", "minimum": 1, "maximum": 500, "description": "At most this many entries, newest kept"},
         "maxBytes": {"type": "integer", "minimum": 4096, "maximum": 2097152, "description": "At most this much of the transcript"},
     }, "required": ["address"], "additionalProperties": False},
@@ -994,6 +996,32 @@ TOOLS = [{
         "lines": {"type": "integer", "minimum": 0, "maximum": 1000, "description": "Lines of history above the screen"},
     }, "required": ["address"], "additionalProperties": False},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "herdr_commands",
+    "title": "A Herdr agent's slash commands",
+    "description": "The slash commands the Claude Code session in one Herdr terminal can run: Claude Code's own, the "
+                   "user's and the project's commands and skills, and enabled plugins' skills as plugin:name, each "
+                   "with the one-line description from its front matter. Read on the terminal's machine. Returns "
+                   "{address, commands: [{name, description, source}], fetchedAt}. Read-only.",
+    "inputSchema": {"type": "object", "properties": {
+        "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
+    }, "required": ["address"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "herdr_upload",
+    "title": "Send files to a Herdr agent",
+    "description": "Writes files beside the agent in one Herdr terminal, in a new folder under that machine's "
+                   "temporary folder (atlas-uploads/<terminal>/), and returns each file's path, to mention with @ "
+                   "in a message. At most 20 files, 10 MB each and 25 MB in all. Names are made safe; the caller "
+                   "never names a folder. Returns {address, folder, paths, fetchedAt}.",
+    "inputSchema": {"type": "object", "properties": {
+        "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
+        "files": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"type": "object", "properties": {
+            "name": {"type": "string", "maxLength": 255, "description": "The file's name"},
+            "data": {"type": "string", "description": "The file's bytes, in base64"},
+        }, "required": ["name", "data"], "additionalProperties": False}},
+    }, "required": ["address", "files"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
 }, {
     "name": "herdr_changes",
     "title": "Wait for a change in Herdr",
@@ -1376,16 +1404,21 @@ def handle(msg: dict):
             except Exception as ex:
                 log(name, "failed:", ex)
                 return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
-        if name in ("herdr_agents", "herdr_thread", "herdr_screen", "herdr_changes", "herdr_answer", "herdr_send"):
+        if name in ("herdr_agents", "herdr_thread", "herdr_screen", "herdr_changes", "herdr_answer", "herdr_send",
+                    "herdr_commands", "herdr_upload"):
             try:
                 import herdr
+                import herdr_commands
+                import herdr_upload
                 arguments = params.get("arguments") or {}
                 result = {"herdr_agents": lambda: herdr.agents(),
                           "herdr_thread": lambda: herdr.thread(arguments),
                           "herdr_screen": lambda: herdr.screen(arguments),
                           "herdr_changes": lambda: herdr.changes(arguments),
                           "herdr_answer": lambda: herdr.answer(arguments),
-                          "herdr_send": lambda: herdr.send(arguments)}[name]()
+                          "herdr_send": lambda: herdr.send(arguments),
+                          "herdr_commands": lambda: herdr_commands.commands(arguments),
+                          "herdr_upload": lambda: herdr_upload.upload(arguments)}[name]()
                 return {"content": [{"type": "text", "text": json.dumps(result)}], "structuredContent": result, "isError": False}
             except Exception as ex:
                 log(name, "failed:", ex)

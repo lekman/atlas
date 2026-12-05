@@ -1,8 +1,11 @@
 import type { Runtime } from "@atlas/runtime";
 import { useState } from "react";
 
+import { Attachments } from "@atlas/ui/console";
+
 import { FailureWords } from "./failure-words";
 import { TerminalSend } from "./terminal-send";
+import { UploadFiles } from "./upload-files";
 
 /** How the last message to a terminal went, shown under that terminal. */
 export interface TerminalResult {
@@ -18,17 +21,50 @@ export interface TerminalResult {
  * One message is on its way at a time. Every send ends in a result: sent,
  * refused with the reason, or no answer within `TerminalSend.WAIT`, so
  * Send never waits for ever. `sent` hears each message that went.
+ * Attached files go first, in one `herdr_upload` call that writes them
+ * beside the agent, and the message then names each with an `@path`
+ * mention, so Claude Code reads it. Files that could not go stop the
+ * message, which stays in the box with them.
  */
 export function useTerminalSend(runtime: Runtime, sent: () => void = () => {}) {
   const [pending, setPending] = useState<string | null>(null);
   const [result, setResult] = useState<TerminalResult | null>(null);
-  /** Sends the message; resolves true once the host has typed it. */
-  const send = async (address: string, text: string): Promise<boolean> => {
-    const message = text.trim();
-    if (!message || pending) return false;
+  /** Writes the files beside the agent; their paths, or null once the reason is shown. */
+  const upload = async (address: string, files: readonly File[]) => {
+    const answer = await TerminalSend.within(
+      runtime.call(
+        "host:dashboard",
+        "herdr_upload",
+        { address, files: await UploadFiles.encode(files) },
+        { cache: false },
+      ),
+      UploadFiles.WAIT,
+    );
+    const paths = UploadFiles.paths(answer, files.length);
+    if (!paths) {
+      const said = typeof answer === "string" ? answer.trim() : "";
+      const reason = said || "the dashboard host did not say where they went";
+      setResult({
+        address,
+        tone: "bad",
+        text: `Not sent: the files did not go: ${reason}.`,
+      });
+    }
+    return paths;
+  };
+  /** Sends the message and its files; resolves true once the host has typed it. */
+  const send = async (
+    address: string,
+    text: string,
+    files: readonly File[] = [],
+  ): Promise<boolean> => {
+    if ((!text.trim() && !files.length) || pending) return false;
     setResult(null);
     setPending(address);
     try {
+      const paths = files.length ? await upload(address, files) : [];
+      if (!paths) return false;
+      const message = Attachments.mention(text, paths);
       const answer = await TerminalSend.within(
         runtime.call(
           "host:dashboard",

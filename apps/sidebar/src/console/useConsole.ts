@@ -1,12 +1,13 @@
 import type { Runtime } from "@atlas/runtime";
 import type { Section } from "@atlas/ui/console";
 import { SectionMemory } from "@atlas/ui/console/section-memory";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { SidebarConfig } from "../config";
 import { AgentLinks } from "./agent-links";
 import { ConsoleNavigation } from "./console-navigation";
 import { DetailChoice } from "./detail-choice";
+import { ShortcutChoices } from "./shortcut-choices";
 import { useAgents } from "./useAgents";
 import { useAgentSelection } from "./useAgentSelection";
 import { useBeam } from "./useBeam";
@@ -58,6 +59,7 @@ export function useConsole(
     section === "agents" && !frame.settingsOpen,
   );
   const scope = useScope();
+  const shortcuts = useMemo(() => ShortcutChoices.of(config), [config]);
   const missions = useMissions(runtime, items, commander);
   const menu = useTaskMenu(commander, core.actions, relay, missions.range);
   const go = ConsoleNavigation.of({
@@ -98,6 +100,8 @@ export function useConsole(
     menu,
     go,
     detail,
+    /** The Shortcuts panel's buttons, from the config's `shortcuts` or the default list. */
+    shortcuts,
   };
 }
 

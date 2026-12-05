@@ -52,6 +52,15 @@
   --hud-grid: rgba(207, 227, 232, 0.07);
   --hud-selected: rgba(207, 227, 232, 0.1);
   --hud-glow: rgba(207, 227, 232, 0.35);
+  /* Syntax colours for code in the chat: pale tints, HSV saturation 0.30
+     or less, so none reads as a status by the same rule. On the map
+     ground: keyword 10.9:1, string 13.1:1, number 13.1:1, title 12.5:1,
+     attribute 11.4:1 (tests/console-contrast.test.ts). */
+  --hud-code-keyword: #c9b8f0;
+  --hud-code-string: #b9dcae;
+  --hud-code-number: #e8cfa4;
+  --hud-code-title: #a9d4e6;
+  --hud-code-attribute: #e6b8cf;
   --hud-stroke-width: 1px;
   --hud-tracking: 0.16em;
   --hud-tracking-dense: 0.06em;
@@ -2551,6 +2560,7 @@
 /* Four corner marks, each two hairline arms, laid over the element's own ground. */
 .console-hud-corners,
 .console-session-screen,
+.console-chat,
 .console-agents .console-agent[data-selected] {
   --corner: linear-gradient(var(--hud-stroke), var(--hud-stroke));
   background-image:
@@ -2773,14 +2783,185 @@
   touch-action: manipulation;
 }
 
-.console-session-hint {
-  margin: 4px 0 0;
-  font-size: 12px;
+.console-session-line {
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  gap: 4px;
 }
 
+/* Slash commands, Attach files and Send: hairline squares of 44 px, the size of a touch target. */
+.console-session-control {
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  background: transparent;
+  color: var(--label);
+  font: 400 16px/1 var(--face-label);
+  cursor: pointer;
+}
+
+.console-session-control svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.console-session-control:hover,
+.console-session-control[aria-expanded="true"] {
+  border-color: var(--hud-hairline);
+  color: var(--text);
+}
+
+.console-session-send {
+  border-color: var(--hud-hairline);
+  color: var(--text);
+}
+
+.console-session-send[aria-disabled="true"] {
+  border-color: var(--hud-faint);
+  color: var(--label);
+  cursor: default;
+}
+
+/* The one quiet line under the box: the turn's time and tokens, or how the last send went. */
 .console-session-input .console-session-status {
   min-height: 1.4em;
-  margin: 0 0 4px;
+  margin: 4px 0 0;
+  color: var(--label);
+  font: 400 12px/1.4 var(--face-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.console-session-told[data-tone="ok"] {
+  color: var(--mint);
+}
+
+.console-session-told[data-tone="bad"] {
+  color: var(--coral);
+}
+
+/* Files that go with the next message, as hairline chips above the box. */
+.console-attached {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.console-attached-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding-left: 8px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  color: var(--text);
+  font: 400 12px/1.4 var(--face-label);
+}
+
+.console-attached-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.console-attached-size {
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+.console-attached-remove {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  cursor: pointer;
+}
+
+.console-attached-remove svg {
+  width: 10px;
+  height: 10px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.console-attached-remove:hover {
+  color: var(--text);
+}
+
+/* The slash menu, above the box: a filter and a listbox of commands. */
+.console-slash {
+  margin: 0 0 6px;
+  border: var(--hud-stroke-width) solid var(--hud-hairline);
+  background: var(--hud-menu);
+}
+
+.console-slash-filter {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 12px;
+  border: 0;
+  border-bottom: var(--hud-stroke-width) solid var(--hud-faint);
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/1.4 var(--face-label);
+}
+
+.console-slash-filter::placeholder {
+  color: var(--label);
+}
+
+.console-slash > .console-note {
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.console-slash-list {
+  max-height: 240px;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.console-slash-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-height: var(--target);
+  box-sizing: border-box;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.console-slash-option[aria-selected="true"],
+.console-slash-option:hover {
+  background: var(--hud-selected);
+  box-shadow: inset var(--hud-stroke-width) 0 0 var(--hud-stroke);
+}
+
+.console-slash-name {
+  color: var(--text);
+  font: 400 13px/1.4 var(--face-label);
+}
+
+.console-slash-description {
+  color: var(--label);
+  font-size: 12px;
 }
 
 /*
@@ -2884,6 +3065,68 @@
   margin-top: 0;
 }
 
+/* Shortcuts: hairline buttons, two columns, one when the column is narrow. */
+.console-shortcuts {
+  padding-top: 10px;
+  border-top: var(--hairline);
+}
+
+.console-shortcuts h3 {
+  margin: 0 0 8px;
+}
+
+.console-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-shortcut {
+  display: grid;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--target);
+  padding: 6px 10px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.console-shortcut:hover {
+  border-color: var(--hud-hairline);
+  background: var(--hud-selected);
+}
+
+.console-shortcut-label {
+  font: 400 13px/1.3 var(--face-body);
+}
+
+.console-shortcut-command {
+  overflow: hidden;
+  color: var(--label);
+  font: 400 11px/1.3 var(--face-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Unavailable: dimmed, still in the grid, the reason read as its description. */
+.console-shortcut[aria-disabled="true"] {
+  border-style: dashed;
+  color: var(--label);
+  cursor: default;
+}
+
+.console-shortcut[aria-disabled="true"]:hover {
+  border-color: var(--hud-faint);
+  background: transparent;
+}
+
 .console-agent-said .console-agent-feed-item {
   padding: 6px 8px;
   border-radius: 0;
@@ -2916,8 +3159,325 @@
   color: var(--secondary);
 }
 
-/* The conversation's heading holds an address, so it keeps its own case. */
-.console-agent-workspace .console-agent-said .console-label {
+/*
+ * The chat: the Claude session behind a terminal. Body text is the
+ * readable sans; code, tool calls and labels are monospace. The person's
+ * messages sit to the right in a hairline box; the agent's run the width.
+ * Tool calls, thinking and notices are single small lines that open in
+ * place. Syntax colours are the pale --hud-code-* tints, never a status
+ * hue; a failed tool call says Failed in coral, as every error does.
+ */
+.console-chat {
+  --arm: 12px;
+  flex: 1 1 auto;
+  min-height: 140px;
+  padding: 14px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background-color: var(--map-ground);
+  color: var(--hud-text);
+  font: 400 13.5px/1.55 var(--face-body);
+}
+
+.console-chat > .console-note {
+  margin: 0;
+}
+
+.console-chat-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-chat-list > li {
+  min-width: 0;
+}
+
+.console-chat-list > li[data-kind="you"],
+.console-chat-list > li[data-kind="agent"] {
+  margin: 10px 0 6px;
+}
+
+.console-chat-list > li[data-kind="you"] {
+  justify-self: end;
+  max-width: min(85%, 680px);
+}
+
+.console-chat-message[data-from="you"] {
+  padding: 8px 12px;
+  border: var(--hud-stroke-width) solid var(--hud-hairline);
+  background: var(--hud-selected);
+}
+
+.console-chat-who {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 4px;
+  color: var(--hud-label);
+  font: 400 11px/1.6 var(--face-label);
+  letter-spacing: var(--hud-tracking);
+  text-transform: uppercase;
+}
+
+.console-chat-who time {
   letter-spacing: normal;
-  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.console-chat-typed {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.console-chat-markdown {
+  overflow-wrap: anywhere;
+}
+
+.console-chat-markdown > :first-child {
+  margin-top: 0;
+}
+
+.console-chat-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.console-chat-markdown :is(p, ul, ol, blockquote) {
+  margin: 0 0 8px;
+}
+
+.console-chat-markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 14px 0 6px;
+  color: var(--hud-text);
+  font: 600 14px/1.35 var(--face-heading);
+}
+
+.console-chat-markdown :is(h1, h2) {
+  font-size: 15.5px;
+}
+
+.console-chat-markdown :is(ul, ol) {
+  padding-left: 22px;
+}
+
+.console-chat-markdown li + li {
+  margin-top: 2px;
+}
+
+.console-chat-markdown a {
+  color: var(--hud-text);
+  text-decoration: underline;
+  text-decoration-color: var(--hud-hairline);
+  text-underline-offset: 2px;
+}
+
+.console-chat-markdown :not(pre) > code {
+  padding: 0 4px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  background: var(--hud-selected);
+  font: 400 0.9em/1.4 var(--face-label);
+}
+
+.console-chat-markdown blockquote {
+  padding-left: 10px;
+  border-left: 2px solid var(--hud-faint);
+  color: var(--secondary);
+}
+
+.console-chat-markdown hr {
+  border: 0;
+  border-top: var(--hud-stroke-width) solid var(--hud-faint);
+}
+
+.console-chat-table {
+  max-width: 100%;
+  margin: 0 0 8px;
+  overflow-x: auto;
+}
+
+.console-chat-table table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.console-chat-table :is(th, td) {
+  padding: 4px 10px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  text-align: left;
+}
+
+.console-chat-table th {
+  color: var(--hud-label);
+  font-weight: 500;
+}
+
+.console-chat-code {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  color: var(--hud-text);
+  font: 400 12.5px/1.5 var(--face-label);
+  white-space: pre;
+  tab-size: 4;
+}
+
+.console-chat-code :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal) {
+  color: var(--hud-code-keyword);
+}
+
+.console-chat-code :is(.hljs-string, .hljs-regexp, .hljs-addition) {
+  color: var(--hud-code-string);
+}
+
+.console-chat-code :is(.hljs-number, .hljs-symbol, .hljs-bullet) {
+  color: var(--hud-code-number);
+}
+
+.console-chat-code :is(.hljs-title, .hljs-section, .hljs-name) {
+  color: var(--hud-code-title);
+}
+
+.console-chat-code
+  :is(
+    .hljs-attr,
+    .hljs-attribute,
+    .hljs-built_in,
+    .hljs-type,
+    .hljs-variable,
+    .hljs-template-variable,
+    .hljs-deletion
+  ) {
+  color: var(--hud-code-attribute);
+}
+
+.console-chat-code :is(.hljs-comment, .hljs-quote, .hljs-meta) {
+  color: var(--hud-label);
+}
+
+.console-chat-code .hljs-emphasis {
+  font-style: italic;
+}
+
+.console-chat-code .hljs-strong {
+  font-weight: 600;
+}
+
+/* A tool call, thinking and a notice: one small line, a chevron drawn with borders so it is never read aloud. */
+.console-chat-tool-line,
+.console-chat-fold-line {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 6px;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  font: 400 12px/1.6 var(--face-label);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.console-chat-tool-line::before,
+.console-chat-fold-line::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 9px 1px 1px;
+  border-right: var(--hud-stroke-width) solid currentColor;
+  border-bottom: var(--hud-stroke-width) solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+
+:is(
+    .console-chat-tool-line,
+    .console-chat-fold-line
+  )[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+.console-chat-tool-line:hover,
+.console-chat-fold-line:hover {
+  background: var(--hud-selected);
+}
+
+.console-chat-tool-name {
+  color: var(--hud-text);
+}
+
+.console-chat-tool-state {
+  color: var(--label);
+}
+
+.console-chat-tool[data-failed] .console-chat-tool-state {
+  color: var(--coral);
+}
+
+.console-chat-tool-detail,
+.console-chat-fold-text {
+  margin: 2px 0 8px 9px;
+  padding-left: 12px;
+  border-left: var(--hud-stroke-width) solid var(--hud-faint);
+}
+
+.console-chat-tool-label {
+  margin: 6px 0 2px;
+  color: var(--hud-label);
+  font: 400 10.5px/1.4 var(--face-label);
+  letter-spacing: var(--hud-tracking);
+  text-transform: uppercase;
+}
+
+.console-chat-tool-text {
+  margin: 0;
+  padding: 6px 8px;
+  overflow-x: auto;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  color: var(--hud-text);
+  font: 400 12px/1.45 var(--face-label);
+  white-space: pre;
+}
+
+.console-chat-more {
+  margin-top: 6px;
+}
+
+p.console-chat-fold {
+  margin: 0;
+  padding: 4px 6px 4px 22px;
+  color: var(--secondary);
+  font: 400 12px/1.6 var(--face-label);
+}
+
+.console-chat-fold-text {
+  color: var(--secondary);
+  font: 400 12.5px/1.5 var(--face-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The Screen switch in the header row: a small hairline button, lit while the screen shows. */
+.console-session-switch {
+  min-width: var(--target);
+  min-height: 28px;
+  padding: 0 10px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  background: transparent;
+  color: var(--label);
+  font: 400 11px/1.6 var(--face-label);
+  letter-spacing: var(--hud-tracking);
+  text-transform: uppercase;
+}
+
+.console-session-switch[aria-pressed="true"] {
+  border-color: var(--hud-stroke);
+  color: var(--text);
 }

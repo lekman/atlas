@@ -99,6 +99,83 @@ class Entries(unittest.TestCase):
         self.assertTrue(text.endswith("…"))
 
 
+class DetailEntries(unittest.TestCase):
+    def test_each_step_with_an_id_and_tool_calls_with_their_input_and_result(self):
+        lines = [
+            line(type="user", uuid="u1", timestamp="t1", message={"role": "user", "content": "Fix the test"}),
+            line(type="assistant", uuid="a1", timestamp="t2", message={"content": [
+                {"type": "thinking", "thinking": "Run it first."},
+                {"type": "tool_use", "id": "toolu_1", "name": "Bash",
+                 "input": {"command": "bun test", "description": "Run the tests"}},
+            ]}),
+            line(type="user", uuid="r1", timestamp="t3", message={"content": [
+                {"type": "tool_result", "tool_use_id": "toolu_1", "content": [{"type": "text", "text": "1 fail"}],
+                 "is_error": True}]}),
+            line(type="assistant", uuid="a2", timestamp="t4", message={"content": [{"type": "text", "text": "Fixed."}]}),
+            line(type="system", uuid="s1", subtype="away_summary", timestamp="t5", content="Tests pass."),
+            line(type="user", uuid="m1", isMeta=True, timestamp="t6", message={"content": "caveat"}),
+            line(type="assistant", uuid="x1", isSidechain=True, timestamp="t7",
+                 message={"content": [{"type": "text", "text": "x"}]}),
+        ]
+        self.assertEqual(herdr.detail_entries(lines), [
+            {"id": "u1", "role": "user", "at": "t1", "text": "Fix the test"},
+            {"id": "a1:0", "at": "t2", "role": "thinking", "text": "Run it first."},
+            {"id": "a1:1", "at": "t2", "role": "tool", "tool": "Bash", "text": "Run the tests", "toolUseId": "toolu_1",
+             "input": '{\n  "command": "bun test",\n  "description": "Run the tests"\n}'},
+            {"id": "r1:0", "at": "t3", "role": "result", "toolUseId": "toolu_1", "text": "1 fail", "isError": True},
+            {"id": "a2:0", "at": "t4", "role": "assistant", "text": "Fixed."},
+            {"id": "s1", "role": "summary", "at": "t5", "text": "Tests pass."},
+        ])
+
+    def test_a_reply_carries_its_id_and_output_tokens(self):
+        steps = herdr.detail_entries([line(type="assistant", uuid="a", timestamp="t", message={
+            "id": "msg_1", "usage": {"input_tokens": 9, "output_tokens": 420},
+            "content": [{"type": "text", "text": "Done."}]})])
+        self.assertEqual(steps[0]["messageId"], "msg_1")
+        self.assertEqual(steps[0]["outputTokens"], 420)
+
+    def test_long_output_keeps_its_start_and_end(self):
+        output = "first line\n" + "x" * 20000 + "\nlast line"
+        step = herdr.detail_entries([line(type="user", uuid="r", timestamp="t", message={"content": [
+            {"type": "tool_result", "tool_use_id": "toolu_2", "content": output}]})])[0]
+        self.assertLessEqual(len(step["text"]), herdr.DETAIL_OUTPUT_MAX)
+        self.assertTrue(step["text"].startswith("first line"))
+        self.assertTrue(step["text"].endswith("last line"))
+        self.assertFalse(step["isError"])
+
+    def test_an_image_in_a_result_shows_as_a_word(self):
+        self.assertEqual(herdr.result_text([{"type": "text", "text": "Saved"}, {"type": "image"}]), "Saved\n[image]")
+
+
+class ThreadDetail(unittest.TestCase):
+    """herdr_thread reads the steps for the chat only when `detail` is true."""
+
+    def setUp(self):
+        self.saved = (herdr.hc, herdr.hc_bytes, dict(herdr._local_name))
+        herdr._local_name.clear()
+        herdr._local_name["name"] = "macbook"
+        herdr.hc = lambda *args, timeout=20: json.dumps(
+            {"foreground": {"pid": 4242, "argv": ["/usr/local/bin/claude"]}})
+        body = line(type="user", uuid="u1", timestamp="t1", message={"content": "Hello"}) + "\n"
+        herdr.hc_bytes = lambda *args, timeout=20: (
+            "%s\n/x/%s.jsonl\n%d\n0\n%s" % (SESSION, SESSION, len(body), body)).encode()
+
+    def tearDown(self):
+        herdr.hc, herdr.hc_bytes = self.saved[0], self.saved[1]
+        herdr._local_name.clear()
+        herdr._local_name.update(self.saved[2])
+
+    def test_plain_steps_by_default(self):
+        got = herdr.thread({"address": "server/t8"})
+        self.assertEqual(got["entries"], [{"role": "user", "at": "t1", "text": "Hello"}])
+
+    def test_steps_with_ids_when_asked(self):
+        got = herdr.thread({"address": "server/t8", "detail": True})
+        self.assertEqual(got["entries"], [{"id": "u1", "role": "user", "at": "t1", "text": "Hello"}])
+        self.assertEqual(got["sessionId"], SESSION)
+        self.assertEqual(got["from"], 0)
+
+
 class LastSaid(unittest.TestCase):
     def test_the_last_message_when_nothing_was_typed_after(self):
         read = {"entries": [{"role": "user", "at": "1", "text": "go"},
