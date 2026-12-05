@@ -1,4 +1,4 @@
-import { type Check, callsOf, openSection, shows } from "./page";
+import { callArrives, type Check, openSection, shows } from "./page";
 
 /**
  * Radar: a long meeting place never makes the list wider than the pane;
@@ -29,8 +29,8 @@ export async function checkRadar({ tab, at, problems }: Check): Promise<void> {
     .first()
     .click();
   await tab.getByRole("menuitem", { name: "Plan with Commander" }).click();
-  await tab.waitForTimeout(200);
-  const planned = (await callsOf(tab)).some(
+  const planned = await callArrives(
+    tab,
     (c) => c.tool === "commander_plan" && /KF-9/.test(JSON.stringify(c.args)),
   );
   if (!planned)

@@ -22,6 +22,20 @@ describe("TerminalSend", () => {
     });
   });
 
+  it("calls a send the host ran out of time on unsure, never not sent", () => {
+    expect(
+      TerminalSend.outcome({
+        address: "t3",
+        sent: null,
+        unsure: true,
+        reason: "hc send took longer than 15 seconds",
+      }),
+    ).toEqual({
+      sent: "unsure",
+      reason: "hc send took longer than 15 seconds",
+    });
+  });
+
   it("waits longer than the host's own limits for hc", () => {
     expect(TerminalSend.WAIT).toBeGreaterThan(25_000);
   });

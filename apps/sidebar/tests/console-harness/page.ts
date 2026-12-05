@@ -20,6 +20,20 @@ export const callsOf = async (tab: Page): Promise<Calls> =>
     () => (window as unknown as { __calls?: Calls }).__calls ?? [],
   )) as Calls;
 
+/** Whether the page makes a call that matches within `timeout` milliseconds. */
+export const callArrives = async (
+  tab: Page,
+  match: (call: Calls[number]) => boolean,
+  timeout = 3000,
+): Promise<boolean> => {
+  const end = Date.now() + timeout;
+  for (;;) {
+    if ((await callsOf(tab)).some(match)) return true;
+    if (Date.now() >= end) return false;
+    await tab.waitForTimeout(100);
+  }
+};
+
 /** Whether a locator shows within `timeout` milliseconds. */
 export const shows = (target: Locator, timeout = 5000): Promise<boolean> =>
   target

@@ -64,6 +64,22 @@ describe("useTerminalSend", () => {
     );
   });
 
+  it("says a send the host ran out of time on may have gone", async () => {
+    const { runtime } = fakeRuntime({
+      "host:dashboard/herdr_send": () => ({
+        structuredContent: {
+          address: "t3",
+          sent: null,
+          unsure: true,
+          reason: "hc send took longer than 15 seconds",
+        },
+      }),
+    });
+    expect(await probe(() => useTerminalSend(runtime)).send("t3", "Go")).toBe(
+      false,
+    );
+  });
+
   it("keeps line breaks, so a message of several lines goes as one", async () => {
     const { runtime, fake } = fakeRuntime({
       "host:dashboard/herdr_send": () => ({

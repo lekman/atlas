@@ -39,11 +39,13 @@ export function useTerminalSend(runtime: Runtime, sent: () => void = () => {}) {
         TerminalSend.WAIT,
       );
       const outcome = TerminalSend.outcome(answer);
-      if (!outcome.sent) {
+      if (outcome.sent !== true) {
+        // A host that ran out of time may have typed it; that is never "Not sent".
+        const unsure = outcome.sent === "unsure" && { code: "upstream_error" };
         setResult({
           address,
           tone: "bad",
-          text: FailureWords.notSent({ message: outcome.reason }),
+          text: FailureWords.notSent({ ...unsure, message: outcome.reason }),
         });
         return false;
       }

@@ -24,8 +24,7 @@ export async function checkMissions(
   const task = tab
     .getByRole("button", { name: /Harness task for today/ })
     .first();
-  if (!(await task.isVisible({ timeout: 5000 }).catch(() => false)))
-    problems.push(`${at}: today's task is not shown`);
+  if (!(await shows(task))) problems.push(`${at}: today's task is not shown`);
   const relay = await tab.getByRole("status").textContent();
   if (relay?.trim() !== "Live")
     problems.push(`${at}: the relay says "${relay}", not Live`);
@@ -53,12 +52,7 @@ export async function checkMissions(
   else await readMore.click();
   if (!(await shows(tab.getByText("Harness heading"))))
     problems.push(`${at}: the details page body is not shown`);
-  if (
-    !(await tab
-      .getByText("Harness pull request")
-      .isVisible({ timeout: 5000 })
-      .catch(() => false))
-  )
+  if (!(await shows(tab.getByText("Harness pull request"))))
     problems.push(`${at}: the task's pull request is not shown`);
   if (
     await detail

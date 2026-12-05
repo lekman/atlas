@@ -66,6 +66,10 @@ class HerdrError(RuntimeError):
     pass
 
 
+class HerdrTimeout(HerdrError):
+    """`hc` ran past its time limit and was stopped, so what it was doing may or may not have happened."""
+
+
 def hc(*args: str, timeout: int = 20) -> str:
     """Runs `hc` and returns what it printed; raises HerdrError with its message when it fails."""
     if not os.path.exists(HC):
@@ -73,7 +77,7 @@ def hc(*args: str, timeout: int = 20) -> str:
     try:
         run = subprocess.run([HC, *args], capture_output=True, text=True, timeout=timeout, env=HC_ENV)
     except subprocess.TimeoutExpired:
-        raise HerdrError("hc %s took longer than %d seconds" % (args[0], timeout)) from None
+        raise HerdrTimeout("hc %s took longer than %d seconds" % (args[0], timeout)) from None
     if run.returncode != 0:
         raise HerdrError(error_text(run.stdout or run.stderr) or "hc %s failed" % args[0])
     return run.stdout
@@ -467,7 +471,12 @@ SEND_STATES = ("idle", "working", "done")
 def send(args: dict) -> dict:
     """Sends a message to the agent in a terminal, as if typed: `hc send` pastes the text, line breaks
     and all, as one bracketed paste and then presses Enter once. Sent while the agent is idle, done or
-    working; refused while it is blocked on a prompt or a question, or is no agent at all."""
+    working; refused while it is blocked on a prompt or a question, or is no agent at all.
+
+    The state read here gives the reason in words. The guard that holds is `hc send` itself: without
+    --force it refuses a program that is blocked when it types, so an agent that opens a prompt after
+    the read is still refused. When `hc send` runs out of time the message may have gone, and the
+    answer says so with `sent: None` and `unsure: True`, never as a refusal."""
     address = str(args.get("address") or "")
     text = args.get("text") if isinstance(args.get("text"), str) else ""
     if not ADDRESS.fullmatch(address):
@@ -482,7 +491,11 @@ def send(args: dict) -> dict:
     if state not in SEND_STATES:
         raise HerdrError("%s is %s; a message goes only to an agent that is idle, working or done"
                          % (address, state or "not running an agent"))
-    hc("send", address, text.strip()[:4000], timeout=15)
+    try:
+        hc("send", address, text.strip()[:4000], timeout=15)
+    except HerdrTimeout as ex:
+        return {"address": address, "sent": None, "unsure": True, "reason": str(ex),
+                "at": datetime.now(timezone.utc).isoformat()}
     return {"address": address, "sent": True, "at": datetime.now(timezone.utc).isoformat()}
 
 

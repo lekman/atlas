@@ -1,4 +1,4 @@
-import { type Check, callsOf, openSection, shows } from "./page";
+import { callArrives, type Check, openSection, shows } from "./page";
 
 /**
  * The Agents list: who is online, by system, with the offline hidden. The
@@ -42,8 +42,8 @@ export async function checkAgents({ tab, at, problems }: Check): Promise<void> {
   await hideIdle(true);
   await tab.getByRole("button", { name: /^Actions for Ops Desk/ }).click();
   await tab.getByRole("menuitem", { name: "Nudge" }).click();
-  await tab.waitForTimeout(300);
-  const nudged = (await callsOf(tab)).some(
+  const nudged = await callArrives(
+    tab,
     (c) => c.tool === "agent_message" && c.args.nudge === true,
   );
   if (!nudged) problems.push(`${at}: Nudge did not reach agent_message`);

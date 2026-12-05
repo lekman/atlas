@@ -49,16 +49,11 @@ export async function checkMenuLogShields(
   const hostRow = tab.getByRole("button", {
     name: /^Needs a look: harness-host/,
   });
-  if (!(await hostRow.isVisible({ timeout: 5000 }).catch(() => false))) {
+  if (!(await shows(hostRow))) {
     problems.push(`${at}: Shields does not show the host with its CPU warning`);
     return;
   }
   await hostRow.click();
-  if (
-    !(await tab
-      .getByText(/over its warning limit/)
-      .isVisible({ timeout: 3000 })
-      .catch(() => false))
-  )
+  if (!(await shows(tab.getByText(/over its warning limit/), 3000)))
     problems.push(`${at}: the host's detail does not name the breach`);
 }

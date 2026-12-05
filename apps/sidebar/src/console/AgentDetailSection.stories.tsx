@@ -87,7 +87,7 @@ export const TerminalRefused: Story = {
 export const TerminalErrorAsText: Story = {
   name: "Terminal, Error as Text",
   render: openOn("field", {
-    "host:dashboard/herdr_send": () => "hc send took longer than 15 seconds",
+    "host:dashboard/herdr_send": () => "hc get didn't print JSON",
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -98,9 +98,38 @@ export const TerminalErrorAsText: Story = {
       "Yes, the depot next{Enter}",
     );
     await expect(
-      await canvas.findByText("Not sent: hc send took longer than 15 seconds."),
+      await canvas.findByText("Not sent: hc get didn't print JSON."),
     ).toBeVisible();
     await expect(canvas.queryByText("Sent to server/t8.")).toBeNull();
+  },
+};
+
+/** The host ran out of time while typing: the message may have gone, so it says so, never "Not sent". */
+export const TerminalRanOutOfTime: Story = {
+  name: "Terminal, Ran Out of Time",
+  render: openOn("field", {
+    "host:dashboard/herdr_send": (args) => ({
+      structuredContent: {
+        address: args?.address,
+        sent: null,
+        unsure: true,
+        reason: "hc send took longer than 15 seconds",
+      },
+    }),
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      await canvas.findByRole("textbox", {
+        name: "A message for Field Laptop",
+      }),
+      "Yes, the depot next{Enter}",
+    );
+    await expect(
+      await canvas.findByText(
+        /^It may have been sent, and no answer came back: hc send took longer than 15 seconds\. Check the screen/,
+      ),
+    ).toBeVisible();
   },
 };
 

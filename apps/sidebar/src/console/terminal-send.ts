@@ -1,5 +1,8 @@
 /** How one message to a terminal went, from the host's answer. */
-export type SendOutcome = { sent: true } | { sent: false; reason: string };
+export type SendOutcome =
+  | { sent: true }
+  | { sent: false; reason: string }
+  | { sent: "unsure"; reason: string };
 
 /** The error a send gives when the host does not answer in time. */
 export const SEND_TIMED_OUT = { code: "timeout" } as const;
@@ -7,8 +10,9 @@ export const SEND_TIMED_OUT = { code: "timeout" } as const;
 /**
  * What the host's answer to `herdr_send` means, and how long the console
  * waits for it. The host answers `{ sent: true }` once `hc send` has typed
- * the message; anything else did not go, even when the call itself
- * resolved, as a tool error passed back as text does.
+ * the message, and `{ unsure: true }` when `hc send` ran out of time and
+ * the message may have gone. Any other answer did not go, even when the
+ * call itself resolved, as a tool error passed back as text does.
  */
 export class TerminalSend {
   /**
@@ -17,10 +21,22 @@ export class TerminalSend {
    */
   static readonly WAIT = 40_000;
 
-  /** Whether the answer says the message went, and why not when it did not. */
+  /** Whether the answer says the message went, may have gone, or did not, and why. */
   static outcome(answer: unknown): SendOutcome {
-    if ((answer as { sent?: unknown } | null)?.sent === true)
-      return { sent: true };
+    const doc = answer as {
+      sent?: unknown;
+      unsure?: unknown;
+      reason?: unknown;
+    };
+    if (doc?.sent === true) return { sent: true };
+    if (doc?.unsure === true)
+      return {
+        sent: "unsure",
+        reason:
+          typeof doc.reason === "string" && doc.reason.trim()
+            ? doc.reason.trim()
+            : "the dashboard host ran out of time",
+      };
     const said = typeof answer === "string" ? answer.trim() : "";
     return {
       sent: false,

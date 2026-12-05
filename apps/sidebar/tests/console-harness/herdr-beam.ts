@@ -1,6 +1,12 @@
 import { join } from "node:path";
 
-import { backIfSingle, type Check, callsOf, openSection, shows } from "./page";
+import {
+  backIfSingle,
+  callArrives,
+  type Check,
+  openSection,
+  shows,
+} from "./page";
 
 /**
  * Beam lists Herdr's asks with the others, the question and the holding
@@ -22,8 +28,8 @@ export async function checkHerdrBeam(
     .click();
   await tab.getByRole("radio", { name: /^Yard/ }).check();
   await tab.getByRole("button", { name: "Send", exact: true }).click();
-  await tab.waitForTimeout(300);
-  const answered = (await callsOf(tab)).some(
+  const answered = await callArrives(
+    tab,
     (c) =>
       c.tool === "herdr_answer" &&
       c.args.choice === "Yard" &&
