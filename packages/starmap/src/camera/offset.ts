@@ -49,7 +49,7 @@ export class CameraOffset {
 
   /** Keeps the adjustment for the shot named `shot`; a different shot, or none, clears it. */
   follow(shot: string | null): void {
-    if (shot === this.shot) return;
+    if (shot !== null && shot === this.shot) return;
     this.shot = shot;
     this.tilt = this.orbit = 0;
     this.zoom = 1;

@@ -142,6 +142,8 @@ export const TwoFingersMoveTheView: Story = {
   ],
   play: async ({ canvas }) => {
     const picture = canvas.getByRole("img", { name: /Star map/ });
+    // The renderer is shared by every run of this story, so wait for this run's first frame.
+    touchScene.frame = null;
     await waitFor(() => expect(touchScene.frame?.camera).toBeTruthy());
     const before = framing(touchScene.frame!.camera);
     const box = picture.getBoundingClientRect();

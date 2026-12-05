@@ -53,13 +53,22 @@ export class CanvasTouch {
       gesture.move(event.pointerId, at(event));
       pending ??= frames.request(flush);
     };
-    const up = (event: PointerEvent) => gesture.up(event.pointerId);
+    // A finger that lifts first applies the movement still waiting for its
+    // frame; one the browser takes back throws that movement away.
+    const release = (apply: boolean) => (event: PointerEvent) => {
+      if (pending !== null) {
+        frames.cancel(pending);
+        if (apply) flush();
+        pending = null;
+      }
+      gesture.up(event.pointerId);
+    };
     const hold = (event: Event) => event.preventDefault();
     const listeners: Array<[string, (event: never) => void]> = [
       ["pointerdown", down],
       ["pointermove", move],
-      ["pointerup", up],
-      ["pointercancel", up],
+      ["pointerup", release(true)],
+      ["pointercancel", release(false)],
       ["gesturestart", hold],
       ["gesturechange", hold],
     ];

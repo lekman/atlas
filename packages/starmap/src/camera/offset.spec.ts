@@ -96,6 +96,14 @@ describe("CameraOffset", () => {
     expect(zoom).toBeCloseTo(0.5, 9);
   });
 
+  it("clears the adjustment when it follows no shot, even twice", () => {
+    const offset = new CameraOffset();
+    offset.follow(null);
+    offset.nudge({ tilt: 0.2, orbit: 0.4, zoom: 0.5 }, base);
+    offset.follow(null);
+    expect(offset.state).toEqual(NONE);
+  });
+
   it("starts again from the shot's own framing on a new target", () => {
     const offset = new CameraOffset();
     offset.follow("ship-working:a");

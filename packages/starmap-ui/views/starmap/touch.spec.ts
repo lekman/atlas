@@ -68,6 +68,25 @@ describe("CanvasTouch", () => {
     expect(nudges[0]?.zoom).toBe(1);
   });
 
+  it("applies the last movement when a finger lifts before its frame runs", () => {
+    const { canvas, frames, nudges } = setUp();
+    canvas.dispatchEvent(pointer("pointermove", 1, 160, 450));
+    canvas.dispatchEvent(pointer("pointermove", 2, 260, 450));
+    canvas.dispatchEvent(pointer("pointerup", 1, 160, 450));
+    expect(nudges).toHaveLength(1);
+    frames.run();
+    expect(nudges).toHaveLength(1);
+  });
+
+  it("throws the last movement away when the browser takes a finger back", () => {
+    const { canvas, frames, nudges } = setUp();
+    canvas.dispatchEvent(pointer("pointermove", 1, 160, 450));
+    canvas.dispatchEvent(pointer("pointermove", 2, 260, 450));
+    canvas.dispatchEvent(pointer("pointercancel", 1, 160, 450));
+    frames.run();
+    expect(nudges).toHaveLength(0);
+  });
+
   it("says a two-finger touch was a gesture, and a mouse click after it is not", () => {
     const { canvas, listening } = setUp();
     canvas.dispatchEvent(pointer("pointerup", 1, 160, 410));
