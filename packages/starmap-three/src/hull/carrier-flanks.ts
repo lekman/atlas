@@ -54,7 +54,7 @@ export class CarrierFlanks {
       // Lit ports along the top row on every other plate.
       if (p % 2 === 1)
         kit.box(
-          [x + 1.7, ROWS[2][0], z],
+          [x + 2.7, ROWS[2][0], z],
           [0.15, 0.45, length * 0.2],
           "window",
           1,

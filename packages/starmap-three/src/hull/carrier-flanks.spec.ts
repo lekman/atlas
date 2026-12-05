@@ -39,4 +39,21 @@ describe("CarrierFlanks", () => {
     expect(near!.shape.lit).toBeLessThan(0.1);
     expect(middle!.shape.lit).toBe(0);
   });
+
+  it("sets each port out past the face of its plate, so the armour does not hide it", () => {
+    const kit = new HullKit(0, 630);
+    CarrierFlanks.add(kit, 0);
+    const geometry = kit.build();
+    const position = geometry.getAttribute("position");
+    const mask = geometry.getAttribute("aMask");
+    let port = 0;
+    let plate = 0;
+    for (let i = 0; i < position.count; i++) {
+      const x = Math.abs(position.getX(i));
+      const plain = [0, 1, 2, 3].every((c) => mask.getComponent(i, c) === 0);
+      if (mask.getY(i) > 0.04) port = Math.max(port, x);
+      else if (plain) plate = Math.max(plate, x);
+    }
+    expect(port).toBeGreaterThan(plate);
+  });
 });
