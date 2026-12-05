@@ -6,13 +6,16 @@ import { type Dispatch, type SetStateAction, useState } from "react";
 import type { Commander } from "../useCommander";
 import { FailureWords } from "./failure-words";
 import { HerdrReply } from "./herdr-reply";
+import { TerminalSend } from "./terminal-send";
 
 /**
  * Answering an ask from Beam. A Herdr ask is answered in its terminal and
  * the terminals are read again; any other goes to Commander, and the list
  * comes back once Commander has it. A sent answer closes its ask; a failed
- * one says why and leaves it open. `answer` resolves whether it went out,
- * so the Map's Beams can move on.
+ * one says why and leaves it open. A message to a holding agent counts as
+ * sent only when the host's answer says so, because a refusal can come
+ * back as text and a send that ran out of time may not have typed it.
+ * `answer` resolves whether it went out, so the Map's Beams can move on.
  */
 export function useBeamAnswer(
   runtime: Runtime,
@@ -32,15 +35,29 @@ export function useBeamAnswer(
     if (herdr)
       return runtime
         .call("host:dashboard", herdr.tool, herdr.args, { cache: false })
-        .then(() => {
+        .then((reply) => {
           setPending(null);
+          const outcome =
+            herdr.tool === "herdr_send"
+              ? TerminalSend.outcome(reply)
+              : { sent: true as const };
+          if (outcome.sent !== true) {
+            // A host that ran out of time may have typed it; that is never "Not sent".
+            const unsure = outcome.sent === "unsure" && {
+              code: "upstream_error",
+            };
+            setFailed(
+              FailureWords.notSent({ ...unsure, message: outcome.reason }),
+            );
+            return false;
+          }
           close(key);
           herdrChanged();
           return true;
         })
-        .catch((err: { message?: string }) => {
+        .catch((err: { code?: string; message?: string }) => {
           setPending(null);
-          setFailed(`Not sent: ${FailureWords.refused(err)}.`);
+          setFailed(FailureWords.notSent(err));
           return false;
         });
     return commander
