@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/lekman/atlas/compare/v0.20.0...v0.21.0) (2026-12-05)
+
+
+### Features
+
+* **starmap:** move the 3D view with two fingers ([#224](https://github.com/lekman/atlas/issues/224)) ([041ed38](https://github.com/lekman/atlas/commit/041ed38fda7e3447694a2672a07287e55b7c64d4))
+
 ## [0.20.0](https://github.com/lekman/atlas/compare/v0.19.0...v0.20.0) (2026-12-05)
 
 
