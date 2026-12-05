@@ -35,9 +35,9 @@ const CLASSES: Record<ShipKind, HullClass> = {
 const built = new Map<string, BufferGeometry>();
 
 /**
- * The hull classes, after Starfall's ship library (MIT, e01.ai). A script
- * flies the Hammer corvette, an agent the Ion frigate and the commander the
- * Anvil carrier. On the map a hull's length follows the square root of its
+ * The hull classes. A script flies the Hammer corvette and an agent the Ion
+ * frigate, both after Starfall's ship library (MIT, e01.ai); the commander
+ * flies the Anvil carrier, Atlas's own design. On the map a hull's length follows the square root of its
  * real length, measured from the frigate, so the commander stands out
  * without dwarfing a planet: a script draws about 0.6 times the frigate's
  * length, and the commander about 2.4 times.
