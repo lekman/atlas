@@ -13,6 +13,12 @@ const herdrAsk: WaitingItem = {
   ask: "Which queue first?",
   herdr: { address: "server/t2", mode: "question" },
 };
+const holding: WaitingItem = {
+  kind: "herdr",
+  id: "server/t4",
+  ask: "Holding for the depot figures",
+  herdr: { address: "server/t4", mode: "holding" },
+};
 const question: WaitingItem = {
   kind: "question",
   id: "q1",
@@ -81,5 +87,55 @@ describe("useBeamAnswer", () => {
     expect(await sent).toBe(false);
     expect(changed).toBe(0);
     expect(open.state.open).toBe(beamKey(herdrAsk));
+  });
+
+  /** Replies to the holding agent through a host that answers `reply`. */
+  const replyTo = async (reply: unknown) => {
+    const { runtime } = fakeRuntime({
+      "host:dashboard/herdr_send": () => reply,
+    });
+    const counted = { changed: 0 };
+    const open = selection(beamKey(holding));
+    const answering = probe(() =>
+      useBeamAnswer(
+        runtime,
+        stubCommander(),
+        open.set,
+        () => counted.changed++,
+      ),
+    );
+    const sent = answering.answer(holding, { text: "Go ahead" });
+    await settle();
+    return { sent: await sent, open, counted };
+  };
+
+  it("closes a holding agent's reply once the host says the message went", async () => {
+    const reply = await replyTo({ structuredContent: { sent: true } });
+    expect(reply.sent).toBe(true);
+    expect(reply.counted.changed).toBe(1);
+    expect(reply.open.state.open).toBeNull();
+  });
+
+  it("keeps a holding agent's reply open, and says it may have gone, when the host ran out of time", async () => {
+    const reply = await replyTo({
+      structuredContent: {
+        sent: null,
+        unsure: true,
+        reason: "hc send did not finish in 15 seconds",
+      },
+    });
+    expect(reply.sent).toBe(false);
+    expect(reply.counted.changed).toBe(0);
+    expect(reply.open.state.open).toBe(beamKey(holding));
+  });
+
+  it("keeps a holding agent's reply open when a refusal comes back as text", async () => {
+    const reply = await replyTo({
+      content: [{ type: "text", text: "server/t4 waits on a prompt" }],
+      isError: true,
+    });
+    expect(reply.sent).toBe(false);
+    expect(reply.counted.changed).toBe(0);
+    expect(reply.open.state.open).toBe(beamKey(holding));
   });
 });

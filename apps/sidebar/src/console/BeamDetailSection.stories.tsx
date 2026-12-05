@@ -57,6 +57,63 @@ export const Answer: Story = {
   },
 };
 
+/** Field Laptop's terminal, finished with a To do list for the reader. */
+const holding = {
+  "host:dashboard/herdr_agents": () => ({
+    structuredContent: {
+      local: "server",
+      machines: [{ name: "server", state: "connected" }],
+      terminals: [
+        {
+          address: "server/t8",
+          agent: "claude-code",
+          state: "live",
+          status: "done",
+          space: "Field Laptop",
+          tab: "1",
+          lastSaid: {
+            at: new Date().toISOString(),
+            text: "Moved the yard alerts.\n\n**To do**\n1. Approve the yard queue change.",
+          },
+        },
+      ],
+    },
+  }),
+  // The host ran out of time while `hc send` typed, so the reply may have gone.
+  "host:dashboard/herdr_send": () => ({
+    structuredContent: { sent: null, unsure: true, reason: "hc timed out" },
+  }),
+};
+
+/** A reply to a holding agent that may not have gone stays open and says so, so it is not lost. */
+export const ReplyMayHaveGone: Story = {
+  name: "Reply May Have Gone",
+  render: () => (
+    <StoryConsole
+      section="beam"
+      tools={holding}
+      open={(state) => state.beam.setSelected("ask:herdr:server/t8")}
+    >
+      {(state) =>
+        state.beam.row ? (
+          <BeamDetailSection state={state} row={state.beam.row} />
+        ) : (
+          <p>Reply closed.</p>
+        )
+      }
+    </StoryConsole>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(await canvas.findByRole("textbox"), "Approved");
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "It may have been sent, and no answer came back: hc timed out. Check the screen before you send it again.",
+    );
+    await expect(canvas.queryByText("Reply closed.")).toBeNull();
+  },
+};
+
 /** A Herdr ask names the agent that waits; Open agent shows it in Agents, on its live terminal, and the ask closes. */
 export const OpenAgent: Story = {
   name: "Open Agent",
