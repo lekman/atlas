@@ -1,12 +1,24 @@
 import { describe, expect, it } from "bun:test";
 
-import { scriptText, styleText, woff2Only } from "../build/inline";
+import { scriptText, styleText, woff2Only } from "./inline";
 
 describe("inline bundle", () => {
   it("keeps a closing script tag inside code from ending the element", () => {
     expect(scriptText('a("</script>")')).toBe('a("<\\/script>")');
     expect(scriptText('a("</SCRIPT>")')).toBe('a("<\\/script>")');
     expect(scriptText("x<!--y")).toBe("x<\\!--y");
+  });
+
+  it("writes the replacement character as an escape that means the same in code", () => {
+    const mark = String.fromCharCode(0xfffd);
+    const code = `[\`${mark}\`, "${mark}", /${mark}/.source]`;
+    const safe = scriptText(code);
+    expect(safe).not.toContain(mark);
+    expect(safe).toBe('[`\\uFFFD`, "\\uFFFD", /\\uFFFD/.source]');
+    const [template, string, pattern] = new Function(`return ${safe}`)();
+    expect(template).toBe(mark);
+    expect(string).toBe(mark);
+    expect(new RegExp(pattern).test(mark)).toBe(true);
   });
 
   it("keeps a closing style tag inside CSS from ending the element", () => {

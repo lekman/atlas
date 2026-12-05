@@ -6,7 +6,8 @@ export const CLAIMED = "window.__claimed = true;";
 
 /**
  * The built console: one file, `dist-console/console.html`, that loads no
- * script from a URL and links no file. Gives its text and any problem.
+ * script from a URL, links no file and holds no U+FFFD. Gives its text
+ * and any problem.
  */
 export function readBuild(): { source: string; problems: string[] } {
   const dist = join(import.meta.dirname, "..", "..", "dist-console");
@@ -19,5 +20,11 @@ export function readBuild(): { source: string; problems: string[] } {
     problems.push("the build loads a script from a URL");
   for (const link of source.match(/<link\b[^>]*>/gi) ?? [])
     problems.push(`the build links a file: ${link}`);
+  // The artifact service refuses a page holding U+FFFD, taking it for invalid UTF-8.
+  const marks = source.split("�").length - 1;
+  if (marks)
+    problems.push(
+      `the build holds ${marks} replacement character(s) U+FFFD, which the artifact service refuses`,
+    );
   return { source, problems };
 }

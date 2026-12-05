@@ -32,6 +32,8 @@ describe("useAgentSelection", () => {
     expect(selection.view).toBe("terminal");
     expect(selection.address).toBeNull();
     expect(selection.screen).toEqual({ text: null, state: "waiting" });
+    expect(selection.source).toBe("chat");
+    expect(selection.chat).toEqual({ entries: null, state: "waiting" });
     expect(selection.terminal.pending).toBeNull();
     expect(fake.calls).toEqual([]);
   });

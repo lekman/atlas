@@ -52,7 +52,11 @@
     "@fontsource/im-fell-english-sc": "^5.2.0",
     "@fontsource/inter": "^5.2.0",
     "@fontsource/shippori-mincho": "^5.2.0",
-    "@fontsource/zen-kaku-gothic-new": "^5.2.0"
+    "@fontsource/zen-kaku-gothic-new": "^5.2.0",
+    "highlight.js": "^11.12.0",
+    "lowlight": "^3.3.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "peerDependencies": {
     "react": "^19.2.0",

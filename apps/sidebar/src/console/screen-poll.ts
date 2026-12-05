@@ -50,11 +50,11 @@ export class ScreenPoll {
 }
 
 /**
- * Reads a terminal's screen again and again: at once on start, then after
- * each answer by `ScreenPace.delay`, fast for `ScreenPace.LIVELY` after
- * `start` or `now`. One read is out at a time; `now` reads again as soon
- * as the current read is back. `stop` aborts the
- * signal each read was given, so a read still waiting its turn never
+ * Reads a terminal again and again, its transcript or its screen: at once
+ * on start, then after each answer by `ScreenPace.delay`, fast for
+ * `ScreenPace.LIVELY` after `start` or `now`. One read is out at a time;
+ * `now` reads again as soon as the current read is back. `stop` aborts
+ * the signal each read was given, so a read still waiting its turn never
  * starts, and a read still out reports nothing.
  */
 export class ScreenPoller {
@@ -69,19 +69,23 @@ export class ScreenPoller {
   readonly #read: (signal: AbortSignal) => Promise<unknown>;
   readonly #report: (result: ScreenResult) => void;
   readonly #timers: PollTimers;
+  readonly #good: (value: unknown) => boolean;
 
   /**
-   * `read` reads the screen once, and starts no read once its signal is
-   * aborted; `report` hears how each read went.
+   * `read` reads once, and starts no read once its signal is aborted;
+   * `report` hears how each read went; `good` says whether an answer
+   * holds what was asked for, by default a screen. Any other backs off.
    */
   constructor(
     read: (signal: AbortSignal) => Promise<unknown>,
     report: (result: ScreenResult) => void,
     timers: PollTimers,
+    good = (value: unknown) => ScreenText.read(value) !== null,
   ) {
     this.#read = read;
     this.#report = report;
     this.#timers = timers;
+    this.#good = good;
   }
 
   /** Starts reading, with a read at once. */
@@ -130,8 +134,7 @@ export class ScreenPoller {
   #done(signal: AbortSignal, result: ScreenResult): void {
     if (signal.aborted) return;
     this.#reading = false;
-    // An answer with no screen counts as a failure, so it backs off too.
-    const good = result.ok && ScreenText.read(result.value) !== null;
+    const good = result.ok && this.#good(result.value);
     this.#failures = good ? 0 : this.#failures + 1;
     this.#report(result);
     const lively = this.#timers.now() - this.#livelySince < ScreenPace.LIVELY;
