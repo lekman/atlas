@@ -1,18 +1,27 @@
 import { describe, expect, it } from "bun:test";
 
 import { InTurn } from "./in-turn";
+import { ScreenPace } from "./screen-pace";
 import { ScreenPoll, ScreenPoller, type ScreenResult } from "./screen-poll";
 import { settle } from "./tests/probe";
 
-/** Timers a test runs by hand: each set records its wait, and `fire` runs the last one. */
+/**
+ * Timers a test runs by hand: each set records its wait, `fire` runs the
+ * last one, and the clock stands still until `advance` moves it.
+ */
 const handTimers = () => {
   const waits: number[] = [];
   let pending: (() => void) | null = null;
   let cleared = 0;
+  let clock = 0;
   return {
     waits,
     cleared: () => cleared,
+    advance: (ms: number) => {
+      clock += ms;
+    },
     timers: {
+      now: () => clock,
       set: (run: () => void, ms: number) => {
         waits.push(ms);
         pending = run;
@@ -35,12 +44,6 @@ const screen = (text: string) => ({ address: "server/t8", text });
 const failed = { code: "tool_error", message: "hc read failed." } as const;
 
 describe("ScreenPoll", () => {
-  it("reads every 1.5 seconds, and doubles the wait after each failure up to 30", () => {
-    expect([0, 1, 2, 3, 4, 5, 9].map(ScreenPoll.delay)).toEqual([
-      1500, 3000, 6000, 12000, 24000, 30000, 30000,
-    ]);
-  });
-
   it("shows a new screen as live, cleaned", () => {
     expect(
       ScreenPoll.next(
@@ -160,6 +163,25 @@ describe("ScreenPoller", () => {
     poller.now();
     expect(hand.cleared()).toBe(1);
     expect(reads).toBe(3);
+    poller.stop();
+  });
+
+  it("slows to the quiet pace after the lively spell, and speeds up again when asked", async () => {
+    const hand = handTimers();
+    const poller = new ScreenPoller(
+      () => Promise.resolve(screen("x")),
+      () => {},
+      hand.timers,
+    );
+    poller.start();
+    await settle();
+    hand.advance(ScreenPace.LIVELY);
+    hand.fire();
+    await settle();
+    expect(hand.waits).toEqual([1500, 5000]);
+    poller.now();
+    await settle();
+    expect(hand.waits).toEqual([1500, 5000, 1500]);
     poller.stop();
   });
 

@@ -114,9 +114,13 @@ Without `hc`, each tool answers that Herdr isn't installed.
 | `herdr_thread` | The Claude transcript behind one terminal, from the session record of the terminal's foreground process, on that terminal's machine through `hc exec` |
 | `herdr_screen` | `hc read --json`: the text on one terminal's screen, plain with no colour. `lines` (at most 1000) adds that many lines of history above the screen    |
 
-The console's Terminal view calls `herdr_screen` every 1.5 seconds while it
-is on screen and the page is visible, and less often after an error. The
-screen text is returned as `hc` gives it, cut to its last 262,144
+The console's Terminal view calls `herdr_screen` while it is on screen and
+the page is visible: every 1.5 seconds for 12 seconds after the view opens
+or a line is sent, every 5 seconds after that, and less often after an
+error. Claude desktop allows an artifact 30 calls a minute to local MCP
+servers, shared by every tool on the page, and refuses the rest with
+`rate_limited`. Its log, `~/Library/Logs/Claude/main.log`, records each
+call and refusal under `[ArtifactHostTools]`. The screen text is returned as `hc` gives it, cut to its last 262,144
 characters; the console removes control characters before it shows it.
 
 On a hub (a machine with the other machines added), one call sees every

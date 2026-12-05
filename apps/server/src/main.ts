@@ -12,6 +12,8 @@ import { readConfiguration } from "./configuration";
 import { openDatabase } from "./database";
 import { tasksMessages } from "./agent-questions";
 import { createHostNetwork, tailscaleDevices } from "./host-network";
+import { refuseMcpMethod } from "./mcp-method";
+import { requestLine } from "./request-log";
 import { sidebarPageFile } from "./sidebar-routes";
 import { AgentStartup } from "./startup/agents";
 import { GithubStartup } from "./startup/github";
@@ -111,14 +113,15 @@ const server = Bun.serve({
   development: false,
   routes: { "/": webApp },
   async fetch(request, server) {
+    const at = new Date();
     const address = server.requestIP(request)?.address;
     const response =
+      refuseMcpMethod(request) ??
       (await stats.handle(request, address)) ??
       (await api.handle(request, address)) ??
       new Response("Not found", { status: 404 });
-    console.log(
-      `${request.method} ${new URL(request.url).pathname} ${response.status}`,
-    );
+    const line = requestLine(request, response.status, at, new Date());
+    if (line) console.log(line);
     return response;
   },
 });

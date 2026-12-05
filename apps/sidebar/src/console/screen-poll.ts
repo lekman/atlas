@@ -1,34 +1,26 @@
 import { describeError, type RuntimeError } from "@atlas/runtime";
 import { ScreenText, type SessionScreen } from "@atlas/ui/console";
 
+import { ScreenPace } from "./screen-pace";
+
 /** How one read of the screen went. */
 export type ScreenResult =
   { ok: true; value: unknown } | { ok: false; error: RuntimeError };
 
-/** How the poller waits between reads: a timer it can set and clear, `setTimeout` in the page. */
+/**
+ * How the poller waits between reads: a timer it can set and clear,
+ * `setTimeout` in the page, and a clock in milliseconds, `Date.now`.
+ */
 export interface PollTimers {
   set(run: () => void, ms: number): unknown;
   clear(handle: unknown): void;
+  now(): number;
 }
 
-/**
- * How often the Terminal view reads an agent's terminal, and what each
- * read means for what it shows. A read every 1.5 seconds while the screen
- * answers; after a failure the wait doubles, up to 30 seconds, and the
- * first good read brings it back to 1.5.
- */
+/** What each read of an agent's terminal means for what the Terminal view shows. */
 export class ScreenPoll {
-  /** The wait between reads while the screen answers, in milliseconds. */
-  static readonly EVERY = 1500;
-  /** The longest wait after failures, in milliseconds. */
-  static readonly LONGEST = 30000;
   /** Lines of history read above the screen, so the reader can scroll back. */
   static readonly HISTORY = 200;
-
-  /** The wait before the next read, after this many failures in a row. */
-  static delay(failures: number): number {
-    return Math.min(ScreenPoll.LONGEST, ScreenPoll.EVERY * 2 ** failures);
-  }
 
   /** Why the screen could not be read, in words: the host's own message when it gave one. */
   static reason(error: RuntimeError): string {
@@ -59,13 +51,16 @@ export class ScreenPoll {
 
 /**
  * Reads a terminal's screen again and again: at once on start, then after
- * each answer by `ScreenPoll.delay`. One read is out at a time; `now`
- * reads again as soon as the current read is back. `stop` aborts the
+ * each answer by `ScreenPace.delay`, fast for `ScreenPace.LIVELY` after
+ * `start` or `now`. One read is out at a time; `now` reads again as soon
+ * as the current read is back. `stop` aborts the
  * signal each read was given, so a read still waiting its turn never
  * starts, and a read still out reports nothing.
  */
 export class ScreenPoller {
   #failures = 0;
+  /** When the view opened or a line was last sent, by the timers' clock. */
+  #livelySince = 0;
   #timer: unknown = null;
   #running = false;
   #reading = false;
@@ -94,6 +89,7 @@ export class ScreenPoller {
     if (this.#running) return;
     this.#running = true;
     this.#stopped = new AbortController();
+    this.#livelySince = this.#timers.now();
     this.#tick();
   }
 
@@ -111,6 +107,7 @@ export class ScreenPoller {
   /** Reads at once, as after a line was sent, or once the current read is back. */
   now(): void {
     if (!this.#running) return;
+    this.#livelySince = this.#timers.now();
     if (this.#reading) {
       this.#again = true;
       return;
@@ -137,7 +134,8 @@ export class ScreenPoller {
     const good = result.ok && ScreenText.read(result.value) !== null;
     this.#failures = good ? 0 : this.#failures + 1;
     this.#report(result);
-    const wait = this.#again ? 0 : ScreenPoll.delay(this.#failures);
+    const lively = this.#timers.now() - this.#livelySince < ScreenPace.LIVELY;
+    const wait = this.#again ? 0 : ScreenPace.delay(this.#failures, lively);
     this.#again = false;
     this.#timer = this.#timers.set(() => {
       this.#timer = null;
