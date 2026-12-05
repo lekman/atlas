@@ -1,8 +1,7 @@
 import type { Runtime } from "@atlas/runtime";
 import { useEffect, useState } from "react";
 
-/** How long to wait before asking again, when the host has no Herdr events or cannot be reached. */
-const PAUSE = 60000;
+import { LongPoll } from "./long-poll";
 
 /** A count that moves on with each Herdr change, and a way to move it on by hand. */
 export interface HerdrChanges {
@@ -35,14 +34,15 @@ export function useHerdrChanges(runtime: Runtime): HerdrChanges {
           if (!alive) return;
           if (typeof got?.seq !== "number" || got.following === false) {
             // No events here: the timed read carries on alone.
-            await new Promise((done) => setTimeout(done, PAUSE));
+            await new Promise((done) => setTimeout(done, LongPoll.PAUSE));
             continue;
           }
           if (seq !== -1 && got.seq !== seq) setTick((n) => n + 1);
           seq = got.seq;
-        } catch {
-          // An older host without herdr_changes, or none reachable.
-          await new Promise((done) => setTimeout(done, PAUSE));
+        } catch (error) {
+          // An older host without herdr_changes, none reachable, or a call
+          // Claude refused for the page's limit per minute.
+          await new Promise((done) => setTimeout(done, LongPoll.pause(error)));
         }
       }
     })();

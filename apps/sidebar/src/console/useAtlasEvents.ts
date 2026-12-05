@@ -2,15 +2,14 @@ import type { AtlasEvent } from "@atlas/core";
 import type { Runtime } from "@atlas/runtime";
 import { useEffect, useRef, useState } from "react";
 
+import { LongPoll } from "./long-poll";
+
 /** One Atlas event as the map receives it: its place in the log, when the server took it, and the event. */
 export interface MapEvent {
   sequence: number;
   receivedAt: string;
   event: AtlasEvent;
 }
-
-/** How long to wait before asking again, when the host has no atlas_events or cannot be reached. */
-const PAUSE = 60000;
 
 /** The most events kept for the log; the engine takes each one once. */
 const KEEP = 50;
@@ -57,9 +56,10 @@ export function useAtlasEvents(
             (e) => typeof e?.sequence === "number" && e.event,
           );
           if (fresh.length) setEvents((all) => [...all, ...fresh].slice(-KEEP));
-        } catch {
-          // An older host without atlas_events, or none reachable.
-          await new Promise((done) => setTimeout(done, PAUSE));
+        } catch (error) {
+          // An older host without atlas_events, none reachable, or a call
+          // Claude refused for the page's limit per minute.
+          await new Promise((done) => setTimeout(done, LongPoll.pause(error)));
         }
       }
     })();
