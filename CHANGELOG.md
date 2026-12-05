@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.2](https://github.com/lekman/atlas/compare/v0.22.1...v0.22.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **console:** keep a Beam reply open until the host says it went ([#231](https://github.com/lekman/atlas/issues/231)) ([0b34349](https://github.com/lekman/atlas/commit/0b343495722e094bf46b5cdc251bb818e75f09be))
+
 ## [0.22.1](https://github.com/lekman/atlas/compare/v0.22.0...v0.22.1) (2026-12-05)
 
 
