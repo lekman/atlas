@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import type { WorkItem } from "@atlas/ui/sidebar";
 
 import { AgentLinks } from "./agent-links";
-import { agent } from "./tests/agents";
+import { agent, terminal } from "./tests/agents";
 
 describe("AgentLinks", () => {
   const agents = [
@@ -38,5 +38,37 @@ describe("AgentLinks", () => {
     ];
     expect(AgentLinks.task(items, "db:1")?.title).toBe("Move the depot alerts");
     expect(AgentLinks.task(items, "db:2")).toBeNull();
+  });
+
+  it("finds an ask's agent: by its terminal for Herdr, by the asker otherwise", () => {
+    const inHerdr = agent("field", {
+      name: "Field Laptop",
+      herdr: [terminal("server/t8")],
+    });
+    const all = [...agents.slice(0, 2), inHerdr];
+    const holding = {
+      kind: "herdr" as const,
+      worker: "Field Laptop",
+      herdr: { address: "server/t8", mode: "holding" as const },
+    };
+    expect(AgentLinks.forAsk(all, holding, null)?.id).toBe("field");
+    expect(
+      AgentLinks.forAsk(all, { kind: "atlas", worker: "ops-desk" }, "kestrel")
+        ?.id,
+    ).toBe("ops-desk");
+  });
+
+  it("finds no agent for a task's ask, a closed terminal, or before the agents are read", () => {
+    const closed = {
+      kind: "herdr" as const,
+      herdr: { address: "server/t9", mode: "question" as const },
+    };
+    expect(
+      AgentLinks.forAsk(agents, { kind: "task", worker: "ops-desk" }, null),
+    ).toBeNull();
+    expect(AgentLinks.forAsk(agents, closed, null)).toBeNull();
+    expect(
+      AgentLinks.forAsk(null, { kind: "atlas", worker: "ops-desk" }, null),
+    ).toBeNull();
   });
 });

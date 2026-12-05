@@ -64,3 +64,15 @@ export const Followed: Story = {
     await expect(args.onFollow).toHaveBeenCalledWith(null);
   },
 };
+
+/** With Open agent, as on the Map: it reports the ship whose agent opens in Agents, on Session. */
+export const OpenAgent: Story = {
+  name: "Open Agent",
+  args: { onOpen: fn() },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Open agent ${row.name}` }),
+    );
+    await expect(args.onOpen).toHaveBeenCalledWith(row.id);
+  },
+};

@@ -20,6 +20,8 @@ export type FleetRosterProps = Readonly<{
   following: string | null;
   /** Called with a ship to follow, or null to let the camera roam again. */
   onFollow(id: string | null): void;
+  /** Called with a ship to open as an agent in Agents; without it the rows have no Open agent button. */
+  onOpen?(id: string): void;
   /** Shows the ships under a heading for each status, in the world's words. */
   grouped?: boolean;
   /** How many ships the reader's options leave out, to say so when none show. */
@@ -64,7 +66,7 @@ const heading: CSSProperties = {
  * The fleet roster: every ship with its status in the world's words and its
  * system, the ones that need the reader first. Grouped, the ships sit under
  * a heading for each status in the same order. Follow pins the camera to a
- * ship. Rows and headings keep one line each, at a fixed height, so the
+ * ship, and Open agent opens its agent. Rows and headings keep one line each, at a fixed height, so the
  * list shows exactly five ships, with the headings above them when grouped;
  * a longer fleet scrolls inside it, so the panel keeps its size.
  */
@@ -83,6 +85,7 @@ export function FleetRoster(props: FleetRosterProps) {
       palette={palette}
       followed={r.id === following}
       onFollow={onFollow}
+      {...(props.onOpen ? { onOpen: props.onOpen } : {})}
     />
   );
   if (!props.grouped)

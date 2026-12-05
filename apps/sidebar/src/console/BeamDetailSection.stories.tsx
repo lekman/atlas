@@ -56,3 +56,35 @@ export const Answer: Story = {
     ).toBeVisible();
   },
 };
+
+/** A Herdr ask names the agent that waits; Open agent shows it in Agents, on its live terminal, and the ask closes. */
+export const OpenAgent: Story = {
+  name: "Open Agent",
+  render: () => (
+    <StoryConsole
+      section="beam"
+      open={(state) => state.beam.setSelected("ask:herdr:laptop/t2")}
+    >
+      {(state) => (
+        <>
+          {state.beam.row ? (
+            <BeamDetailSection state={state} row={state.beam.row} />
+          ) : null}
+          <p>
+            Section {state.section}, agent {state.agent.row?.name ?? "none"},
+            view {state.agent.view}
+          </p>
+        </>
+      )}
+    </StoryConsole>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Open agent Scratch" }),
+    );
+    await expect(
+      await canvas.findByText("Section agents, agent Scratch, view session"),
+    ).toBeVisible();
+  },
+};

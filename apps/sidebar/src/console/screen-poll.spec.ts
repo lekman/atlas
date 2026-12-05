@@ -1,0 +1,142 @@
+import { describe, expect, it } from "bun:test";
+
+import { ScreenPoll, ScreenPoller, type ScreenResult } from "./screen-poll";
+import { settle } from "./tests/probe";
+
+/** Timers a test runs by hand: each set records its wait, and `fire` runs the last one. */
+const handTimers = () => {
+  const waits: number[] = [];
+  let pending: (() => void) | null = null;
+  let cleared = 0;
+  return {
+    waits,
+    cleared: () => cleared,
+    timers: {
+      set: (run: () => void, ms: number) => {
+        waits.push(ms);
+        pending = run;
+        return waits.length;
+      },
+      clear: () => {
+        cleared++;
+        pending = null;
+      },
+    },
+    fire: () => {
+      const run = pending;
+      pending = null;
+      run?.();
+    },
+  };
+};
+
+const screen = (text: string) => ({ address: "server/t8", text });
+const failed = { code: "tool_error", message: "hc read failed." } as const;
+
+describe("ScreenPoll", () => {
+  it("reads every 1.5 seconds, and doubles the wait after each failure up to 30", () => {
+    expect([0, 1, 2, 3, 4, 5, 9].map(ScreenPoll.delay)).toEqual([
+      1500, 3000, 6000, 12000, 24000, 30000, 30000,
+    ]);
+  });
+
+  it("shows a new screen as live, cleaned", () => {
+    expect(
+      ScreenPoll.next(
+        { text: null, state: "waiting" },
+        { ok: true, value: screen("\u001b[32m> \u001b[0m") },
+      ),
+    ).toEqual({ text: "> ", state: "live" });
+  });
+
+  it("keeps the last screen and says why when a read fails", () => {
+    expect(
+      ScreenPoll.next(
+        { text: "> ", state: "live" },
+        { ok: false, error: failed },
+      ),
+    ).toEqual({ text: "> ", state: "unreachable", reason: "hc read failed." });
+  });
+
+  it("calls an answer without a screen unreachable", () => {
+    expect(
+      ScreenPoll.next({ text: null, state: "waiting" }, { ok: true, value: {} })
+        .state,
+    ).toBe("unreachable");
+  });
+
+  it("explains a host that is not connected in the runtime's words", () => {
+    expect(
+      ScreenPoll.reason({ code: "server_unavailable", message: "" }),
+    ).toMatch(/^The dashboard host didn't answer/);
+  });
+});
+
+describe("ScreenPoller", () => {
+  it("reads at once, then after each answer, backing off on failures", async () => {
+    const answers: Array<() => Promise<unknown>> = [
+      () => Promise.resolve(screen("a")),
+      () => Promise.reject(failed),
+      () => Promise.reject(failed),
+      () => Promise.resolve(screen("b")),
+    ];
+    const seen: ScreenResult[] = [];
+    const hand = handTimers();
+    const poller = new ScreenPoller(
+      () => answers.shift()!(),
+      (r) => seen.push(r),
+      hand.timers,
+    );
+    poller.start();
+    for (let i = 0; i < 3; i++) {
+      await settle();
+      hand.fire();
+    }
+    await settle();
+    expect(seen.map((r) => r.ok)).toEqual([true, false, false, true]);
+    expect(hand.waits).toEqual([1500, 3000, 6000, 1500]);
+    poller.stop();
+  });
+
+  it("reports nothing after stop, even for a read still out", async () => {
+    let answer: (value: unknown) => void = () => {};
+    const seen: ScreenResult[] = [];
+    const hand = handTimers();
+    const poller = new ScreenPoller(
+      () => new Promise((done) => (answer = done)),
+      (r) => seen.push(r),
+      hand.timers,
+    );
+    poller.start();
+    poller.stop();
+    answer(screen("late"));
+    await settle();
+    expect(seen).toEqual([]);
+    expect(hand.waits).toEqual([]);
+  });
+
+  it("reads again at once when asked, after the read that is out", async () => {
+    let reads = 0;
+    const hand = handTimers();
+    const poller = new ScreenPoller(
+      () => {
+        reads++;
+        return Promise.resolve(screen("x"));
+      },
+      () => {},
+      hand.timers,
+    );
+    poller.start();
+    poller.now();
+    await settle();
+    expect(reads).toBe(1);
+    expect(hand.waits).toEqual([0]);
+    hand.fire();
+    await settle();
+    expect(reads).toBe(2);
+    poller.now();
+    expect(hand.cleared()).toBe(1);
+    expect(reads).toBe(3);
+    poller.stop();
+  });
+});

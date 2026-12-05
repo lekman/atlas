@@ -76,6 +76,12 @@ describe("ConsoleNavigation", () => {
     ]);
   });
 
+  it("opens the agent that asked from Beam fresh, closing the ask", () => {
+    const { did, go } = recorder();
+    go.openAgentOfAsk("field");
+    expect(did).toEqual(["section agents", "ask null", "open agent field"]);
+  });
+
   it("opens an agent's question in Beam, and an ask's task in Missions", () => {
     const { did, go } = recorder();
     go.openQuestion("q-open");

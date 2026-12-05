@@ -26,7 +26,7 @@ export interface NavigationTargets {
 
 /**
  * The moves between sections: from an agent or a ticket to its task, from
- * the Map or a task to an agent, from an agent to its question, and the
+ * the Map, an ask or a task to an agent, from an agent to its question, and the
  * rail's own section change and Back. Each opens the one thing it leads to
  * and closes what it leaves.
  */
@@ -55,6 +55,12 @@ export class ConsoleNavigation {
       /** From the Map to an agent. */
       openAgentFromMap: (id: string) => {
         to.setSection("agents");
+        to.openAgent(id);
+      },
+      /** From an ask in Beam to the agent that asked, on Session; the ask closes. */
+      openAgentOfAsk: (id: string) => {
+        to.setSection("agents");
+        to.setAsk(null);
         to.openAgent(id);
       },
       /** From a task to the agent that claimed it; the task closes. */
