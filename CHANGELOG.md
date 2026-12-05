@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/lekman/atlas/compare/v0.21.0...v0.22.0) (2026-12-05)
+
+
+### Features
+
+* **console:** show each agent's live terminal on the Agents page ([#226](https://github.com/lekman/atlas/issues/226)) ([91dbf28](https://github.com/lekman/atlas/commit/91dbf285676039a5122fa5b43582fa3cdd375186))
+
 ## [0.21.0](https://github.com/lekman/atlas/compare/v0.20.0...v0.21.0) (2026-12-05)
 
 
