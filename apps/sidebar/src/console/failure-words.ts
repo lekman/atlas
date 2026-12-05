@@ -49,6 +49,8 @@ export class FailureWords {
    * stopped answering or the answer was lost, the line may have gone.
    */
   static notSent(error: { code?: string; message?: string }): string {
+    if (error.code === "timeout")
+      return "No answer came back in time, so it may have been sent. Check the screen before you send it again.";
     const unclear =
       error.code === "upstream_error" || error.code === "server_unavailable";
     return unclear

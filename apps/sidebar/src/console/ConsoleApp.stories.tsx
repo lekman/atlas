@@ -43,3 +43,76 @@ export const Agents: Story = {
     await expect(await canvas.findByText("Ops Desk")).toBeVisible();
   },
 };
+
+/** The console at a set size, as on a laptop or a phone. */
+const sized = (width: number, height: number) =>
+  function Sized(args: Parameters<typeof ConsoleApp>[0]) {
+    return (
+      <div data-frame style={{ width, height }}>
+        <ConsoleApp {...args} />
+      </div>
+    );
+  };
+
+/** Opens Field Laptop from the Agents list, and gives the parts of its page. */
+const openFieldLaptop = async (canvasElement: HTMLElement) => {
+  const canvas = within(canvasElement);
+  const [row] = await canvas.findAllByRole("button", { name: /^Field Laptop/ });
+  await userEvent.click(row!);
+  const heading = await canvas.findByRole("heading", { name: "Field Laptop" });
+  const box = await canvas.findByRole("textbox", {
+    name: "A message for Field Laptop",
+  });
+  return { canvas, heading, box };
+};
+
+/**
+ * An agent open on a laptop, 1440 by 900: one header row with the name,
+ * the Terminal and Plan switch and the terminal's line; the screen fills
+ * the main column with the box pinned under it; the metadata column's
+ * hairline runs the pane's whole height; and the page does not scroll.
+ */
+export const AgentPageLaptop: Story = {
+  name: "Agent Page, Laptop",
+  args: { runtime: storyRuntime(), section: "agents" },
+  render: sized(1440, 900),
+  play: async ({ canvasElement }) => {
+    const { canvas, heading, box } = await openFieldLaptop(canvasElement);
+    const terminal = canvas.getByRole("button", { name: "Terminal" });
+    await expect(terminal).toHaveAttribute("aria-pressed", "true");
+    const head = heading.closest("header")!;
+    await expect(head).toContainElement(terminal);
+    await expect(await within(head).findByRole("status")).toHaveTextContent(
+      "Live",
+    );
+    const pane = canvas.getByRole("region", { name: "Detail" });
+    await expect(pane.scrollHeight).toBeLessThanOrEqual(pane.clientHeight + 1);
+    const paneBox = pane.getBoundingClientRect();
+    await expect(box.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      paneBox.bottom,
+    );
+    const aside = canvas.getByRole("complementary", {
+      name: "About Field Laptop",
+    });
+    const asideBox = aside.getBoundingClientRect();
+    await expect(Math.round(asideBox.top)).toBe(Math.round(paneBox.top));
+    await expect(Math.round(asideBox.bottom)).toBe(Math.round(paneBox.bottom));
+  },
+};
+
+/** The same agent on a phone, 402 by 874: the metadata follows the terminal, and the box is on the first screen. */
+export const AgentPagePhone: Story = {
+  name: "Agent Page, Phone",
+  args: { runtime: storyRuntime(), section: "agents" },
+  render: sized(402, 874),
+  play: async ({ canvasElement }) => {
+    const { canvas, box } = await openFieldLaptop(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Terminal" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    const frame = canvasElement.querySelector("[data-frame]")!;
+    await expect(box.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      frame.getBoundingClientRect().bottom,
+    );
+  },
+};

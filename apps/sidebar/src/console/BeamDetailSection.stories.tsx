@@ -84,7 +84,7 @@ export const OpenAgent: Story = {
       await canvas.findByRole("button", { name: "Open agent Scratch" }),
     );
     await expect(
-      await canvas.findByText("Section agents, agent Scratch, view session"),
+      await canvas.findByText("Section agents, agent Scratch, view terminal"),
     ).toBeVisible();
   },
 };

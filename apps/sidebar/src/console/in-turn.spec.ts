@@ -25,4 +25,26 @@ describe("InTurn", () => {
     expect(await second).toBe("screen");
     expect(log).toEqual(["first starts", "second starts"]);
   });
+
+  it("never starts a call whose signal was aborted while it waited its turn", async () => {
+    const turns = new InTurn();
+    let finishFirst: () => void = () => {};
+    const first = turns.run(
+      () => new Promise<string>((done) => (finishFirst = () => done("first"))),
+    );
+    await Promise.resolve();
+    const stopped = new AbortController();
+    let started = false;
+    const second = turns.run(async () => {
+      started = true;
+      return "screen";
+    }, stopped.signal);
+    stopped.abort(new Error("stopped"));
+    finishFirst();
+    expect(await first).toBe("first");
+    await expect(second).rejects.toThrow("stopped");
+    expect(started).toBe(false);
+    // The line moves on: a call after the skipped one still runs.
+    expect(await turns.run(async () => "next")).toBe("next");
+  });
 });

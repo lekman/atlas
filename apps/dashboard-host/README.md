@@ -114,7 +114,7 @@ Without `hc`, each tool answers that Herdr isn't installed.
 | `herdr_thread` | The Claude transcript behind one terminal, from the session record of the terminal's foreground process, on that terminal's machine through `hc exec` |
 | `herdr_screen` | `hc read --json`: the text on one terminal's screen, plain with no colour. `lines` (at most 1000) adds that many lines of history above the screen    |
 
-The console's Session view calls `herdr_screen` every 1.5 seconds while it
+The console's Terminal view calls `herdr_screen` every 1.5 seconds while it
 is on screen and the page is visible, and less often after an error. The
 screen text is returned as `hc` gives it, cut to its last 262,144
 characters; the console removes control characters before it shows it.

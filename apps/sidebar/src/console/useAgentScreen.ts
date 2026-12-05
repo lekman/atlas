@@ -19,11 +19,11 @@ const pageTimers = {
 /**
  * An agent's terminal screen, read through the dashboard host's
  * `herdr_screen` every 1.5 seconds with backoff on errors. It reads only
- * while `showing` is true (the Session view is on screen) and the page is
+ * while `showing` is true (the Terminal view is on screen) and the page is
  * visible, and stops as soon as either turns false. Reads take turns, so
- * a poller started again waits for the last one's read to come back. The
- * screen is never
- * stored: it is live or it is nothing.
+ * a poller started again waits for the last one's read to come back, and
+ * a read still waiting its turn when its poller stops never starts. The
+ * screen is never stored: it is live or it is nothing.
  */
 export function useAgentScreen(
   runtime: Runtime,
@@ -41,14 +41,16 @@ export function useAgentScreen(
   useEffect(() => {
     if (!on || !address) return;
     const reading = new ScreenPoller(
-      () =>
-        turns.run(() =>
-          runtime.call(
-            "host:dashboard",
-            "herdr_screen",
-            { address, lines: ScreenPoll.HISTORY },
-            { cache: false },
-          ),
+      (signal) =>
+        turns.run(
+          () =>
+            runtime.call(
+              "host:dashboard",
+              "herdr_screen",
+              { address, lines: ScreenPoll.HISTORY },
+              { cache: false },
+            ),
+          signal,
         ),
       (result) =>
         setRead((before) => ({

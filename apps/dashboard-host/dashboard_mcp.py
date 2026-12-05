@@ -1022,8 +1022,9 @@ TOOLS = [{
 }, {
     "name": "herdr_send",
     "title": "Message a Herdr agent",
-    "description": "Sends a message to the agent in a Herdr terminal, as if typed, when its turn is over (done "
-                   "or idle), such as an agent in a holding pattern. Refused while it works or waits on a prompt.",
+    "description": "Sends a message to the agent in a Herdr terminal, as if typed: the text is pasted, line "
+                   "breaks and all, and Enter pressed once. Sent while the agent is idle, done or working (Claude "
+                   "Code holds it for its next step); refused while it waits on a prompt or a question.",
     "inputSchema": {"type": "object", "properties": {
         "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
         "text": {"type": "string", "maxLength": 4000, "description": "The message"},

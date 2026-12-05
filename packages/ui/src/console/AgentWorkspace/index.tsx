@@ -11,28 +11,33 @@ export interface AgentWorkspaceProps {
   view: AgentView;
   /** Called with the view the reader picks. */
   onView(view: AgentView): void;
-  /** The Session view: the live terminal and its input line. */
-  session: ReactNode;
+  /** The Terminal view: the live screen and the box to write it. */
+  terminal: ReactNode;
   /** The Plan view: what it is doing, what it hands the reader, its tasks. */
   plan: ReactNode;
   /** The metadata column: facts, the live view and the conversation. */
   aside: ReactNode;
+  /** The terminal's address and how its screen reads, at the end of the header row. */
+  status?: ReactNode;
 }
 
 /**
- * One agent open beside the list. The main column starts with the Session
- * and Plan switch and shows the view picked; the metadata sits in a column
- * of its own on the right, or under the view on a narrow pane, so the
- * terminal gets the width. Hairline rules and corner marks frame the parts
- * in place of full boxes, as on the Star Map's HUD.
+ * One agent open beside the list. The main column starts with one header
+ * row: the name, the Terminal and Plan switch on its baseline, and the
+ * terminal's address and state at the right, in small text. Under it, the
+ * view picked. The metadata sits in a column of its own on the right,
+ * divided by a hairline down the pane's whole height, or under the view
+ * on a narrow pane. From 820 px of pane the page fills it: the screen
+ * scrolls inside its own area and the box to write it stays at the bottom.
  */
 export function AgentWorkspace({
   name,
   view,
   onView,
-  session,
+  terminal,
   plan,
   aside,
+  status = null,
 }: AgentWorkspaceProps) {
   const id = useId();
   return (
@@ -40,24 +45,27 @@ export function AgentWorkspace({
       className="console-detail console-agent-workspace"
       aria-labelledby={`${id}-title`}
     >
-      <header className="console-detail-head">
-        <h2 id={`${id}-title`}>{name}</h2>
-      </header>
       <div className="console-agent-layout">
         <div className="console-agent-main">
-          <SegmentedSwitch
-            label="View"
-            options={AgentViews.options}
-            value={view}
-            onChange={onView}
-          />
-          {/* Both views stay mounted, so a line typed in one survives a look at the other. */}
+          <header className="console-agent-head">
+            <h2 id={`${id}-title`}>{name}</h2>
+            <SegmentedSwitch
+              label="View"
+              options={AgentViews.options}
+              value={view}
+              onChange={onView}
+            />
+            {status ? (
+              <div className="console-agent-head-status">{status}</div>
+            ) : null}
+          </header>
+          {/* Both views stay mounted, so text written in one survives a look at the other. */}
           <div
             className="console-agent-view"
-            data-view="session"
-            hidden={view !== "session"}
+            data-view="terminal"
+            hidden={view !== "terminal"}
           >
-            {session}
+            {terminal}
           </div>
           <div
             className="console-agent-view"

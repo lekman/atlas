@@ -368,5 +368,70 @@ class CompleteLines(unittest.TestCase):
         self.assertEqual(herdr.complete_lines(b"middle", 5, 0), (b"", 11, 11))
 
 
+class Send(unittest.TestCase):
+    """herdr_send: reads the terminal's state with `hc get`, then pastes the text with `hc send`."""
+
+    def setUp(self):
+        self.ran = []
+        self.state = "idle"
+        self.saved = herdr.hc
+
+        def fake(*args, timeout=20):
+            self.ran.append(args)
+            if args[0] == "get":
+                return json.dumps({"address": "t3", "status": {"app": "claude-code", "state": self.state}})
+            return ""
+        herdr.hc = fake
+
+    def tearDown(self):
+        herdr.hc = self.saved
+
+    def test_sends_to_an_agent_that_is_idle_done_or_working(self):
+        for state in ("idle", "done", "working"):
+            self.ran.clear()
+            self.state = state
+            got = herdr.send({"address": "macbook/t3", "text": "  move the depot next  "})
+            self.assertTrue(got["sent"])
+            self.assertEqual(self.ran[-1], ("send", "macbook/t3", "move the depot next"))
+
+    def test_keeps_line_breaks_for_one_pasted_message(self):
+        herdr.send({"address": "t3", "text": "first\nsecond\n"})
+        self.assertEqual(self.ran[-1], ("send", "t3", "first\nsecond"))
+
+    def test_refuses_a_blocked_agent_and_types_nothing(self):
+        self.state = "blocked"
+        with self.assertRaisesRegex(herdr.HerdrError, "waits on a prompt"):
+            herdr.send({"address": "t3", "text": "yes"})
+        self.assertEqual([r[0] for r in self.ran], ["get"])
+
+    def test_refuses_a_terminal_with_no_agent_state(self):
+        self.state = None
+        with self.assertRaisesRegex(herdr.HerdrError, "not running an agent"):
+            herdr.send({"address": "t3", "text": "ls"})
+        self.assertEqual([r[0] for r in self.ran], ["get"])
+
+    def test_never_forces_so_hc_refuses_an_agent_that_blocked_after_the_read(self):
+        herdr.send({"address": "t3", "text": "go"})
+        self.assertNotIn("--force", self.ran[-1])
+
+    def test_a_send_that_ran_out_of_time_is_unsure_not_refused(self):
+        def slow(*args, timeout=20):
+            self.ran.append(args)
+            if args[0] == "get":
+                return json.dumps({"status": {"state": "working"}})
+            raise herdr.HerdrTimeout("hc send took longer than 15 seconds")
+        herdr.hc = slow
+        got = herdr.send({"address": "t3", "text": "go"})
+        self.assertIsNone(got["sent"])
+        self.assertTrue(got["unsure"])
+        self.assertIn("15 seconds", got["reason"])
+
+    def test_a_bad_address_or_no_text_runs_nothing(self):
+        for args in ({"address": "t3; rm -rf /", "text": "x"}, {"address": "t3", "text": "  "}):
+            with self.assertRaises(herdr.HerdrError):
+                herdr.send(args)
+        self.assertEqual(self.ran, [])
+
+
 if __name__ == "__main__":
     unittest.main()

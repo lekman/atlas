@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
+import { InTurn } from "./in-turn";
 import { ScreenPoll, ScreenPoller, type ScreenResult } from "./screen-poll";
 import { settle } from "./tests/probe";
 
@@ -160,5 +161,36 @@ describe("ScreenPoller", () => {
     expect(hand.cleared()).toBe(1);
     expect(reads).toBe(3);
     poller.stop();
+  });
+
+  it("starts no read after stop, even one already waiting its turn", async () => {
+    const turns = new InTurn();
+    let hostReads = 0;
+    let answerFirst: (value: unknown) => void = () => {};
+    const hostRead = () => {
+      hostReads++;
+      return hostReads === 1
+        ? new Promise((done) => (answerFirst = done))
+        : Promise.resolve(screen("x"));
+    };
+    const read = (signal: AbortSignal) => turns.run(hostRead, signal);
+    const first = new ScreenPoller(read, () => {}, handTimers().timers);
+    first.start();
+    await settle();
+    expect(hostReads).toBe(1);
+    first.stop();
+    // A poller started again, as after Plan and back, waits for the first read.
+    const seen: ScreenResult[] = [];
+    const second = new ScreenPoller(
+      read,
+      (r) => seen.push(r),
+      handTimers().timers,
+    );
+    second.start();
+    second.stop();
+    answerFirst(screen("late"));
+    await settle();
+    expect(hostReads).toBe(1);
+    expect(seen).toEqual([]);
   });
 });
