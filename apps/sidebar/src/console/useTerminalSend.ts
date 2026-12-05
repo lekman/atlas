@@ -19,30 +19,29 @@ export interface TerminalResult {
 export function useTerminalSend(runtime: Runtime, sent: () => void = () => {}) {
   const [pending, setPending] = useState<string | null>(null);
   const [result, setResult] = useState<TerminalResult | null>(null);
-  const send = (address: string, text: string) => {
+  /** Sends the line; resolves true once the host has typed it. */
+  const send = async (address: string, text: string): Promise<boolean> => {
     const line = text.trim();
-    if (!line || pending) return;
+    if (!line || pending) return false;
     setResult(null);
     setPending(address);
-    runtime
-      .call(
+    try {
+      await runtime.call(
         "host:dashboard",
         "herdr_send",
         { address, text: line },
         { cache: false },
-      )
-      .then(() => {
-        setResult({ address, tone: "ok", text: `Sent to ${address}.` });
-        sent();
-      })
-      .catch((err: { message?: string }) =>
-        setResult({
-          address,
-          tone: "bad",
-          text: `Not sent: ${FailureWords.refused(err)}.`,
-        }),
-      )
-      .finally(() => setPending(null));
+      );
+      setResult({ address, tone: "ok", text: `Sent to ${address}.` });
+      sent();
+      return true;
+    } catch (err) {
+      const error = err as { code?: string; message?: string };
+      setResult({ address, tone: "bad", text: FailureWords.notSent(error) });
+      return false;
+    } finally {
+      setPending(null);
+    }
   };
   return {
     /** The terminal a line is on its way to. */

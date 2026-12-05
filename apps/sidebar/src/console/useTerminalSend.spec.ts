@@ -24,8 +24,31 @@ describe("useTerminalSend", () => {
 
   it("sends nothing for an empty line", async () => {
     const { runtime, fake } = fakeRuntime();
-    probe(() => useTerminalSend(runtime)).send("server/t8", "   ");
-    await settle();
+    expect(
+      await probe(() => useTerminalSend(runtime)).send("server/t8", "   "),
+    ).toBe(false);
     expect(fake.calls).toEqual([]);
+  });
+
+  it("resolves true when the line went and false when the host refused it", async () => {
+    const went = fakeRuntime({
+      "host:dashboard/herdr_send": () => ({
+        structuredContent: { sent: true },
+      }),
+    });
+    expect(
+      await probe(() => useTerminalSend(went.runtime)).send("server/t8", "Go"),
+    ).toBe(true);
+    const refused = fakeRuntime({
+      "host:dashboard/herdr_send": () => {
+        throw { code: "tool_error", message: "The agent's turn is not over" };
+      },
+    });
+    expect(
+      await probe(() => useTerminalSend(refused.runtime)).send(
+        "server/t8",
+        "Go",
+      ),
+    ).toBe(false);
   });
 });

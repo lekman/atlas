@@ -24,6 +24,14 @@ describe("ScreenText.clean", () => {
     ).toBe("link");
   });
 
+  it("removes DCS, SOS, PM and APC sequences with their payload", () => {
+    expect(ScreenText.clean("before\u001bPpayload\u001b\\after")).toBe(
+      "beforeafter",
+    );
+    for (const opener of ["X", "^", "_"])
+      expect(ScreenText.clean(`a\u001b${opener}hidden\u0007b`)).toBe("ab");
+  });
+
   it("removes every other control character, C1 and DEL included", () => {
     expect(ScreenText.clean("a\u0000b\u0007c\u0008d\u007fe\u009bf")).toBe(
       "abcdef",

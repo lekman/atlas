@@ -50,8 +50,9 @@ function Session({ state, agent }: AgentDetailSectionProps) {
       agentName={agent.name}
       address={address}
       screen={screen}
+      shown={state.agent.view === "session"}
       onSend={(text) => terminal.send(address, text)}
-      pending={terminal.pending === address}
+      pending={terminal.pending !== null}
       result={terminal.result?.address === address ? terminal.result : null}
     />
   );

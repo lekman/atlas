@@ -51,8 +51,20 @@ export function AgentWorkspace({
             value={view}
             onChange={onView}
           />
-          <div className="console-agent-view" data-view={view}>
-            {view === "session" ? session : plan}
+          {/* Both views stay mounted, so a line typed in one survives a look at the other. */}
+          <div
+            className="console-agent-view"
+            data-view="session"
+            hidden={view !== "session"}
+          >
+            {session}
+          </div>
+          <div
+            className="console-agent-view"
+            data-view="plan"
+            hidden={view !== "plan"}
+          >
+            {plan}
           </div>
         </div>
         <aside className="console-agent-aside" aria-label={`About ${name}`}>

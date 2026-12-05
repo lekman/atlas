@@ -38,3 +38,20 @@ export const Empty: Story = {
 export const Sent: Story = {
   args: { result: { tone: "ok", text: "Sent to server/t8." } },
 };
+
+/** A line the host refused stays in the input, so the reader can send it again. */
+export const Refused: Story = {
+  args: {
+    onSend: fn(async () => false),
+    result: { tone: "bad", text: "Not sent: the agent's turn is not over." },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const line = canvas.getByRole("textbox", {
+      name: "A line for Field Laptop",
+    });
+    await userEvent.type(line, "Move the depot next{Enter}");
+    await expect(args.onSend).toHaveBeenCalledWith("Move the depot next");
+    await expect(line).toHaveValue("Move the depot next");
+  },
+};

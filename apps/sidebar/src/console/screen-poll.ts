@@ -126,7 +126,9 @@ export class ScreenPoller {
   #done(round: number, result: ScreenResult): void {
     if (round !== this.#round || !this.#running) return;
     this.#reading = false;
-    this.#failures = result.ok ? 0 : this.#failures + 1;
+    // An answer with no screen counts as a failure, so it backs off too.
+    const good = result.ok && ScreenText.read(result.value) !== null;
+    this.#failures = good ? 0 : this.#failures + 1;
     this.#report(result);
     const wait = this.#again ? 0 : ScreenPoll.delay(this.#failures);
     this.#again = false;

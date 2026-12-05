@@ -98,6 +98,28 @@ describe("ScreenPoller", () => {
     poller.stop();
   });
 
+  it("backs off after an answer with no screen in it, as after a failure", async () => {
+    const answers: Array<() => Promise<unknown>> = [
+      () => Promise.resolve({}),
+      () => Promise.resolve({}),
+      () => Promise.resolve(screen("a")),
+    ];
+    const hand = handTimers();
+    const poller = new ScreenPoller(
+      () => answers.shift()!(),
+      () => {},
+      hand.timers,
+    );
+    poller.start();
+    for (let i = 0; i < 2; i++) {
+      await settle();
+      hand.fire();
+    }
+    await settle();
+    expect(hand.waits).toEqual([3000, 6000, 1500]);
+    poller.stop();
+  });
+
   it("reports nothing after stop, even for a read still out", async () => {
     let answer: (value: unknown) => void = () => {};
     const seen: ScreenResult[] = [];

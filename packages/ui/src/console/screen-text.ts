@@ -12,11 +12,12 @@ export interface HerdrScreenDoc {
 
 /**
  * Escape sequences a terminal may leave in its text: CSI (colour, cursor),
- * OSC (titles, links, ended by BEL or ST) and the two-byte ones.
+ * the string controls OSC, DCS, SOS, PM and APC with their payload (ended
+ * by BEL or ST), and the two-byte ones.
  */
 const ESCAPES =
   // biome-ignore lint/suspicious/noControlCharactersInRegex: escape sequences are what it removes.
-  /\u001b\[[0-?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)?|\u001b[@-Z\\-_]/g;
+  /\u001b\[[0-?]*[ -/]*[@-~]|\u001b[\]PX^_][^\u0007\u001b]*(?:\u0007|\u001b\\)?|\u001b[@-Z\\-_]/g;
 
 /** Every control character but tab and line feed: C0, DEL and C1. */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what it removes.

@@ -52,7 +52,11 @@ export function useConsole(
   const map = useMapFeed(runtime, section === "map", agents.terminals);
   const mapEvents = useAtlasEvents(runtime, section === "map", map.sequence);
   const beam = useBeam(runtime, config, commander, agents.all, herdr.bump);
-  const agent = useAgentSelection(runtime, agents.all, section === "agents");
+  const agent = useAgentSelection(
+    runtime,
+    agents.all,
+    section === "agents" && !frame.settingsOpen,
+  );
   const scope = useScope();
   const missions = useMissions(runtime, items, commander);
   const menu = useTaskMenu(commander, core.actions, relay, missions.range);

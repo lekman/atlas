@@ -24,6 +24,8 @@ export interface AgentSessionProps extends Omit<
   address: string;
   /** The screen as last read. */
   screen: SessionScreen;
+  /** Whether the Session view is on screen; it scrolls to the end again when shown. */
+  shown?: boolean;
 }
 
 const stateWords = {
@@ -43,14 +45,15 @@ export function AgentSession({
   agentName,
   address,
   screen,
+  shown = true,
   ...input
 }: AgentSessionProps) {
   const box = useRef<HTMLPreElement>(null);
   const following = useRef(true);
   useLayoutEffect(() => {
     const el = box.current;
-    if (el && following.current) el.scrollTop = ScreenFollow.end(el);
-  }, [screen.text]);
+    if (el && shown && following.current) el.scrollTop = ScreenFollow.end(el);
+  }, [screen.text, shown]);
   return (
     <section className="console-session" aria-label={`Session · ${address}`}>
       <div className="console-session-bar">
@@ -78,7 +81,7 @@ export function AgentSession({
         tabIndex={0}
         data-empty={screen.text === null || undefined}
         onScroll={(e) => {
-          following.current = ScreenFollow.atEnd(e.currentTarget);
+          if (shown) following.current = ScreenFollow.atEnd(e.currentTarget);
         }}
       >
         {screen.text ?? "No screen read yet."}

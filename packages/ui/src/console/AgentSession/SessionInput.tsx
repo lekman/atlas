@@ -1,11 +1,16 @@
 import { useId, useState } from "react";
 
+import { Lines } from "./lines";
+
 /** What the line under a terminal sends, and how the last send went. */
 export interface SessionInputProps {
   /** The agent's name, for the input's label. */
   agentName: string;
-  /** Called with one line to type into the terminal, followed by Enter. */
-  onSend(text: string): void;
+  /**
+   * Called with one line to type into the terminal, followed by Enter. It
+   * may resolve false when the line did not go, and the line then stays.
+   */
+  onSend(text: string): Promise<boolean> | void;
   /** A line is on its way: Send waits, and the text stays. */
   pending?: boolean;
   /** What happened to the last line, in words. */
@@ -25,7 +30,7 @@ export function SessionInput({
 }: SessionInputProps) {
   const id = useId();
   const [text, setText] = useState("");
-  const line = text.replace(/[\r\n]+/g, " ").trim();
+  const line = Lines.one(text);
   return (
     <form
       className="console-session-input"
@@ -33,8 +38,11 @@ export function SessionInput({
       onSubmit={(e) => {
         e.preventDefault();
         if (!line || pending) return;
-        onSend(line);
-        setText("");
+        // Clear the line once it went, unless the reader typed another since.
+        void Promise.resolve(onSend(line)).then((went) => {
+          if (went !== false)
+            setText((now) => (Lines.one(now) === line ? "" : now));
+        });
       }}
     >
       <div className="console-session-line">
