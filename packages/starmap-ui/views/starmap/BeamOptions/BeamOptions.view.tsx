@@ -3,6 +3,8 @@ import { type CSSProperties, useId } from "react";
 
 import { BeamClearing } from "../beam-clearing";
 import { useMenu } from "../useMenu";
+import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 
 /** Props of the Beams panel's options menu. */
 export type BeamOptionsProps = Readonly<{
@@ -12,48 +14,14 @@ export type BeamOptionsProps = Readonly<{
   onClearAfter(hours: BeamAge): void;
 }>;
 
-const box: CSSProperties = {
-  width: 24,
-  height: 24,
-  marginRight: 6,
-  font: "inherit",
-  color: "inherit",
-  background: "none",
-  border: "1px solid var(--line)",
-  borderRadius: 4,
-  cursor: "pointer",
-};
-const list: CSSProperties = {
-  position: "fixed",
-  zIndex: 2,
-  minWidth: 180,
-  padding: "4px 0",
-  background: "var(--panel)",
-  border: "1px solid var(--line)",
-  borderRadius: 6,
-  letterSpacing: "normal",
-  textTransform: "none",
-};
+const box: CSSProperties = { ...HudControls.square, marginRight: 6 };
+const list = HudControls.menu;
 const heading: CSSProperties = {
+  ...HudShape.label,
   margin: 0,
   padding: "4px 10px",
-  color: "var(--secondary)",
-  fontSize: "0.85em",
 };
-const entry: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "16px 1fr",
-  alignItems: "center",
-  width: "100%",
-  minHeight: 32,
-  padding: "4px 10px 4px 6px",
-  font: "inherit",
-  color: "inherit",
-  textAlign: "left",
-  background: "none",
-  border: 0,
-  cursor: "pointer",
-};
+const entry = HudControls.entry;
 
 /**
  * The Beams panel's options, beside Open comms: "…" opens a menu to pick

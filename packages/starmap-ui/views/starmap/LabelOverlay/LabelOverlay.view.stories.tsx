@@ -3,12 +3,14 @@ import type React from "react";
 import { useState } from "react";
 import { expect, userEvent } from "storybook/test";
 
+import { HUD } from "../../stories/StoryTheme";
 import type { PlacedLabel } from "../labels";
 
 import { LabelOverlay } from "./LabelOverlay.view";
 
 /** The console theme's ground and text colours, which the app sets on the page. */
 const THEME = {
+  ...HUD,
   "--map-ground": "#060a12",
   "--text": "#d7e0f0",
   "--secondary": "#a9b6ce",

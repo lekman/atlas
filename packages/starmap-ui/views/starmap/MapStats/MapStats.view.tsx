@@ -89,7 +89,7 @@ function StatsStack({
         className="starmap-stats"
         style={{
           display: "grid",
-          gap: 8,
+          gap: 10,
           width: "min(280px, 100%)",
           maxHeight,
           overflowY: "auto",

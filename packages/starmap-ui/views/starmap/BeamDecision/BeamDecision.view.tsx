@@ -1,3 +1,5 @@
+import { HudControls } from "../hud-controls";
+
 /** Props of a permission prompt's answer. */
 export type BeamDecisionProps = Readonly<{
   /** The prompt's choices, Approve first. */
@@ -7,15 +9,6 @@ export type BeamDecisionProps = Readonly<{
   /** Called with the choice to send. */
   onSend(choice: string): void;
 }>;
-
-const button = {
-  minHeight: 32,
-  padding: "6px 14px",
-  font: "inherit",
-  border: "1px solid var(--line)",
-  borderRadius: 4,
-  cursor: "pointer",
-} as const;
 
 /**
  * A permission prompt's answer: one button per choice, sent at once.
@@ -33,9 +26,9 @@ export function BeamDecision({ options, pending, onSend }: BeamDecisionProps) {
           disabled={pending}
           onClick={() => onSend(choice)}
           style={{
-            ...button,
-            background: n === 0 ? "var(--text)" : "none",
-            color: n === 0 ? "var(--map-ground, #060a12)" : "var(--text)",
+            ...(n === 0 ? HudControls.primary(true) : HudControls.button()),
+            minHeight: 32,
+            padding: "6px 14px",
           }}
         >
           {choice}

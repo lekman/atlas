@@ -6,6 +6,7 @@ import { configure } from "storybook/test";
 // a font request would send every visitor's IP address to a third party.
 import "@atlas/ui/fonts";
 import "@atlas/ui/sidebar/fonts";
+import "@atlas/ui/console/fonts";
 import "@atlas/ui/atlas.css";
 
 // A story's findBy waits up to five seconds: the console's stories fetch

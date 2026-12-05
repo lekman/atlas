@@ -1,5 +1,7 @@
 import { useId } from "react";
 
+import { HudShape } from "../hud";
+import { LEVEL_RING_SIZE, LevelRing } from "../LevelRing";
 import { PilotDetails } from "../PilotDetails";
 import { type MapStatsView, StatsWords } from "../stats";
 import { StreakMark } from "../StreakMark";
@@ -12,27 +14,33 @@ export type PilotCardProps = Readonly<{
   expanded: boolean;
   /** Called with the new choice when the Details button is pressed. */
   onExpand(expanded: boolean): void;
-  /** Still under reduced motion: the XP bar does not slide. */
+  /** Still under reduced motion: the ring's ticks change without a fade. */
   still: boolean;
 }>;
+
+/** The ring's size in pixels. */
+const RING = LEVEL_RING_SIZE;
 
 const detailsButton = {
   minHeight: 24,
   padding: "0 8px",
-  font: "inherit",
-  color: "inherit",
+  font: "400 11px/1 var(--hud-face)",
+  letterSpacing: "var(--hud-tracking)",
+  textTransform: "uppercase",
+  color: "var(--hud-text)",
   background: "none",
-  border: "1px solid var(--line)",
-  borderRadius: 4,
+  border: "var(--hud-stroke-width) solid var(--hud-hairline)",
+  borderRadius: 0,
   cursor: "pointer",
 } as const;
 
 /**
- * The reader's own progress, at the top centre of the map: the level, an
- * XP bar from the level's first XP to the next level's, today's XP and
- * tasks done, and the streak. Details opens the week, the last day, the
- * yield and the focus. XP fills the bar in gold, never a status hue, so it
- * never reads as running or waiting.
+ * The reader's own progress, at the top centre of the map, in the HUD
+ * look: corner brackets in place of a box, the level as the one large
+ * number inside a ring of ticks that fills with XP towards the next
+ * level, today's tally, and the streak. Details opens the week, the last
+ * day, the yield and the focus. XP is drawn in the pale stroke, never a
+ * status hue, so it never reads as running or waiting.
  */
 export function PilotCard({
   pilot,
@@ -47,19 +55,20 @@ export function PilotCard({
     <section
       aria-label="Your progress"
       style={{
+        ...HudShape.panel(12),
         width: "min(280px, 100%)",
-        padding: "8px 10px",
-        background: "var(--panel)",
-        border: "1px solid var(--line)",
-        borderRadius: 8,
-        color: "var(--text)",
-        font: "400 12px/1.4 var(--face-label)",
+        padding: "10px 14px 12px",
+        color: "var(--hud-text)",
+        font: "400 13px/1.4 var(--hud-face)",
         pointerEvents: "auto",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <strong style={{ letterSpacing: "0.08em" }}>Level {pilot.level}</strong>
-        <span style={{ flex: 1 }}>
+        <strong style={{ ...HudShape.label, fontWeight: 400 }}>
+          <span aria-hidden="true">Level</span>
+          <span style={HudShape.unseen}>Level {pilot.level}</span>
+        </strong>
+        <span style={{ flex: 1, display: "flex", justifyContent: "center" }}>
           <StreakMark days={pilot.streak} />
         </span>
         <button
@@ -73,31 +82,59 @@ export function PilotCard({
         </button>
       </div>
       <div
-        role="progressbar"
-        aria-label={`XP to level ${pilot.level + 1}`}
-        aria-valuemin={pilot.levelFloor}
-        aria-valuemax={pilot.levelCeiling}
-        aria-valuenow={Math.min(pilot.levelCeiling, pilot.xp)}
-        aria-valuetext={xp}
-        title={xp}
         style={{
-          height: 6,
-          margin: "6px 0",
-          background: "var(--line)",
-          borderRadius: 3,
-          overflow: "hidden",
+          display: "grid",
+          gridTemplateColumns: `${RING}px 1fr`,
+          alignItems: "center",
+          gap: 14,
+          margin: "8px 0 10px",
         }}
       >
         <div
-          style={{
-            width: `${share * 100}%`,
-            height: "100%",
-            background: "var(--gold, #e6d47a)",
-            transition: still ? "none" : "width 0.4s ease",
-          }}
-        />
+          role="progressbar"
+          aria-label={`XP to level ${pilot.level + 1}`}
+          aria-valuemin={pilot.levelFloor}
+          aria-valuemax={pilot.levelCeiling}
+          aria-valuenow={Math.min(pilot.levelCeiling, pilot.xp)}
+          aria-valuetext={xp}
+          title={xp}
+          style={{ position: "relative", width: RING, height: RING }}
+        >
+          <LevelRing share={share} still={still} />
+          <span
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "grid",
+              placeItems: "center",
+              font: "500 26px/1 var(--hud-face-figure)",
+              fontVariantNumeric: "tabular-nums",
+              color: "var(--hud-text)",
+            }}
+          >
+            {pilot.level}
+          </span>
+        </div>
+        <div aria-hidden="true" style={{ display: "grid", gap: 2 }}>
+          <span style={HudShape.figure}>
+            {StatsWords.number(pilot.xp)}
+            <span style={{ ...HudShape.label, letterSpacing: "0.04em" }}>
+              {" / "}
+              {StatsWords.number(pilot.levelCeiling)} XP
+            </span>
+          </span>
+          <span style={HudShape.label}>To level {pilot.level + 1}</span>
+        </div>
       </div>
-      <TallyLine label="Today" tally={pilot.today} />
+      <div
+        style={{
+          borderTop: "var(--hud-stroke-width) solid var(--hud-faint)",
+          paddingTop: 8,
+        }}
+      >
+        <TallyLine label="Today" tally={pilot.today} />
+      </div>
       {expanded ? <PilotDetails pilot={pilot} id={id} /> : null}
     </section>
   );

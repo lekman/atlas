@@ -1,3 +1,5 @@
+import { HudControls } from "../hud-controls";
+
 /** Props of a beam's ready answers. */
 export type ReadyAnswersProps = Readonly<{
   /** The answers the agent offers. */
@@ -41,17 +43,7 @@ export function ReadyAnswers({
             disabled={disabled}
             onClick={() => onChoose(option)}
             onDoubleClick={() => onSend(option)}
-            style={{
-              minHeight: 30,
-              padding: "6px 10px",
-              font: "inherit",
-              color: "inherit",
-              textAlign: "left",
-              background: chosen ? "var(--line)" : "none",
-              border: `1px solid ${chosen ? "var(--text)" : "var(--line)"}`,
-              borderRadius: 4,
-              cursor: "pointer",
-            }}
+            style={HudControls.button(chosen)}
           >
             {option}
           </button>

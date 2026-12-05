@@ -2,6 +2,7 @@ import type { StarMapSettings } from "@atlas/starmap";
 import type { CSSProperties } from "react";
 
 import { useMenu } from "../useMenu";
+import { HudControls } from "../hud-controls";
 
 /** Props of the Fleet panel's options menu. */
 export type FleetOptionsProps = Readonly<{
@@ -13,42 +14,9 @@ export type FleetOptionsProps = Readonly<{
   onChange(change: Partial<FleetOptionsProps["options"]>): void;
 }>;
 
-const box: CSSProperties = {
-  width: 24,
-  height: 24,
-  marginRight: 6,
-  font: "inherit",
-  color: "inherit",
-  background: "none",
-  border: "1px solid var(--line)",
-  borderRadius: 4,
-  cursor: "pointer",
-};
-const list: CSSProperties = {
-  position: "fixed",
-  zIndex: 2,
-  minWidth: 180,
-  padding: "4px 0",
-  background: "var(--panel)",
-  border: "1px solid var(--line)",
-  borderRadius: 6,
-  letterSpacing: "normal",
-  textTransform: "none",
-};
-const entry: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "16px 1fr",
-  alignItems: "center",
-  width: "100%",
-  minHeight: 32,
-  padding: "4px 10px 4px 6px",
-  font: "inherit",
-  color: "inherit",
-  textAlign: "left",
-  background: "none",
-  border: 0,
-  cursor: "pointer",
-};
+const box: CSSProperties = { ...HudControls.square, marginRight: 6 };
+const list = HudControls.menu;
+const entry = HudControls.entry;
 
 /**
  * The Fleet panel's options, beside its close button: "…" opens a menu of

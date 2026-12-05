@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { Beams, type MapBeam } from "../beams";
 import { Links } from "../links";
+import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 
 /** Props of a beam's details window. */
 export type BeamWindowProps = Readonly<{
@@ -29,7 +31,7 @@ function Linked({ text }: Readonly<{ text: string }>) {
         href={part.href}
         target="_blank"
         rel="noopener noreferrer"
-        style={{ color: "var(--text)" }}
+        style={{ color: "var(--hud-text)" }}
       >
         {part.text}
       </a>
@@ -42,7 +44,9 @@ function Linked({ text }: Readonly<{ text: string }>) {
 /**
  * One beam in its own window above the Beams list, or above the pill while
  * the list is collapsed. It shows who asks and where, the question as plain
- * text, the holding pattern's steps, and the answer form. Its X closes only
+ * text in sentence case at 14 px with normal tracking, so a long question
+ * reads comfortably, the holding pattern's steps, and the answer form. The
+ * holding pattern's edge and its caps label take the needs-you colour. Its X closes only
  * this window; picking another beam replaces what it shows.
  */
 export function BeamWindow({
@@ -65,11 +69,7 @@ export function BeamWindow({
         // Below the middle, where the Fleet panel ends, so its controls stay reachable.
         maxHeight: `max(160px, calc(50% - ${bottom}px))`,
         overflow: "auto",
-        background: "var(--panel)",
-        border: "1px solid var(--line)",
-        borderRadius: 8,
-        color: "var(--text)",
-        font: "400 12px/1.4 var(--face-label)",
+        ...HudShape.box(12),
       }}
     >
       <header
@@ -77,9 +77,8 @@ export function BeamWindow({
           display: "flex",
           alignItems: "center",
           gap: 8,
-          padding: "8px 10px",
-          letterSpacing: "0.14em",
-          textTransform: "uppercase",
+          padding: "10px 12px 8px",
+          ...HudShape.title,
         }}
       >
         <h2 style={{ flex: 1, minWidth: 0, margin: 0, font: "inherit" }}>
@@ -89,36 +88,36 @@ export function BeamWindow({
           type="button"
           aria-label="Close beam details"
           onClick={onClose}
-          style={{
-            width: 24,
-            height: 24,
-            font: "inherit",
-            color: "inherit",
-            background: "none",
-            border: "1px solid var(--line)",
-            borderRadius: 4,
-            cursor: "pointer",
-          }}
+          style={HudControls.square}
         >
           ×
         </button>
       </header>
-      <div style={{ display: "grid", gap: 8, padding: "0 10px 10px" }}>
-        <p style={{ margin: 0, color: "var(--secondary)" }}>
-          {Beams.meta(beam, now)}
-        </p>
-        <p style={{ margin: 0, fontSize: 13, overflowWrap: "anywhere" }}>
+      <div style={{ display: "grid", gap: 10, padding: "0 12px 12px" }}>
+        <p style={{ margin: 0, ...HudShape.quiet }}>{Beams.meta(beam, now)}</p>
+        <p
+          style={{
+            margin: 0,
+            fontSize: 14,
+            lineHeight: 1.5,
+            overflowWrap: "anywhere",
+          }}
+        >
           <Linked text={beam.question} />
         </p>
         <div
           style={{
-            borderLeft: `3px solid ${beam.holding ? waiting : "var(--line)"}`,
+            borderLeft: `2px solid ${beam.holding ? waiting : "var(--hud-hairline)"}`,
             paddingLeft: 10,
             overflowWrap: "anywhere",
           }}
         >
           <strong
-            style={{ color: beam.holding ? waiting : "var(--secondary)" }}
+            style={{
+              ...HudShape.label,
+              display: "block",
+              color: beam.holding ? waiting : "var(--hud-label)",
+            }}
           >
             {beam.holding ? "Holding pattern" : "Still working"}
           </strong>
@@ -131,7 +130,7 @@ export function BeamWindow({
               ))}
             </ol>
           ) : null}
-          <p style={{ margin: 0, color: "var(--secondary)" }}>{beam.note}</p>
+          <p style={{ margin: 0, ...HudShape.quiet }}>{beam.note}</p>
         </div>
         {children}
       </div>

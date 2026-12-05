@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 
+import { HudShape } from "../hud";
+
 /** Props of a collapsed panel's pill. */
 export type MapPillProps = Readonly<{
   /** The panel's name. */
@@ -21,14 +23,7 @@ export type MapPillProps = Readonly<{
 }>;
 
 /** Words a screen reader reads that take no room on screen. */
-const unseen = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  overflow: "hidden",
-  clipPath: "inset(50%)",
-  whiteSpace: "nowrap",
-} as const;
+const unseen = HudShape.unseen;
 
 /** The pulse, as a ring that widens and fades; the colour comes from `--starmap-call`. */
 const HAIL =
@@ -36,9 +31,11 @@ const HAIL =
 
 /**
  * A collapsed panel's pill: a quiet tag in the panel's corner that opens it
- * again, not a control button. While something waits on the reader it
- * carries a count and pulses in the needs-you colour; under reduced motion
- * the ring stays and does not move.
+ * again, not a control button. Quiet, it is a tracked caps label inside
+ * four corner brackets. While something waits on the reader it takes a
+ * full border, a count and a pulse in the needs-you colour; under reduced
+ * motion the ring stays and does not move. A setting that is on shows as
+ * a small reticle.
  */
 export function MapPill({
   label,
@@ -64,15 +61,19 @@ export function MapPill({
             ...place,
             display: "inline-flex",
             alignItems: "center",
-            gap: 6,
+            gap: 8,
             minHeight: 28,
-            padding: "4px 10px",
-            border: calling ? `1px solid ${call}` : 0,
-            borderRadius: 999,
-            background: "var(--panel)",
-            color: calling ? "var(--text)" : "var(--secondary)",
-            font: "500 10px/1 var(--face-label)",
-            letterSpacing: "0.14em",
+            padding: "4px 12px",
+            ...HudShape.panel(6),
+            backgroundImage: calling
+              ? "none"
+              : HudShape.panel(6).backgroundImage,
+            border: calling
+              ? `var(--hud-stroke-width) solid ${call}`
+              : "var(--hud-stroke-width) solid transparent",
+            color: calling ? "var(--hud-text)" : "var(--hud-label)",
+            font: "400 11px/1 var(--hud-face)",
+            letterSpacing: "var(--hud-tracking)",
             textTransform: "uppercase",
             cursor: "pointer",
             transition: still ? "none" : "opacity 0.34s ease",
@@ -91,11 +92,18 @@ export function MapPill({
         {count > 0 ? (
           <b
             style={{
-              padding: "2px 6px",
-              borderRadius: 999,
-              background: call ?? "var(--line)",
-              color: "var(--map-ground, #060a12)",
+              minWidth: 18,
+              padding: "3px 5px",
+              textAlign: "center",
+              fontWeight: 500,
+              fontVariantNumeric: "tabular-nums",
               letterSpacing: 0,
+              ...(call
+                ? { background: call, color: "var(--hud-ink)" }
+                : {
+                    border: "var(--hud-stroke-width) solid var(--hud-hairline)",
+                    color: "var(--hud-text)",
+                  }),
             }}
           >
             {count}
@@ -110,10 +118,13 @@ export function MapPill({
             aria-hidden="true"
             title={live}
             style={{
-              width: 7,
-              height: 7,
-              borderRadius: 4,
-              background: "var(--text)",
+              width: 9,
+              height: 9,
+              borderRadius: "50%",
+              border: "var(--hud-stroke-width) solid var(--hud-stroke)",
+              background:
+                "radial-gradient(circle, var(--hud-stroke) 0 1.5px, transparent 2px)",
+              ...HudShape.glow,
             }}
           />
         ) : null}

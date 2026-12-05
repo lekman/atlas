@@ -1,4 +1,6 @@
 import { Beams, type MapBeam } from "../beams";
+import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 
 /** Props of the arrows between beams. */
 export type BeamPagerProps = Readonly<{
@@ -10,16 +12,7 @@ export type BeamPagerProps = Readonly<{
   onSelect(key: string): void;
 }>;
 
-const button = {
-  minHeight: 30,
-  minWidth: 30,
-  font: "inherit",
-  color: "inherit",
-  background: "none",
-  border: "1px solid var(--line)",
-  borderRadius: 4,
-  cursor: "pointer",
-} as const;
+const button = { ...HudControls.square, width: 30, height: 30 } as const;
 
 /**
  * The previous and next arrows with "3 of 10" between them, against the
@@ -49,7 +42,9 @@ export function BeamPager({ beams, current, onSelect }: BeamPagerProps) {
       >
         {"<"}
       </button>
-      <span style={{ whiteSpace: "nowrap", color: "var(--secondary)" }}>
+      <span
+        style={{ whiteSpace: "nowrap", ...HudShape.figure, ...HudShape.quiet }}
+      >
         {at} of {of}
       </span>
       <button

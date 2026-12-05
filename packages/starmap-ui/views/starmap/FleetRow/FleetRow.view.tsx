@@ -1,6 +1,8 @@
 import type { StatusPalette } from "@atlas/starmap-scene";
 
 import type { RosterRow } from "../roster";
+import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 
 /** One row's height in pixels: the name over its status line, or the Follow button. */
 export const ROW = 34;
@@ -55,8 +57,8 @@ export function FleetRow({ row, palette, followed, onFollow }: FleetRowProps) {
         </span>
         <small
           style={{
+            ...HudShape.dense,
             display: "block",
-            color: "var(--secondary)",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -73,14 +75,9 @@ export function FleetRow({ row, palette, followed, onFollow }: FleetRowProps) {
         }
         onClick={() => onFollow(followed ? null : row.id)}
         style={{
+          ...HudControls.button(followed),
           minHeight: 28,
           padding: "2px 8px",
-          font: "inherit",
-          color: "inherit",
-          background: followed ? "var(--line)" : "none",
-          border: "1px solid var(--line)",
-          borderRadius: 4,
-          cursor: "pointer",
         }}
       >
         {followed ? "Following" : "Follow"}

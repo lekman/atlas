@@ -17,7 +17,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <StoryTheme height={280}>
+      <StoryTheme height={420}>
         <div style={{ padding: 12, display: "flex", justifyContent: "center" }}>
           <Story />
         </div>
@@ -44,7 +44,7 @@ export const Collapsed: Story = {
   },
 };
 
-/** Expanded: the week, the last day's ledger, the yield and the focus beside their 30-day averages. */
+/** Expanded: the week, the last day's ledger, and the yield and the focus, each over its 30-day average on a line of its own. */
 export const Expanded: Story = {
   args: { expanded: true },
   play: async ({ canvas }) => {
@@ -53,13 +53,13 @@ export const Expanded: Story = {
     ).toHaveAttribute("aria-expanded", "true");
     await expect(canvas.getByText("This week")).toBeVisible();
     await expect(canvas.getByText("Last day, Wed 2 Dec")).toBeVisible();
+    await expect(canvas.getByText("10.7 XP per hour")).toBeVisible();
     await expect(
-      canvas.getByText("10.7 XP per hour (30-day average 9.2 XP per hour)"),
+      canvas.getByText("30-day average 9.2 XP per hour"),
     ).toBeVisible();
+    await expect(canvas.getByText("73% outside meetings")).toBeVisible();
     await expect(
-      canvas.getByText(
-        "73% outside meetings (30-day average 65% outside meetings)",
-      ),
+      canvas.getByText("30-day average 65% outside meetings"),
     ).toBeVisible();
   },
 };
