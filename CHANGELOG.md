@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.1](https://github.com/lekman/atlas/compare/v0.22.0...v0.22.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **console:** type into an agent's terminal from the Terminal view ([#229](https://github.com/lekman/atlas/issues/229)) ([d6cafd8](https://github.com/lekman/atlas/commit/d6cafd86bec4c5b1c8b20c36a68861aa85fefa0c))
+
 ## [0.22.0](https://github.com/lekman/atlas/compare/v0.21.0...v0.22.0) (2026-12-05)
 
 
