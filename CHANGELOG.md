@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/lekman/atlas/compare/v0.22.3...v0.23.0) (2026-12-06)
+
+
+### Features
+
+* **console:** the Terminal tab shows the Claude session as a chat ([#235](https://github.com/lekman/atlas/issues/235)) ([d57ca73](https://github.com/lekman/atlas/commit/d57ca73402edf201c4c8ffd8deb77fa1103505ec))
+
 ## [0.22.3](https://github.com/lekman/atlas/compare/v0.22.2...v0.22.3) (2026-12-05)
 
 
