@@ -235,6 +235,86 @@ export const AttachTwoFiles: Story = {
   },
 };
 
+/** Fires a paste on the box, with a clipboard that holds these files, this text, or both. */
+const paste = (box: HTMLElement, files: File[], text = "") => {
+  const clipboard = new DataTransfer();
+  for (const file of files) clipboard.items.add(file);
+  if (text) clipboard.setData("text/plain", text);
+  const event = new ClipboardEvent("paste", {
+    bubbles: true,
+    cancelable: true,
+    clipboardData: clipboard,
+  });
+  box.dispatchEvent(event);
+  return event;
+};
+
+/**
+ * A screenshot pasted into the box attaches as the + button would, named
+ * for the time it was pasted, and goes with the message to the same send.
+ */
+export const PasteAnImage: Story = {
+  name: "Paste an Image",
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const box = boxOf(canvasElement);
+    box.focus();
+    const shot = new File([new Uint8Array(2048)], "image.png", {
+      type: "image/png",
+    });
+    const event = paste(box, [shot]);
+    await expect(event.defaultPrevented).toBe(true);
+    await expect(box).toHaveValue("");
+    const chips = await canvas.findByRole("list", { name: "Attached files" });
+    const chip = within(chips).getByRole("listitem");
+    await expect(chip).toHaveTextContent(/pasted-\d{4}-\d{2}-\d{2}-\d{6}\.png/);
+    await userEvent.type(box, "Is gate 4 clear?{Enter}");
+    await waitFor(() => expect(args.onSend).toHaveBeenCalledTimes(1));
+    const [message, files] = (args.onSend as ReturnType<typeof fn>).mock
+      .calls[0] as [string, File[]];
+    await expect(message).toBe("Is gate 4 clear?");
+    await expect(files).toHaveLength(1);
+    await expect(files[0]?.name).toMatch(/^pasted-.*\.png$/);
+    await expect(files[0]?.type).toBe("image/png");
+  },
+};
+
+/** A pasted file copied with its own name keeps that name. */
+export const PasteANamedFile: Story = {
+  name: "Paste a Named File",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = boxOf(canvasElement);
+    box.focus();
+    const routes = new File(["gate,route\n4,north"], "yard-routes.csv", {
+      type: "text/csv",
+    });
+    paste(box, [routes], "yard-routes.csv");
+    const chips = await canvas.findByRole("list", { name: "Attached files" });
+    await expect(within(chips).getByRole("listitem")).toHaveTextContent(
+      "yard-routes.csv",
+    );
+    await expect(box).toHaveValue("");
+  },
+};
+
+/** A paste of text alone attaches nothing, and the text goes into the box as before. */
+export const PasteText: Story = {
+  name: "Paste Text",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = boxOf(canvasElement);
+    box.focus();
+    const event = paste(box, [], "Move the depot next");
+    await expect(event.defaultPrevented).toBe(false);
+    await userEvent.paste("Move the depot next");
+    await expect(box).toHaveValue("Move the depot next");
+    await expect(
+      canvas.queryByRole("list", { name: "Attached files" }),
+    ).toBeNull();
+  },
+};
+
 /** A file over 10 MB is left out, and the line under the box says why. */
 export const FileTooLarge: Story = {
   name: "File Too Large",

@@ -14,8 +14,9 @@ export type { SessionInputProps } from "./types";
 
 /**
  * The send box under an agent's terminal: the message box, and to its
- * right Slash commands, Attach files and Send. Files dropped on it are
- * attached and show as chips above the box. Under it one quiet line
+ * right Slash commands, Attach files and Send. Files dropped on it or
+ * pasted into the box are attached as the + button attaches them, and
+ * show as chips above the box. Under it one quiet line
  * gives the turn's time and tokens, and Sending… or what happened in
  * their place. Send waits while its own message is out, so a double press
  * sends once even when the caller gives no `pending`.
@@ -43,7 +44,6 @@ export function SessionInput({
   const [sending, setSending] = useState(false);
   const message = Lines.message(text);
   const empty = !message && !files.length;
-  const waits = pending || sending;
   const put = (value: string) => {
     setText(value);
     setCaret((n) => n + 1);
@@ -117,16 +117,17 @@ export function SessionInput({
           onText={setText}
           onSlash={openMenu}
           onEnter={send}
+          onFiles={attach}
         />
         <InputControls
           slashOpen={menu}
           onSlash={() => (menu ? setMenu(false) : openMenu())}
           onFiles={attach}
-          sendWaits={empty || waits}
+          sendWaits={empty || pending || sending}
         />
       </div>
       <InputStatus
-        sending={waits}
+        sending={pending || sending}
         result={notice ?? result}
         turn={turn}
         working={working}

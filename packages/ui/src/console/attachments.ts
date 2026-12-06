@@ -57,6 +57,46 @@ export class Attachments {
     return `${(bytes / MB).toFixed(1)} MB`;
   }
 
+  /**
+   * Pasted files, with a name for each pasted image that has none of its
+   * own. A browser names an image from the clipboard "image.png", or
+   * nothing, so two screenshots would look alike; each becomes
+   * `pasted-<date>-<time>.<type>`, numbered after the first when one paste
+   * holds several. A file copied with its own name keeps it.
+   */
+  static async pasted(files: readonly File[], now: Date): Promise<File[]> {
+    const two = (n: number) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
+    let images = 0;
+    return Promise.all(
+      files.map(async (file) => {
+        if (!Attachments.unnamedImage(file)) return file;
+        images += 1;
+        const number = images > 1 ? `-${images}` : "";
+        const name = `pasted-${stamp}${number}.${Attachments.extension(file)}`;
+        // The bytes are copied: Bun's File can keep the old name when given the File or a slice of it.
+        return new File([await file.arrayBuffer()], name, {
+          type: file.type,
+          lastModified: file.lastModified,
+        });
+      }),
+    );
+  }
+
+  /** Whether a file is an image that carries only the clipboard's own name, or none. */
+  static unnamedImage(file: Pick<File, "name" | "type">): boolean {
+    if (!file.type.startsWith("image/")) return false;
+    return !file.name || /^image\.[a-z0-9]+$/i.test(file.name);
+  }
+
+  /** The file name ending for an image's type: "png" for image/png, "jpg" for image/jpeg. */
+  static extension(file: Pick<File, "type">): string {
+    const subtype = file.type.slice("image/".length).toLowerCase();
+    if (subtype === "jpeg") return "jpg";
+    if (subtype === "svg+xml") return "svg";
+    return /^[a-z0-9]+$/.test(subtype) ? subtype : "png";
+  }
+
   /** The message with each file's path mentioned after it, `@path`, so Claude Code reads the files. */
   static mention(text: string, paths: readonly string[]): string {
     const mentions = paths.map((p) => `@${p}`).join(" ");
