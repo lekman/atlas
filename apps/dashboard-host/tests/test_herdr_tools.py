@@ -81,6 +81,22 @@ class CommandsScript(unittest.TestCase):
         self.assertEqual(herdr_commands.parse(self.run_script()), indented)
         self.assertNotIn("/git:hidden", [c["name"] for c in indented])
 
+    def test_reads_an_install_path_with_brackets_braces_and_quotes(self):
+        account = os.path.join(self.home.name, ".claude")
+        odd = os.path.join(account, "plugins", "cache", "kit[beta]", "tools{2},x", 'say "hi"', "1.0.0")
+        write(os.path.join(odd, "commands", "lint.md"), "---\ndescription: Lint the depot\n---\n")
+        path = os.path.join(account, "plugins", "installed_plugins.json")
+        with open(path) as f:
+            records = json.load(f)
+        records["plugins"]["tools@kit"] = [{"scope": "user", "installPath": odd, "version": "1.0.0"}]
+        write(os.path.join(account, "settings.json"),
+              json.dumps({"enabledPlugins": {"git@kit": True, "tools@kit": True}}, indent=2))
+        for separators in ((", ", ": "), (",", ":")):
+            write(path, json.dumps(records, indent=2 if separators[0] == ", " else None, separators=separators))
+            found = {c["name"]: c for c in herdr_commands.parse(self.run_script())}
+            self.assertEqual(found.get("/tools:lint", {}).get("description"), "Lint the depot")
+            self.assertIn("/git:commit", found)
+
     def test_reads_out_nothing_but_names_and_descriptions(self):
         out = self.run_script()
         self.assertNotIn("SECRET", out)
@@ -131,6 +147,14 @@ class UploadNames(unittest.TestCase):
         got = herdr_upload.decode([{"name": "a.txt", "data": encoded(b"1")}, {"name": "a.txt", "data": encoded(b"2")}])
         self.assertEqual([n for n, _ in got], ["a.txt", "a-2.txt"])
 
+    def test_names_that_differ_only_in_case_get_a_number(self):
+        given = ["Report.pdf", "report.pdf", "REPORT.PDF", "report-2.pdf", "../Report.pdf"]
+        got = [n for n, _ in herdr_upload.decode([{"name": g, "data": encoded(b"1")} for g in given])]
+        self.assertEqual(got, ["Report.pdf", "report-2.pdf", "REPORT-3.PDF", "report-2-2.pdf", "Report-4.pdf"])
+        self.assertEqual(len({n.lower() for n in got}), len(given))
+        for name in got:
+            self.assertEqual(name, herdr_upload.safe_name(name))
+
 
 class UploadCaps(unittest.TestCase):
     def test_one_file_over_its_limit(self):
@@ -176,6 +200,16 @@ class UploadScript(unittest.TestCase):
             self.assertEqual(f.read(), b"alpha")
         self.assertEqual(sorted(os.listdir(folder)), ["a.txt", "b.png"])
         self.assertNotEqual(self.run_script([("a.txt", b"x")]).stdout.decode().strip(), folder)
+
+    def test_names_that_differ_only_in_case_all_land(self):
+        files = herdr_upload.decode([{"name": n, "data": encoded(n.encode())} for n in ("Plan.md", "plan.md")])
+        run = self.run_script(files)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        folder = run.stdout.decode().strip()
+        for name, data in files:
+            with open(os.path.join(folder, name), "rb") as f:
+                self.assertEqual(f.read(), data)
+        self.assertEqual(len(os.listdir(folder)), 2)
 
     def test_refuses_a_linked_upload_folder(self):
         outside = os.path.join(self.root, "outside")

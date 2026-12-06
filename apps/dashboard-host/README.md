@@ -162,10 +162,12 @@ never a folder. It writes them to a new folder,
 made with `mktemp -d` so nothing already there can redirect a write. It
 refuses when `atlas-uploads` or the terminal's folder is a symbolic link or
 belongs to another user. Names lose any folder, leading dots and characters
-other than letters, digits, `.`, `_` and `-`. One message carries at most 20
-files, 10 MB each and 25 MB in all. The Atlas server's own route refuses
-tool arguments over 64 KB, so through the server's `/console` only small
-files go; the Claude desktop artifact calls the host directly.
+other than letters, digits, `.`, `_` and `-`. Two names that differ only in
+case get a number, as `Plan.md` and `plan-2.md`, so neither overwrites the
+other on a volume that ignores case. One message carries at most 20 files,
+10 MB each and 25 MB in all. The Atlas server's own route refuses tool
+arguments over 64 KB, except `herdr_upload`'s, which may weigh 36 MB: 25 MB
+of files as base64, with the names and the JSON.
 
 After changing these tools, redeploy the dashboard host on each machine
 that runs it, and declare `herdr_commands` and `herdr_upload` on the console

@@ -71,7 +71,8 @@ def terminal_folder(address: str) -> str:
 
 
 def decode(files) -> list[tuple[str, bytes]]:
-    """Each file's safe name and bytes, checked against the caps. Names that repeat get a number."""
+    """Each file's safe name and bytes, checked against the caps. A name that repeats another, ignoring case,
+    gets a number, so no file overwrites another on a volume that ignores case, as macOS's usually does."""
     if not isinstance(files, list) or not files:
         raise herdr.HerdrError("files must list at least one file")
     if len(files) > FILES_MAX:
@@ -93,10 +94,10 @@ def decode(files) -> list[tuple[str, bytes]]:
         if total > TOTAL_MAX:
             raise herdr.HerdrError("the files are over the %d MB limit for one message" % (TOTAL_MAX // 2**20))
         unique, n = name, 2
-        while unique in seen:
+        while unique.lower() in seen:
             unique = numbered(name, n)
             n += 1
-        seen.add(unique)
+        seen.add(unique.lower())
         out.append((unique, data))
     return out
 

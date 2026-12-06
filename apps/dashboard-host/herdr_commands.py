@@ -83,10 +83,35 @@ enabled=$(cat "$dir/settings.json" "$cwd/.claude/settings.json" "$cwd/.claude/se
   grep -o '"[^"]*@[^"]*"[ \t]*:[ \t]*true' | sed 's/^"\([^"]*\)".*/\1/')
 installed="$dir/plugins/installed_plugins.json"
 [ -f "$installed" ] || exit 0
-# One JSON token a line, whether the file is indented or compact: a plugin's key ends its line with ":".
-tr '{},[]' '\n\n\n\n\n' < "$installed" |
-awk 'match($0, /"[^"]+@[^"]+"[ \t]*:[ \t]*$/) { k = substr($0, RSTART + 1); sub(/".*/, "", k); key = k }
-  /"installPath"/ { p = $0; sub(/.*"installPath"[ \t]*:[ \t]*"/, "", p); sub(/".*/, "", p); if (key != "") print key "\t" p }' |
+# Reads the JSON a character at a time, so a bracket, brace, comma or escaped quote inside a string stays part
+# of it. Prints each plugin's key and install path, tab-separated: the key is the last name with an "@" seen as
+# an object key, the path the string value of the next "installPath". A path with an escape other than \" \\
+# or \/ is skipped, because the shell could not use it as written.
+awk 'function key_or_value(t, v, bad) {
+    if (t == "s") {
+      if (want && !bad && plugin != "") print plugin "\t" v
+      want = 0; prev = "s"; last = v; lastbad = bad; return
+    }
+    want = 0
+    if (t == ":" && prev == "s" && !lastbad) {
+      if (last == "installPath") want = 1
+      else if (last ~ /^[^\t]+@[^\t]+$/) plugin = last
+    }
+    prev = t
+  }
+  {
+    n = length($0)
+    for (i = 1; i <= n; i++) {
+      c = substr($0, i, 1)
+      if (instr) {
+        if (esc) { esc = 0; if (c == "\"" || c == "\\" || c == "/") s = s c; else bad = 1 }
+        else if (c == "\\") esc = 1
+        else if (c == "\"") { instr = 0; key_or_value("s", s, bad) }
+        else s = s c
+      } else if (c == "\"") { instr = 1; s = ""; bad = 0 }
+      else if (index("{}[]:,", c)) key_or_value(c)
+    }
+  }' "$installed" |
   while IFS='	' read -r key path; do
   printf '%s\n' "$enabled" | grep -qxF "$key" || continue
   plugin=${key%@*}
