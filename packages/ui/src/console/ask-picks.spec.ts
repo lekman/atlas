@@ -77,6 +77,24 @@ describe("AskPicks.read", () => {
     expect(performance.now() - started).toBeLessThan(50);
   });
 
+  it("stops at the budget for a label of hundreds of parts, taking no option", () => {
+    const long = [...Array.from({ length: 400 }, () => "a"), "z"].join(", ");
+    const question = gates(long, "North");
+    const answer = Array.from({ length: 600 }, () => "a").join(", ");
+    const started = performance.now();
+    expect(AskPicks.read(question, answer)).toEqual([]);
+    expect(AskAnswers.ownWords(question, answer)).toBe(true);
+    expect(performance.now() - started).toBeLessThan(50);
+  });
+
+  it("still reads a label of 50 parts within the budget", () => {
+    const long = Array.from({ length: 50 }, (_, i) => `Dock ${i}`).join(", ");
+    expect(AskPicks.read(gates(long, "North"), `${long}, North`)).toEqual([
+      long,
+      "North",
+    ]);
+  });
+
   it("reads 700 parts that all name options in time in step with their length", () => {
     const question = gates("North", "North, East", "East, West");
     const answer = Array.from({ length: 350 }, () => "North, East").join(", ");
