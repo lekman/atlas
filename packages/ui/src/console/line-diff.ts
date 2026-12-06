@@ -13,9 +13,9 @@ export interface DiffCounts {
   removed: number;
 }
 
-/** A text as lines; an empty text has none, and one newline at the end adds no empty line. */
-const linesOf = (text: string): string[] =>
-  text === "" ? [] : text.replace(/\n$/, "").split("\n");
+/** A text as lines. A newline at the end is an empty last line unless both texts end in one (`trim`), so adding or removing it shows. */
+const linesOf = (text: string, trim: boolean): string[] =>
+  text === "" ? [] : (trim ? text.slice(0, -1) : text).split("\n");
 
 /**
  * The difference between two texts, line by line, as a unified diff shows
@@ -32,8 +32,9 @@ export class LineDiff {
 
   /** Every line of both texts in order: unchanged, removed, then added where they differ. */
   static lines(before: string, after: string): DiffLine[] {
-    const a = linesOf(before);
-    const b = linesOf(after);
+    const trim = before.endsWith("\n") && after.endsWith("\n");
+    const a = linesOf(before, trim);
+    const b = linesOf(after, trim);
     const trace = LineDiff.trace(a, b);
     if (!trace)
       return [
@@ -60,9 +61,7 @@ export class LineDiff {
     for (let d = 0; d <= Math.min(n + m, LineDiff.MAX_STEPS); d++) {
       trace.push(reach.slice());
       for (let k = -d; k <= d; k += 2) {
-        const down =
-          k === -d ||
-          (k !== d && reach[offset + k - 1]! < reach[offset + k + 1]!);
+        const down = LineDiff.down(reach, offset, k, d);
         let x = down ? reach[offset + k + 1]! : reach[offset + k - 1]! + 1;
         let y = x - k;
         while (x < n && y < m && a[x] === b[y]) {
@@ -74,6 +73,13 @@ export class LineDiff {
       }
     }
     return null;
+  }
+
+  /** Whether step `d` reaches diagonal `k` from the one above it (a line added), not the one beside it (a line removed). */
+  static down(reach: Int32Array, offset: number, k: number, d: number) {
+    return (
+      k === -d || (k !== d && reach[offset + k - 1]! < reach[offset + k + 1]!)
+    );
   }
 
   /** The edit read back from the end of both texts to their start. */
@@ -89,10 +95,7 @@ export class LineDiff {
     for (let d = trace.length - 1; d >= 0; d--) {
       const reach = trace[d]!;
       const k = x - y;
-      const down =
-        k === -d ||
-        (k !== d && reach[offset + k - 1]! < reach[offset + k + 1]!);
-      const previousK = down ? k + 1 : k - 1;
+      const previousK = LineDiff.down(reach, offset, k, d) ? k + 1 : k - 1;
       const previousX = reach[offset + previousK]!;
       const previousY = previousX - previousK;
       while (x > previousX && y > previousY) {
@@ -139,11 +142,7 @@ export class LineDiff {
 
   /** How many lines are added and removed. */
   static counts(lines: readonly DiffLine[]): DiffCounts {
-    let added = 0;
-    let removed = 0;
-    for (const line of lines)
-      if (line.kind === "added") added++;
-      else if (line.kind === "removed") removed++;
-    return { added, removed };
+    const count = (kind: string) => lines.filter((l) => l.kind === kind).length;
+    return { added: count("added"), removed: count("removed") };
   }
 }

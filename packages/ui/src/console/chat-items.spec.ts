@@ -182,6 +182,17 @@ describe("ChatItems.from", () => {
     ]);
   });
 
+  it("opens no list when the newest TodoWrite was cut short by the host", () => {
+    const cut = sampleTodoCalls.map((s) =>
+      s.id === "call-todo-3"
+        ? { ...s, input: `${s.input!.slice(0, 80)}\n…\n}` }
+        : s,
+    );
+    const items = ChatItems.from(cut);
+    expect(items.map((i) => i.kind)).toEqual(["todo", "todo", "tool"]);
+    expect(items.some((i) => i.kind === "todo" && i.latest)).toBe(false);
+  });
+
   it("gives an older host's steps ids that hold as more arrive", () => {
     const first = ChatItems.from([{ role: "assistant", at, text: "One" }]);
     const later = ChatItems.from([

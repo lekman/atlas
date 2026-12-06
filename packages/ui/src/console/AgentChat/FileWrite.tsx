@@ -43,7 +43,11 @@ export function FileWrite({
   const [open, setOpen] = useState(true);
   const [all, setAll] = useState(false);
   const id = useId();
-  const clipped = ChatItems.clip(content, FileCalls.FOLD_LINES);
+  // Folded by the same lines as its size: a newline at the end is no line of its own.
+  const clipped = ChatItems.clip(
+    content.replace(/\n$/, ""),
+    FileCalls.FOLD_LINES,
+  );
   const size = FileCalls.size(content);
   const state = failed ? "Failed" : running ? "Running" : null;
   return (

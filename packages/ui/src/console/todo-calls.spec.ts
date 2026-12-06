@@ -28,6 +28,17 @@ describe("TodoCalls.read", () => {
     ).toEqual([{ content: "Plan", state: "pending" }]);
   });
 
+  it("reads a state that is not a string as pending, without throwing", () => {
+    expect(
+      TodoCalls.read(
+        '{"todos": [{"content": "Plan", "status": {"toString": null}}, {"content": "Check", "status": ["completed"]}]}',
+      ),
+    ).toEqual([
+      { content: "Plan", state: "pending" },
+      { content: "Check", state: "pending" },
+    ]);
+  });
+
   it("reads an empty list as empty", () => {
     expect(TodoCalls.read('{"todos": []}')).toEqual([]);
   });

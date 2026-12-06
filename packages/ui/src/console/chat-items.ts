@@ -80,7 +80,12 @@ export class ChatItems {
       else if (e.role === "user") items.push(...ChatItems.userStep(line, e));
       else items.push({ ...line, kind: "agent", text: e.text });
     }
-    const list = items.findLast((item) => item.kind === "todo");
+    // The newest TodoWrite call, read or cut short; a cut-short one leaves every list folded.
+    const list = items.findLast(
+      (item) =>
+        item.kind === "todo" ||
+        (item.kind === "tool" && item.name === "TodoWrite"),
+    );
     if (list?.kind === "todo") list.latest = true;
     return items;
   }

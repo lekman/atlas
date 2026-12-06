@@ -70,6 +70,27 @@ export const ShortPlainFile: Story = {
   },
 };
 
+/** Thirty lines, each ending in a newline: exactly the fold's size, so no Show all for the empty end. */
+export const ThirtyLines: Story = {
+  name: "Thirty Lines",
+  args: {
+    path: "alerts/gates.txt",
+    content: Array.from({ length: 30 }, (_, i) => `gate ${i + 1}\n`).join(""),
+    language: null,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", {
+        name: "Write · alerts/gates.txt · 30 lines",
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: /^Show all/ }),
+    ).toBeNull();
+  },
+};
+
 /** A failed write: Failed on its line, and the error under the content it tried to write. */
 export const Failed: Story = {
   args: {

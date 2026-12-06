@@ -47,8 +47,17 @@ describe("LineDiff.lines", () => {
     expect(LineDiff.lines("", "")).toEqual([]);
   });
 
-  it("reads one newline at the end as no extra line", () => {
-    expect(printed(LineDiff.lines("a\n", "a"))).toEqual([" a"]);
+  it("reads a newline at the end of both texts as no extra line", () => {
+    expect(printed(LineDiff.lines("a\n", "a\n"))).toEqual([" a"]);
+  });
+
+  it("shows a newline at the end, added or removed, as an empty line that changed", () => {
+    expect(printed(LineDiff.lines("a\n", "a"))).toEqual([" a", "-"]);
+    expect(printed(LineDiff.lines("a", "a\n"))).toEqual([" a", "+"]);
+    expect(LineDiff.counts(LineDiff.lines("a", "a"))).toEqual({
+      added: 0,
+      removed: 0,
+    });
   });
 
   it("gives up on a shorter edit past its step limit, and still shows both texts", () => {

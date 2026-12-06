@@ -24,7 +24,10 @@ const item = (value: unknown): TodoItem | null => {
   if (typeof content !== "string" || !content.trim()) return null;
   return {
     content: content.trim(),
-    state: STATES.includes(String(status)) ? (status as TodoState) : "pending",
+    state:
+      typeof status === "string" && STATES.includes(status)
+        ? (status as TodoState)
+        : "pending",
   };
 };
 

@@ -40,8 +40,12 @@ export function TodoList({
   running,
   failed,
 }: TodoListProps) {
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const open = choice ?? latest;
+  // A press holds only while the list is as new as it was then, so a list folds when a newer one arrives.
+  const [choice, setChoice] = useState<{
+    open: boolean;
+    latest: boolean;
+  } | null>(null);
+  const open = choice?.latest === latest ? choice.open : latest;
   const id = useId();
   const summary = TodoCalls.summary(todos);
   const state = failed ? "Failed" : running ? "Running" : null;
@@ -53,7 +57,7 @@ export function TodoList({
         state={state}
         open={open}
         controls={id}
-        onToggle={() => setChoice(!open)}
+        onToggle={() => setChoice({ open: !open, latest })}
       />
       {open ? (
         <div className="console-chat-tool-detail" id={id}>
