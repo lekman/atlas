@@ -108,7 +108,7 @@ export class FencedPictures {
     if (box?.length === 4 && box[2]! > 0 && box[3]! > 0)
       return { width: box[2]!, height: box[3]! };
     const length = (value: string | undefined) =>
-      value && /^\s*[\d.]+\s*(?:px)?\s*$/.test(value)
+      value && /^[\d.]+(?:px)?$/.test(value.trim())
         ? Number.parseFloat(value)
         : Number.NaN;
     const width = length(attribute("width"));

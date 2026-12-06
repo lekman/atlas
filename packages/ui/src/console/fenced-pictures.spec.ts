@@ -111,6 +111,18 @@ describe("FencedPictures.size", () => {
     ).toEqual({ width: 300, height: 90 });
   });
 
+  it("reads a width padded with spaces, and a malformed one in linear time", () => {
+    expect(
+      FencedPictures.size('<svg width=" 300px " height="90 "></svg>'),
+    ).toEqual({ width: 300, height: 90 });
+    const started = performance.now();
+    const width = `1${" ".repeat(190_000)}x`;
+    expect(
+      FencedPictures.size(`<svg width="${width}" height="2"></svg>`),
+    ).toBeNull();
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it("is null for a size in other units, or none", () => {
     expect(
       FencedPictures.size('<svg width="100%" height="2em"></svg>'),
