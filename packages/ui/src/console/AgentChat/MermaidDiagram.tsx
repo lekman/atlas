@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { FencedPictures } from "../fenced-pictures";
+import { MermaidGuard } from "../mermaid-guard";
 import {
   type DrawnDiagram,
   type MermaidLibrary,
@@ -33,7 +34,8 @@ interface Drawing {
  * shown through `<img>` from a data URL, the same way as an SVG block, so
  * nothing it draws is put into the page or can run. Show source swaps the
  * diagram for its text. Text Mermaid cannot read shows as a code block,
- * with a note that says so.
+ * with a note that says so. So does a diagram that could load something
+ * from outside the page (`MermaidGuard`), and Mermaid never sees it.
  */
 export function MermaidDiagram({ code }: MermaidDiagramProps) {
   const id = useId();
@@ -42,7 +44,9 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
     code,
     diagram: undefined,
   });
+  const held = MermaidGuard.loadsOutside(code);
   useEffect(() => {
+    if (held) return;
     let live = true;
     const style = box.current ? getComputedStyle(box.current) : null;
     const settings = MermaidTheme.settings(
@@ -65,19 +69,24 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
     return () => {
       live = false;
     };
-  }, [code, id]);
+  }, [code, id, held]);
+  if (held)
+    return (
+      <AsText
+        note="This diagram points outside the page, so it shows as text."
+        code={code}
+      />
+    );
   const diagram = drawing.code === code ? drawing.diagram : undefined;
   const size = diagram ? FencedPictures.size(diagram.svg) : null;
   return (
     <>
       <div className="console-chat-picture-measure" ref={box} aria-hidden />
       {diagram === null ? (
-        <div className="console-chat-picture">
-          <p className="console-note">
-            Mermaid could not read this diagram, so it shows as text.
-          </p>
-          <CodeBlock code={code} language="mermaid" />
-        </div>
+        <AsText
+          note="Mermaid could not read this diagram, so it shows as text."
+          code={code}
+        />
       ) : (
         <PictureFrame kind="Mermaid diagram" code={code} language="mermaid">
           {diagram ? (
@@ -97,5 +106,15 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
         </PictureFrame>
       )}
     </>
+  );
+}
+
+/** A diagram shown as its text, under a note that says why. */
+function AsText({ note, code }: { note: string; code: string }) {
+  return (
+    <div className="console-chat-picture">
+      <p className="console-note">{note}</p>
+      <CodeBlock code={code} language="mermaid" />
+    </div>
   );
 }
