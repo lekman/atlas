@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/lekman/atlas/compare/v0.23.1...v0.24.0) (2026-12-06)
+
+
+### Features
+
+* **console:** question cards and local commands in the Terminal chat ([#244](https://github.com/lekman/atlas/issues/244)) ([873c9fc](https://github.com/lekman/atlas/commit/873c9fc17f7cea899479c9221b62ab6896b1990e))
+
 ## [0.23.1](https://github.com/lekman/atlas/compare/v0.23.0...v0.23.1) (2026-12-06)
 
 
