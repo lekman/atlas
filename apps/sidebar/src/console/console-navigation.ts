@@ -5,6 +5,8 @@ import { TaskMenu } from "./task-menu";
 
 /** The state each move between sections changes, from the sections' own hooks. */
 export interface NavigationTargets {
+  /** The section open now, whose detail Back closes. */
+  section: Section;
   setSection: (section: Section) => void;
   setRange: (range: Range) => void;
   /** Opens a task in Missions by its key, or closes it. */
@@ -27,8 +29,11 @@ export interface NavigationTargets {
 /**
  * The moves between sections: from an agent or a ticket to its task, from
  * the Map, an ask or a task to an agent, from an agent to its question, and the
- * rail's own section change and Back. Each opens the one thing it leads to
- * and closes what it leaves.
+ * rail's own section change and Back. Each opens the one thing it leads to.
+ * The task open in Missions and the agent open in Agents stay open when
+ * the reader moves away, so each section shows its own pick on return,
+ * and Back closes only the open section's detail. An ask and a shield
+ * close when the reader leaves them.
  */
 export class ConsoleNavigation {
   /** The moves, bound to the state they change. */
@@ -41,12 +46,10 @@ export class ConsoleNavigation {
       to.setTask(taskKey(task));
     };
     return {
-      /** From an agent, or the Map, to a task it names; the agent closes. */
+      /** From an agent, or the Map, to a task it names; the agent stays open in Agents. */
       openTask: (ref: string) => {
         const task = to.taskFor(ref);
-        if (!task) return;
-        showTask(task);
-        to.setAgent(null);
+        if (task) showTask(task);
       },
       /** From a Radar ticket to the task that tracks it. */
       openTicketTask: (task: WorkItem | null | undefined) => {
@@ -63,10 +66,9 @@ export class ConsoleNavigation {
         to.setAsk(null);
         to.openAgent(id);
       },
-      /** From a task to the agent that claimed it; the task closes. */
+      /** From a task to the agent that claimed it; the task stays open in Missions. */
       openAgentOfTask: (id: string) => {
         to.setSection("agents");
-        to.setTask(null);
         to.setAgent(id);
       },
       /** From an agent's message to its question in Beam. */
@@ -81,22 +83,20 @@ export class ConsoleNavigation {
         to.setTask(ref);
         to.setAsk(null);
       },
-      /** The rail's section change: everything open closes, settings too. */
+      /** The rail's section change: the shield, the ask and settings close; the task and the agent stay. */
       selectSection: (next: Section) => {
         to.setSection(next);
-        to.setTask(null);
         to.closeShield();
         to.setAsk(null);
-        to.setAgent(null);
         to.closeSettings();
       },
-      /** Back: the detail closes, and the triage pane with it. */
+      /** Back: the open section's detail closes, and the triage pane with it. */
       back: () => {
         to.closeTriage();
-        to.setTask(null);
-        to.closeShield();
-        to.setAsk(null);
-        to.setAgent(null);
+        if (to.section === "missions") to.setTask(null);
+        if (to.section === "shields") to.closeShield();
+        if (to.section === "beam") to.setAsk(null);
+        if (to.section === "agents") to.setAgent(null);
       },
     };
   }

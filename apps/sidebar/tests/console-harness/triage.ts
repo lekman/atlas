@@ -1,6 +1,6 @@
 import { join } from "node:path";
 
-import { type Check, callsOf, openSection, shows } from "./page";
+import { backIfSingle, type Check, callsOf, openSection, shows } from "./page";
 
 /**
  * Triage asks Commander, opens with its suggestions filled in, and Save
@@ -12,6 +12,8 @@ export async function checkTriage(
   width: number,
 ): Promise<void> {
   await openSection(tab, "Missions");
+  // Missions keeps the task opened earlier, so a single pane shows it until Back.
+  await backIfSingle(tab);
   await openSection(tab, "Triage");
   const heading = tab.getByRole("heading", { name: "Triage", level: 2 });
   if (!(await shows(heading, 8000))) {
