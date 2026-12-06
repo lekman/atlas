@@ -87,6 +87,15 @@ describe("AskPicks.read", () => {
     expect(performance.now() - started).toBeLessThan(50);
   });
 
+  it("reads the names of a label of 5,000 parts in time in step with the budget", () => {
+    const long = Array.from({ length: 5000 }, (_, i) => `Dock ${i}`).join(", ");
+    const question = gates(long, "North");
+    const started = performance.now();
+    expect(AskPicks.read(question, "North")).toEqual(["North"]);
+    expect(AskPicks.read(question, long)).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(50);
+  });
+
   it("still reads a label of 50 parts within the budget", () => {
     const long = Array.from({ length: 50 }, (_, i) => `Dock ${i}`).join(", ");
     expect(AskPicks.read(gates(long, "North"), `${long}, North`)).toEqual([

@@ -12,7 +12,13 @@ interface Names {
   length: number;
 }
 
-/** The options' names, the first option winning where two share one. */
+/**
+ * The options' names, the first option winning where two share one. The
+ * starts of all names together hold at most COMPARE_BUDGET characters,
+ * shortest names first, so a label of thousands of parts costs no more
+ * than an answer may; a name whose later starts did not fit is never
+ * matched, and the card shows the answer as written.
+ */
 function names(question: AskedQuestion): Names {
   const label = new Map<string, string>();
   for (const o of question.options)
@@ -21,10 +27,17 @@ function names(question: AskedQuestion): Names {
   const starts = new Set<string>();
   let parts = 1;
   let length = 0;
-  for (const words of label.keys()) {
+  let kept = 0;
+  // Shortest first, so the budget a long label uses never keeps a short one from matching.
+  for (const words of [...label.keys()].sort((a, b) => a.length - b.length)) {
     const split = words.split(", ");
-    for (let k = 1; k <= split.length; k++)
-      starts.add(split.slice(0, k).join(", "));
+    let start = "";
+    for (let k = 0; k < split.length; k++) {
+      start = k === 0 ? split[0]! : `${start}, ${split[k]}`;
+      kept += start.length;
+      if (kept > COMPARE_BUDGET) break;
+      starts.add(start);
+    }
     parts = Math.max(parts, split.length);
     length = Math.max(length, words.length);
   }
