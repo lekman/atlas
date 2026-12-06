@@ -14,6 +14,7 @@ import unittest
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import herdr  # noqa: E402
+import herdr_ask  # noqa: E402
 
 SESSION = "0a1b2c3d-0000-4000-8000-000000000001"
 
@@ -31,6 +32,10 @@ class ParseQuestion(unittest.TestCase):
     def test_brackets_without_options_stay_in_the_question(self):
         self.assertEqual(herdr.parse_question("answer: Merge the change (the second one)?"),
                          {"question": "Merge the change (the second one)?", "options": []})
+
+    def test_a_choice_with_brackets_of_its_own(self):
+        self.assertEqual(herdr.parse_question("answer: Which yard? (North (Recommended) · South)"),
+                         {"question": "Which yard?", "options": ["North (Recommended)", "South"]})
 
     def test_no_question(self):
         self.assertIsNone(herdr.parse_question("trust this folder"))
@@ -255,24 +260,45 @@ Which colour do you prefer?
 Enter to select"""
 
 
-class Answering(unittest.TestCase):
-    def test_reads_the_choices_and_the_cursor(self):
-        rows = herdr.option_rows(SCREEN, "Which colour do you prefer?")
-        self.assertEqual(rows, [(1, "Red", False), (2, "Blue", True), (3, "Type something.", False),
-                                (4, "Chat about this", False)])
+class AnswerCall(unittest.TestCase):
+    """herdr_answer: checks the waiting question with `hc get`, then hands the answers to herdr_ask."""
 
-    def test_moves_from_the_cursor_to_the_choice(self):
-        rows = herdr.option_rows(SCREEN, "Which colour do you prefer?")
-        self.assertEqual(herdr.answer_keys(rows, "Red", False), ["up", "enter"])
-        self.assertEqual(herdr.answer_keys(rows, "blue", False), ["enter"])
-        self.assertEqual(herdr.answer_keys(rows, None, True), ["down"])
+    def setUp(self):
+        self.status = {"state": "blocked", "kind": "question", "msg": "answer: Which colour do you prefer? (Red · Blue)"}
+        self.saved = (herdr.hc, herdr_ask.answer)
+        self.given = []
+        herdr.hc = lambda *args, timeout=20: json.dumps({"status": self.status}) if args[0] == "get" else ""
+        herdr_ask.answer = lambda address, answers: self.given.append((address, answers))
 
-    def test_refuses_a_choice_not_on_the_screen(self):
-        rows = herdr.option_rows(SCREEN, "Which colour do you prefer?")
-        with self.assertRaises(herdr.HerdrError):
-            herdr.answer_keys(rows, "Green", False)
-        with self.assertRaises(herdr.HerdrError):
-            herdr.answer_keys([], "Red", False)
+    def tearDown(self):
+        herdr.hc, herdr_ask.answer = self.saved
+
+    def test_a_choice_or_own_words_answers_the_one_question(self):
+        got = herdr.answer({"address": "t3", "question": "Which colour do you prefer?", "choice": "Red"})
+        self.assertEqual(self.given[-1], ("t3", [{"question": "Which colour do you prefer?", "picks": ["Red"], "other": ""}]))
+        self.assertEqual(got["choice"], "Red")
+        got = herdr.answer({"address": "t3", "question": "Which colour do you prefer?", "text": " Green "})
+        self.assertEqual(self.given[-1][1][0]["other"], "Green")
+        self.assertEqual(got["text"], "Green")
+
+    def test_answers_for_every_question_of_a_call(self):
+        answers = [{"question": "Which colour do you prefer?", "picks": ["Red"]},
+                   {"question": "Which sizes?", "picks": ["S", "M"], "other": "XL"}]
+        got = herdr.answer({"address": "t3", "question": "Which colour do you prefer?", "answers": answers})
+        self.assertEqual(self.given[-1][1], [{"question": "Which colour do you prefer?", "picks": ["Red"], "other": ""},
+                                             {"question": "Which sizes?", "picks": ["S", "M"], "other": "XL"}])
+        self.assertTrue(got["answered"])
+        self.assertNotIn("choice", got)
+
+    def test_nothing_is_pressed_when_the_question_changed_or_no_answer_is_given(self):
+        for args in ({"question": "Which size?", "choice": "Red"}, {"question": "Which colour do you prefer?"},
+                     {"question": "Which colour do you prefer?", "answers": [{"picks": ["Red"]}]}):
+            with self.assertRaises(herdr.HerdrError):
+                herdr.answer({"address": "t3", **args})
+        self.status = {"state": "working"}
+        with self.assertRaisesRegex(herdr.HerdrError, "no longer waits"):
+            herdr.answer({"address": "t3", "question": "Which colour do you prefer?", "choice": "Red"})
+        self.assertEqual(self.given, [])
 
 
 PERMISSION = """ Bash command
@@ -287,35 +313,54 @@ PERMISSION = """ Bash command
 
 
 class Permission(unittest.TestCase):
+    """herdr_answer on a permission prompt: the prompt checked against Herdr's message, then a row pressed."""
+
     def setUp(self):
         self.pressed = []
-        self.saved = herdr.hc
+        self.saved = (herdr.hc, herdr_ask.PAUSE)
+        herdr_ask.PAUSE = 0
         herdr.hc = lambda *args, timeout=20: PERMISSION if args[0] == "read" else self.pressed.append(args[2:])
 
     def tearDown(self):
-        herdr.hc = self.saved
+        herdr.hc, herdr_ask.PAUSE = self.saved
 
     def test_approve_picks_the_plain_yes(self):
-        rows = herdr.permission_rows(PERMISSION)
-        self.assertEqual(rows[0], (1, "Yes", True))
         got = herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Approve")
         self.assertEqual(self.pressed, [("enter",)])
         self.assertEqual(got["choice"], "Approve")
+
+    def test_a_row_is_picked_by_its_label(self):
+        got = herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q",
+                                      "Yes, and don't ask again for git push commands in /work/kestrel")
+        self.assertEqual(self.pressed, [("down", "enter")])
+        self.assertTrue(got["choice"].startswith("Yes, and don't ask again"))
+
+    def test_own_words_go_on_the_row_that_takes_them(self):
+        got = herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q",
+                                      None, " Push to the fork instead ")
+        self.assertEqual(self.pressed, [("down", "down"), ("t3", "Push to the fork instead")])
+        self.assertEqual(got["text"], "Push to the fork instead")
+
+    def test_a_command_that_holds_answer_is_still_a_permission_prompt(self):
+        status = {"state": "blocked", "kind": "permission", "msg": "Approve Bash: echo 'answer: Ready? (a · b)'"}
+        herdr.hc = lambda *args, timeout=20: PERMISSION if args[0] == "read" else json.dumps({"status": status})
+        detail = herdr.blocked_detail("t3")
+        self.assertEqual(detail["kind"], "permission")
+        self.assertNotIn("question", detail)
+        self.assertEqual(detail["options"][0], "Yes")
 
     def test_reject_presses_escape(self):
         herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "reject")
         self.assertEqual(self.pressed, [("esc",)])
 
-    def test_nothing_is_pressed_when_the_prompt_changed_or_the_choice_is_neither(self):
+    def test_nothing_is_pressed_when_the_prompt_changed_or_the_choice_is_not_there(self):
         with self.assertRaises(herdr.HerdrError):
             herdr.answer_permission("t3", {"msg": "Approve Bash: rm notes.md"}, "Approve Bash: git push -q", "Approve")
         with self.assertRaises(herdr.HerdrError):
-            herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Yes")
-        self.assertEqual(self.pressed, [])
-
-    def test_no_prompt_on_the_screen(self):
+            herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Maybe")
         with self.assertRaises(herdr.HerdrError):
-            herdr.permission_rows(SCREEN)
+            herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", None)
+        self.assertEqual(self.pressed, [])
 
 
 class Screen(unittest.TestCase):
@@ -491,12 +536,14 @@ class Send(unittest.TestCase):
     def setUp(self):
         self.ran = []
         self.state = "idle"
+        self.kind, self.msg = None, None
         self.saved = herdr.hc
 
         def fake(*args, timeout=20):
             self.ran.append(args)
             if args[0] == "get":
-                return json.dumps({"address": "t3", "status": {"app": "claude-code", "state": self.state}})
+                return json.dumps({"address": "t3", "status": {"app": "claude-code", "state": self.state,
+                                                               "kind": self.kind, "msg": self.msg}})
             return ""
         herdr.hc = fake
 
@@ -515,11 +562,42 @@ class Send(unittest.TestCase):
         herdr.send({"address": "t3", "text": "first\nsecond\n"})
         self.assertEqual(self.ran[-1], ("send", "t3", "first\nsecond"))
 
-    def test_refuses_a_blocked_agent_and_types_nothing(self):
+    def test_refuses_a_prompt_it_cannot_read_and_types_nothing(self):
         self.state = "blocked"
-        with self.assertRaisesRegex(herdr.HerdrError, "waits on a prompt"):
+        self.kind, self.msg = "permission", "Approve Bash: git push -q"
+        with self.assertRaisesRegex(herdr.HerdrError, "waits on a prompt Atlas cannot read; answer it from its card"):
             herdr.send({"address": "t3", "text": "yes"})
-        self.assertEqual([r[0] for r in self.ran], ["get"])
+        self.assertEqual([r[0] for r in self.ran], ["get", "read"])
+
+    def test_gives_a_permission_prompt_the_words_on_its_row_for_them(self):
+        self.state = "blocked"
+        self.kind, self.msg = "permission", "Approve Bash: git push -q"
+        saved, pause = herdr.hc, herdr_ask.PAUSE
+        herdr_ask.PAUSE = 0
+        herdr.hc = lambda *args, timeout=20: PERMISSION if args[0] == "read" else saved(*args, timeout=timeout)
+        try:
+            got = herdr.send({"address": "t3", "text": "Push to the fork instead"})
+        finally:
+            herdr.hc, herdr_ask.PAUSE = saved, pause
+        self.assertTrue(got["sent"])
+        self.assertEqual(got["text"], "Push to the fork instead")
+        self.assertEqual(self.ran[-1], ("send", "--force", "t3", "Push to the fork instead"))
+
+    def test_answers_a_waiting_question_in_own_words(self):
+        self.state = "blocked"
+        self.kind, self.msg = "question", "answer: Which depot opens first? (North · South)"
+        given = []
+        saved = herdr_ask.answer
+        herdr_ask.answer = lambda address, answers: given.append((address, answers))
+        try:
+            got = herdr.send({"address": "t3", "text": " Open the west gate first "})
+        finally:
+            herdr_ask.answer = saved
+        self.assertEqual(given, [("t3", [{"question": "Which depot opens first?", "picks": [],
+                                          "other": "Open the west gate first"}])])
+        self.assertTrue(got["sent"])
+        self.assertTrue(got["asAnswer"])
+        self.assertNotIn("send", [r[0] for r in self.ran])
 
     def test_refuses_a_terminal_with_no_agent_state(self):
         self.state = None
@@ -530,6 +608,21 @@ class Send(unittest.TestCase):
     def test_never_forces_so_hc_refuses_an_agent_that_blocked_after_the_read(self):
         herdr.send({"address": "t3", "text": "go"})
         self.assertNotIn("--force", self.ran[-1])
+
+    def test_an_answer_that_ran_out_of_time_is_unsure_not_refused(self):
+        self.state = "blocked"
+        self.kind, self.msg = "question", "answer: Which depot opens first? (North · South)"
+        saved = herdr_ask.answer
+
+        def slow(address, answers):
+            raise herdr.HerdrTimeout("hc send took longer than 15 seconds")
+        herdr_ask.answer = slow
+        try:
+            got = herdr.send({"address": "t3", "text": "West gate"})
+        finally:
+            herdr_ask.answer = saved
+        self.assertIsNone(got["sent"])
+        self.assertTrue(got["unsure"])
 
     def test_a_send_that_ran_out_of_time_is_unsure_not_refused(self):
         def slow(*args, timeout=20):

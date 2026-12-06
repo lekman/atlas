@@ -140,11 +140,27 @@ def parse_question(message: str) -> dict | None:
         return None
     text = message.rsplit("answer:", 1)[1].strip()
     options: list[str] = []
-    found = re.search(r"\(([^()]*)\)\s*$", text)
-    if found and "·" in found.group(1):
-        options = [o.strip() for o in found.group(1).split("·") if o.strip()]
-        text = text[: found.start()].rstrip()
+    found = option_list(text)
+    if found and "·" in found[1]:
+        options = [o.strip() for o in found[1].split("·") if o.strip()]
+        text = text[: found[0]].rstrip()
     return {"question": text, "options": options} if text else None
+
+
+def option_list(text: str) -> tuple[int, str] | None:
+    """The "(A · B)" that ends `text`, with parentheses inside a choice kept, as in "(North (Recommended) ·
+    South)": where it starts, and what it holds. None when `text` does not end in one."""
+    if not text.endswith(")"):
+        return None
+    depth = 0
+    for i in range(len(text) - 1, -1, -1):
+        if text[i] == ")":
+            depth += 1
+        elif text[i] == "(":
+            depth -= 1
+            if depth == 0:
+                return i, text[i + 1:-1]
+    return None
 
 
 def terminal_record(raw: dict, local: str) -> dict:
@@ -175,17 +191,52 @@ def terminal_record(raw: dict, local: str) -> dict:
 
 
 def blocked_detail(address: str) -> dict:
-    """Why a blocked terminal waits, from `hc get`: {kind, message, question?, options?}."""
+    """Why a blocked terminal waits, from `hc get`: {kind, message, question?, options?}. A question adds
+    `questions`, every question of its call; a permission prompt adds its rows as `options`, read from
+    the screen, and `otherOption`, the row that takes your own words, when it has one."""
     got = hc_json("get", address, timeout=10)
     status = (got or {}).get("status") or {}
     message = str(status.get("msg") or "")[:TEXT_MAX]
     detail = {"kind": status.get("kind") or status.get("reason") or (got or {}).get("reason") or None,
               "message": message or None}
+    if detail["kind"] == "permission":
+        # A command may hold "answer:" itself, so a permission prompt is never read as a question.
+        detail.update(permission_detail(address))
+        return detail
     asked = parse_question(message)
     if asked:
         detail.update(asked)
         detail["kind"] = detail["kind"] or "question"
+        detail["questions"] = waiting_questions(address)
     return detail
+
+
+def permission_detail(address: str) -> dict:
+    """A permission prompt's rows as the screen shows them, and the one that takes your own words."""
+    import herdr_ask
+
+    try:
+        prompt = herdr_ask.read_permission(hc("read", address, timeout=10))
+    except HerdrError:
+        return {}
+    if not prompt or not prompt["rows"]:
+        return {}
+    other = prompt["other"]
+    return {"options": [r["label"] for r in prompt["rows"]],
+            "otherOption": "No, and tell Claude what to do differently" if other >= 0 else None}
+
+
+def waiting_questions(address: str) -> list | None:
+    """Every question of the AskUserQuestion call a terminal waits on, from its transcript, so each view can
+    show the whole call: whether a question takes several answers, and the questions after the first. None
+    when the transcript cannot be read."""
+    import herdr_ask
+
+    try:
+        read = thread({"address": address, "detail": True, "limit": 40, "maxBytes": LAST_SAID_BYTES})
+    except (HerdrError, OSError, ValueError):
+        return None
+    return herdr_ask.waiting_questions(read.get("entries") or [])
 
 
 def agents() -> dict:
@@ -448,121 +499,110 @@ def complete_lines(body: bytes, start: int, after: int) -> tuple[bytes, int, int
     return body[:end], start, start + end
 
 
-OPTION_ROW = re.compile(r"^\s*(❯)?\s*(\d+)\.\s+(.+?)\s*$")
-OTHER_ROW = re.compile(r"^type something", re.I)
+def answer_permission(address: str, status: dict, prompt: str, choice: str | None, text: str | None = None) -> dict:
+    """Answers the permission prompt a terminal waits on, once its message still reads as the prompt the
+    reader saw: picks a row by its label as the screen shows it, or gives your own words on the row that
+    takes them ("No, and tell Claude what to do differently"). The older Approve picks the plain "Yes",
+    which allows this one action; Reject presses Escape, Claude's own "No"."""
+    import herdr_ask
 
-
-def option_rows(screen: str, question: str) -> list[tuple[int, str, bool]]:
-    """The numbered choices under the question on the screen: (number, label, has the cursor), in order."""
-    lines = screen.splitlines()
-    start = max((i for i, line in enumerate(lines) if line.strip() == question.strip()), default=-1)
-    rows: list[tuple[int, str, bool]] = []
-    for line in lines[start + 1:]:
-        found = OPTION_ROW.match(line)
-        if found:
-            rows.append((int(found.group(2)), found.group(3), bool(found.group(1))))
-    return rows
-
-
-def answer_keys(rows: list[tuple[int, str, bool]], choice: str | None, own_words: bool) -> list[str]:
-    """The keys that move the cursor from where it is to the choice (or to "Type something."), then
-    select it. Raises HerdrError when the choice isn't on the screen."""
-    if not rows:
-        raise HerdrError("no choices on the screen")
-    labels = [label for _, label, _ in rows]
-    if own_words:
-        target = next((i for i, label in enumerate(labels) if OTHER_ROW.match(label)), -1)
-        if target < 0:
-            raise HerdrError("the question takes no answer in your own words")
-    else:
-        target = next((i for i, label in enumerate(labels) if label.strip().lower() == (choice or "").strip().lower()), -1)
-        if target < 0:
-            raise HerdrError("%r is not one of the choices on the screen" % choice)
-    at = next((i for i, (_, _, cursor) in enumerate(rows) if cursor), 0)
-    moves = target - at
-    keys = ["down"] * moves if moves > 0 else ["up"] * -moves
-    return keys if own_words else keys + ["enter"]
-
-
-# The line a Claude Code permission prompt asks above its choices: "Do you want to proceed?",
-# "Do you want to make this edit to notes.md?".
-PERMISSION_ASK = re.compile(r"^\s*Do you want ", re.I)
-
-
-def permission_rows(screen: str) -> list[tuple[int, str, bool]]:
-    """The numbered choices under the last permission prompt on the screen, as option_rows gives them.
-    Raises HerdrError when the screen shows no permission prompt."""
-    lines = screen.splitlines()
-    start = max((i for i, line in enumerate(lines) if PERMISSION_ASK.match(line)), default=-1)
-    if start < 0:
-        raise HerdrError("no permission prompt on the screen")
-    return [(int(m.group(2)), m.group(3), bool(m.group(1)))
-            for m in (OPTION_ROW.match(line) for line in lines[start + 1:]) if m]
-
-
-def answer_permission(address: str, status: dict, prompt: str, choice: str | None) -> dict:
-    """Approves or rejects the permission prompt a terminal waits on, once its message still reads as
-    the prompt the reader saw. Approve picks Claude's plain "Yes", which allows this one action and
-    never "don't ask again"; Reject presses Escape, Claude's own "No"."""
     if str(status.get("msg") or "")[:TEXT_MAX].strip() != prompt:
         raise HerdrError("the permission prompt in %s changed; read it again" % address)
-    decision = (choice or "").strip().lower()
-    if decision == "approve":
-        rows = permission_rows(hc("read", address, timeout=10))
-        hc("keys", address, *answer_keys(rows, "Yes", own_words=False), timeout=10)
-    elif decision == "reject":
+    words = text.strip()[:ANSWER_MAX] if isinstance(text, str) and text.strip() else None
+    decision = (choice or "").strip()
+    if not words and not decision:
+        raise HerdrError("give a choice or an answer in your own words")
+    if not words and decision.lower() == "reject":
         hc("keys", address, "esc", timeout=10)
+        picked = "Reject"
     else:
-        raise HerdrError("a permission prompt takes Approve or Reject")
-    return {"address": address, "question": prompt, "answered": True, "choice": decision.capitalize(),
-            "at": datetime.now(timezone.utc).isoformat()}
+        label = "Yes" if decision.lower() == "approve" else decision
+        picked = herdr_ask.answer_permission(address, None if words else label, words)
+        picked = "Approve" if decision.lower() == "approve" and not words else picked
+    return {"address": address, "question": prompt, "answered": True, "choice": picked,
+            **({"text": words} if words else {}), "at": datetime.now(timezone.utc).isoformat()}
+
+
+def answers_of(args: dict, question: str) -> list[dict]:
+    """The answers an answer call gives, one per question of the call in its order: `answers` as
+    [{question, picks, other}], or the older single `choice` or `text` for the waiting question."""
+    given = args.get("answers")
+    if isinstance(given, list) and given:
+        found = []
+        for a in given:
+            if not isinstance(a, dict) or not str(a.get("question") or "").strip():
+                raise HerdrError("each answer names its question")
+            picks = a.get("picks") if isinstance(a.get("picks"), list) else []
+            other = a.get("other") if isinstance(a.get("other"), str) else ""
+            found.append({"question": str(a["question"]).strip(),
+                          "picks": [str(p) for p in picks if isinstance(p, str) and p.strip()][:50],
+                          "other": other.strip()[:2000]})
+        return found
+    choice = args.get("choice") if isinstance(args.get("choice"), str) and args["choice"].strip() else None
+    text = args.get("text") if isinstance(args.get("text"), str) and args["text"].strip() else None
+    if not choice and not text:
+        raise HerdrError("give a choice or an answer in your own words")
+    return [{"question": question, "picks": [choice] if choice else [], "other": "" if choice else text.strip()[:2000]}]
 
 
 def answer(args: dict) -> dict:
-    """Answers the question a terminal waits on: picks a choice, or types an answer in your own words.
-    The question is read again first, and nothing is pressed unless the same question is still waiting.
-    A permission prompt takes Approve or Reject (answer_permission)."""
+    """Answers the question a terminal waits on: for each question of the call, the choices picked and any
+    answer in your own words, then the review, as herdr_ask drives Claude Code's dialog. The question is
+    read again first, and nothing is pressed unless the same question is still waiting. A permission
+    prompt takes one of its rows by label, or own words on its row for them (answer_permission)."""
+    import herdr_ask
+
     address = str(args.get("address") or "")
     question = str(args.get("question") or "").strip()
-    choice = args.get("choice") if isinstance(args.get("choice"), str) and args["choice"].strip() else None
-    text = args.get("text") if isinstance(args.get("text"), str) and args["text"].strip() else None
     if not ADDRESS.fullmatch(address):
         raise HerdrError("no terminal address")
     if not question:
         raise HerdrError("say which question you answer")
-    if not choice and not text:
-        raise HerdrError("give a choice or an answer in your own words")
     got = hc_json("get", address, timeout=10) or {}
     status = got.get("status") or {}
     if status.get("state") != "blocked":
         raise HerdrError("%s no longer waits on a question" % address)
     if status.get("kind") == "permission":
-        return answer_permission(address, status, question, choice)
+        choice = args.get("choice") if isinstance(args.get("choice"), str) else None
+        text = args.get("text") if isinstance(args.get("text"), str) else None
+        return answer_permission(address, status, question, choice, text)
+    answers = answers_of(args, question)
     asked = parse_question(str(status.get("msg") or ""))
     if not asked or asked["question"] != question:
         raise HerdrError("the question in %s changed; read it again" % address)
-    rows = option_rows(hc("read", address, timeout=10), question)
-    keys = answer_keys(rows, choice, own_words=not choice)
-    if keys:
-        hc("keys", address, *keys, timeout=10)
-    if not choice:
-        hc("send", "--force", address, text[:2000], timeout=15)
-    return {"address": address, "question": question, "answered": True,
-            **({"choice": choice} if choice else {"text": text[:2000]}),
+    herdr_ask.answer(address, answers)
+    return {"address": address, "question": question, "answered": True, "answers": answers,
+            **({"choice": answers[0]["picks"][0]} if len(answers) == 1 and len(answers[0]["picks"]) == 1
+               and not answers[0]["other"] else {}),
+            **({"text": answers[0]["other"]} if len(answers) == 1 and answers[0]["other"] else {}),
             "at": datetime.now(timezone.utc).isoformat()}
 
 
 # The states `hc get` reports in status.state for an agent: idle, working, blocked and done. A message
 # goes to an agent that is idle or done, and to one that is working: Claude Code takes typed input during
-# a turn and holds it for its next step. A blocked agent waits on a permission prompt or a question, where
-# the Enter after the text could pick a choice, so it is refused; Beam answers those.
+# a turn and holds it for its next step. An agent blocked on a question takes the message as that
+# question's answer in its own words, and one blocked on a permission prompt with a row for own words
+# takes it on that row. One blocked on anything else, where the Enter after the text could pick a choice,
+# is refused; the card answers those.
 SEND_STATES = ("idle", "working", "done")
+
+
+def unsure_answer(address: str, deliver) -> dict:
+    """A message given as a prompt's answer, with a timeout read as `send` reads one: the words may have
+    gone, so the result says `sent: None` and `unsure: True`, never a refusal that invites a resend."""
+    try:
+        return {**deliver(), "sent": True, "asAnswer": True}
+    except HerdrTimeout as ex:
+        return {"address": address, "sent": None, "unsure": True, "asAnswer": True, "reason": str(ex),
+                "at": datetime.now(timezone.utc).isoformat()}
 
 
 def send(args: dict) -> dict:
     """Sends a message to the agent in a terminal, as if typed: `hc send` pastes the text, line breaks
     and all, as one bracketed paste and then presses Enter once. Sent while the agent is idle, done or
-    working; refused while it is blocked on a prompt or a question, or is no agent at all.
+    working. While it waits on a one-question call, the message answers that question in your own words,
+    through `answer`, and a permission prompt with a row for own words takes it there. Refused while it is
+    blocked on anything else, or is no agent at all.
 
     The state read here gives the reason in words. The guard that holds is `hc send` itself: without
     --force it refuses a program that is blocked when it types, so an agent that opens a prompt after
@@ -577,10 +617,24 @@ def send(args: dict) -> dict:
     if len(text.strip()) > SEND_MAX:
         raise HerdrError("the message is over %d characters; send it in parts" % SEND_MAX)
     got = hc_json("get", address, timeout=10) or {}
-    state = (got.get("status") or {}).get("state")
+    status = got.get("status") or {}
+    state = status.get("state")
+    asked = parse_question(str(status.get("msg") or "")) if state == "blocked" else None
+    if asked and status.get("kind") in (None, "question"):
+        if len(text.strip()) > ANSWER_MAX:
+            raise HerdrError("%s waits on a question, and an answer in your own words holds at most %d characters"
+                             % (address, ANSWER_MAX))
+        return unsure_answer(address, lambda: answer({"address": address, "question": asked["question"],
+                                                       "text": text.strip()}))
+    if state == "blocked" and status.get("kind") == "permission" and permission_detail(address).get("otherOption"):
+        if len(text.strip()) > ANSWER_MAX:
+            raise HerdrError("%s waits on a permission prompt, and your own words to it hold at most %d characters"
+                             % (address, ANSWER_MAX))
+        return unsure_answer(address, lambda: answer_permission(
+            address, status, str(status.get("msg") or "")[:TEXT_MAX].strip(), None, text.strip()))
     if state == "blocked":
-        raise HerdrError("%s waits on a prompt; answer it from Beam, so Enter does not pick a choice by mistake"
-                         % address)
+        raise HerdrError("%s waits on a prompt Atlas cannot read; answer it from its card, so Enter does not pick "
+                         "a choice by mistake" % address)
     if state not in SEND_STATES:
         raise HerdrError("%s is %s; a message goes only to an agent that is idle, working or done"
                          % (address, state or "not running an agent"))
@@ -593,6 +647,7 @@ def send(args: dict) -> dict:
 
 
 SEND_MAX = 8000  # characters one message holds: the box's 4,000 and the @path mentions of its files
+ANSWER_MAX = 2000  # characters an answer in your own words holds, as the Other row takes it
 
 SCREEN_LINES_MAX = 1000  # lines of history `herdr_screen` reads above the screen, at most
 SCREEN_TEXT_MAX = 256 * 1024  # characters of screen text one call returns, the newest kept

@@ -4,6 +4,8 @@ import {
   herdrLive,
   HERDR_SYSTEM,
   type AgentRecord,
+  type HerdrAskForm,
+  HerdrAskForms,
   type HerdrTerminal,
 } from "@atlas/ui/console";
 import type { WaitingDoc, WaitingItem } from "@atlas/ui/sidebar";
@@ -12,6 +14,8 @@ import type { WaitingDoc, WaitingItem } from "@atlas/ui/sidebar";
 export interface BeamRow {
   item: WaitingItem;
   client: string | null;
+  /** For a terminal on a question or a permission prompt it can read: the answer form. */
+  form?: HerdrAskForm | null;
 }
 
 /** The ask a terminal holds: paused on a question or a prompt, or finished with items for the reader. */
@@ -22,15 +26,17 @@ const terminalAsk = (
 ): BeamRow[] => {
   if (t.status === "blocked") {
     const b = t.blocked;
+    const form = HerdrAskForms.of(b);
     return [
       {
         client,
+        form,
         item: {
           kind: "herdr",
           id: t.address,
           worker: agent.name,
           ask: b?.question ?? b?.message ?? "Waiting in its terminal",
-          options: (b?.kind === "permission"
+          options: (b?.kind === "permission" && !form
             ? ["Approve", "Reject"]
             : (b?.options ?? [])
           ).map((label) => ({ label })),

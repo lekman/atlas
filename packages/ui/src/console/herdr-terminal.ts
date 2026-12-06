@@ -6,8 +6,12 @@ export interface HerdrBlocked {
   message: string | null;
   /** The question itself, when the agent asks one. */
   question?: string;
-  /** The question's choices, when it lists them. */
+  /** The question's choices, when it lists them; a permission prompt's rows, as its screen shows them. */
   options?: string[];
+  /** Every question of the waiting AskUserQuestion call, as the host read them from the transcript. */
+  questions?: unknown[] | null;
+  /** The permission prompt's row that takes the person's own words, or null when it has none. */
+  otherOption?: string | null;
   /** Why the host could not read the reason. */
   error?: string;
 }

@@ -18,7 +18,8 @@ export type { SessionInputProps } from "./types";
  * pasted into the box are attached as the + button attaches them, and
  * show as chips above the box. A paste's files are added to the files
  * held when they are ready, so a file added or removed meanwhile stays
- * as it is. Under it one quiet line gives the turn's time and tokens, and
+ * as it is; `held` takes each attach's list at once, so two pastes ready
+ * before the next drawing both stay. Under it one quiet line gives the turn's time and tokens, and
  * Sending… or what happened in their place. Send waits while its own
  * message is out, so a double press sends once even when the caller
  * gives no `pending`: a ref stops the second press before React draws
@@ -57,7 +58,7 @@ export function SessionInput({
   held.current = files;
   const attach = (more: File[]) => {
     const next = Attachments.add(held.current, more);
-    setFiles(next.files);
+    setFiles((held.current = next.files));
     setNotice(next.refused ? { tone: "bad", text: next.refused } : null);
   };
   const openMenu = () => {

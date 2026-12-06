@@ -8,7 +8,10 @@ import {
 import { astronomer } from "@atlas/worlds";
 import { useCallback, useContext, useMemo, useState } from "react";
 
+import type { WaitingItem } from "../../sidebar/waiting/model";
+import type { HerdrAskForm } from "../herdr-ask-form";
 import { MapBeamRows, type MapBeamSource } from "../map-beams";
+import { MapForms } from "../map-forms";
 
 /** Props of the console's Map. */
 export interface MapViewProps {
@@ -31,6 +34,8 @@ export interface MapViewProps {
   events?: readonly MapEvent[];
   /** The asks agents wait on, with Beam's own answer calls, for the Beams panel. */
   beams?: MapBeamSource;
+  /** The answer form of an ask's terminal, a question or a permission prompt, or null for the answer box. */
+  formOf?(item: WaitingItem): HerdrAskForm | null;
   /** The figures for the stats cards at the top of the map; without them, or with null, there are none. */
   stats?: MapStatsView | null;
 }
@@ -44,7 +49,9 @@ const UNAVAILABLE =
  * tasks as rocks and its agents as ships, in 3D on Atlas's live data. It
  * stays inside the system the console is narrowed to, and its panels
  * narrow the console too. Clicking a ship opens that agent, or its beam
- * when it asks something. The renderer comes from the app, through StarMapScenes.
+ * when it asks something; a terminal's question or permission prompt is
+ * answered there with the same answer form as in Beam and the Terminal
+ * view. The renderer comes from the app, through StarMapScenes.
  */
 export function MapView({
   dataset,
@@ -54,6 +61,7 @@ export function MapView({
   onScope,
   onOpenAgent,
   beams,
+  formOf,
   events,
   stats,
 }: MapViewProps) {
@@ -70,8 +78,11 @@ export function MapView({
     [dataset, systemOf],
   );
   const feed = useMemo(
-    () => (beams && dataset ? MapBeamRows.feed(beams, dataset) : undefined),
-    [beams, dataset],
+    () =>
+      beams && dataset
+        ? MapForms.feed(MapBeamRows.feed(beams, dataset), beams, formOf)
+        : undefined,
+    [beams, dataset, formOf],
   );
   const [unavailable, setUnavailable] = useState(false);
   const markUnavailable = useCallback(() => setUnavailable(true), []);

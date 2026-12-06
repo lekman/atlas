@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 
 import { BeamDecision } from "../BeamDecision";
 import { BeamPager } from "../BeamPager";
@@ -26,6 +26,8 @@ export type BeamAnswerProps = Readonly<{
   onSend(text: string): void;
   /** Copies the beam's reference; resolves whether it worked. */
   onCopy(): Promise<boolean>;
+  /** The beam's own answer form, in place of the ready answers and the answer box. */
+  form?: ReactNode;
 }>;
 
 const button = HudControls.button();
@@ -34,7 +36,8 @@ const button = HudControls.button();
  * A beam's answer: its ready answers, the answer box, and Send, Copy
  * reference and the arrows to the previous and next beam. A beam that
  * cannot be answered from the Map keeps Copy reference and the arrows. A
- * permission prompt takes only its buttons, Approve and Reject.
+ * permission prompt takes only its buttons, Approve and Reject. A beam
+ * with its own form, a terminal's question or prompt, shows that form.
  */
 export function BeamAnswer({
   beam,
@@ -46,6 +49,7 @@ export function BeamAnswer({
   onSelect,
   onSend,
   onCopy,
+  form = null,
 }: BeamAnswerProps) {
   const box = useId();
   const [copied, setCopied] = useState<string | null>(null);
@@ -54,14 +58,15 @@ export function BeamAnswer({
       setCopied(ok ? "Copied the reference." : "The reference was not copied."),
     );
   const said = status ?? copied;
-  const typed = beam.answerable && !beam.decision;
+  const typed = beam.answerable && !beam.decision && !form;
   const ready = typed && Boolean(draft.trim()) && !pending;
   const send = (text: string) => {
     if (beam.answerable && text.trim() && !pending) onSend(text.trim());
   };
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      {beam.decision && beam.answerable ? (
+      {form}
+      {beam.decision && beam.answerable && !form ? (
         <BeamDecision options={beam.options} pending={pending} onSend={send} />
       ) : null}
       {typed ? (

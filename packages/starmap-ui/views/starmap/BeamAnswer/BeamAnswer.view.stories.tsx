@@ -103,3 +103,27 @@ export const Permission: Story = {
     await expect(args.onSend).toHaveBeenCalledWith("Reject");
   },
 };
+
+/** A beam with its own form, a terminal's question or prompt: the form in place of the ready answers, the box and Send; Copy reference and the arrows stay. */
+export const OwnForm: Story = {
+  name: "Own Form",
+  args: {
+    beam: { ...shown[0]!, decision: true },
+    form: (
+      <form aria-label="Answer Ops Desk">
+        <button type="submit">Send the form</button>
+      </form>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("form", { name: "Answer Ops Desk" }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await expect(canvas.queryByRole("button", { name: "Send" })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: "Approve" })).toBeNull();
+    await expect(
+      canvas.getByRole("button", { name: "Copy reference" }),
+    ).toBeVisible();
+  },
+};

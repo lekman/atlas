@@ -1,5 +1,7 @@
 import {
   samplePendingQuestion,
+  samplePermissionCall,
+  samplePermissionPrompt,
   sampleTerminalAddress,
   sampleTranscript,
   sampleTranscriptSession,
@@ -195,8 +197,11 @@ export const TerminalRanOutOfTime: Story = {
 /** Every `herdr_answer` call the Question story's host received, in order. */
 const answered: Array<Record<string, unknown>> = [];
 
-/** The host while server/t8 waits on the depot question: Herdr reports it blocked, the transcript ends on the question, and answers are kept. */
-const waitingOnQuestion: Record<string, ToolHandler> = {
+/** The host while server/t8 waits: Herdr reports it blocked on this, the transcript ends on these steps, and answers are kept. */
+const waitingOn = (
+  blocked: unknown,
+  steps: readonly unknown[],
+): Record<string, ToolHandler> => ({
   "host:dashboard/herdr_agents": () => ({
     structuredContent: {
       local: "server",
@@ -217,7 +222,7 @@ const waitingOnQuestion: Record<string, ToolHandler> = {
           space: "Field Laptop",
           tab: "1",
           turn: 13,
-          blocked: sampleWaitingQuestion,
+          blocked,
         },
       ],
     },
@@ -228,10 +233,7 @@ const waitingOnQuestion: Record<string, ToolHandler> = {
       sessionId: sampleTranscriptSession,
       size: 1,
       from: args?.after ?? 0,
-      entries:
-        args?.after === undefined
-          ? [...sampleTranscript, ...samplePendingQuestion]
-          : [],
+      entries: args?.after === undefined ? [...sampleTranscript, ...steps] : [],
     },
   }),
   "host:dashboard/herdr_answer": (args) => {
@@ -245,12 +247,15 @@ const waitingOnQuestion: Record<string, ToolHandler> = {
       },
     };
   },
-};
+});
 
-/** The terminal waits on a question: its card's choices answer it through Beam's `herdr_answer`, with Herdr's words for the question and the choice's label. */
+/** The terminal waits on a question: the answer form in the chat sends the pick through Beam's `herdr_answer`, with Herdr's words for the question and every question's answer. */
 export const TerminalQuestion: Story = {
   name: "Terminal, Question",
-  render: openOn("field", waitingOnQuestion),
+  render: openOn(
+    "field",
+    waitingOn(sampleWaitingQuestion, samplePendingQuestion),
+  ),
   play: async ({ canvasElement }) => {
     answered.length = 0;
     const canvas = within(canvasElement);
@@ -258,16 +263,52 @@ export const TerminalQuestion: Story = {
       name: "Conversation with Field Laptop",
     });
     await userEvent.click(
-      await within(chat).findByRole("button", {
-        name: /^depot-new\s*Recommended/,
-      }),
+      await within(chat).findByRole("radio", { name: /^depot-new/ }),
     );
+    await userEvent.click(within(chat).getByRole("button", { name: "Send" }));
     await waitFor(() =>
       expect(answered).toEqual([
         {
           address: sampleTerminalAddress,
           question: sampleWaitingQuestion.question,
-          choice: "depot-new (Recommended)",
+          answers: [
+            {
+              question: expect.stringContaining("Which queue should"),
+              picks: ["depot-new (Recommended)"],
+            },
+          ],
+        },
+      ]),
+    );
+  },
+};
+
+/** The terminal waits on a permission prompt: under the running Bash call, its own rows, and own words sent on its row for them. */
+export const TerminalPermission: Story = {
+  name: "Terminal, Permission",
+  render: openOn(
+    "field",
+    waitingOn(samplePermissionPrompt, samplePermissionCall),
+  ),
+  play: async ({ canvasElement }) => {
+    answered.length = 0;
+    const canvas = within(canvasElement);
+    const form = await canvas.findByRole("form", {
+      name: "Answer the permission prompt",
+    });
+    await userEvent.type(
+      within(form).getByRole("textbox", {
+        name: "No, and tell Claude what to do differently",
+      }),
+      "Use the depot folder",
+    );
+    await userEvent.click(within(form).getByRole("button", { name: "Send" }));
+    await waitFor(() =>
+      expect(answered).toEqual([
+        {
+          address: sampleTerminalAddress,
+          question: samplePermissionPrompt.message,
+          text: "Use the depot folder",
         },
       ]),
     );

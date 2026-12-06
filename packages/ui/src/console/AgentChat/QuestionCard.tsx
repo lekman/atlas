@@ -2,16 +2,9 @@ import { AskAnswers } from "../ask-answers";
 import type { AskedQuestion } from "../ask-questions";
 import type { QuestionCall } from "../chat-calls";
 import { Markdown } from "./Markdown";
-import { OwnAnswer } from "./OwnAnswer";
 import { QuestionOption } from "./QuestionOption";
 
-/** An answer for the terminal: a choice by its label, or the person's own words. */
-export interface ChatAnswer {
-  choice?: string;
-  text?: string;
-}
-
-/** What one question card shows and does. */
+/** What one question card shows. */
 export interface QuestionCardProps {
   /** The question, its header and its choices. */
   question: AskedQuestion;
@@ -19,27 +12,14 @@ export interface QuestionCardProps {
   answer: string | null;
   /** Where the call stands. */
   state: QuestionCall["state"];
-  /** Given when the terminal waits on this question: its choices become buttons that answer it. */
-  onAnswer?: ((answer: ChatAnswer) => void) | undefined;
-  /** An answer is on its way, so the buttons wait. */
-  pending?: boolean;
-  /** Why the last answer from this card did not go. */
-  failed?: string | null;
 }
 
-/** The line under the choices: what to do, or what happened. */
-function note(
-  question: AskedQuestion,
-  state: QuestionCall["state"],
-  answerable: boolean,
-): string | null {
+/** The line under the choices: what happened, or that it waits. */
+function note(state: QuestionCall["state"]): string | null {
   if (state === "declined")
     return "Not answered. The question was turned down in the terminal.";
   if (state === "unread") return "No answer was read.";
-  if (state !== "waiting") return null;
-  if (answerable && question.multiSelect)
-    return "This question takes several answers. Answer it in the terminal.";
-  return answerable ? null : "Waiting for an answer in the terminal.";
+  return state === "waiting" ? "Waiting for an answer in the terminal." : null;
 }
 
 /**
@@ -47,23 +27,15 @@ function note(
  * the terminal draws it: the header in a chip, the question in Markdown,
  * and each choice with its label in bold and what it means under it. The
  * recommended choice carries a Recommended mark, read from the
- * "(Recommended)" at the end of its label. While the terminal waits on
- * the question, the choices are buttons that answer it there, with a box
- * for an answer in the person's own words; once answered, the answer
+ * "(Recommended)" at the end of its label. Once answered, the answer
  * shows under the card, the choice taken is marked Chosen, and the rest
- * are dimmed to the secondary text colour, 8.9:1 on the ground. The card
- * that waits has an amber edge, the colour of everything that needs you.
+ * are dimmed to the secondary text colour, 8.9:1 on the ground. While
+ * the terminal waits on the call, the chat shows the answer form in
+ * place of these cards; a card that waits has an amber edge, the colour
+ * of everything that needs you.
  */
-export function QuestionCard({
-  question,
-  answer,
-  state,
-  onAnswer,
-  pending = false,
-  failed = null,
-}: QuestionCardProps) {
-  const buttons = state === "waiting" && onAnswer && !question.multiSelect;
-  const line = note(question, state, onAnswer !== undefined);
+export function QuestionCard({ question, answer, state }: QuestionCardProps) {
+  const line = note(state);
   const picked = AskAnswers.picks(question, answer);
   const own = AskAnswers.ownWords(question, answer, picked);
   return (
@@ -90,16 +62,10 @@ export function QuestionCard({
               option={option}
               chosen={picked.includes(option.label)}
               answered={state === "answered"}
-              {...(buttons
-                ? { onPick: () => onAnswer({ choice: option.label }), pending }
-                : {})}
             />
           </li>
         ))}
       </ul>
-      {buttons ? (
-        <OwnAnswer pending={pending} onAnswer={(text) => onAnswer({ text })} />
-      ) : null}
       {state === "answered" && answer !== null ? (
         <p className="console-chat-ask-answer">
           <span className="console-chat-ask-answer-label">
@@ -107,10 +73,6 @@ export function QuestionCard({
           </span>{" "}
           {answer}
         </p>
-      ) : null}
-      {pending ? <p className="console-note">Sending the answer…</p> : null}
-      {failed ? (
-        <p className="console-note console-chat-ask-failed">{failed}</p>
       ) : null}
       {line ? <p className="console-note">{line}</p> : null}
     </section>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { beamKey } from "@atlas/ui/console";
-import type { AskAnswer, WaitingItem } from "@atlas/ui/sidebar";
+import { beamKey, type HerdrAnswer, HerdrAskForms } from "@atlas/ui/console";
+import type { WaitingItem } from "@atlas/ui/sidebar";
 
 import type { BeamRow } from "./beam-rows";
 import { type BeamAnswering, ChatQuestion } from "./chat-question";
@@ -8,25 +8,44 @@ import { type BeamAnswering, ChatQuestion } from "./chat-question";
 const question: WaitingItem = {
   kind: "herdr",
   id: "server/t8",
-  ask: "Which queue first? (depot-new (Recommended) · yard-new)",
+  ask: "Which queue first?",
   options: [],
   herdr: { address: "server/t8", mode: "question" },
 };
 const permission: WaitingItem = {
   kind: "herdr",
   id: "server/t9",
-  ask: "Do you want to proceed?",
-  options: [{ label: "Approve" }, { label: "Reject" }],
+  ask: "approve Bash: mkdir -p yard",
+  options: [{ label: "Yes" }, { label: "No" }],
   herdr: { address: "server/t9", mode: "permission" },
 };
+const unread: WaitingItem = {
+  kind: "herdr",
+  id: "server/t7",
+  ask: "Waiting in its terminal",
+  herdr: { address: "server/t7", mode: "question" },
+};
+const questionForm = HerdrAskForms.of({
+  kind: "question",
+  message: "answer: Which queue first? (depot-new · yard-new)",
+  question: "Which queue first?",
+  options: ["depot-new", "yard-new"],
+});
+const permissionForm = HerdrAskForms.of({
+  kind: "permission",
+  message: "approve Bash: mkdir -p yard",
+  options: ["Yes", "No"],
+  otherOption: "No, and tell Claude what to do differently",
+});
 const rows: BeamRow[] = [
-  { item: permission, client: null },
-  { item: question, client: null },
+  { item: permission, client: null, form: permissionForm },
+  { item: question, client: null, form: questionForm },
+  { item: unread, client: null, form: null },
 ];
 
 /** Beam with these rows, recording each answer it is asked to send. */
 const beam = (pending: string | null = null, failed: string | null = null) => {
-  const sent: Array<[WaitingItem, AskAnswer]> = [];
+  const sent: Array<[WaitingItem, HerdrAnswer]> = [];
   const value: BeamAnswering = {
     rows,
     answering: {
@@ -42,12 +61,13 @@ const beam = (pending: string | null = null, failed: string | null = null) => {
 };
 
 describe("ChatQuestion.ask", () => {
-  it("finds Beam's ask for the question the terminal waits on", () => {
-    expect(ChatQuestion.ask(rows, "server/t8")).toBe(question);
+  it("finds Beam's ask with a form for the terminal: a question or a permission prompt", () => {
+    expect(ChatQuestion.ask(rows, "server/t8")?.item).toBe(question);
+    expect(ChatQuestion.ask(rows, "server/t9")?.item).toBe(permission);
   });
 
-  it("finds none for a permission prompt, another terminal, or before Beam has read", () => {
-    expect(ChatQuestion.ask(rows, "server/t9")).toBeNull();
+  it("finds none for a prompt with no form, another terminal, or before Beam has read", () => {
+    expect(ChatQuestion.ask(rows, "server/t7")).toBeNull();
     expect(ChatQuestion.ask(rows, "server/t2")).toBeNull();
     expect(ChatQuestion.ask(null, "server/t8")).toBeNull();
     expect(ChatQuestion.ask(rows, null)).toBeNull();
@@ -55,24 +75,30 @@ describe("ChatQuestion.ask", () => {
 });
 
 describe("ChatQuestion.answering", () => {
-  it("gives the chat Herdr's words for the question, to send back", () => {
-    expect(ChatQuestion.answering(beam().value, "server/t8")?.waiting).toEqual({
-      question: question.ask!,
-      options: [],
-    });
+  it("gives the chat the ask's form", () => {
+    expect(ChatQuestion.answering(beam().value, "server/t8")?.form).toBe(
+      questionForm!,
+    );
   });
 
-  it("answers through Beam's own ask, with the choice's label", async () => {
+  it("answers through Beam's own ask: a question's replies, and a permission prompt's row or words", async () => {
     const { value, sent } = beam();
-    await ChatQuestion.answering(value, "server/t8")?.onAnswer({
-      choice: "depot-new (Recommended)",
-    });
-    await ChatQuestion.answering(value, "server/t8")?.onAnswer({
-      text: "Ask the depot crew",
-    });
+    const reply = {
+      question: "Which queue first?",
+      picks: ["yard-new"],
+      other: "",
+    };
+    await ChatQuestion.answering(value, "server/t8")?.onSend([reply]);
+    await ChatQuestion.answering(value, "server/t9")?.onSend([
+      {
+        question: "Approve Bash: mkdir -p yard",
+        picks: [],
+        other: "Use depot",
+      },
+    ]);
     expect(sent).toEqual([
-      [question, { choice: "depot-new (Recommended)" }],
-      [question, { text: "Ask the depot crew" }],
+      [question, { replies: [reply] }],
+      [permission, { text: "Use depot" }],
     ]);
   });
 
@@ -89,7 +115,8 @@ describe("ChatQuestion.answering", () => {
     expect(other?.pending).toBe(false);
   });
 
-  it("gives nothing when the terminal waits on no question", () => {
+  it("gives nothing when the terminal waits on nothing the form can answer", () => {
     expect(ChatQuestion.answering(beam().value, "server/t2")).toBeNull();
+    expect(ChatQuestion.answering(beam().value, "server/t7")).toBeNull();
   });
 });

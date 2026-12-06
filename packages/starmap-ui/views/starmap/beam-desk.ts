@@ -17,12 +17,25 @@ export type BeamDeskState = Readonly<{
 const same = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((k, i) => k === b[i]);
 
+/** The last answer: on its beam when it failed (no text), or on the list once its beam left. */
+export type BeamNotice = Readonly<{ key: string | null; text: string | null }>;
+
 /**
  * How the Beams panel moves between states. Every change takes the beams
  * that wait, so Open comms can open the next one at once.
  */
 export class BeamDesk {
   /** Collapsed, no window, comms off. */
+  /** What the open beam's answer line says: the notice on it, or why its answer failed; null for none. */
+  static status(
+    notice: BeamNotice | null,
+    key: string,
+    failed: string | null,
+  ): string | null {
+    if (notice?.key !== key) return null;
+    return notice.text ?? failed ?? "The answer was not sent. Try again.";
+  }
+
   static initial(): BeamDeskState {
     return { listOpen: false, open: null, comms: false, skipped: [], sent: [] };
   }

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 /** The most beams the Beams panel lists at once. */
 export const BEAM_LIMIT = 10;
 
@@ -47,6 +49,12 @@ export type BeamFeed = Readonly<{
   onSend(key: string, text: string): Promise<boolean>;
   /** Copies a beam's reference; resolves whether it worked. */
   onCopy(key: string): Promise<boolean>;
+  /**
+   * The beam's own answer form, drawn in place of the answer box, or
+   * null for the box. The form hands `send` its answer on its way, so the
+   * panel moves on as after any answer.
+   */
+  renderForm?(key: string, send: (sent: Promise<boolean>) => void): ReactNode;
 }>;
 
 /** The rules the Beams panel and its window follow, with no state of their own. */

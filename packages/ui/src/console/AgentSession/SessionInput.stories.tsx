@@ -298,6 +298,30 @@ export const PasteANamedFile: Story = {
   },
 };
 
+/**
+ * Two pastes whose files are ready back to back, before the box draws
+ * again, both stay attached: the second adds to the first's files, not
+ * to the list the last drawing held.
+ */
+export const TwoPastesBackToBack: Story = {
+  name: "Two Pastes Back to Back",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = boxOf(canvasElement);
+    box.focus();
+    const file = (name: string) =>
+      new File(["gate,route\n4,north"], name, { type: "text/csv" });
+    paste(box, [file("north-routes.csv")]);
+    paste(box, [file("south-routes.csv")]);
+    const chips = await canvas.findByRole("list", { name: "Attached files" });
+    await waitFor(() =>
+      expect(within(chips).getAllByRole("listitem")).toHaveLength(2),
+    );
+    await expect(chips).toHaveTextContent("north-routes.csv");
+    await expect(chips).toHaveTextContent("south-routes.csv");
+  },
+};
+
 /** A paste of text alone attaches nothing, and the text goes into the box as before. */
 export const PasteText: Story = {
   name: "Paste Text",

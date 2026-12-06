@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 
 import { type ChatItem, ChatItems } from "../chat-items";
+import { ChatPrompt } from "../chat-prompt";
 import { useEndFollow } from "../end-follow";
 import type { TranscriptEntry } from "../transcript";
 import { ChatFold } from "./ChatFold";
@@ -9,7 +10,11 @@ import { CommandChip } from "./CommandChip";
 import { CommandOutput } from "./CommandOutput";
 import { FileEdit } from "./FileEdit";
 import { FileWrite } from "./FileWrite";
-import { type ChatAnswering, QuestionCards } from "./QuestionCards";
+import {
+  type ChatAnswering,
+  PermissionAnswer,
+  QuestionCards,
+} from "./QuestionCards";
 import { TodoList } from "./TodoList";
 import { ToolCall } from "./ToolCall";
 
@@ -23,7 +28,7 @@ export interface AgentChatProps {
   folder?: string | null;
   /** Whether the chat is on screen; shown again, it goes back to the newest message and follows. */
   shown?: boolean;
-  /** Given while the terminal waits on a question: that question's card answers it. */
+  /** Given while the terminal waits on a question or a permission prompt: the form that answers it. */
   answering?: ChatAnswering | null;
 }
 
@@ -73,13 +78,17 @@ function Item({
  * The Claude session behind an agent's terminal, as a chat: the person's
  * messages and the agent's, each tool call folded to one line, each
  * edit as a diff, each written file as code, the agent's todo list, each
- * question the agent asks as a card that answers it while the terminal
- * waits, local slash commands with what they printed, and thinking and
- * notices folded small. The newest message is at the bottom,
- * and the chat keeps to it while the reader is there; scrolled up, it
- * waits, and shown again after a look at Plan, it goes back to the end.
- * The transcript is only ever drawn as text and as elements the chat
- * builds, so nothing in it can run in the page.
+ * question the agent asks as a card, local slash commands with what they
+ * printed, and thinking and notices folded small. While the terminal
+ * waits on a question, its call shows the answer form; on a permission
+ * prompt, the form sits under the running tool call, or at the end when
+ * the transcript does not show that call yet, and keeps what was typed
+ * when it moves. The newest message is at
+ * the bottom, and the chat keeps to it while the reader is there, also
+ * when a form appears;
+ * scrolled up, it waits, and shown again after a look at Plan, it goes
+ * back to the end. The transcript is only ever drawn as text and as
+ * elements the chat builds, so nothing in it can run in the page.
  */
 export function AgentChat({
   agentName,
@@ -93,7 +102,17 @@ export function AgentChat({
     [entries, folder],
   );
   const box = useRef<HTMLDivElement>(null);
-  const onScroll = useEndFollow(box, shown, items);
+  const on = ChatPrompt.place(items, answering?.form.mode === "permission");
+  const waiting = answering?.form.waiting ?? null;
+  const content = useMemo(() => [items, on, waiting], [items, on, waiting]);
+  const onScroll = useEndFollow(box, shown, content);
+  const prompt =
+    answering && on !== null ? (
+      <PermissionAnswer
+        answering={answering}
+        draft={`${agentName}\n${waiting}`}
+      />
+    ) : null;
   return (
     <div
       ref={box}
@@ -113,10 +132,12 @@ export function AgentChat({
           {items.map((item) => (
             <li key={item.id} data-kind={item.kind}>
               <Item item={item} agentName={agentName} answering={answering} />
+              {item.id === on ? prompt : null}
             </li>
           ))}
         </ol>
       )}
+      {on === "" ? prompt : null}
     </div>
   );
 }

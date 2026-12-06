@@ -1,6 +1,8 @@
 import {
   samplePendingQuestion,
   sampleQuestionsCall,
+  sampleWaitingCall,
+  sampleWaitingCallDetail,
   sampleWaitingQuestion,
 } from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -8,14 +10,16 @@ import { expect, fn, userEvent, within } from "storybook/test";
 
 import { AskAnswers } from "../ask-answers";
 import { AskQuestions } from "../ask-questions";
+import { HerdrAskForms } from "../herdr-ask-form";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { QuestionCards } from "./QuestionCards";
 
-const pendingInput =
-  samplePendingQuestion.find((s) => s.role === "tool")?.input ?? "";
-const callInput =
-  sampleQuestionsCall.find((s) => s.role === "tool")?.input ?? "";
+const inputOf = (steps: readonly { role: string; input?: string }[]) =>
+  steps.find((s) => s.role === "tool")?.input ?? "";
+const pendingInput = inputOf(samplePendingQuestion);
+const callInput = inputOf(sampleQuestionsCall);
 const callQuestions = AskQuestions.read(callInput) ?? [];
+const yardInput = inputOf(sampleWaitingCall);
 
 const meta = {
   title: "Components/Console/Agent Chat/Question Cards",
@@ -27,8 +31,8 @@ const meta = {
     state: "waiting",
     input: pendingInput,
     answering: {
-      waiting: { question: sampleWaitingQuestion.question, options: [] },
-      onAnswer: fn(),
+      form: HerdrAskForms.of(sampleWaitingQuestion)!,
+      onSend: fn(),
       pending: false,
       failed: null,
     },
@@ -43,16 +47,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The terminal waits on the question as Herdr words it; a click answers with the choice. Show input opens the call's raw input. */
+/** The terminal waits on the question as Herdr words it: the answer form takes the card's place. Show input opens the call's raw input. */
 export const Waiting: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: /^yard-new\s*Shares/ }),
-    );
-    await expect(args.answering?.onAnswer).toHaveBeenCalledWith({
-      choice: "yard-new",
-    });
+    await userEvent.click(canvas.getByRole("radio", { name: /^yard-new/ }));
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(args.answering?.onSend).toHaveBeenCalledWith([
+      expect.objectContaining({ picks: ["yard-new"], other: "" }),
+    ]);
     const show = canvas.getByRole("button", { name: "Show input" });
     await userEvent.click(show);
     await expect(show).toHaveAttribute("aria-expanded", "true");
@@ -86,30 +89,46 @@ export const SeveralQuestions: Story = {
   },
 };
 
-/** Of several questions, only the one the terminal waits on answers. */
+/** A call of two questions that waits, the second multi-select: one form answers both in one go. */
 export const SeveralQuestionsWaiting: Story = {
   name: "Several Questions, Waiting",
   args: {
-    questions: callQuestions,
+    questions: AskQuestions.read(yardInput) ?? [],
     answers: [null, null],
-    input: callInput,
+    input: yardInput,
     answering: {
-      waiting: {
-        question: "Gate 4 has no route on yard-new. Add one now?",
-        options: [],
-      },
-      onAnswer: fn(),
+      form: HerdrAskForms.of(sampleWaitingCallDetail)!,
+      onSend: fn(),
       pending: false,
       failed: null,
     },
   },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("radio", { name: /^North yard/ }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: /^Gate 1/ }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: /^Gate 3/ }));
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(args.answering?.onSend).toHaveBeenCalledWith([
+      expect.objectContaining({ picks: ["North yard (Recommended)"] }),
+      expect.objectContaining({ picks: ["Gate 1", "Gate 3"] }),
+    ]);
+  },
+};
+
+/** The terminal waits on another call: this one keeps its cards, and nothing in it answers. */
+export const OtherCallWaiting: Story = {
+  name: "Other Call Waiting",
+  args: {
+    questions: callQuestions,
+    answers: [null, null],
+    input: callInput,
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const gate = canvas.getByRole("region", { name: "Question · Gate 4" });
-    const notify = canvas.getByRole("region", { name: "Question · Notify" });
+    await expect(canvas.queryByRole("form")).toBeNull();
     await expect(
-      within(gate).getByRole("button", { name: /^Skip gate 4/ }),
-    ).toBeVisible();
-    await expect(within(notify).queryByRole("button")).toBeNull();
+      canvas.getAllByText("Waiting for an answer in the terminal."),
+    ).toHaveLength(2);
   },
 };

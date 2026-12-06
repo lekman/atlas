@@ -30,6 +30,22 @@ describe("BeamDesk", () => {
     });
   });
 
+  it("says on a beam what happened to its answer, and nothing on another beam", () => {
+    expect(
+      BeamDesk.status({ key: "early", text: null }, "early", "Lost."),
+    ).toBe("Lost.");
+    expect(BeamDesk.status({ key: "early", text: null }, "early", null)).toBe(
+      "The answer was not sent. Try again.",
+    );
+    expect(BeamDesk.status({ key: "early", text: "Sent." }, "early", "x")).toBe(
+      "Sent.",
+    );
+    expect(BeamDesk.status({ key: null, text: "Sent." }, "early", null)).toBe(
+      null,
+    );
+    expect(BeamDesk.status(null, "early", null)).toBeNull();
+  });
+
   it("closes the window with the list, unless comms is on", () => {
     const open = BeamDesk.select(
       BeamDesk.toggleList(BeamDesk.initial()),

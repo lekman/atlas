@@ -83,10 +83,37 @@ describe("BeamRows", () => {
       { label: "Approve" },
       { label: "Reject" },
     ]);
+    expect(rows[0]!.form?.mode).toBe("question");
+    expect(rows[1]!.form).toBeNull();
+    expect(rows[2]!.form).toBeUndefined();
     expect(rows[2]!.item.since).toBe("2026-10-19T08:45:00Z");
     expect(rows[2]!.item.herdr?.items).toContain(
       "Approve the yard queue change.",
     );
+  });
+
+  it("gives a permission prompt whose rows were read a form of those rows", () => {
+    const [row] = BeamRows.herdr([
+      agent("ops-desk", {
+        herdr: [
+          terminal("server/t3", {
+            status: "blocked",
+            blocked: {
+              kind: "permission",
+              message: "approve Bash: mkdir -p yard",
+              options: ["Yes", "No"],
+              otherOption: "No, and tell Claude what to do differently",
+            },
+          }),
+        ],
+      }),
+    ]);
+    expect(row!.item.options).toEqual([{ label: "Yes" }, { label: "No" }]);
+    expect(row!.form?.questions[0]?.options.map((o) => o.label)).toEqual([
+      "Yes",
+      "No",
+    ]);
+    expect(row!.form?.other).toBe("No, and tell Claude what to do differently");
   });
 
   it("joins both lists, and finds a row by its key", () => {

@@ -1036,15 +1036,27 @@ TOOLS = [{
 }, {
     "name": "herdr_answer",
     "title": "Answer a Herdr agent's question",
-    "description": "Answers the question a Herdr terminal waits on: picks one of its choices, or types an answer "
-                   "in your own words. The question is read again first and nothing is pressed unless the same "
-                   "question still waits. A permission prompt takes choice Approve, which allows this one action, or "
-                   "Reject, which presses Escape; it is read again the same way first.",
+    "description": "Answers the question a Herdr terminal waits on. `answers` gives every question of the "
+                   "AskUserQuestion call in its order: the choices picked (one for a single-select question, any "
+                   "number for a multi-select one) and any answer in your own words, which goes in the Other row. "
+                   "`choice` or `text` alone answers a call of one question. The question is read again first and "
+                   "nothing is pressed unless the same question still waits; each question on the screen is "
+                   "checked before its keys, and the review is checked before Submit. A permission prompt takes "
+                   "`choice`, one of its rows by the label herdr_agents read from the screen, or `text`, your own "
+                   "words on its \"No, and tell Claude what to do differently\" row. Choice Approve picks the "
+                   "plain Yes, which allows this one action, and Reject presses Escape.",
     "inputSchema": {"type": "object", "properties": {
         "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
-        "question": {"type": "string", "maxLength": 2000, "description": "The question as the console showed it"},
-        "choice": {"type": "string", "maxLength": 200, "description": "One of the question's choices; Approve or Reject for a permission prompt"},
+        "question": {"type": "string", "maxLength": 2000, "description": "The question as Herdr reports it, which the console showed"},
+        "choice": {"type": "string", "maxLength": 400, "description": "One of the question's choices, or a permission prompt's row by its label"},
         "text": {"type": "string", "maxLength": 2000, "description": "An answer in your own words, instead of a choice"},
+        "answers": {"type": "array", "maxItems": 4, "description": "One answer per question of the call, in its order", "items": {
+            "type": "object", "properties": {
+                "question": {"type": "string", "maxLength": 2000, "description": "The question, as the call asks it"},
+                "picks": {"type": "array", "maxItems": 50, "items": {"type": "string", "maxLength": 200},
+                          "description": "The choices picked, by label"},
+                "other": {"type": "string", "maxLength": 2000, "description": "An answer in your own words"},
+            }, "required": ["question"], "additionalProperties": False}},
     }, "required": ["address", "question"], "additionalProperties": False},
     "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
 }, {
@@ -1052,7 +1064,9 @@ TOOLS = [{
     "title": "Message a Herdr agent",
     "description": "Sends a message to the agent in a Herdr terminal, as if typed: the text is pasted, line "
                    "breaks and all, and Enter pressed once. Sent while the agent is idle, done or working (Claude "
-                   "Code holds it for its next step); refused while it waits on a prompt or a question.",
+                   "Code holds it for its next step). While it waits on a question of one part, the message answers "
+                   "it in your own words, as herdr_answer does, and a permission prompt with a row for your own words "
+                   "gets the message there. Refused while it waits on a prompt Atlas cannot read.",
     "inputSchema": {"type": "object", "properties": {
         "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
         "text": {"type": "string", "maxLength": 4000, "description": "The message"},

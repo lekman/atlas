@@ -1,4 +1,4 @@
-import { MapView } from "@atlas/ui/console";
+import { beamKey, MapView } from "@atlas/ui/console";
 import { askReference } from "@atlas/ui/sidebar";
 
 import { copyText } from "../useTaskActions";
@@ -16,7 +16,8 @@ export interface MapSectionProps {
  * an agent or a task on the map opens in its own section. Its Beams panel
  * shows the asks Beam shows that are not answered yet, without the Atlas
  * questions whose session has ended, and answers them through Beam's own
- * calls.
+ * calls, a terminal's question or permission prompt with the same
+ * answer form as Beam.
  */
 export function MapSection({ state }: MapSectionProps) {
   const { map, scope, beam } = state;
@@ -44,6 +45,9 @@ export function MapSection({ state }: MapSectionProps) {
         copy: (item) => copyText(askReference(item, beam.operator)),
         now: state.now,
       }}
+      formOf={(item) =>
+        beam.rows?.find((r) => beamKey(r.item) === beamKey(item))?.form ?? null
+      }
       events={map.events}
       stats={map.stats}
     />
