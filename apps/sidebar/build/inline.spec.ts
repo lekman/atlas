@@ -28,6 +28,21 @@ describe("inline bundle", () => {
     expect(safe).toBe('a::after{content:"\\fffd x"}');
   });
 
+  it("keeps the meaning of a replacement character that was already escaped", () => {
+    const mark = String.fromCharCode(0xfffd);
+    expect(styleText(`a::after{content:"\\${mark}"}`)).toBe(
+      'a::after{content:"\\fffd "}',
+    );
+    expect(styleText(`a::after{content:"\\\\${mark}"}`)).toBe(
+      'a::after{content:"\\\\\\fffd "}',
+    );
+    const [escaped, afterSlash] = new Function(
+      `return ${scriptText(`["\\${mark}", "\\\\${mark}"]`)}`,
+    )();
+    expect(escaped).toBe(mark);
+    expect(afterSlash).toBe(`\\${mark}`);
+  });
+
   it("keeps a closing style tag inside CSS from ending the element", () => {
     expect(styleText('a::after{content:"</style>"}')).toBe(
       'a::after{content:"<\\/style>"}',

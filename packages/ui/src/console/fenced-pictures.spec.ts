@@ -38,6 +38,15 @@ describe("FencedPictures.kind", () => {
     expect(FencedPictures.kind("mermaid", long)).toBeNull();
   });
 
+  it("leaves an SVG with a lone surrogate as code, and draws one with a whole pair", () => {
+    expect(
+      FencedPictures.kind("svg", `<svg><text>\ud800</text></svg>`),
+    ).toBeNull();
+    expect(FencedPictures.kind("svg", "<svg><text>🚚</text></svg>")).toBe(
+      "svg",
+    );
+  });
+
   it("reads a long run of unclosed comments in linear time", () => {
     const started = performance.now();
     expect(FencedPictures.kind("xml", "<!--".repeat(40_000))).toBeNull();
@@ -53,6 +62,11 @@ describe("FencedPictures.dataUrl", () => {
     expect(url).not.toContain('"');
     expect(decodeURIComponent(url.split(",")[1]!)).toContain("ö");
   });
+
+  it("never throws: a lone surrogate becomes the replacement character", () => {
+    const url = FencedPictures.dataUrl("<svg><text>\udc00</text></svg>");
+    expect(decodeURIComponent(url.split(",")[1]!)).toContain("�");
+  });
 });
 
 describe("FencedPictures.title", () => {
@@ -66,6 +80,17 @@ describe("FencedPictures.title", () => {
   it("is null without a title, or with an empty one", () => {
     expect(FencedPictures.title("<svg/>")).toBeNull();
     expect(FencedPictures.title("<svg><title> </title></svg>")).toBeNull();
+  });
+
+  it("is null when the first title never closes, and reads many unclosed tags in linear time", () => {
+    expect(FencedPictures.title("<svg><title>A<title>B</title></svg>")).toBe(
+      "A<title>B",
+    );
+    expect(FencedPictures.title("<svg><title")).toBeNull();
+    const started = performance.now();
+    expect(FencedPictures.title(`<svg>${"<title".repeat(30_000)}`)).toBeNull();
+    expect(FencedPictures.size(`${"<svg".repeat(30_000)}`)).toBeNull();
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it("keeps a reference that names no character as written", () => {

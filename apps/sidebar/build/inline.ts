@@ -14,10 +14,10 @@ import type { Plugin } from "vite";
  * in the bundle.
  */
 export function scriptText(code: string): string {
-  return code
-    .replace(/<\/script/gi, "<\\/script")
-    .replace(/<!--/g, "<\\!--")
-    .replace(/�/g, "\\uFFFD");
+  return replacementEscaped(
+    code.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--"),
+    "\\uFFFD",
+  );
 }
 
 /**
@@ -27,7 +27,20 @@ export function scriptText(code: string): string {
  * reason as in `scriptText`.
  */
 export function styleText(css: string): string {
-  return css.replace(/<\/style/gi, "<\\/style").replace(/�/g, "\\fffd ");
+  return replacementEscaped(css.replace(/<\/style/gi, "<\\/style"), "\\fffd ");
+}
+
+/**
+ * Every U+FFFD written as `escape`. A character already escaped with a
+ * backslash (`\` then U+FFFD, which means U+FFFD itself) loses that
+ * backslash, so the escape is not read as a backslash followed by text.
+ */
+export function replacementEscaped(text: string, escape: string): string {
+  return text.replace(
+    /(\\*)�/g,
+    (_, slashes: string) =>
+      (slashes.length % 2 ? slashes.slice(1) : slashes) + escape,
+  );
 }
 
 /** The Vite plugin that puts every script and stylesheet into the one HTML file. */

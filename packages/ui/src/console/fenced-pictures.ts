@@ -18,6 +18,20 @@ const startsWithSvg = (code: string) => {
   return /^<svg[\s>]/i.test(rest);
 };
 
+/**
+ * The first `<name …>` tag and where it ends, found in one forward pass:
+ * null when there is none, or when it never closes, so a block of
+ * unclosed tags costs no more than its length.
+ */
+const openingTag = (text: string, name: string) => {
+  const start = new RegExp(`<${name}(?![\\w-])`, "i").exec(text);
+  if (!start) return null;
+  const end = text.indexOf(">", start.index);
+  return end < 0
+    ? null
+    : { tag: text.slice(start.index, end + 1), end: end + 1 };
+};
+
 /** A numeric reference's character, or the reference as written when it names no character. */
 const character = (written: string, code: number) =>
   code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : written;
@@ -40,8 +54,8 @@ const decoded = (text: string) =>
  * block is a diagram; an `svg` block, or an `xml` one whose first tag is
  * `<svg`, is an image. Both are drawn as an `<img>` from a data URL, so a
  * script inside never runs and nothing outside the page is loaded: an
- * image's SVG cannot run code or fetch. A block past the size caps stays
- * code.
+ * image's SVG cannot run code or fetch. A block past the size caps, or an
+ * SVG holding a lone surrogate, stays code.
  */
 export class FencedPictures {
   /** The most characters of SVG the chat draws as an image; a bigger one stays code. */
@@ -56,26 +70,35 @@ export class FencedPictures {
         ? "mermaid"
         : null;
     if (language !== "svg" && language !== "xml") return null;
-    return code.length <= FencedPictures.MAX_SVG_CHARS && startsWithSvg(code)
+    return code.length <= FencedPictures.MAX_SVG_CHARS &&
+      code.isWellFormed() &&
+      startsWithSvg(code)
       ? "svg"
       : null;
   }
 
-  /** The SVG as a data URL for an `<img>`, encoded so every character survives. */
+  /**
+   * The SVG as a data URL for an `<img>`, encoded so every character
+   * survives. A lone surrogate, which `encodeURIComponent` refuses, becomes
+   * U+FFFD, so this never throws.
+   */
   static dataUrl(svg: string): string {
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.toWellFormed())}`;
   }
 
   /** The SVG's own title, its first `<title>` element, for the image's text alternative; null without one. */
   static title(svg: string): string | null {
-    const found = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(svg)?.[1];
-    const words = found ? decoded(found).replace(/\s+/g, " ").trim() : "";
-    return words || null;
+    const open = openingTag(svg, "title");
+    if (!open) return null;
+    const close = /<\/title\s*>/i.exec(svg.slice(open.end));
+    if (!close) return null;
+    const found = svg.slice(open.end, open.end + close.index);
+    return decoded(found).replace(/\s+/g, " ").trim() || null;
   }
 
   /** How big the SVG says it is: its viewBox, else its width and height in plain numbers or px; null when it says neither. */
   static size(svg: string): PictureSize | null {
-    const tag = /<svg\b[^>]*>/i.exec(svg)?.[0] ?? "";
+    const tag = openingTag(svg, "svg")?.tag ?? "";
     const attribute = (name: string) =>
       new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
     const box = attribute("viewBox")

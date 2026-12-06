@@ -48,7 +48,14 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
     const settings = MermaidTheme.settings(
       (name) => style?.getPropertyValue(name) ?? "",
     );
-    MermaidRenderer.draw(code, id, settings, load, box.current ?? undefined)
+    MermaidRenderer.draw(
+      code,
+      id,
+      settings,
+      load,
+      box.current ?? undefined,
+      () => live,
+    )
       .catch(() => null)
       .then((diagram) => {
         // Mermaid leaves what it measured with in the box when a draw fails.

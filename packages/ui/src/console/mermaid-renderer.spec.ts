@@ -70,6 +70,25 @@ describe("MermaidRenderer.draw", () => {
     ]);
   });
 
+  it("skips a draw no view wants by its turn, without loading Mermaid", async () => {
+    const { calls, load, loads } = library();
+    let wanted = true;
+    const first = MermaidRenderer.draw("a --> b", "a", settings, load);
+    const dropped = MermaidRenderer.draw(
+      "c --> d",
+      "c",
+      settings,
+      load,
+      undefined,
+      () => wanted,
+    );
+    wanted = false;
+    expect(await first).not.toBeNull();
+    expect(await dropped).toBeNull();
+    expect(calls.some((call) => call.includes("c --> d"))).toBe(false);
+    expect(loads()).toBe(1);
+  });
+
   it("keeps drawing after a load that failed", async () => {
     const { load } = library();
     await expect(

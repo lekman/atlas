@@ -36,6 +36,8 @@ export class MermaidRenderer {
   /**
    * The diagram as SVG, or null when Mermaid cannot read it. `id` names
    * the drawing, and `container` is where Mermaid measures its text.
+   * `wanted` is asked when the draw's turn comes; a draw no view wants
+   * any more is skipped as null, so it never holds up the ones after it.
    */
   static draw(
     text: string,
@@ -43,9 +45,12 @@ export class MermaidRenderer {
     settings: MermaidSettings,
     load: MermaidLoad,
     container?: Element,
+    wanted: () => boolean = () => true,
   ): Promise<DrawnDiagram | null> {
     const drawn = MermaidRenderer.queue.then(() =>
-      MermaidRenderer.drawNow(text, id, settings, load, container),
+      wanted()
+        ? MermaidRenderer.drawNow(text, id, settings, load, container)
+        : null,
     );
     MermaidRenderer.queue = drawn.catch(() => undefined);
     return drawn;
