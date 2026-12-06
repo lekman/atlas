@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/lekman/atlas/compare/v0.25.0...v0.26.0) (2026-12-06)
+
+
+### Features
+
+* **console:** show edits as diffs, writes as files and todo lists as checklists ([#254](https://github.com/lekman/atlas/issues/254)) ([f39df7e](https://github.com/lekman/atlas/commit/f39df7e36ab59f32ff5a2d63e2bae8016854cf16))
+
 ## [0.25.0](https://github.com/lekman/atlas/compare/v0.24.1...v0.25.0) (2026-12-06)
 
 
