@@ -1,15 +1,6 @@
 import { CodeHighlight } from "./code-highlight";
-import { type DiffCounts, type DiffRow, LineDiff } from "./line-diff";
-
-/** One change of an Edit or MultiEdit call: the text it replaces and its replacement, as diff rows. */
-export interface FileEditChange {
-  /** The diff's rows, with three unchanged lines around each change. */
-  rows: DiffRow[];
-  /** How many lines it adds and removes. */
-  counts: DiffCounts;
-  /** Whether the call replaces every match in the file, not only the first. */
-  everyMatch: boolean;
-}
+import { FileChange, type FileEditChange } from "./file-change";
+import type { DiffCounts, DiffRow } from "./line-diff";
 
 /** What an Edit or MultiEdit call changes: which file, and each change as a diff. */
 export interface FileEditInput {
@@ -28,10 +19,12 @@ export interface FileWriteInput {
   name: string;
   /** The file's path as the call names it. */
   path: string;
-  /** The whole new content of the file. */
+  /** The new content of the file: all of it, or its start when `cut`. */
   content: string;
   /** The language its extension names, when the chat colours it; otherwise null. */
   language: string | null;
+  /** Whether the host sent only the start of the content. */
+  cut: boolean;
 }
 
 /** The input as an object, or null when it is not JSON (the host cut a long input short). */
@@ -46,37 +39,22 @@ const parsed = (input: string | undefined): Record<string, unknown> | null => {
   }
 };
 
-/** One change from its old and new text, or null when either is missing. */
-const change = (value: unknown): FileEditChange | null => {
-  if (typeof value !== "object" || value === null) return null;
-  const { old_string, new_string, replace_all } = value as Record<
-    string,
-    unknown
-  >;
-  if (typeof old_string !== "string" || typeof new_string !== "string")
-    return null;
-  const lines = LineDiff.lines(old_string, new_string);
-  return {
-    rows: LineDiff.rows(lines),
-    counts: LineDiff.counts(lines),
-    everyMatch: replace_all === true,
-  };
-};
-
 /**
  * Edit, MultiEdit and Write calls read from their input, which the host
- * sends as indented JSON. An input the host cut short is no longer JSON,
- * and an input without a path or its texts is not one of these calls: both
- * read as null, and the chat shows the call as a plain tool line.
+ * sends as indented JSON. A long input keeps the start of each long text,
+ * and `cut` names those texts, so the chat draws the part it has. An
+ * input that is no longer JSON (an older host cut it), or one without a
+ * path or its texts, reads as null, and the chat shows a plain tool line.
  */
 export class FileCalls {
   /** How many lines of a diff or a written file show before Show all. */
   static readonly FOLD_LINES = 30;
 
-  /** The call's input, or null when it is not an edit or a write the chat can draw. */
+  /** The call's input, or null when it is not an edit or a write the chat can draw. `cut` is the step's `inputCut`. */
   static read(
     tool: string | undefined,
     input: string | undefined,
+    cut: readonly string[] = [],
   ): FileEditInput | FileWriteInput | null {
     if (tool !== "Edit" && tool !== "MultiEdit" && tool !== "Write")
       return null;
@@ -91,11 +69,14 @@ export class FileCalls {
             path,
             content: data.content,
             language: FileCalls.language(path),
+            cut: cut.includes("/content"),
           }
         : null;
     const raw = tool === "Edit" ? [data] : data?.edits;
     if (!Array.isArray(raw) || raw.length === 0) return null;
-    const changes = raw.map(change);
+    const changes = raw.map((c: unknown, i) =>
+      FileChange.read(c, tool === "Edit" ? "" : `/edits/${i}`, cut),
+    );
     return changes.every((c) => c !== null)
       ? { kind: "edit", name: tool, path, changes }
       : null;

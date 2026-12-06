@@ -41,6 +41,30 @@ describe("FileCalls.read", () => {
     );
   });
 
+  it("reads the part of a long input the host sent, and marks what it cut", () => {
+    const edits = [
+      { old_string: "a\n", new_string: "b\n" },
+      { old_string: "c\n", new_string: "d\n" },
+    ];
+    const multi = FileCalls.read(
+      "MultiEdit",
+      JSON.stringify({ file_path: "/a.ts", edits }),
+      ["/edits/1/old_string"],
+    );
+    if (multi?.kind !== "edit") throw new Error("not an edit");
+    expect(multi.changes.map((c) => c.cut)).toEqual([false, true]);
+    const write = FileCalls.read(
+      "Write",
+      JSON.stringify({ file_path: "/a.ts", content: "const a = 1;\n" }),
+      ["/content"],
+    );
+    expect(write).toMatchObject({ kind: "write", cut: true });
+    const whole = sample("write");
+    expect(FileCalls.read(whole.tool, whole.input)).toMatchObject({
+      cut: false,
+    });
+  });
+
   it("is null for an input the host cut short, which is no longer JSON", () => {
     const edit = sample("edit");
     const cut = `${edit.input!.slice(0, 120)}\n…\n${edit.input!.slice(-80)}`;

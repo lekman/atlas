@@ -51,6 +51,23 @@ export const LongFile: Story = {
   },
 };
 
+/** A file the host cut short: its line counts the lines sent, and a note says only its start shows. */
+export const CutShort: Story = {
+  name: "Cut Short",
+  args: { cut: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", {
+        name: "Write · alerts/routes.toml · first 42 lines",
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(/This file is too long to send whole/),
+    ).toBeVisible();
+  },
+};
+
 /** A short file in a language the chat does not colour: plain text, and no Show all. */
 export const ShortPlainFile: Story = {
   name: "Short Plain File",

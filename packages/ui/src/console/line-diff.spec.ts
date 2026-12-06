@@ -68,6 +68,20 @@ describe("LineDiff.lines", () => {
     expect(lines[0]).toEqual({ kind: "removed", text: "old-0" });
     expect(lines[600]).toEqual({ kind: "added", text: "new-0" });
   });
+
+  it("keeps each step's copy to the diagonals it reads, however long the texts", () => {
+    const old = Array.from({ length: 16000 }, (_, i) => `line-${i}`);
+    const trace = LineDiff.trace(old, old.slice(1)) ?? [];
+    expect(trace.map((step) => step.length)).toEqual([3, 5]);
+  });
+
+  it("finds the same edit across many steps with the copies kept short", () => {
+    const before = Array.from({ length: 400 }, (_, i) => `gate ${i}`);
+    const after = before.map((l, i) => (i % 3 === 0 ? `${l} moved` : l));
+    const lines = LineDiff.lines(before.join("\n"), after.join("\n"));
+    expect(LineDiff.counts(lines)).toEqual({ added: 134, removed: 134 });
+    expect(sides(lines)).toEqual({ before, after });
+  });
 });
 
 describe("LineDiff.rows", () => {
