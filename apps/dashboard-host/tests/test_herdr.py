@@ -143,6 +143,46 @@ class DetailEntries(unittest.TestCase):
         self.assertTrue(step["text"].endswith("last line"))
         self.assertFalse(step["isError"])
 
+    def test_a_local_command_and_its_output_are_user_steps(self):
+        lines = [
+            line(type="user", uuid="c1", timestamp="t1", message={"role": "user", "content":
+                 "<command-name>/context</command-name>\n<command-message>context</command-message>\n"
+                 "<command-args></command-args>"}),
+            line(type="system", uuid="o1", subtype="local_command", level="info", timestamp="t2", isMeta=False,
+                 content="<local-command-stdout>## Context usage\n| a | b |</local-command-stdout>",
+                 commandRun={"command": "context", "args": ""}),
+            line(type="system", uuid="o2", subtype="local_command", timestamp="t3", content="  "),
+            line(type="system", uuid="o3", subtype="turn_duration", timestamp="t4", content="12s"),
+        ]
+        self.assertEqual(herdr.detail_entries(lines), [
+            {"id": "c1", "role": "user", "at": "t1", "text":
+             "<command-name>/context</command-name>\n<command-message>context</command-message>\n"
+             "<command-args></command-args>"},
+            {"id": "o1", "role": "user", "at": "t2",
+             "text": "<local-command-stdout>## Context usage\n| a | b |</local-command-stdout>"},
+        ])
+
+    def test_a_long_local_command_output_keeps_its_start_and_end(self):
+        output = "<local-command-stdout>## Context usage\n" + "| row |\n" * 5000 + "</local-command-stdout>"
+        step = herdr.detail_entries([line(type="system", uuid="o", subtype="local_command", timestamp="t",
+                                          content=output)])[0]
+        self.assertLessEqual(len(step["text"]), herdr.DETAIL_TEXT_MAX)
+        self.assertTrue(step["text"].startswith("<local-command-stdout>## Context usage"))
+        self.assertTrue(step["text"].endswith("</local-command-stdout>"))
+
+    def test_a_question_keeps_its_whole_input_past_a_tool_input_limit(self):
+        question = {"question": "Which queue?", "header": "Queue", "multiSelect": False,
+                    "options": [{"label": "Option %d" % n, "description": "d" * 300} for n in range(12)]}
+        block = {"type": "tool_use", "id": "toolu_q", "name": "AskUserQuestion", "input": {"questions": [question]}}
+        step = herdr.detail_entries([line(type="assistant", uuid="a", timestamp="t",
+                                          message={"content": [block]})])[0]
+        self.assertGreater(len(step["input"]), herdr.DETAIL_INPUT_MAX)
+        self.assertEqual(json.loads(step["input"]), {"questions": [question]})
+        bash = dict(block, name="Bash")
+        cut = herdr.detail_entries([line(type="assistant", uuid="b", timestamp="t",
+                                         message={"content": [bash]})])[0]
+        self.assertLessEqual(len(cut["input"]), herdr.DETAIL_INPUT_MAX)
+
     def test_an_image_in_a_result_shows_as_a_word(self):
         self.assertEqual(herdr.result_text([{"type": "text", "text": "Saved"}, {"type": "image"}]), "Saved\n[image]")
 

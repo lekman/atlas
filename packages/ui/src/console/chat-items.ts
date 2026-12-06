@@ -1,4 +1,6 @@
+import { ChatCalls, type QuestionCall, type ToolCallLine } from "./chat-calls";
 import { ChatNotices } from "./chat-notices";
+import { type LocalCommandStep, LocalCommands } from "./local-commands";
 import type { TranscriptEntry } from "./transcript";
 
 /** What every line of the chat has: an id that holds from read to read, and when it was written. */
@@ -12,21 +14,9 @@ export type ChatItem =
   | (Line & { kind: "you" | "agent"; text: string })
   | (Line & { kind: "thinking"; text: string })
   | (Line & { kind: "notice"; label: string; text: string })
-  | (Line & {
-      kind: "tool";
-      /** The tool's name, such as "Bash". */
-      name: string;
-      /** What the call does, in one line, such as "Run the tests". */
-      summary: string;
-      /** Its input as indented JSON, or null when the host sent none. */
-      input: string | null;
-      /** Its result, or null while it runs or when the host sent none. */
-      output: string | null;
-      /** Whether it still runs: no result yet, and nothing the agent or the person wrote after it. */
-      running: boolean;
-      /** Whether its result is an error. */
-      failed: boolean;
-    });
+  | (Line & LocalCommandStep)
+  | (Line & QuestionCall)
+  | (Line & ToolCallLine);
 
 /** How a long tool output is cut: its first lines, and how many more there are. */
 export interface ClippedText {
@@ -37,9 +27,11 @@ export interface ClippedText {
 /**
  * The chat drawn from a transcript. What the person typed and what the
  * agent wrote become messages; each tool call becomes one line that holds
- * its input and its result; thinking and the notices Claude Code writes
- * into the user's turn fold away. A result whose call fell outside the
- * read is left out, because it has nothing to belong to.
+ * its input and its result, and an AskUserQuestion call a card for each
+ * question; a local slash command and its output show on the person's
+ * side; thinking and the notices Claude Code writes into the user's turn
+ * fold away. A result whose call fell outside the read is left out,
+ * because it has nothing to belong to.
  */
 export class ChatItems {
   /** How many lines of a tool's output show before "Show all". */
@@ -78,41 +70,39 @@ export class ChatItems {
         const result = e.toolUseId ? results.get(e.toolUseId) : undefined;
         items.push({
           ...line,
-          kind: "tool",
-          name: e.tool || "Tool",
-          summary: ChatItems.inFolder(e.text, folder),
-          input: e.input ?? null,
-          output: result ? result.text : null,
-          running: !result && i > lastSaid,
-          failed: result?.isError === true,
+          ...ChatCalls.of(e, result, i > lastSaid, folder),
         });
       } else if (!e.text.trim()) continue;
       else if (e.role === "thinking")
         items.push({ ...line, kind: "thinking", text: e.text });
       else if (e.role === "summary")
         items.push({ ...line, kind: "notice", label: "Recap", text: e.text });
-      else if (e.role === "user") {
-        const notice = ChatNotices.of(e.text);
-        items.push(
-          notice
-            ? { ...line, kind: "notice", ...notice }
-            : { ...line, kind: "you", text: e.text },
-        );
-      } else items.push({ ...line, kind: "agent", text: e.text });
+      else if (e.role === "user") items.push(...ChatItems.userStep(line, e));
+      else items.push({ ...line, kind: "agent", text: e.text });
     }
     return items;
+  }
+
+  /** A step in the user's turn: what the person wrote, a local command and its output, or a notice. */
+  static userStep(line: Line, e: TranscriptEntry): ChatItem[] {
+    const local = LocalCommands.of(e.text);
+    if (local)
+      return local.map((step, n) => ({
+        ...line,
+        id: n ? `${line.id}:${n}` : line.id,
+        ...step,
+      }));
+    const notice = ChatNotices.of(e.text);
+    return [
+      notice
+        ? { ...line, kind: "notice", ...notice }
+        : { ...line, kind: "you", text: e.text },
+    ];
   }
 
   /** A tool call in one line, as its button reads: "Bash · Run the tests". */
   static toolLine(item: { name: string; summary: string }): string {
     return item.summary ? `${item.name} · ${item.summary}` : item.name;
-  }
-
-  /** A path inside the folder, written from the folder: "/work/depot/a.ts" in /work/depot is "a.ts". */
-  static inFolder(text: string, folder: string | null): string {
-    if (!folder) return text;
-    const root = folder.endsWith("/") ? folder : `${folder}/`;
-    return text.startsWith(root) ? text.slice(root.length) : text;
   }
 
   /** The first `lines` lines of a long text, and how many lines were left out. */

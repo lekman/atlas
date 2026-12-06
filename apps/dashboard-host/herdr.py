@@ -338,6 +338,14 @@ def detail_entries(lines: list[str]) -> list[dict]:
         if kind == "system" and rec.get("subtype") == "away_summary":
             out.append({"id": uuid, "role": "summary", "at": at, "text": short(rec.get("content"), DETAIL_TEXT_MAX)})
             continue
+        if kind == "system" and rec.get("subtype") == "local_command":
+            # A command Claude Code runs itself (/context, /model): newer versions write what it printed, and
+            # sometimes the command, as a system record with the same tags an older version put in a user
+            # record. It is given as a user step, so the chat reads the tags as it reads a user step's.
+            content = rec.get("content")
+            if isinstance(content, str) and content.strip():
+                out.append({"id": uuid, "role": "user", "at": at, "text": short_ends(content.strip(), DETAIL_TEXT_MAX)})
+            continue
         if kind not in ("user", "assistant") or rec.get("isMeta"):
             continue
         message = rec.get("message") if isinstance(rec.get("message"), dict) else {}
@@ -365,9 +373,12 @@ def detail_entries(lines: list[str]) -> list[dict]:
                             "text": short(str(block["thinking"]).strip(), DETAIL_THINKING_MAX)})
             elif kind == "assistant" and block.get("type") == "tool_use":
                 data = block.get("input") if isinstance(block.get("input"), dict) else {}
-                out.append({**step, "role": "tool", "tool": str(block.get("name") or ""), "text": tool_summary(block),
+                name = str(block.get("name") or "")
+                # A question's input is what the chat draws as its card, so it is kept whole up to a message's size.
+                limit = DETAIL_TEXT_MAX if name == "AskUserQuestion" else DETAIL_INPUT_MAX
+                out.append({**step, "role": "tool", "tool": name, "text": tool_summary(block),
                             "toolUseId": str(block.get("id") or ""),
-                            "input": short_ends(json.dumps(data, indent=2, ensure_ascii=False), DETAIL_INPUT_MAX)})
+                            "input": short_ends(json.dumps(data, indent=2, ensure_ascii=False), limit)})
             elif kind == "user" and block.get("type") == "tool_result":
                 out.append({**step, "role": "result", "toolUseId": str(block.get("tool_use_id") or ""),
                             "text": short_ends(result_text(block.get("content")), DETAIL_OUTPUT_MAX),

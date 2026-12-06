@@ -1,4 +1,5 @@
 import { AgentChat } from "../AgentChat";
+import type { ChatAnswering } from "../AgentChat/QuestionCards";
 import type { TerminalSource } from "../agent-view";
 import type { TranscriptEntry } from "../transcript";
 import { TurnStats } from "../turn-stats";
@@ -46,6 +47,8 @@ export interface AgentSessionProps extends Omit<
   folder?: string | null;
   /** Whether the Terminal view is on screen; shown again, it goes to the end and follows, even after the reader scrolled up. */
   shown?: boolean;
+  /** Given while the terminal waits on a question: the chat's card for it answers it. */
+  answering?: ChatAnswering | null;
 }
 
 /**
@@ -65,6 +68,7 @@ export function AgentSession({
   noTranscript = false,
   folder = null,
   shown = true,
+  answering = null,
   ...input
 }: AgentSessionProps) {
   const showsChat = source === "chat" && chat !== null;
@@ -87,6 +91,7 @@ export function AgentSession({
           entries={chat.entries}
           folder={folder}
           shown={shown}
+          answering={answering}
         />
       ) : (
         <TerminalScreen

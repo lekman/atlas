@@ -1,4 +1,10 @@
-import { sampleTranscript } from "@atlas/fixtures";
+import {
+  sampleCommandError,
+  sampleLocalCommand,
+  samplePendingQuestion,
+  sampleQuestionsCall,
+  sampleTranscript,
+} from "@atlas/fixtures";
 import { describe, expect, it } from "bun:test";
 
 import { ChatItems } from "./chat-items";
@@ -85,11 +91,58 @@ describe("ChatItems.from", () => {
         id: "n",
         role: "user",
         at,
-        text: "<command-name>/clear</command-name>",
+        text: "<task-notification><summary>Done</summary></task-notification>",
       },
     ]);
     expect(items.map((i) => i.kind)).toEqual(["thinking", "notice", "notice"]);
-    expect(items[2]).toMatchObject({ label: "Command · /clear" });
+    expect(items[2]).toMatchObject({ label: "Task notification · Done" });
+  });
+
+  it("shows a local command and its output, and hides the caveat", () => {
+    const items = ChatItems.from([
+      ...sampleLocalCommand,
+      ...sampleCommandError,
+    ]);
+    expect(items.map((i) => i.kind)).toEqual([
+      "command",
+      "output",
+      "command",
+      "output",
+    ]);
+    expect(items[0]).toMatchObject({
+      id: "context",
+      name: "/context",
+      args: "",
+    });
+    expect(items[1]).toMatchObject({ stream: "stdout", markdown: true });
+    expect(items[3]).toMatchObject({ stream: "stderr", markdown: false });
+  });
+
+  it("gives each part of a step that holds a command and its output an id of its own", () => {
+    const items = ChatItems.from([
+      {
+        id: "both",
+        role: "user",
+        at,
+        text: "<command-name>/cost</command-name><local-command-stdout>3 hours</local-command-stdout>",
+      },
+    ]);
+    expect(items.map((i) => i.id)).toEqual(["both", "both:1"]);
+  });
+
+  it("makes a question call a question card, waiting while nothing came after it", () => {
+    const items = ChatItems.from(samplePendingQuestion);
+    expect(items.map((i) => i.kind)).toEqual(["agent", "question"]);
+    expect(items[1]).toMatchObject({ state: "waiting" });
+  });
+
+  it("answers each question of a call from its result", () => {
+    const [card] = ChatItems.from(sampleQuestionsCall);
+    expect(card).toMatchObject({
+      kind: "question",
+      state: "answered",
+      answers: ["Add the route (Recommended)", "Yard crew, Night shift"],
+    });
   });
 
   it("writes a path in the terminal's folder from the folder", () => {

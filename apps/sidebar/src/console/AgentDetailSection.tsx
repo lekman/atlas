@@ -14,6 +14,7 @@ import {
 } from "@atlas/ui/console";
 
 import { AgentLinks } from "./agent-links";
+import { ChatQuestion } from "./chat-question";
 import type { ConsoleState } from "./useConsole";
 
 /** What the open agent draws from. */
@@ -58,6 +59,7 @@ function Terminal({ state, agent }: AgentDetailSectionProps) {
       noTranscript={state.agent.noTranscript}
       folder={herdrLive(agent)[0]?.cwd ?? null}
       shown={state.agent.view === "terminal"}
+      answering={ChatQuestion.answering(state.beam, address)}
       onSend={(text, files) => terminal.send(address, text, files)}
       pending={terminal.pending !== null}
       result={terminal.result?.address === address ? terminal.result : null}

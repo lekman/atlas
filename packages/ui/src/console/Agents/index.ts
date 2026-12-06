@@ -5,7 +5,18 @@
 export { contextWindow, LiveMap, type LiveMapProps } from "./LiveMap";
 export { AgentMessages, type AgentMessagesProps } from "./Messages";
 export { AgentChat, type AgentChatProps } from "../AgentChat";
+export type { ChatAnswer } from "../AgentChat/QuestionCard";
+export type { ChatAnswering } from "../AgentChat/QuestionCards";
+export {
+  type AskedOption,
+  type AskedQuestion,
+  AskQuestions,
+  type WaitingQuestion,
+} from "../ask-questions";
+export { AskAnswers } from "../ask-answers";
+export { ChatCalls, type QuestionCall, type ToolCallLine } from "../chat-calls";
 export { type ChatItem, ChatItems, type ClippedText } from "../chat-items";
+export { type LocalCommandStep, LocalCommands } from "../local-commands";
 export { type ChatNotice, ChatNotices } from "../chat-notices";
 export {
   Transcript,

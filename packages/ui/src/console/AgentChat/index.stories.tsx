@@ -1,6 +1,14 @@
-import { sampleTranscript } from "@atlas/fixtures";
+import {
+  sampleAnsweredQuestion,
+  sampleCommandError,
+  sampleLocalCommand,
+  samplePendingQuestion,
+  sampleQuestionsCall,
+  sampleTranscript,
+  sampleWaitingQuestion,
+} from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { AgentChat } from ".";
@@ -105,19 +113,78 @@ export const LongToolOutput: Story = {
   },
 };
 
-/** Thinking, a slash command and a task notification fold small, never as the person speaking. */
+/** Thinking and a task notification fold small, never as the person speaking; a slash command is a chip on the person's side. */
 export const Notices: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByRole("button", { name: "Thinking" }),
     ).toBeVisible();
-    await expect(canvas.getByText("Command · /clear")).toBeVisible();
+    await expect(canvas.getByText("/clear")).toBeVisible();
     await expect(
       canvas.getByRole("button", {
         name: "Task notification · Background check of yard-new finished",
       }),
     ).toBeVisible();
+  },
+};
+
+/** The agent asks a question and the terminal waits on it: a card whose choices answer it, through `answering`. */
+export const QuestionWaiting: Story = {
+  name: "Question, Waiting",
+  args: {
+    entries: [...short, ...samplePendingQuestion],
+    answering: {
+      waiting: { question: sampleWaitingQuestion.question, options: [] },
+      onAnswer: fn(),
+      pending: false,
+      failed: null,
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: /^depot-new\s*Recommended/ }),
+    );
+    await expect(args.answering?.onAnswer).toHaveBeenCalledWith({
+      choice: "depot-new (Recommended)",
+    });
+    await expect(canvas.queryByText(/^No output yet/)).toBeNull();
+  },
+};
+
+/** The same question answered, and a call of two questions: each card shows its answer, and no choice is a button. */
+export const QuestionsAnswered: Story = {
+  name: "Questions, Answered",
+  args: {
+    entries: [...short, ...sampleAnsweredQuestion, ...sampleQuestionsCall],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getAllByRole("region", { name: /^Question/ }),
+    ).toHaveLength(3);
+    await expect(canvas.getAllByText("Chosen")).toHaveLength(4);
+    await expect(
+      canvas.queryByRole("button", { name: /^depot-new\s*Recommended/ }),
+    ).toBeNull();
+  },
+};
+
+/** /context and a /model that failed: each command a chip on the person's side, its output under it, the caveat left out. */
+export const LocalCommands: Story = {
+  name: "Local Commands",
+  args: { entries: [...short, ...sampleLocalCommand, ...sampleCommandError] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("/context")).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: "Context usage" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(/^Model 'depot-fast' not found/),
+    ).toBeVisible();
+    await expect(canvas.queryByText(/Caveat/)).toBeNull();
   },
 };
 
