@@ -3369,6 +3369,46 @@
   font-weight: 600;
 }
 
+/* A Mermaid diagram or an SVG image from a fenced block: an <img> no wider
+   than the chat and no taller than 480px, kept in proportion, with what
+   it is and a Show source button above it. */
+.console-chat-picture {
+  margin: 0 0 8px;
+}
+
+.console-chat-picture-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.console-chat-picture-bar > .console-chat-tool-label {
+  margin: 0;
+}
+
+.console-chat-picture-image {
+  display: block;
+  max-width: 100%;
+  max-height: 480px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  padding: 8px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+}
+
+/* Where Mermaid measures a diagram's text: laid out, so it can measure, but off screen and unseen. */
+.console-chat-picture-measure {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 1200px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* A tool call, thinking and a notice: one small line, a chevron drawn with borders so it is never read aloud. */
 .console-chat-tool-line,
 .console-chat-fold-line {

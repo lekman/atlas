@@ -2,8 +2,11 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { CodeHighlight, type CodeNode } from "../code-highlight";
+import { FencedPictures } from "../fenced-pictures";
 import { MarkdownSafety } from "../markdown-safety";
 import { CodeBlock } from "./CodeBlock";
+import { MermaidDiagram } from "./MermaidDiagram";
+import { SvgPicture } from "./SvgPicture";
 
 /** What a message's Markdown holds. */
 export interface MarkdownProps {
@@ -21,15 +24,19 @@ const textOf = (node: CodeNode | undefined): string =>
 const components: Components = {
   // A fenced block: the <code> inside it names the language.
   pre: ({ node }) => {
-    const code = (node as CodeNode | undefined)?.children?.find(
+    const element = (node as CodeNode | undefined)?.children?.find(
       (c) => c.type === "element",
     );
-    return (
-      <CodeBlock
-        code={textOf(code).replace(/\n$/, "")}
-        language={CodeHighlight.language(code?.properties?.className)}
-      />
-    );
+    const code = textOf(element).replace(/\n$/, "");
+    const language = CodeHighlight.language(element?.properties?.className);
+    switch (FencedPictures.kind(language, code)) {
+      case "mermaid":
+        return <MermaidDiagram code={code} />;
+      case "svg":
+        return <SvgPicture code={code} />;
+      default:
+        return <CodeBlock code={code} language={language} />;
+    }
   },
   // A wide table scrolls sideways in its own box, which keyboard can reach.
   table: ({ node: _node, ...props }) => (
@@ -47,9 +54,11 @@ const components: Components = {
 /**
  * An agent's message drawn from its Markdown, with GitHub's tables, task
  * lists and strike-through: headings, lists, tables, links, inline code
- * and code blocks with syntax colours. Raw HTML in a transcript shows as
- * text and an image as a link to it (`MarkdownSafety`), and the renderer
- * builds React elements, so nothing a transcript holds can run in the page.
+ * and code blocks with syntax colours. A `mermaid` block draws as a
+ * diagram and an `svg` block as an image, both through `<img>`, so neither
+ * runs in the page. Raw HTML in a transcript shows as text and an image
+ * as a link to it (`MarkdownSafety`), and the renderer builds React
+ * elements, so nothing a transcript holds can run in the page.
  */
 export function Markdown({ text }: MarkdownProps) {
   return (
