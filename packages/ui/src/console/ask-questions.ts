@@ -29,7 +29,8 @@ export interface WaitingQuestion {
   options: readonly string[];
 }
 
-const RECOMMENDED = /\s*\(recommended\)\s*$/i;
+/** The mark that ends a recommended choice's label, compared without regard to case. */
+const RECOMMENDED = "(recommended)";
 
 /** Text read the same way on both sides: Markdown marks and runs of space gone, case ignored, no trailing ellipsis. */
 const plain = (text: string) =>
@@ -49,11 +50,13 @@ function option(value: unknown): AskedOption | null {
   const o = value as Record<string, unknown>;
   const label = text(o.label).trim();
   if (!label) return null;
+  // Compared as text, not by a regular expression, so a long run of spaces in a label costs no more than its length.
+  const recommended = label.toLowerCase().endsWith(RECOMMENDED);
   return {
     label,
-    title: label.replace(RECOMMENDED, ""),
+    title: recommended ? label.slice(0, -RECOMMENDED.length).trimEnd() : label,
     description: text(o.description).trim(),
-    recommended: RECOMMENDED.test(label),
+    recommended,
   };
 }
 

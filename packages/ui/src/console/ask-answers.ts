@@ -39,10 +39,21 @@ export class AskAnswers {
         .filter((n) => n !== null && n.at >= m.start)
         .reduce((end, n) => Math.min(end, n!.at), result.length);
       const rest = result.slice(m.start, next);
-      if (next < result.length) return rest.replace(/"\s*,\s*$/, "");
+      if (next < result.length) return AskAnswers.unquote(rest, true);
       const end = LAST_END.exec(rest);
-      return end ? rest.slice(0, end.index) : rest.replace(/"\s*$/, "");
+      return end ? rest.slice(0, end.index) : AskAnswers.unquote(rest, false);
     });
+  }
+
+  /**
+   * An answer without the closing quote after it, and the comma before
+   * the next pair when `comma`. Trimmed by hand, not by a regular
+   * expression, so a long run of spaces costs no more than its length.
+   */
+  static unquote(rest: string, comma: boolean): string {
+    let text = rest.trimEnd();
+    if (comma && text.endsWith(",")) text = text.slice(0, -1).trimEnd();
+    return text.endsWith('"') ? text.slice(0, -1) : text;
   }
 
   /** The answers by their order, for a result whose question words differ from the call's. */

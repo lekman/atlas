@@ -64,6 +64,14 @@ describe("LocalCommands.of", () => {
     expect(output).toMatchObject({ text: "Set the model to <default>" });
   });
 
+  it("reads long runs of spaces and blank lines in time with their length", () => {
+    const started = performance.now();
+    LocalCommands.of(
+      `<local-command-stdout>${"\n".repeat(50000)}${" ".repeat(50000)}x</local-command-stdout>`,
+    );
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
   it("leaves an empty output out", () => {
     expect(
       LocalCommands.of("<local-command-stdout></local-command-stdout>"),

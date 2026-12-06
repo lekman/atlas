@@ -36,7 +36,11 @@ const ESCAPE = new RegExp(
 );
 
 /** A Markdown heading, or the rule under a table's header. */
-const MARKDOWN = [/^#{1,6} \S/m, /^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$/m];
+const MARKDOWN = [
+  /^#{1,6} \S/m,
+  // Spaces and tabs only, never a newline, so no line is scanned more than once.
+  /^[ \t]*\|(?:[ \t]*:?-{3,}:?[ \t]*\|)+[ \t]*$/m,
+];
 
 /** What is between a tag's first opening and its last closing, as written, so text in it that looks like a tag stays. */
 function between(text: string, tag: string): string | null {
@@ -74,7 +78,7 @@ export class LocalCommands {
       });
     for (const stream of ["stdout", "stderr"] as const) {
       const printed = between(text, `local-command-${stream}`);
-      const clean = printed?.replace(ESCAPE, "").replace(/^\n+|\s+$/g, "");
+      const clean = printed?.replace(ESCAPE, "").trimEnd().replace(/^\n+/, "");
       if (clean)
         steps.push({
           kind: "output",

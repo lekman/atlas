@@ -68,6 +68,20 @@ describe("AskAnswers.read", () => {
   });
 });
 
+describe("AskAnswers.unquote", () => {
+  it("takes off the closing quote, and the comma before the next pair", () => {
+    expect(AskAnswers.unquote('Yes", ', true)).toBe("Yes");
+    expect(AskAnswers.unquote('Yes"  ', false)).toBe("Yes");
+    expect(AskAnswers.unquote("Yes,", false)).toBe("Yes,");
+  });
+
+  it("reads a long run of spaces in time with its length", () => {
+    const started = performance.now();
+    AskAnswers.unquote(`"${" ".repeat(100000)}x`, true);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+});
+
 describe("AskAnswers.chose and ownWords", () => {
   const { questions } = read(sampleQuestionsCall);
   const [gate, notify] = questions;

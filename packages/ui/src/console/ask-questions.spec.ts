@@ -44,6 +44,22 @@ describe("AskQuestions.read", () => {
     expect(AskQuestions.read(null)).toBeNull();
   });
 
+  it("reads the Recommended mark in any case, and a label of many spaces in time with its length", () => {
+    const read = (label: string) =>
+      AskQuestions.read(
+        JSON.stringify({
+          questions: [{ question: "Go?", options: [{ label }] }],
+        }),
+      )?.[0]?.options[0];
+    expect(read("Ship it (recommended)")).toMatchObject({
+      title: "Ship it",
+      recommended: true,
+    });
+    const started = performance.now();
+    expect(read(`a${" ".repeat(100000)}b`)?.recommended).toBe(false);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
   it("leaves out a choice with no label", () => {
     const [q] = AskQuestions.read(
       JSON.stringify({
