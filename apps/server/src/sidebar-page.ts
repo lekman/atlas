@@ -1,0 +1,74 @@
+/**
+ * The built sidebar and console pages, marked as served by Atlas so the
+ * runtime inside them calls this server's routes.
+ *
+ * The page may be shown in a frame inside another app, so it is served
+ * without `X-Frame-Options` or a `frame-ancestors` rule. Its requests are
+ * same-origin with the frame (the runtime uses the frame's own
+ * `location.origin`), so they work framed as they do on their own.
+ */
+import { closeSync, fstatSync, openSync, readFileSync } from "node:fs";
+
+import { refusal } from "./sidebar-request";
+
+/** The tag the server runtime looks for; see `SERVER_MARKER` in the runtime. */
+const marker = '<meta name="atlas-runtime" content="server" />';
+
+/** Adds the server marker to the page's head. */
+export function markPage(html: string): string {
+  return html.includes("<head>")
+    ? html.replace("<head>", `<head>\n    ${marker}`)
+    : `${marker}\n${html}`;
+}
+
+/**
+ * The built page, read again only when the file changes. The file is
+ * opened once per request, and its time and text come from that one open
+ * file, so a rebuild between the two cannot mix them.
+ */
+export function sidebarPageFile(path: string): () => string | undefined {
+  let cached: { modified: number; html: string } | undefined;
+  return () => {
+    let descriptor: number;
+    try {
+      descriptor = openSync(path, "r");
+    } catch {
+      return undefined;
+    }
+    try {
+      const modified = fstatSync(descriptor).mtimeMs;
+      if (cached?.modified !== modified)
+        cached = {
+          modified,
+          html: markPage(readFileSync(descriptor, "utf8")),
+        };
+      return cached.html;
+    } finally {
+      closeSync(descriptor);
+    }
+  };
+}
+
+/** Answers a page's route: the marked page, or why there is none. `label` names it in the answer. */
+export function servePage(
+  request: Request,
+  page: (() => string | undefined) | undefined,
+  label: string,
+): Response {
+  if (request.method !== "GET" && request.method !== "HEAD")
+    return refusal(405, "tool_error", "the page is read with GET");
+  const html = page?.();
+  if (html === undefined)
+    return new Response(`The ${label} is not built on this server.`, {
+      status: 404,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  return new Response(html, {
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+    },
+  });
+}

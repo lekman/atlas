@@ -35,7 +35,7 @@ for d in "$root" "$root/$term"; do
   { [ -d "$d" ] && [ ! -L "$d" ] && [ -O "$d" ]; } || exit 4
 done
 dest=$(mktemp -d "$root/$term/up.XXXXXX") || exit 5
-tar -xf - -C "$dest" || exit 6
+tar -xf - -C "$dest" || { rm -rf "$dest"; exit 6; }
 printf '%s\n' "$dest"
 """
 
@@ -70,18 +70,38 @@ def terminal_folder(address: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]", "-", address).strip(".-") or "terminal"
 
 
+def unique_names(names: list[str]) -> list[str]:
+    """The names, each unique ignoring case, so no file overwrites another on a volume that ignores case, as
+    macOS's usually does. The first of a name keeps it; a later one gets the lowest number that no file of the
+    message was given, so a path that ends in a name the sender gave is always that file."""
+    given = {name.lower() for name in names}
+    taken: set[str] = set()
+    out = []
+    for name in names:
+        unique, n = name, 2
+        while unique.lower() in taken or (unique != name and unique.lower() in given):
+            unique = numbered(name, n)
+            n += 1
+        taken.add(unique.lower())
+        out.append(unique)
+    return out
+
+
 def decode(files) -> list[tuple[str, bytes]]:
-    """Each file's safe name and bytes, checked against the caps. Names that repeat get a number."""
+    """Each file's safe name and bytes, checked against the caps, with names made unique (see `unique_names`).
+    A file's base64 is measured before it is decoded, so an oversized one is never decoded."""
     if not isinstance(files, list) or not files:
         raise herdr.HerdrError("files must list at least one file")
     if len(files) > FILES_MAX:
         raise herdr.HerdrError("at most %d files go with one message" % FILES_MAX)
     out: list[tuple[str, bytes]] = []
-    seen: set[str] = set()
     total = 0
     for item in files:
         if not isinstance(item, dict) or not isinstance(item.get("data"), str):
             raise herdr.HerdrError("each file needs a name and its data in base64")
+        if len(item["data"]) > -(-FILE_MAX // 3) * 4:
+            raise herdr.HerdrError("%s is over the %d MB limit for one file"
+                                   % (safe_name(item.get("name") or ""), FILE_MAX // 2**20))
         try:
             data = base64.b64decode(item["data"], validate=True)
         except (binascii.Error, ValueError):
@@ -92,13 +112,8 @@ def decode(files) -> list[tuple[str, bytes]]:
         total += len(data)
         if total > TOTAL_MAX:
             raise herdr.HerdrError("the files are over the %d MB limit for one message" % (TOTAL_MAX // 2**20))
-        unique, n = name, 2
-        while unique in seen:
-            unique = numbered(name, n)
-            n += 1
-        seen.add(unique)
-        out.append((unique, data))
-    return out
+        out.append((name, data))
+    return list(zip(unique_names([name for name, _ in out]), [data for _, data in out]))
 
 
 def archive(files: list[tuple[str, bytes]]) -> bytes:

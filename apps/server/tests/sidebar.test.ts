@@ -193,6 +193,53 @@ describe("the dashboard tool route", () => {
     expect(calls).toEqual([]);
   });
 
+  test("takes files of up to 25 MB for herdr_upload, and keeps other tools to 64 KB", async () => {
+    const { host, calls } = recordingHost();
+    const api = apiWith({ dashboard: host });
+    // 25 MB of files is 33.4 MB as base64.
+    const files = Array.from({ length: 3 }, (_, i) => ({
+      name: `part-${i}.bin`,
+      data: "A".repeat(Math.ceil((25 * 1024 * 1024) / 3 / 3) * 4),
+    }));
+    const upload = await send(api, "/api/host/dashboard/herdr_upload", {
+      method: "POST",
+      json: { address: "server/t8", files },
+    });
+    expect(upload?.status).toBe(200);
+    expect(calls.map((call) => call.tool)).toEqual(["herdr_upload"]);
+
+    const tooBig = await send(api, "/api/host/dashboard/herdr_upload", {
+      method: "POST",
+      json: {
+        address: "server/t8",
+        files: [{ name: "a", data: "A".repeat(37 * 1024 * 1024) }],
+      },
+    });
+    expect(tooBig?.status).toBe(413);
+
+    const other = await send(api, "/api/host/dashboard/herdr_send", {
+      method: "POST",
+      json: { address: "server/t8", text: "x".repeat(65 * 1024) },
+    });
+    expect(other?.status).toBe(413);
+    expect(calls).toHaveLength(1);
+  });
+
+  test("refuses a body whose declared length is over the limit before reading it", async () => {
+    const { host, calls } = recordingHost();
+    const api = apiWith({ dashboard: host });
+    const response = await send(api, "/api/host/dashboard/worklist", {
+      method: "POST",
+      body: "{}",
+      headers: {
+        "content-type": "application/json",
+        "content-length": String(65 * 1024),
+      },
+    });
+    expect(response?.status).toBe(413);
+    expect(calls).toEqual([]);
+  });
+
   test("sits behind the same caller check as the rest of the API", async () => {
     const { host, calls } = recordingHost();
     const api = apiWith({ dashboard: host, requireTokens: true });

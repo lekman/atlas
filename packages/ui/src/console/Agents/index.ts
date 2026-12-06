@@ -92,11 +92,8 @@ export {
   herdrStatusWord,
   herdrWaitLine,
   readHerdr,
-  readHerdrThread,
   withHerdr,
   type HerdrBlocked,
   type HerdrDoc,
-  type HerdrEntry,
-  type HerdrThreadDoc,
   type HerdrTerminal,
 } from "../herdr";
