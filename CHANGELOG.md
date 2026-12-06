@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.1](https://github.com/lekman/atlas/compare/v0.23.0...v0.23.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **console:** odd plugin paths, case-only upload names, and uploads through the server ([#242](https://github.com/lekman/atlas/issues/242)) ([91f66f3](https://github.com/lekman/atlas/commit/91f66f38df6fab0bfa8a305ecd25061be8d03ace))
+
 ## [0.23.0](https://github.com/lekman/atlas/compare/v0.22.3...v0.23.0) (2026-12-06)
 
 
