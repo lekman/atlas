@@ -1,3 +1,4 @@
+import { AskPicks } from "./ask-picks";
 import type { AskedOption, AskedQuestion } from "./ask-questions";
 
 /** The closing quote and the first closing words Claude Code has written after the last answer. */
@@ -83,27 +84,16 @@ export class AskAnswers {
   /**
    * The labels of the options an answer took. A question that takes
    * several answers gets them joined with ", ", and a label may hold ", "
-   * itself, so the parts are read from the left, each time as the longest
-   * run of parts that names a whole option.
+   * itself; AskPicks reads such an answer.
    */
   static picks(question: AskedQuestion, answer: string | null): string[] {
     if (answer === null) return [];
-    const named = (words: string) =>
-      question.options.find((o) => o.label === words || o.title === words);
-    const whole = named(answer.trim());
+    const words = answer.trim();
+    const whole = question.options.find(
+      (o) => o.label === words || o.title === words,
+    );
     if (whole || !question.multiSelect) return whole ? [whole.label] : [];
-    const parts = answer.split(", ").map((p) => p.trim());
-    const picked: string[] = [];
-    for (let i = 0; i < parts.length;) {
-      let j = parts.length;
-      while (j > i && !named(parts.slice(i, j).join(", "))) j--;
-      if (j === i) i++;
-      else {
-        picked.push(named(parts.slice(i, j).join(", "))!.label);
-        i = j;
-      }
-    }
-    return picked;
+    return AskPicks.read(question, answer);
   }
 
   /** Whether an answer took this option of the question. */
@@ -115,12 +105,15 @@ export class AskAnswers {
     return AskAnswers.picks(question, answer).includes(option.label);
   }
 
-  /** Whether an answer is the person's own words, matching none of the options. */
-  static ownWords(question: AskedQuestion, answer: string | null): boolean {
-    return (
-      answer !== null &&
-      answer.trim() !== "" &&
-      AskAnswers.picks(question, answer).length === 0
-    );
+  /**
+   * Whether an answer is the person's own words, matching none of the
+   * options. A card that has read the answer's picks already passes them.
+   */
+  static ownWords(
+    question: AskedQuestion,
+    answer: string | null,
+    picked: readonly string[] = AskAnswers.picks(question, answer),
+  ): boolean {
+    return answer !== null && answer.trim() !== "" && picked.length === 0;
   }
 }
