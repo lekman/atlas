@@ -76,3 +76,48 @@ export const HtmlAsText: Story = {
     ).toBeVisible();
   },
 };
+
+/** An SVG written straight into a message, not in a fenced block, stays text: only a fenced `svg` block draws, and then as an image. */
+export const RawSvgAsText: Story = {
+  name: "Raw SVG as Text",
+  args: {
+    text: 'Before: <svg onload="alert(1)"><circle r="4"/></svg>\n\n```svg\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 10"><title>A grey bar</title><rect width="40" height="10" fill="#9db0b5"/></svg>\n```',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvasElement.querySelector("svg")).toBeNull();
+    await expect(canvas.getByText(/<svg onload=/)).toBeVisible();
+    await expect(
+      canvas.getByRole("img", { name: "A grey bar" }),
+    ).toHaveAttribute("src", expect.stringMatching(/^data:image\/svg\+xml;/));
+  },
+};
+
+/** A fenced Mermaid block draws as a diagram, once Mermaid has loaded. */
+export const MermaidBlock: Story = {
+  name: "Mermaid Block",
+  args: {
+    text: [
+      "The depot alerts move like this:",
+      "",
+      "```mermaid",
+      "flowchart LR",
+      "  accTitle: Depot alerts move to the new queue",
+      "  old[depot-old] --> check{Gate route?}",
+      "  check -- yes --> new[depot-new]",
+      "  check -- no --> yard[yard-new]",
+      "```",
+    ].join("\n"),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole(
+        "img",
+        { name: "Depot alerts move to the new queue" },
+        { timeout: 15000 },
+      ),
+    ).toBeVisible();
+    await expect(canvasElement.querySelector("svg")).toBeNull();
+  },
+};

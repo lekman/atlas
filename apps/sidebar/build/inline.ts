@@ -20,9 +20,14 @@ export function scriptText(code: string): string {
     .replace(/�/g, "\\uFFFD");
 }
 
-/** A stylesheet's text, made safe to sit inside a `<style>` element. */
+/**
+ * A stylesheet's text, made safe to sit inside a `<style>` element. The
+ * replacement character U+FFFD is written as the CSS escape `\fffd `,
+ * which means the same in a string, a selector or a value, for the same
+ * reason as in `scriptText`.
+ */
 export function styleText(css: string): string {
-  return css.replace(/<\/style/gi, "<\\/style");
+  return css.replace(/<\/style/gi, "<\\/style").replace(/�/g, "\\fffd ");
 }
 
 /** The Vite plugin that puts every script and stylesheet into the one HTML file. */

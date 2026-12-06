@@ -21,6 +21,13 @@ describe("inline bundle", () => {
     expect(new RegExp(pattern).test(mark)).toBe(true);
   });
 
+  it("writes the replacement character in CSS as a CSS escape", () => {
+    const mark = String.fromCharCode(0xfffd);
+    const safe = styleText(`a::after{content:"${mark}x"}`);
+    expect(safe).not.toContain(mark);
+    expect(safe).toBe('a::after{content:"\\fffd x"}');
+  });
+
   it("keeps a closing style tag inside CSS from ending the element", () => {
     expect(styleText('a::after{content:"</style>"}')).toBe(
       'a::after{content:"<\\/style>"}',
