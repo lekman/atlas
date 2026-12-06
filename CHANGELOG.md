@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.1](https://github.com/lekman/atlas/compare/v0.24.0...v0.24.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **console:** match multi-select answers in linear time, using every part ([#246](https://github.com/lekman/atlas/issues/246)) ([e97641f](https://github.com/lekman/atlas/commit/e97641f9d3bd4d03a0da951b7dbae003ea019f33))
+
 ## [0.24.0](https://github.com/lekman/atlas/compare/v0.23.1...v0.24.0) (2026-12-06)
 
 
