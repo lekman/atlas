@@ -116,6 +116,14 @@ describe("BeamRows", () => {
     expect(row!.form?.other).toBe("No, and tell Claude what to do differently");
   });
 
+  it("lists the terminals that still wait on a prompt, and not those holding items", () => {
+    const herdr = BeamRows.herdr([
+      agent("ops-desk", { herdr: [blocked, holding] }),
+    ]);
+    expect(herdr).toHaveLength(2);
+    expect(BeamRows.blocked(herdr)).toEqual(["server/t2"]);
+  });
+
   it("joins both lists, and finds a row by its key", () => {
     const waiting = BeamRows.waiting(
       { data: { items: [ask({})] }, failure: null },

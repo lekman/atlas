@@ -4,6 +4,7 @@ import { formatAgo } from "../../sidebar/format";
 import type { WaitingItem } from "../../sidebar/waiting/model";
 import type { AskReply } from "../ask-reply";
 import type { HerdrAskForm } from "../herdr-ask-form";
+import { QuestionDrafts } from "../question-drafts";
 import { QuestionForm } from "../QuestionForm";
 
 /** What the open Herdr ask shows in Beam, and where its answer goes. */
@@ -76,7 +77,7 @@ export function HerdrAskDetail({
       </div>
       <QuestionForm
         key={form.waiting}
-        draft={`${item.herdr?.address ?? from}\n${form.waiting}`}
+        draft={QuestionDrafts.name(item.herdr?.address, form.waiting)}
         questions={form.questions}
         other={form.other}
         label={`Answer ${from}`}

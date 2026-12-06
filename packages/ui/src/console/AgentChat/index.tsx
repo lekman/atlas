@@ -108,10 +108,7 @@ export function AgentChat({
   const onScroll = useEndFollow(box, shown, content);
   const prompt =
     answering && on !== null ? (
-      <PermissionAnswer
-        answering={answering}
-        draft={`${agentName}\n${waiting}`}
-      />
+      <PermissionAnswer answering={answering} />
     ) : null;
   return (
     <div

@@ -9,6 +9,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 
 import { AskQuestions } from "../ask-questions";
 import { HerdrAskForms } from "../herdr-ask-form";
+import { QuestionDrafts } from "../question-drafts";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { QuestionForm, type QuestionFormProps } from ".";
 
@@ -205,6 +206,16 @@ function ShownAgain(args: QuestionFormProps) {
       >
         Show again
       </button>
+      <button
+        type="button"
+        className="console-secondary"
+        onClick={() => {
+          QuestionDrafts.keep([]);
+          setShown((n) => n + 1);
+        }}
+      >
+        Answered elsewhere
+      </button>
       <div key={shown}>
         <QuestionForm {...args} />
       </div>
@@ -212,10 +223,14 @@ function ShownAgain(args: QuestionFormProps) {
   );
 }
 
-/** A form that is shown again keeps the pick made before, since its draft is kept by prompt; Send then forgets it. */
+/**
+ * A form that is shown again keeps the pick made before, since its draft
+ * is kept by prompt. Send keeps it too, as the answer may fail; it goes
+ * once the terminal no longer waits, whichever view answered.
+ */
 export const KeepsItsDraft: Story = {
   name: "Keeps Its Draft",
-  args: { draft: "story/t3\nWhich yard?" },
+  args: { draft: QuestionDrafts.name("story/t3", "Which yard?") },
   render: (args) => <ShownAgain {...args} />,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -227,6 +242,12 @@ export const KeepsItsDraft: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(args.onSend).toHaveBeenCalled();
     await userEvent.click(canvas.getByRole("button", { name: "Show again" }));
+    await expect(
+      canvas.getByRole("radio", { name: /^yard-new/ }),
+    ).toBeChecked();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Answered elsewhere" }),
+    );
     await expect(
       canvas.getByRole("radio", { name: /^yard-new/ }),
     ).not.toBeChecked();
