@@ -164,10 +164,13 @@ refuses when `atlas-uploads` or the terminal's folder is a symbolic link or
 belongs to another user. Names lose any folder, leading dots and characters
 other than letters, digits, `.`, `_` and `-`. Two names that differ only in
 case get a number, as `Plan.md` and `plan-2.md`, so neither overwrites the
-other on a volume that ignores case. One message carries at most 20 files,
+other on a volume that ignores case. A number never repeats a name the
+message gave, so a path that ends in a name the sender gave is that file. A
+write that fails removes its folder. One message carries at most 20 files,
 10 MB each and 25 MB in all. The Atlas server's own route refuses tool
 arguments over 64 KB, except `herdr_upload`'s, which may weigh 36 MB: 25 MB
-of files as base64, with the names and the JSON.
+of files as base64, with the names and the JSON. It stops reading a body as
+soon as it passes the limit.
 
 After changing these tools, redeploy the dashboard host on each machine
 that runs it, and declare `herdr_commands` and `herdr_upload` on the console

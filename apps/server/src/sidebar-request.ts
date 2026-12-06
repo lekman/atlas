@@ -23,6 +23,38 @@ export function json(body: unknown): Response {
   return new Response(JSON.stringify(body), { headers: jsonHeaders });
 }
 
+/**
+ * The body's text, read chunk by chunk, or undefined as soon as it passes
+ * `limit` bytes. The rest of the stream is cancelled, so a body sent
+ * without a length, or with a false one, never fills memory past the limit.
+ */
+async function readText(
+  request: Request,
+  limit: number,
+): Promise<string | undefined> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      return undefined;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 /** A body of at most `limit` bytes, parsed; or the refusal to send. */
 export async function readJson(
   request: Request,
@@ -38,8 +70,8 @@ export async function readJson(
   // A declared length over the limit is refused before the body is read.
   if (Number(request.headers.get("content-length") ?? 0) > limit)
     return { refused: refusal(413, "tool_error", "the body is too large") };
-  const text = await request.text();
-  if (new TextEncoder().encode(text).length > limit)
+  const text = await readText(request, limit);
+  if (text === undefined)
     return { refused: refusal(413, "tool_error", "the body is too large") };
   try {
     return { body: JSON.parse(text) };

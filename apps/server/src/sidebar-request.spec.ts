@@ -24,6 +24,48 @@ describe("reading a body", () => {
     expect("refused" in read && read.refused.status).toBe(413);
   });
 
+  test("stops reading a body sent without a length once it passes the limit", async () => {
+    let pulled = 0;
+    let cancelled = false;
+    // An endless stream: a read that buffered it whole would never return.
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++;
+        controller.enqueue(new Uint8Array(1024).fill(32));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const request = new Request("http://atlas.test/api/x", {
+      method: "POST",
+      body: endless,
+      headers: { "content-type": "application/json" },
+    });
+    expect(request.headers.get("content-length")).toBeNull();
+    const read = await readJson(request, 4096);
+    expect("refused" in read && read.refused.status).toBe(413);
+    expect(cancelled).toBe(true);
+    expect(pulled).toBeLessThan(10);
+  });
+
+  test("reads a body sent in chunks, whole", async () => {
+    const parts = ['{"text":', '"håll"', "}"];
+    const chunked = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const part of parts)
+          controller.enqueue(new TextEncoder().encode(part));
+        controller.close();
+      },
+    });
+    const request = new Request("http://atlas.test/api/x", {
+      method: "POST",
+      body: chunked,
+      headers: { "content-type": "application/json" },
+    });
+    expect(await readJson(request, 100)).toEqual({ body: { text: "håll" } });
+  });
+
   test("refuses another content type, and text that is not JSON", async () => {
     const form = await readJson(
       post("a=1", { "content-type": "application/x-www-form-urlencoded" }),

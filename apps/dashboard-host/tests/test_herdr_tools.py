@@ -150,10 +150,24 @@ class UploadNames(unittest.TestCase):
     def test_names_that_differ_only_in_case_get_a_number(self):
         given = ["Report.pdf", "report.pdf", "REPORT.PDF", "report-2.pdf", "../Report.pdf"]
         got = [n for n, _ in herdr_upload.decode([{"name": g, "data": encoded(b"1")} for g in given])]
-        self.assertEqual(got, ["Report.pdf", "report-2.pdf", "REPORT-3.PDF", "report-2-2.pdf", "Report-4.pdf"])
+        self.assertEqual(got, ["Report.pdf", "report-3.pdf", "REPORT-4.PDF", "report-2.pdf", "Report-5.pdf"])
         self.assertEqual(len({n.lower() for n in got}), len(given))
         for name in got:
             self.assertEqual(name, herdr_upload.safe_name(name))
+
+    def test_a_name_the_sender_gave_is_always_that_file(self):
+        given = ["a.txt", "A.txt", "a-2.txt", "a-3.TXT", "a.txt"]
+        files = herdr_upload.decode([{"name": g, "data": encoded(str(i).encode())} for i, g in enumerate(given)])
+        for name, data in files:
+            if name.lower() in {g.lower() for g in given}:
+                first = next(i for i, g in enumerate(given) if g.lower() == name.lower())
+                self.assertEqual(data, str(first).encode(), name)
+        self.assertEqual(len({n.lower() for n, _ in files}), len(given))
+
+    def test_an_oversized_file_is_refused_before_it_is_decoded(self):
+        data = "!" * (-(-herdr_upload.FILE_MAX // 3) * 4 + 4)
+        with self.assertRaisesRegex(herdr.HerdrError, "limit for one file"):
+            herdr_upload.decode([{"name": "big.bin", "data": data}])
 
 
 class UploadCaps(unittest.TestCase):
@@ -210,6 +224,13 @@ class UploadScript(unittest.TestCase):
             with open(os.path.join(folder, name), "rb") as f:
                 self.assertEqual(f.read(), data)
         self.assertEqual(len(os.listdir(folder)), 2)
+
+    def test_a_failed_upload_leaves_no_folder(self):
+        broken = herdr_upload.archive([("a.txt", b"x" * 4096)])[:1024]
+        run = subprocess.run(["/bin/sh", "-c", herdr_upload.UPLOAD_SCRIPT, "sh", "server-t8"],
+                             input=broken, capture_output=True, env={"TMPDIR": self.root, "PATH": "/usr/bin:/bin"})
+        self.assertEqual(run.returncode, 6, run.stderr)
+        self.assertEqual(os.listdir(os.path.join(self.root, "atlas-uploads", "server-t8")), [])
 
     def test_refuses_a_linked_upload_folder(self):
         outside = os.path.join(self.root, "outside")
