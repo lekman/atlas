@@ -4,12 +4,13 @@ import {
   sampleWaitingCallDetail,
 } from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import { AskQuestions } from "../ask-questions";
 import { HerdrAskForms } from "../herdr-ask-form";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
-import { QuestionForm } from ".";
+import { QuestionForm, type QuestionFormProps } from ".";
 
 const single =
   AskQuestions.read(
@@ -189,5 +190,89 @@ export const Failed: Story = {
     await expect(within(canvasElement).getByRole("alert")).toHaveTextContent(
       "Not sent",
     );
+  },
+};
+
+/** The form shown again under a new parent, as on a beam switch or when a permission prompt moves in the chat. */
+function ShownAgain(args: QuestionFormProps) {
+  const [shown, setShown] = useState(0);
+  return (
+    <ConsoleComponentFrame>
+      <button
+        type="button"
+        className="console-secondary"
+        onClick={() => setShown((n) => n + 1)}
+      >
+        Show again
+      </button>
+      <div key={shown}>
+        <QuestionForm {...args} />
+      </div>
+    </ConsoleComponentFrame>
+  );
+}
+
+/** A form that is shown again keeps the pick made before, since its draft is kept by prompt; Send then forgets it. */
+export const KeepsItsDraft: Story = {
+  name: "Keeps Its Draft",
+  args: { draft: "story/t3\nWhich yard?" },
+  render: (args) => <ShownAgain {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("radio", { name: /^yard-new/ }));
+    await userEvent.click(canvas.getByRole("button", { name: "Show again" }));
+    await expect(
+      canvas.getByRole("radio", { name: /^yard-new/ }),
+    ).toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(args.onSend).toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: "Show again" }));
+    await expect(
+      canvas.getByRole("radio", { name: /^yard-new/ }),
+    ).not.toBeChecked();
+  },
+};
+
+/** Herdr's one question, then the whole call read from the transcript: the form starts again for both questions. */
+function CallArrives(args: QuestionFormProps) {
+  const [whole, setWhole] = useState(false);
+  return (
+    <ConsoleComponentFrame>
+      <button
+        type="button"
+        className="console-secondary"
+        onClick={() => setWhole(true)}
+      >
+        Read the whole call
+      </button>
+      <QuestionForm
+        {...args}
+        questions={whole ? call.questions : call.questions.slice(0, 1)}
+      />
+    </ConsoleComponentFrame>
+  );
+}
+
+/** When the questions change under the form, every question of the new call takes an answer. */
+export const QuestionsChange: Story = {
+  name: "Questions Change",
+  render: (args) => <CallArrives {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("radio", { name: /^South yard/ }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Read the whole call" }),
+    );
+    await userEvent.click(canvas.getByRole("radio", { name: /^South yard/ }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: /^Gate 2/ }));
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(args.onSend).toHaveBeenCalledWith([
+      {
+        question: call.questions[0]!.question,
+        picks: ["South yard"],
+        other: "",
+      },
+      { question: call.questions[1]!.question, picks: ["Gate 2"], other: "" },
+    ]);
   },
 };

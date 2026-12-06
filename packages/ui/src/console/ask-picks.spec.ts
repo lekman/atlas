@@ -96,6 +96,16 @@ describe("AskPicks.read", () => {
     expect(performance.now() - started).toBeLessThan(50);
   });
 
+  it("shows an answer as written when the budget cut a name it may hold", () => {
+    const parts = (head: string, part: string) =>
+      [head, ...Array.from({ length: 199 }, () => part)].join(", ");
+    const a = parts("A", "aaaa");
+    const b = parts("B", "bbbb");
+    const question = gates("B", "North", a, b);
+    expect(AskPicks.read(question, `${b}, North`)).toEqual([]);
+    expect(AskPicks.read(question, "B, North")).toEqual(["B", "North"]);
+  });
+
   it("still reads a label of 50 parts within the budget", () => {
     const long = Array.from({ length: 50 }, (_, i) => `Dock ${i}`).join(", ");
     expect(AskPicks.read(gates(long, "North"), `${long}, North`)).toEqual([

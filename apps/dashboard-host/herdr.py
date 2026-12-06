@@ -140,11 +140,27 @@ def parse_question(message: str) -> dict | None:
         return None
     text = message.rsplit("answer:", 1)[1].strip()
     options: list[str] = []
-    found = re.search(r"\(([^()]*)\)\s*$", text)
-    if found and "·" in found.group(1):
-        options = [o.strip() for o in found.group(1).split("·") if o.strip()]
-        text = text[: found.start()].rstrip()
+    found = option_list(text)
+    if found and "·" in found[1]:
+        options = [o.strip() for o in found[1].split("·") if o.strip()]
+        text = text[: found[0]].rstrip()
     return {"question": text, "options": options} if text else None
+
+
+def option_list(text: str) -> tuple[int, str] | None:
+    """The "(A · B)" that ends `text`, with parentheses inside a choice kept, as in "(North (Recommended) ·
+    South)": where it starts, and what it holds. None when `text` does not end in one."""
+    if not text.endswith(")"):
+        return None
+    depth = 0
+    for i in range(len(text) - 1, -1, -1):
+        if text[i] == ")":
+            depth += 1
+        elif text[i] == "(":
+            depth -= 1
+            if depth == 0:
+                return i, text[i + 1:-1]
+    return None
 
 
 def terminal_record(raw: dict, local: str) -> dict:
@@ -183,13 +199,15 @@ def blocked_detail(address: str) -> dict:
     message = str(status.get("msg") or "")[:TEXT_MAX]
     detail = {"kind": status.get("kind") or status.get("reason") or (got or {}).get("reason") or None,
               "message": message or None}
+    if detail["kind"] == "permission":
+        # A command may hold "answer:" itself, so a permission prompt is never read as a question.
+        detail.update(permission_detail(address))
+        return detail
     asked = parse_question(message)
     if asked:
         detail.update(asked)
         detail["kind"] = detail["kind"] or "question"
         detail["questions"] = waiting_questions(address)
-    elif detail["kind"] == "permission":
-        detail.update(permission_detail(address))
     return detail
 
 
@@ -563,16 +581,28 @@ def answer(args: dict) -> dict:
 # The states `hc get` reports in status.state for an agent: idle, working, blocked and done. A message
 # goes to an agent that is idle or done, and to one that is working: Claude Code takes typed input during
 # a turn and holds it for its next step. An agent blocked on a question takes the message as that
-# question's answer in its own words. One blocked on anything else, such as a permission prompt, where
-# the Enter after the text could pick a choice, is refused; the card answers those.
+# question's answer in its own words, and one blocked on a permission prompt with a row for own words
+# takes it on that row. One blocked on anything else, where the Enter after the text could pick a choice,
+# is refused; the card answers those.
 SEND_STATES = ("idle", "working", "done")
+
+
+def unsure_answer(address: str, deliver) -> dict:
+    """A message given as a prompt's answer, with a timeout read as `send` reads one: the words may have
+    gone, so the result says `sent: None` and `unsure: True`, never a refusal that invites a resend."""
+    try:
+        return {**deliver(), "sent": True, "asAnswer": True}
+    except HerdrTimeout as ex:
+        return {"address": address, "sent": None, "unsure": True, "asAnswer": True, "reason": str(ex),
+                "at": datetime.now(timezone.utc).isoformat()}
 
 
 def send(args: dict) -> dict:
     """Sends a message to the agent in a terminal, as if typed: `hc send` pastes the text, line breaks
     and all, as one bracketed paste and then presses Enter once. Sent while the agent is idle, done or
-    working. While it waits on a question, the message answers that question in your own words, through
-    `answer`. Refused while it is blocked on anything else, or is no agent at all.
+    working. While it waits on a one-question call, the message answers that question in your own words,
+    through `answer`, and a permission prompt with a row for own words takes it there. Refused while it is
+    blocked on anything else, or is no agent at all.
 
     The state read here gives the reason in words. The guard that holds is `hc send` itself: without
     --force it refuses a program that is blocked when it types, so an agent that opens a prompt after
@@ -594,14 +624,14 @@ def send(args: dict) -> dict:
         if len(text.strip()) > ANSWER_MAX:
             raise HerdrError("%s waits on a question, and an answer in your own words holds at most %d characters"
                              % (address, ANSWER_MAX))
-        return {**answer({"address": address, "question": asked["question"], "text": text.strip()}),
-                "sent": True, "asAnswer": True}
+        return unsure_answer(address, lambda: answer({"address": address, "question": asked["question"],
+                                                       "text": text.strip()}))
     if state == "blocked" and status.get("kind") == "permission" and permission_detail(address).get("otherOption"):
         if len(text.strip()) > ANSWER_MAX:
             raise HerdrError("%s waits on a permission prompt, and your own words to it hold at most %d characters"
                              % (address, ANSWER_MAX))
-        return {**answer_permission(address, status, str(status.get("msg") or "")[:TEXT_MAX].strip(), None,
-                                    text.strip()), "sent": True, "asAnswer": True}
+        return unsure_answer(address, lambda: answer_permission(
+            address, status, str(status.get("msg") or "")[:TEXT_MAX].strip(), None, text.strip()))
     if state == "blocked":
         raise HerdrError("%s waits on a prompt Atlas cannot read; answer it from its card, so Enter does not pick "
                          "a choice by mistake" % address)

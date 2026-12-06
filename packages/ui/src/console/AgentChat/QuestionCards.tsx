@@ -19,6 +19,34 @@ export interface ChatAnswering {
   failed: string | null;
 }
 
+/** What the permission prompt's answer form in the chat answers, and the name its draft is kept by. */
+export interface PermissionAnswerProps {
+  /** The prompt, and where its answer goes. */
+  answering: ChatAnswering;
+  /** Names the prompt, so the form keeps what was typed when it moves under its tool call. */
+  draft: string;
+}
+
+/**
+ * The permission prompt's answer form in the chat, under the tool call
+ * that waits on it or at the end. It may move once the transcript shows
+ * that call, so its unsent answer is kept by `draft`.
+ */
+export function PermissionAnswer({ answering, draft }: PermissionAnswerProps) {
+  return (
+    <QuestionForm
+      key={answering.form.waiting}
+      draft={draft}
+      questions={answering.form.questions}
+      other={answering.form.other}
+      label="Answer the permission prompt"
+      pending={answering.pending}
+      failed={answering.failed}
+      onSend={(replies) => void answering.onSend(replies)}
+    />
+  );
+}
+
 /** What an AskUserQuestion call in the chat shows. */
 export interface QuestionCardsProps extends Pick<
   QuestionCall,

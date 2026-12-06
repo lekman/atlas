@@ -76,6 +76,7 @@ export function HerdrAskDetail({
       </div>
       <QuestionForm
         key={form.waiting}
+        draft={`${item.herdr?.address ?? from}\n${form.waiting}`}
         questions={form.questions}
         other={form.other}
         label={`Answer ${from}`}

@@ -178,11 +178,14 @@ status line still names the question or prompt the reader saw.
 - **A question from AskUserQuestion.** `answers` holds one entry for each
   question of the call, in order: `{question, picks, other}`, where
   `picks` are choices by label and `other` is an answer in your own words.
-  The host reads the dialog on the screen before every key, ticks or picks
-  each question's rows, types `other` into its Type something row, and
-  checks the Review your answers screen against the answers before it
-  presses Submit answers. The older `choice` or `text` answers one
-  question.
+  The host reads the dialog on the screen before each group of keys: before
+  each question, and again after ticking its rows. It ticks or picks each
+  question's rows and types `other` into its Type something row. A dialog
+  with tabs, which is any call of several questions or one multi-select
+  question, ends on a Review your answers screen; the host checks it
+  against the answers before it presses Submit answers. A single
+  single-select question has no review, so its keys go without one. The
+  older `choice` or `text` answers one question.
 - **A permission prompt.** `choice` picks one of the prompt's rows by the
   label `herdr_agents` read from the screen. `text` gives your own words on
   the No row: in Claude Code 2.1 the host presses Tab on No, checks that
@@ -193,9 +196,11 @@ For a blocked terminal, `herdr_agents` adds `questions`, every question of
 the waiting call from the transcript, or a permission prompt's rows as
 `options` with `otherOption` when one row takes your own words.
 
-`herdr_send` to a terminal that waits on a question gives the message as
-the question's own-words answer, as `herdr_answer` does, and the same for a
-permission prompt with a row for own words. It refuses a prompt the host
+`herdr_send` to a terminal that waits on a call of one question gives the
+message as the question's own-words answer, as `herdr_answer` does, and the
+same for a permission prompt with a row for own words. A call of several
+questions needs an answer for each, so `herdr_send` refuses it; answer it
+from the form, or with `herdr_answer` and `answers`. It refuses a prompt the host
 cannot read, and says to answer it from its card, so Enter never picks a
 row by mistake.
 

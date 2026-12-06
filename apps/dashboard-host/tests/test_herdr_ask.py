@@ -89,6 +89,18 @@ class ReadDialog(unittest.TestCase):
     def test_no_dialog(self):
         self.assertEqual(herdr_ask.read_dialog("❯ ls\n  depot\n").kind, "none")
 
+    def test_a_numbered_description_is_not_a_row(self):
+        d = herdr_ask.read_dialog(SINGLE.replace("     The north yard", "     1. Check the yard"))
+        self.assertEqual([r["label"] for r in d.rows], ["North", "South", "East", "Type something."])
+        self.assertEqual(herdr_ask.moves(d.cursor, 1), ["down"])
+
+    def test_the_review_must_match_every_character_it_shows(self):
+        sent = "the west fence and the north gate, then the yard behind the depot, and last the road to the harbour"
+        self.assertTrue(herdr_ask.same_words(sent, sent))
+        self.assertTrue(herdr_ask.same_words(sent, sent[:90] + "…"))
+        self.assertFalse(herdr_ask.same_words(sent, sent[:85] + "X" + sent[86:]))
+        self.assertFalse(herdr_ask.same_words(sent, sent[:30]))
+
     def test_a_cut_question_still_matches(self):
         self.assertTrue(herdr_ask.same_question("Which **gates** need a check?", "which gates need  a check?"))
         self.assertTrue(herdr_ask.same_question("Which gates need a check before the", "Which gates need a check before the depot opens?"))
@@ -291,6 +303,25 @@ class Driving(unittest.TestCase):
         for before in ([], ["down", "right"], ["right", "right"], ["right", "down", "down", "down"]):
             got = self.run_dialog([DEPOT, GATES], answers, before=before)
             self.assertEqual(got.result, [["West gate"], ["Gate 2", "the west fence"]], before)
+
+    def test_a_retry_from_the_review_leaves_the_other_row_on_each_tab(self):
+        dialog = FakeDialog([GATES, DEPOT])
+        dialog.checked[0], dialog.cursor[1] = {0}, 3
+        dialog.other[1], dialog.single[1], dialog.tab = "West gate", "other", 2
+        herdr.hc = dialog.hc
+        herdr_ask.answer("t3", [{"question": GATES["question"], "picks": ["Gate 1"]},
+                                {"question": DEPOT["question"], "picks": [], "other": "West gate"}])
+        self.assertEqual(dialog.result, [["Gate 1"], ["West gate"]])
+
+    def test_an_exact_label_wins_and_two_loose_matches_press_nothing(self):
+        yes = {"question": "Ship it?", "header": "Ship", "multiSelect": False, "options": ["Yes", "yes", "Later"]}
+        got = self.run_dialog([yes], [{"question": "Ship it?", "picks": ["yes"]}])
+        self.assertEqual(got.result, [["yes"]])
+        dialog = FakeDialog([yes])
+        herdr.hc = dialog.hc
+        with self.assertRaisesRegex(herdr.HerdrError, "more than one choice"):
+            herdr_ask.answer("t3", [{"question": "Ship it?", "picks": ["YES"]}])
+        self.assertEqual(dialog.pressed, [])
 
     def test_multi_select_first_then_single_select(self):
         got = self.run_dialog([GATES, DEPOT], [{"question": GATES["question"], "picks": ["Gate 1"]},

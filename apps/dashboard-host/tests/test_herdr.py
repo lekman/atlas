@@ -33,6 +33,10 @@ class ParseQuestion(unittest.TestCase):
         self.assertEqual(herdr.parse_question("answer: Merge the change (the second one)?"),
                          {"question": "Merge the change (the second one)?", "options": []})
 
+    def test_a_choice_with_brackets_of_its_own(self):
+        self.assertEqual(herdr.parse_question("answer: Which yard? (North (Recommended) · South)"),
+                         {"question": "Which yard?", "options": ["North (Recommended)", "South"]})
+
     def test_no_question(self):
         self.assertIsNone(herdr.parse_question("trust this folder"))
         self.assertIsNone(herdr.parse_question("answer:   "))
@@ -337,6 +341,14 @@ class Permission(unittest.TestCase):
         self.assertEqual(self.pressed, [("down", "down"), ("t3", "Push to the fork instead")])
         self.assertEqual(got["text"], "Push to the fork instead")
 
+    def test_a_command_that_holds_answer_is_still_a_permission_prompt(self):
+        status = {"state": "blocked", "kind": "permission", "msg": "Approve Bash: echo 'answer: Ready? (a · b)'"}
+        herdr.hc = lambda *args, timeout=20: PERMISSION if args[0] == "read" else json.dumps({"status": status})
+        detail = herdr.blocked_detail("t3")
+        self.assertEqual(detail["kind"], "permission")
+        self.assertNotIn("question", detail)
+        self.assertEqual(detail["options"][0], "Yes")
+
     def test_reject_presses_escape(self):
         herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "reject")
         self.assertEqual(self.pressed, [("esc",)])
@@ -596,6 +608,21 @@ class Send(unittest.TestCase):
     def test_never_forces_so_hc_refuses_an_agent_that_blocked_after_the_read(self):
         herdr.send({"address": "t3", "text": "go"})
         self.assertNotIn("--force", self.ran[-1])
+
+    def test_an_answer_that_ran_out_of_time_is_unsure_not_refused(self):
+        self.state = "blocked"
+        self.kind, self.msg = "question", "answer: Which depot opens first? (North · South)"
+        saved = herdr_ask.answer
+
+        def slow(address, answers):
+            raise herdr.HerdrTimeout("hc send took longer than 15 seconds")
+        herdr_ask.answer = slow
+        try:
+            got = herdr.send({"address": "t3", "text": "West gate"})
+        finally:
+            herdr_ask.answer = saved
+        self.assertIsNone(got["sent"])
+        self.assertTrue(got["unsure"])
 
     def test_a_send_that_ran_out_of_time_is_unsure_not_refused(self):
         def slow(*args, timeout=20):

@@ -56,6 +56,15 @@ describe("HerdrAskForms.of", () => {
     ]);
   });
 
+  it("keeps a middle dot inside the command of a permission prompt", () => {
+    expect(HerdrAskForms.prompt("approve Bash: printf 'north · south'")).toBe(
+      "Approve Bash: printf 'north · south'",
+    );
+    expect(
+      HerdrAskForms.prompt("hook failed · approve Bash: printf 'a · b'"),
+    ).toBe("Approve Bash: printf 'a · b'");
+  });
+
   it("makes a permission prompt one question of its rows, with own words only when a row takes them", () => {
     const blocked = {
       kind: "permission",

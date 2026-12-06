@@ -20,7 +20,9 @@ Claude Code draws the dialog as below. The keys were learned on a live Claude Co
 - Left and Right move between the tabs, and stop at either end. On the Other row they move the text caret.
 - After the last question a "Review your answers" tab lists every answer; Enter on "Submit answers" ends it.
 
-Every step reads the screen again, so a key is pressed only where the screen says it lands.
+The screen is read again before each group of keys: before each question, after ticking a question's rows,
+and after each Left on the way back to the first tab. A dialog with tabs is checked on its Review screen
+before Submit answers is pressed; a single question without tabs has no review.
 """
 from __future__ import annotations
 
@@ -72,6 +74,19 @@ def plain(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[*_`]", "", str(text or ""))).strip().lower()
 
 
+def resolve(rows: list[dict], label: str) -> int:
+    """The position of the row labelled `label`: the exact label, else the one row that matches after
+    `plain`. Raises when no row, or more than one, matches."""
+    exact = [i for i, r in enumerate(rows) if r["label"] == label]
+    loose = [i for i, r in enumerate(rows) if plain(r["label"]) == plain(label)]
+    hits = exact or loose
+    if not hits:
+        raise herdr.HerdrError("%r is not one of the choices on the screen" % label)
+    if len(hits) > 1:
+        raise herdr.HerdrError("%r matches more than one choice on the screen; nothing was pressed" % label)
+    return hits[0]
+
+
 def same_question(screen: str, asked: str) -> bool:
     """Whether the question on the screen is the one asked. A long question can be cut on the screen."""
     mine, theirs = plain(asked), plain(screen)
@@ -95,9 +110,11 @@ def read_dialog(screen: str) -> Dialog:
     first = next((i for i, line in enumerate(body) if ROW.match(line)), len(body))
     question = " ".join(line.strip() for line in body[:first] if line.strip())
     rows, move_on = [], None
+    column = ROW.match(body[first]).start(2) if first < len(body) else -1
     for line in body[first:]:
         found = ROW.match(line)
-        if found:
+        # A description is indented under its option, so a numbered one starts right of the options' numbers.
+        if found and found.start(2) == column:
             label = found.group(3)
             box = BOX.match(label)
             checked = bool(box) and box.group(1).strip() != ""
@@ -155,11 +172,13 @@ def review_answers(lines: list[str]) -> list[str]:
 
 def same_words(sent: str, shown: str) -> bool:
     """Whether the review shows the answer sent. Compared without spaces, since the terminal wraps a long
-    answer, and on its first REVIEW_PREFIX characters when it is long, since the review may cut it."""
+        answer. A long answer may be cut, so the review must show at least its first REVIEW_PREFIX characters,
+    and every character it shows must match."""
     mine, theirs = re.sub(r"\s+", "", plain(sent)), re.sub(r"\s+", "", plain(shown))
     if len(mine) <= REVIEW_PREFIX:
         return mine == theirs
-    return theirs.startswith(mine[:REVIEW_PREFIX])
+    theirs = re.sub(r"(…|\.\.\.)$", "", theirs)
+    return len(theirs) >= REVIEW_PREFIX and mine.startswith(theirs)
 
 
 class Driver:
@@ -182,11 +201,14 @@ class Driver:
         herdr.hc("send", "--force", self.address, text, timeout=15)
 
     def first_tab(self, dialog: Dialog, count: int) -> Dialog:
-        """The first question's tab. Left moves the caret on the Other row, so the cursor leaves it first."""
-        if dialog.kind == "question" and dialog.rows and dialog.cursor == len(dialog.rows) - 1:
-            self.keys("up")
-        self.keys(*["left"] * (count + 1))
-        return self.read()
+        """The first question's tab, one Left at a time. Left moves the caret on the Other row, so on each
+        tab the cursor leaves that row before the next Left."""
+        for _ in range(count + 1):
+            if dialog.kind == "question" and dialog.rows and dialog.cursor == len(dialog.rows) - 1:
+                self.keys("up")
+            self.keys("left")
+            dialog = self.read()
+        return dialog
 
     def answer(self, answers: list[dict]) -> None:
         dialog = self.read(wait=False)
@@ -212,11 +234,8 @@ class Driver:
             raise herdr.HerdrError("%s shows another question than %r; nothing more was pressed"
                                    % (self.address, str(answer.get("question") or "")[:80]))
         picks, other = picks_of(answer), other_of(answer)
-        options = dialog.rows[:-1]
-        labels = [plain(r["label"]) for r in options]
         for pick in picks:
-            if plain(pick) not in labels:
-                raise herdr.HerdrError("%r is not one of the choices on the screen" % pick)
+            resolve(dialog.rows[:-1], pick)
         if not picks and not other:
             raise herdr.HerdrError("give a choice or an answer in your own words")
         self.expected.append(review_words(answer, dialog))
@@ -232,14 +251,14 @@ class Driver:
             self.to_other(dialog)
             self.type_other(other)
             return
-        target = [plain(r["label"]) for r in dialog.rows].index(plain(picks[0]))
+        target = resolve(dialog.rows[:-1], picks[0])
         self.keys(*moves(dialog.cursor, target), "enter")
 
     def multi(self, dialog: Dialog, picks: list[str], other: str | None) -> None:
-        wanted = {plain(p) for p in picks}
+        wanted = {resolve(dialog.rows[:-1], p) for p in picks}
         at, keys = dialog.cursor, []
         for row in dialog.rows[:-1]:
-            if row["checked"] != (plain(row["label"]) in wanted):
+            if row["checked"] != (row["index"] in wanted):
                 keys += moves(at, row["index"]) + ["enter"]
                 at = row["index"]
         self.keys(*keys)
@@ -386,8 +405,6 @@ def answer_permission(address: str, choice: str | None, text: str | None) -> str
                                    "nothing was sent" % address)
         herdr.hc("send", "--force", address, text[:TEXT_MAX], timeout=15)
         return again["rows"][other]["label"]
-    target = next((r["index"] for r in rows if plain(r["label"]) == plain(choice or "")), -1)
-    if target < 0:
-        raise herdr.HerdrError("%r is not one of the choices on the screen" % choice)
+    target = resolve(rows, choice or "")
     herdr.hc("keys", address, *moves(at, target), "enter", timeout=10)
     return rows[target]["label"]

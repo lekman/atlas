@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { AskedQuestion } from "../ask-questions";
 import { AskReplies, type AskReply } from "../ask-reply";
+import { QuestionDrafts } from "../question-drafts";
 import { QuestionField } from "./QuestionField";
 
 /** What the answer form asks, and where its answer goes. */
@@ -18,6 +19,8 @@ export interface QuestionFormProps {
   failed?: string | null;
   /** Called with every question's answer when Send is pressed. */
   onSend(replies: AskReply[]): void;
+  /** Names the prompt, such as its terminal and question, so a form that remounts gets its unsent answer back. */
+  draft?: string;
 }
 
 /**
@@ -30,7 +33,9 @@ export interface QuestionFormProps {
  * the prompt's own, with the row for own words only where the prompt
  * has one. Send answers every question of the call in one go, once each
  * has a pick or words. The rows reuse the chat card's chip and Choose
- * any mark, so the form reads as the card it replaces.
+ * any mark, so the form reads as the card it replaces. The unsent answer
+ * is kept in QuestionDrafts under `draft`, and starts again empty when
+ * the questions change.
  */
 export function QuestionForm({
   questions,
@@ -39,8 +44,19 @@ export function QuestionForm({
   pending = false,
   failed = null,
   onSend,
+  draft,
 }: QuestionFormProps) {
-  const [replies, setReplies] = useState(() => AskReplies.empty(questions));
+  const shape = QuestionDrafts.shape(questions);
+  const [held, setHeld] = useState(() => ({
+    shape,
+    replies: QuestionDrafts.get(draft, questions),
+  }));
+  const replies =
+    held.shape === shape ? held.replies : QuestionDrafts.get(draft, questions);
+  const change = (next: AskReply[]) => {
+    QuestionDrafts.put(draft, questions, next);
+    setHeld({ shape, replies: next });
+  };
   const ready = AskReplies.ready(replies) && !pending;
   return (
     <form
@@ -49,7 +65,9 @@ export function QuestionForm({
       aria-busy={pending || undefined}
       onSubmit={(event) => {
         event.preventDefault();
-        if (ready) onSend(AskReplies.sent(replies));
+        if (!ready) return;
+        QuestionDrafts.drop(draft, questions);
+        onSend(AskReplies.sent(replies));
       }}
     >
       <fieldset className="console-question-form-all" disabled={pending}>
@@ -66,10 +84,10 @@ export function QuestionForm({
             }
             other={other}
             onPick={(pick) =>
-              setReplies((now) => AskReplies.pick(now, questions, i, pick))
+              change(AskReplies.pick(replies, questions, i, pick))
             }
             onWrite={(text) =>
-              setReplies((now) => AskReplies.write(now, questions, i, text))
+              change(AskReplies.write(replies, questions, i, text))
             }
           />
         ))}

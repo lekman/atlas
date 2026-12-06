@@ -88,9 +88,15 @@ export class HerdrAskForms {
       : { choice: reply?.picks[0] ?? "" };
   }
 
-  /** A permission prompt's words without the hook errors Herdr puts before them: "Approve Bash: git push". */
+  /**
+   * A permission prompt's words without the hook errors Herdr puts before
+   * them: "Approve Bash: git push". Only the parts before the first one
+   * that starts with "approve" go, so a middle dot inside the command stays.
+   */
   static prompt(message: string): string {
-    const last = message.split(" · ").at(-1)!.trim();
-    return last ? last[0]!.toUpperCase() + last.slice(1) : message;
+    const parts = message.split(" · ");
+    const at = parts.findIndex((part) => /^approve\b/i.test(part.trim()));
+    const words = (at > 0 ? parts.slice(at).join(" · ") : message).trim();
+    return words ? words[0]!.toUpperCase() + words.slice(1) : message;
   }
 }

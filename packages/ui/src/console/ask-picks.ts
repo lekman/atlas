@@ -10,6 +10,8 @@ interface Names {
   parts: number;
   /** The length of the longest label or title. */
   length: number;
+  /** Whether the budget left out a later start of some name, so that name is never matched whole. */
+  cut: boolean;
 }
 
 /**
@@ -17,7 +19,7 @@ interface Names {
  * starts of all names together hold at most COMPARE_BUDGET characters,
  * shortest names first, so a label of thousands of parts costs no more
  * than an answer may; a name whose later starts did not fit is never
- * matched, and the card shows the answer as written.
+ * matched, and `cut` says so.
  */
 function names(question: AskedQuestion): Names {
   const label = new Map<string, string>();
@@ -28,6 +30,7 @@ function names(question: AskedQuestion): Names {
   let parts = 1;
   let length = 0;
   let kept = 0;
+  let cut = false;
   // Shortest first, so the budget a long label uses never keeps a short one from matching.
   for (const words of [...label.keys()].sort((a, b) => a.length - b.length)) {
     const split = words.split(", ");
@@ -35,13 +38,16 @@ function names(question: AskedQuestion): Names {
     for (let k = 0; k < split.length; k++) {
       start = k === 0 ? split[0]! : `${start}, ${split[k]}`;
       kept += start.length;
-      if (kept > COMPARE_BUDGET) break;
+      if (kept > COMPARE_BUDGET) {
+        cut = true;
+        break;
+      }
       starts.add(start);
     }
     parts = Math.max(parts, split.length);
     length = Math.max(length, words.length);
   }
-  return { label, starts, parts, length };
+  return { label, starts, parts, length, cut };
 }
 
 /**
@@ -91,7 +97,8 @@ function runs(
  * are read from the left, each time as the longest run that names an
  * option, skipping a part that starts none. An answer that would compare
  * more than COMPARE_BUDGET characters takes no option, so the card shows
- * it as written.
+ * it as written. So does an answer that does not split wholly into names
+ * while the budget cut a name, since its parts may belong to that name.
  */
 export class AskPicks {
   /** The labels a multi-select answer took, in the answer's order. */
@@ -106,6 +113,7 @@ export class AskPicks {
       found.push(run);
     }
     const whole = AskPicks.whole(parts.length, found);
+    if (known.cut && !whole.length) return [];
     const picked: string[] = [];
     for (let i = 0; i < parts.length;) {
       const k = whole[i] ?? found[i]!.at(-1) ?? 0;
