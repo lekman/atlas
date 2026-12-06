@@ -1,9 +1,11 @@
 import {
   sampleAnsweredQuestion,
   sampleCommandError,
+  sampleFileCalls,
   sampleLocalCommand,
   samplePendingQuestion,
   sampleQuestionsCall,
+  sampleTodoCalls,
   sampleTranscript,
   sampleWaitingQuestion,
 } from "@atlas/fixtures";
@@ -78,20 +80,55 @@ export const ToolCallsFolded: Story = {
   name: "Tool Calls, Folded and Open",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const edit = canvas.getByRole("button", {
-      name: "Edit · alerts/yard.toml",
+    const list = canvas.getByRole("button", {
+      name: "Bash · List the alert queues",
     });
-    await expect(edit).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(edit);
-    await expect(edit).toHaveAttribute("aria-expanded", "true");
-    await expect(
-      canvas.getByText(
-        "The file /work/depot/alerts/yard.toml has been updated.",
-      ),
-    ).toBeVisible();
+    await expect(list).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(list);
+    await expect(list).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByText(/depot-new\s+0 alerts/)).toBeVisible();
     await expect(
       canvas.getByRole("button", {
         name: "Bash · Check the new queue · Failed",
+      }),
+    ).toBeVisible();
+  },
+};
+
+/** An edit shows as a diff in the chat, its file written from the terminal's folder. */
+export const EditAsDiff: Story = {
+  name: "Edit as a Diff",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", {
+        name: "Edit · alerts/yard.toml · 1 added, 1 removed",
+      }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByText('queue = "yard-new"')).toBeVisible();
+  },
+};
+
+/** The edits of a move and the agent's todo list as it changes: diffs, a failed edit, a written file, and only the newest list open. */
+export const EditsAndTodoLists: Story = {
+  name: "Edits and Todo Lists",
+  args: { entries: [...sampleTodoCalls, ...sampleFileCalls] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const lists = canvas.getAllByRole("button", { name: /^Todo list/ });
+    await expect(lists.map((l) => l.getAttribute("aria-expanded"))).toEqual([
+      "false",
+      "false",
+      "true",
+    ]);
+    await expect(
+      canvas.getByRole("button", {
+        name: "Edit · alerts/gates.toml · 1 added, 1 removed · Failed",
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", {
+        name: "Write · alerts/routes.toml · 42 lines",
       }),
     ).toBeVisible();
   },

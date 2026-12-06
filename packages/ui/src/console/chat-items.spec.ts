@@ -1,8 +1,10 @@
 import {
   sampleCommandError,
+  sampleFileCalls,
   sampleLocalCommand,
   samplePendingQuestion,
   sampleQuestionsCall,
+  sampleTodoCalls,
   sampleTranscript,
 } from "@atlas/fixtures";
 import { describe, expect, it } from "bun:test";
@@ -160,6 +162,37 @@ describe("ChatItems.from", () => {
     expect(item).toMatchObject({ summary: "alerts/yard.toml" });
   });
 
+  it("draws edits as diffs and writes as files, with paths from the folder", () => {
+    const items = ChatItems.from(sampleFileCalls, "/work/depot");
+    expect(items.map((i) => i.kind)).toEqual(["edit", "edit", "edit", "write"]);
+    expect(items[0]).toMatchObject({
+      path: "alerts/depot.toml",
+      failed: false,
+      running: false,
+    });
+    expect(items[2]).toMatchObject({ failed: true });
+  });
+
+  it("opens only the newest todo list", () => {
+    const items = ChatItems.from(sampleTodoCalls);
+    expect(items.map((i) => i.kind === "todo" && i.latest)).toEqual([
+      false,
+      false,
+      true,
+    ]);
+  });
+
+  it("opens no list when the newest TodoWrite was cut short by the host", () => {
+    const cut = sampleTodoCalls.map((s) =>
+      s.id === "call-todo-3"
+        ? { ...s, input: `${s.input!.slice(0, 80)}\n…\n}` }
+        : s,
+    );
+    const items = ChatItems.from(cut);
+    expect(items.map((i) => i.kind)).toEqual(["todo", "todo", "tool"]);
+    expect(items.some((i) => i.kind === "todo" && i.latest)).toBe(false);
+  });
+
   it("gives an older host's steps ids that hold as more arrive", () => {
     const first = ChatItems.from([{ role: "assistant", at, text: "One" }]);
     const later = ChatItems.from([
@@ -172,8 +205,8 @@ describe("ChatItems.from", () => {
 
   it("maps the sample session into a chat with every call answered", () => {
     const items = ChatItems.from(sampleTranscript, "/work/depot");
-    const tools = items.filter((i) => i.kind === "tool");
-    expect(tools).toHaveLength(4);
+    const tools = items.filter((i) => i.kind === "tool" || i.kind === "edit");
+    expect(tools.map((t) => t.kind)).toEqual(["tool", "tool", "edit", "tool"]);
     expect(tools.every((t) => t.output !== null)).toBe(true);
     expect(items.filter((i) => i.kind === "you")).toHaveLength(2);
   });
