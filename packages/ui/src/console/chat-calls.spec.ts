@@ -1,4 +1,8 @@
-import { samplePendingQuestion } from "@atlas/fixtures";
+import {
+  sampleFileCalls,
+  samplePendingQuestion,
+  sampleTodoCalls,
+} from "@atlas/fixtures";
 import { describe, expect, it } from "bun:test";
 
 import { ChatCalls } from "./chat-calls";
@@ -63,6 +67,33 @@ describe("ChatCalls.of", () => {
       name: "AskUserQuestion",
       running: true,
     });
+  });
+});
+
+describe("ChatCalls.of, for edits and todo lists", () => {
+  const edit = sampleFileCalls.find((s) => s.tool === "Edit")!;
+  const todo = sampleTodoCalls.find((s) => s.role === "tool")!;
+
+  it("makes an Edit a diff, running while nothing came after it", () => {
+    expect(ChatCalls.of(edit, undefined, true, "/work/depot")).toMatchObject({
+      kind: "edit",
+      path: "alerts/depot.toml",
+      running: true,
+      output: null,
+    });
+  });
+
+  it("makes a TodoWrite a list, not yet the newest", () => {
+    const line = ChatCalls.of(todo, undefined, false, null);
+    expect(line).toMatchObject({ kind: "todo", latest: false });
+    expect(line.kind === "todo" && line.todos).toHaveLength(3);
+  });
+
+  it("keeps an edit or a list the host cut short as a tool line", () => {
+    for (const call of [edit, todo]) {
+      const cut = { ...call, input: `${call.input!.slice(0, 60)}\n…\n}` };
+      expect(ChatCalls.of(cut, undefined, false, null).kind).toBe("tool");
+    }
   });
 });
 

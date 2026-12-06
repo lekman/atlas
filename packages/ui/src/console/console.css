@@ -61,6 +61,8 @@
   --hud-code-number: #e8cfa4;
   --hud-code-title: #a9d4e6;
   --hud-code-attribute: #e6b8cf;
+  /* How much of the mint or coral hue tints an added or removed line in a diff. */
+  --hud-diff-tint: 14%;
   --hud-stroke-width: 1px;
   --hud-tracking: 0.16em;
   --hud-tracking-dense: 0.06em;
@@ -3497,6 +3499,111 @@ p.console-chat-fold {
 
 .console-chat-command-output[data-stream="stderr"] > .console-chat-tool-label {
   color: var(--coral);
+}
+
+/* An edit as a unified diff. Each line starts with its mark (+, - or a
+   space), so the colour is never the only sign of a change. Added lines
+   take a mint tint and removed lines a coral one, the theme's done and
+   error hues at --hud-diff-tint over the map ground; the text on them
+   stays --hud-text, 14:1 or more, and the marks keep their full hue, 8:1
+   or more (tests/console-contrast.test.ts). The grid makes every line as
+   wide as the widest, so a tint runs the width when the diff scrolls. */
+.console-chat-diff {
+  display: grid;
+  grid-template-columns: minmax(100%, max-content);
+  margin: 0;
+  padding: 4px 0;
+  overflow-x: auto;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  color: var(--hud-text);
+  font: 400 12px/1.5 var(--face-label);
+  white-space: pre;
+  tab-size: 4;
+}
+
+.console-chat-diff-line {
+  padding-right: 10px;
+}
+
+.console-chat-diff-mark {
+  display: inline-block;
+  width: 3ch;
+  text-align: center;
+}
+
+.console-chat-diff-line[data-kind="added"] {
+  background: color-mix(in srgb, var(--mint) var(--hud-diff-tint), transparent);
+}
+
+.console-chat-diff-line[data-kind="added"] > .console-chat-diff-mark {
+  color: var(--mint);
+}
+
+.console-chat-diff-line[data-kind="removed"] {
+  background: color-mix(
+    in srgb,
+    var(--coral) var(--hud-diff-tint),
+    transparent
+  );
+}
+
+.console-chat-diff-line[data-kind="removed"] > .console-chat-diff-mark {
+  color: var(--coral);
+}
+
+.console-chat-diff-line[data-kind="skipped"] {
+  padding-left: 3ch;
+  color: var(--hud-label);
+}
+
+.console-chat-diff-change + .console-chat-diff-change {
+  margin-top: 8px;
+}
+
+.console-chat-call-error > .console-chat-tool-label {
+  color: var(--coral);
+}
+
+/* The agent's todo list: a mark and a word for each item's state, so the
+   state never rests on a mark or a colour. Done and in progress take mint,
+   the running and done hue; to do keeps the label grey. */
+.console-chat-todos {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-chat-todo {
+  display: grid;
+  grid-template-columns: 2ch 11ch minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px;
+  font: 400 13px/1.5 var(--face-body);
+}
+
+.console-chat-todo-mark,
+.console-chat-todo-word {
+  color: var(--hud-label);
+  font: 400 11px/1.6 var(--face-label);
+}
+
+.console-chat-todo:is([data-state="completed"], [data-state="in_progress"])
+  > :is(.console-chat-todo-mark, .console-chat-todo-word) {
+  color: var(--mint);
+}
+
+.console-chat-todo[data-state="completed"] > .console-chat-todo-content {
+  color: var(--secondary);
+}
+
+.console-chat-todo[data-state="in_progress"] > .console-chat-todo-content {
+  font-weight: 500;
+}
+
+.console-chat-todo-content {
+  overflow-wrap: anywhere;
 }
 
 /* A question the agent asks: a card per question, its choices in rows. The

@@ -28,6 +28,11 @@ describe("ChatPrompt.place", () => {
     ).toBe("c");
   });
 
+  it("puts the form under a running edit, as Claude Code asks before an edit too", () => {
+    const pending = { ...tool("e", true), kind: "edit" } as unknown as ChatItem;
+    expect(ChatPrompt.place([tool("a", false), pending], true)).toBe("e");
+  });
+
   it("puts it at the end when the last call finished or the chat shows none", () => {
     expect(ChatPrompt.place([tool("a", true), tool("c", false)], true)).toBe(
       "",

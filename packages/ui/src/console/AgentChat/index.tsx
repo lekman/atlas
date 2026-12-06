@@ -9,7 +9,10 @@ import { ChatFold } from "./ChatFold";
 import { ChatMessage } from "./ChatMessage";
 import { CommandChip } from "./CommandChip";
 import { CommandOutput } from "./CommandOutput";
+import { FileEdit } from "./FileEdit";
+import { FileWrite } from "./FileWrite";
 import { type ChatAnswering, QuestionCards } from "./QuestionCards";
+import { TodoList } from "./TodoList";
 import { ToolCall } from "./ToolCall";
 
 /** What an agent's chat shows. */
@@ -46,12 +49,10 @@ function Item({
   item,
   agentName,
   answering,
-  prompt,
 }: {
   item: ChatItem;
   agentName: string;
   answering: ChatAnswering | null;
-  prompt: boolean;
 }) {
   switch (item.kind) {
     case "you":
@@ -65,12 +66,13 @@ function Item({
         />
       );
     case "tool":
-      return (
-        <>
-          <ToolCall {...item} />
-          {prompt && answering ? <Prompt answering={answering} /> : null}
-        </>
-      );
+      return <ToolCall {...item} />;
+    case "edit":
+      return <FileEdit {...item} />;
+    case "write":
+      return <FileWrite {...item} />;
+    case "todo":
+      return <TodoList {...item} />;
     case "question":
       return <QuestionCards {...item} answering={answering} />;
     case "command":
@@ -87,6 +89,7 @@ function Item({
 /**
  * The Claude session behind an agent's terminal, as a chat: the person's
  * messages and the agent's, each tool call folded to one line, each
+ * edit as a diff, each written file as code, the agent's todo list, each
  * question the agent asks as a card, local slash commands with what they
  * printed, and thinking and notices folded small. While the terminal
  * waits on a question, its call shows the answer form; on a permission
@@ -129,12 +132,10 @@ export function AgentChat({
         <ol className="console-chat-list">
           {items.map((item) => (
             <li key={item.id} data-kind={item.kind}>
-              <Item
-                item={item}
-                agentName={agentName}
-                answering={answering}
-                prompt={item.id === on}
-              />
+              <Item item={item} agentName={agentName} answering={answering} />
+              {item.id === on && answering ? (
+                <Prompt answering={answering} />
+              ) : null}
             </li>
           ))}
         </ol>
