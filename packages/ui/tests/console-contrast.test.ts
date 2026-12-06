@@ -137,3 +137,32 @@ describe("Star Map HUD contrast", () => {
     }
   });
 });
+
+/** A diff's added and removed lines: the hue at --hud-diff-tint over the map ground, with the text and the line's mark on it. */
+describe("chat diff tints", () => {
+  const tint = Number(/--hud-diff-tint:\s*([\d.]+)%/.exec(rule[1]!)?.[1]) / 100;
+  const channels = (name: string) => {
+    const n = Number.parseInt(tokens[name]!.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const mixed = (hue: string) => {
+    const ground = channels("--map-ground");
+    return hex(channels(hue).map((c, i) => c * tint + ground[i]! * (1 - tint)));
+  };
+
+  it("is a light tint, so the line's text stays the chat's text", () => {
+    expect(tint).toBeGreaterThan(0);
+    expect(tint).toBeLessThanOrEqual(0.2);
+  });
+
+  for (const hue of ["--mint", "--coral"]) {
+    it(`--hud-text on the ${hue} tint is at least 4.5:1`, () => {
+      expect(ratio(tokens["--hud-text"]!, mixed(hue))).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    });
+    it(`the ${hue} mark on its own tint is at least 4.5:1`, () => {
+      expect(ratio(tokens[hue]!, mixed(hue))).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});

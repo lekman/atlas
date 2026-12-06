@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.26.0](https://github.com/lekman/atlas/compare/v0.25.0...v0.26.0) (2026-12-06)
+
+
+### Features
+
+* **console:** show edits as diffs, writes as files and todo lists as checklists ([#254](https://github.com/lekman/atlas/issues/254)) ([f39df7e](https://github.com/lekman/atlas/commit/f39df7e36ab59f32ff5a2d63e2bae8016854cf16))
+
+## [0.25.0](https://github.com/lekman/atlas/compare/v0.24.1...v0.25.0) (2026-12-06)
+
+
+### Features
+
+* **console:** attach pasted images and files in the send box ([#252](https://github.com/lekman/atlas/issues/252)) ([986a74f](https://github.com/lekman/atlas/commit/986a74f761d580af65974595795076f40d684781))
+
+
+### Bug Fixes
+
+* **console:** remember the open agent and task across sections and reloads ([#253](https://github.com/lekman/atlas/issues/253)) ([403f66f](https://github.com/lekman/atlas/commit/403f66f49d1bf6672d7456d1925e317d66a93833))
+
+## [0.24.1](https://github.com/lekman/atlas/compare/v0.24.0...v0.24.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **console:** match multi-select answers in linear time, using every part ([#246](https://github.com/lekman/atlas/issues/246)) ([e97641f](https://github.com/lekman/atlas/commit/e97641f9d3bd4d03a0da951b7dbae003ea019f33))
+
 ## [0.24.0](https://github.com/lekman/atlas/compare/v0.23.1...v0.24.0) (2026-12-06)
 
 

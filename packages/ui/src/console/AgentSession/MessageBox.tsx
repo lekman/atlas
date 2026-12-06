@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 
+import { Attachments } from "../attachments";
 import { Lines } from "./lines";
 
 /** What the message box holds and reports. */
@@ -16,6 +17,8 @@ export interface MessageBoxProps {
   onSlash(): void;
   /** Called when Enter is pressed to send. */
   onEnter(): void;
+  /** Called with the files a paste held, each pasted image named; a paste of text alone goes into the box. */
+  onFiles?(files: File[]): void;
   /** A new number focuses the box with the caret after its text, as after a pick or a shortcut. */
   caret?: number;
 }
@@ -24,7 +27,8 @@ export interface MessageBoxProps {
  * The text box itself, behind a ">" prompt. It grows with its text up to
  * five lines, then scrolls. Enter sends, Shift+Enter adds a line, and
  * nothing sends while an input method is composing. / typed into the
- * empty box opens the slash menu in place of being typed.
+ * empty box opens the slash menu in place of being typed. A paste that
+ * holds files or an image gives them to `onFiles` and types nothing.
  */
 export function MessageBox({
   id,
@@ -33,6 +37,7 @@ export function MessageBox({
   onText,
   onSlash,
   onEnter,
+  onFiles = () => {},
   caret = 0,
 }: MessageBoxProps) {
   const box = useRef<HTMLTextAreaElement>(null);
@@ -68,6 +73,12 @@ export function MessageBox({
         onChange={(e) => {
           if (!text && e.target.value === "/") onSlash();
           else onText(e.target.value);
+        }}
+        onPaste={(e) => {
+          const pasted = Array.from(e.clipboardData.files);
+          if (!pasted.length) return;
+          e.preventDefault();
+          void Attachments.pasted(pasted, new Date()).then(onFiles);
         }}
         onKeyDown={(e) => {
           const press = {

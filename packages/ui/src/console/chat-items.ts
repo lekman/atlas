@@ -1,4 +1,4 @@
-import { ChatCalls, type QuestionCall, type ToolCallLine } from "./chat-calls";
+import { type ChatCall, ChatCalls } from "./chat-calls";
 import { ChatNotices } from "./chat-notices";
 import { type LocalCommandStep, LocalCommands } from "./local-commands";
 import type { TranscriptEntry } from "./transcript";
@@ -15,8 +15,7 @@ export type ChatItem =
   | (Line & { kind: "thinking"; text: string })
   | (Line & { kind: "notice"; label: string; text: string })
   | (Line & LocalCommandStep)
-  | (Line & QuestionCall)
-  | (Line & ToolCallLine);
+  | (Line & ChatCall);
 
 /** How a long tool output is cut: its first lines, and how many more there are. */
 export interface ClippedText {
@@ -27,8 +26,9 @@ export interface ClippedText {
 /**
  * The chat drawn from a transcript. What the person typed and what the
  * agent wrote become messages; each tool call becomes one line that holds
- * its input and its result, and an AskUserQuestion call a card for each
- * question; a local slash command and its output show on the person's
+ * its input and its result, an AskUserQuestion call a card for each
+ * question, and the newest TodoWrite call the agent's list as it stands;
+ * a local slash command and its output show on the person's
  * side; thinking and the notices Claude Code writes into the user's turn
  * fold away. A result whose call fell outside the read is left out,
  * because it has nothing to belong to.
@@ -80,6 +80,13 @@ export class ChatItems {
       else if (e.role === "user") items.push(...ChatItems.userStep(line, e));
       else items.push({ ...line, kind: "agent", text: e.text });
     }
+    // The newest TodoWrite call, read or cut short; a cut-short one leaves every list folded.
+    const list = items.findLast(
+      (item) =>
+        item.kind === "todo" ||
+        (item.kind === "tool" && item.name === "TodoWrite"),
+    );
+    if (list?.kind === "todo") list.latest = true;
     return items;
   }
 

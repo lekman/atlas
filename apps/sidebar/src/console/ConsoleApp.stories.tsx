@@ -133,3 +133,92 @@ export const AgentPagePhone: Story = {
     }
   },
 };
+
+/** Moves to a section from the rail, as the reader does. */
+const goTo = async (canvasElement: HTMLElement, section: RegExp) => {
+  const rail = within(
+    within(canvasElement).getByRole("navigation", { name: "Sections" }),
+  );
+  await userEvent.click(rail.getByRole("button", { name: section }));
+};
+
+/**
+ * Each section keeps its own pick: a task opened in Missions and an agent
+ * opened in Agents are both still open after moving between the two, so
+ * the reader comes back to what they were reading.
+ */
+export const SelectionKeptAcrossSections: Story = {
+  name: "Selection Kept Across Sections",
+  args: { runtime: storyRuntime() },
+  render: sized(1440, 900),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [task] = await canvas.findAllByRole("button", {
+      name: /Draft the lab rota/,
+    });
+    await userEvent.click(task!);
+    await expect(
+      await canvas.findByRole("group", { name: "Task actions" }),
+    ).toBeVisible();
+    await goTo(canvasElement, /^Agents/);
+    await openFieldLaptop(canvasElement);
+    await goTo(canvasElement, /^Missions/);
+    await expect(
+      await canvas.findByRole("group", { name: "Task actions" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: "Draft the lab rota" }),
+    ).toBeVisible();
+    await goTo(canvasElement, /^Agents/);
+    await expect(
+      await canvas.findByRole("heading", { name: "Field Laptop" }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * The console after a reload, with a task and an agent this device kept:
+ * Agents opens on Field Laptop, and Missions on the task, as when a new
+ * version of the artifact loads.
+ */
+export const SelectionKeptAfterReload: Story = {
+  name: "Selection Kept After a Reload",
+  args: { runtime: storyRuntime(), section: "agents" },
+  render: sized(1440, 900),
+  beforeEach: () => {
+    localStorage.setItem("atlas-console-agent", "field");
+    localStorage.setItem("atlas-console-task", "db:3");
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole("heading", { name: "Field Laptop" }),
+    ).toBeVisible();
+    await goTo(canvasElement, /^Missions/);
+    await expect(
+      await canvas.findByRole("heading", { name: "Draft the lab rota" }),
+    ).toBeVisible();
+  },
+};
+
+/** A kept agent that is no longer in the list: Agents opens on the list alone, with no error. */
+export const KeptAgentGone: Story = {
+  name: "Kept Agent Gone",
+  args: { runtime: storyRuntime(), section: "agents" },
+  render: sized(1440, 900),
+  beforeEach: () => {
+    localStorage.setItem("atlas-console-agent", "retired-agent");
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("Ops Desk")).toBeVisible();
+    await expect(
+      canvas.queryByRole("heading", { name: "Field Laptop" }),
+    ).toBeNull();
+    await expect(
+      within(canvas.getByRole("region", { name: "Detail" })).getByText(
+        "Select an item to see it here.",
+      ),
+    ).toBeVisible();
+  },
+};
