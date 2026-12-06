@@ -39,6 +39,27 @@ describe("HerdrReply", () => {
     });
   });
 
+  it("answers every question of a call in one go, with each one's picks and own words", () => {
+    expect(
+      HerdrReply.call(herdrAsk("question"), {
+        replies: [
+          { question: "Which queue first?", picks: ["Depot"], other: "" },
+          { question: "Which gates?", picks: ["Gate 1"], other: " the fence " },
+        ],
+      }),
+    ).toEqual({
+      tool: "herdr_answer",
+      args: {
+        address: "server/t2",
+        question: "Which queue first?",
+        answers: [
+          { question: "Which queue first?", picks: ["Depot"] },
+          { question: "Which gates?", picks: ["Gate 1"], other: "the fence" },
+        ],
+      },
+    });
+  });
+
   it("sends a holding agent a new message", () => {
     expect(
       HerdrReply.call(herdrAsk("holding"), {
@@ -51,7 +72,17 @@ describe("HerdrReply", () => {
     });
   });
 
-  it("answers a permission prompt in its prompt, with Approve or Reject", () => {
+  it("answers a permission prompt in its prompt, with a row or own words", () => {
+    expect(
+      HerdrReply.call(herdrAsk("permission"), { text: "Use the depot" }),
+    ).toEqual({
+      tool: "herdr_answer",
+      args: {
+        address: "server/t2",
+        question: "Which queue first?",
+        text: "Use the depot",
+      },
+    });
     expect(
       HerdrReply.call(herdrAsk("permission"), { choice: "Approve" }),
     ).toEqual({

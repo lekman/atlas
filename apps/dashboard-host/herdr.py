@@ -531,7 +531,7 @@ def answer(args: dict) -> dict:
     """Answers the question a terminal waits on: for each question of the call, the choices picked and any
     answer in your own words, then the review, as herdr_ask drives Claude Code's dialog. The question is
     read again first, and nothing is pressed unless the same question is still waiting. A permission
-    prompt takes Approve or Reject (answer_permission)."""
+    prompt takes one of its rows by label, or own words on its row for them (answer_permission)."""
     import herdr_ask
 
     address = str(args.get("address") or "")

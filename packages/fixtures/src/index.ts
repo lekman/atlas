@@ -18,6 +18,12 @@ export {
   sampleQuestionsCall,
   sampleWaitingQuestion,
 } from "./terminal-questions";
+export {
+  samplePermissionCall,
+  samplePermissionPrompt,
+  sampleWaitingCall,
+  sampleWaitingCallDetail,
+} from "./terminal-prompts";
 export { sampleTerminalAddress, sampleTerminalScreen } from "./terminal-screen";
 export {
   sampleTranscript,

@@ -3,13 +3,18 @@ import {
   sampleCommandError,
   sampleLocalCommand,
   samplePendingQuestion,
+  samplePermissionCall,
+  samplePermissionPrompt,
   sampleQuestionsCall,
   sampleTranscript,
+  sampleWaitingCall,
+  sampleWaitingCallDetail,
   sampleWaitingQuestion,
 } from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
+import { HerdrAskForms } from "../herdr-ask-form";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { AgentChat } from ".";
 
@@ -129,14 +134,14 @@ export const Notices: Story = {
   },
 };
 
-/** The agent asks a question and the terminal waits on it: a card whose choices answer it, through `answering`. */
+/** The agent asks a question and the terminal waits on it: the answer form in the card's place, through `answering`. */
 export const QuestionWaiting: Story = {
   name: "Question, Waiting",
   args: {
     entries: [...short, ...samplePendingQuestion],
     answering: {
-      waiting: { question: sampleWaitingQuestion.question, options: [] },
-      onAnswer: fn(),
+      form: HerdrAskForms.of(sampleWaitingQuestion)!,
+      onSend: fn(),
       pending: false,
       failed: null,
     },
@@ -144,12 +149,81 @@ export const QuestionWaiting: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole("button", { name: /^depot-new\s*Recommended/ }),
+      await canvas.findByRole("radio", { name: /^depot-new/ }),
     );
-    await expect(args.answering?.onAnswer).toHaveBeenCalledWith({
-      choice: "depot-new (Recommended)",
-    });
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(args.answering?.onSend).toHaveBeenCalledWith([
+      expect.objectContaining({ picks: ["depot-new (Recommended)"] }),
+    ]);
     await expect(canvas.queryByText(/^No output yet/)).toBeNull();
+  },
+};
+
+/** A call of two questions waits: one form answers both, the first in own words and the second with a pick. */
+export const SeveralQuestionsWaiting: Story = {
+  name: "Several Questions, Waiting",
+  args: {
+    entries: [...short, ...sampleWaitingCall],
+    answering: {
+      form: HerdrAskForms.of(sampleWaitingCallDetail)!,
+      onSend: fn(),
+      pending: false,
+      failed: null,
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = await canvas.findByRole("form", {
+      name: "Answer the question",
+    });
+    const gates = within(form).getByRole("group", { name: /Which gates/ });
+    await userEvent.type(
+      within(form).getAllByRole("textbox", { name: "Other" })[0]!,
+      "West yard",
+    );
+    await userEvent.click(
+      within(gates).getByRole("checkbox", { name: /^Gate 2/ }),
+    );
+    await userEvent.click(within(form).getByRole("button", { name: "Send" }));
+    await expect(args.answering?.onSend).toHaveBeenCalledWith([
+      expect.objectContaining({ picks: [], other: "West yard" }),
+      expect.objectContaining({ picks: ["Gate 2"], other: "" }),
+    ]);
+  },
+};
+
+/** A Bash call waits on a permission prompt: under the running call, the prompt's own rows and its row for own words. */
+export const PermissionWaiting: Story = {
+  name: "Permission, Waiting",
+  args: {
+    entries: [...short, ...samplePermissionCall],
+    answering: {
+      form: HerdrAskForms.of(samplePermissionPrompt)!,
+      onSend: fn(),
+      pending: false,
+      failed: null,
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = await canvas.findByRole("form", {
+      name: "Answer the permission prompt",
+    });
+    await expect(
+      canvas.getByRole("button", {
+        name: /^Bash · Make the yard routes folder · Running/,
+      }),
+    ).toBeVisible();
+    await userEvent.type(
+      within(form).getByRole("textbox", {
+        name: "No, and tell Claude what to do differently",
+      }),
+      "Use the depot folder",
+    );
+    await userEvent.click(within(form).getByRole("button", { name: "Send" }));
+    await expect(args.answering?.onSend).toHaveBeenCalledWith([
+      expect.objectContaining({ picks: [], other: "Use the depot folder" }),
+    ]);
   },
 };
 

@@ -3651,6 +3651,122 @@ button.console-chat-ask-option:hover:not(:disabled) {
   color: var(--coral);
 }
 
+/* The one answer form: a question's choices as rows, each box on the right, and Send for the whole call. */
+.console-question-form {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  border-left: 2px solid var(--amber);
+}
+
+.console-question-form-all,
+.console-question-form-set {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.console-question-form-all {
+  gap: 14px;
+}
+
+.console-question-form-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 0;
+}
+
+.console-question-form-question {
+  flex-basis: 100%;
+  color: var(--hud-text);
+  font: 400 13.5px/1.45 var(--face-body);
+}
+
+.console-question-form-row,
+.console-question-form-other {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: var(--target);
+  padding: 6px 10px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  color: var(--hud-text);
+  font: 400 13px/1.45 var(--face-body);
+  cursor: pointer;
+}
+
+.console-question-form-row:hover,
+.console-question-form-row:has(input:checked) {
+  border-color: var(--amber);
+  background: var(--hud-selected);
+}
+
+.console-question-form-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.console-question-form-text em {
+  color: var(--secondary);
+  font-style: normal;
+  font-size: 12.5px;
+}
+
+.console-question-form-row input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--amber);
+}
+
+.console-question-form-other {
+  flex-wrap: wrap;
+  cursor: text;
+}
+
+.console-question-form-other > span {
+  color: var(--hud-label);
+  font: 400 11px/1.6 var(--face-label);
+}
+
+.console-question-form-other input {
+  flex: 1 1 12em;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border: var(--hud-stroke-width) solid var(--hud-hairline);
+  background: var(--hud-field);
+  color: var(--hud-text);
+  font: 400 13px/1.4 var(--face-body);
+}
+
+.console-question-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.console-question-form-actions > .console-primary {
+  min-width: 96px;
+  min-height: var(--target);
+}
+
+.console-question-form-actions > [aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+
 /* The Screen switch in the header row: a small hairline button, lit while the screen shows. */
 .console-session-switch {
   min-width: var(--target);

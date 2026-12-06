@@ -1,15 +1,18 @@
 import { useId, useState } from "react";
 
-import { AskQuestions, type WaitingQuestion } from "../ask-questions";
+import { AskQuestions } from "../ask-questions";
+import type { AskReply } from "../ask-reply";
 import type { QuestionCall } from "../chat-calls";
-import { type ChatAnswer, QuestionCard } from "./QuestionCard";
+import type { HerdrAskForm } from "../herdr-ask-form";
+import { QuestionForm } from "../QuestionForm";
+import { QuestionCard } from "./QuestionCard";
 
-/** How the chat answers the question its terminal waits on. */
+/** How the chat answers what its terminal waits on: a question, or a permission prompt. */
 export interface ChatAnswering {
-  /** The question the terminal waits on, as Herdr reports it. */
-  waiting: WaitingQuestion;
-  /** Called with the answer, to answer the question in the terminal. */
-  onAnswer(answer: ChatAnswer): unknown;
+  /** What the terminal waits on, as the host read it, and the form that answers it. */
+  form: HerdrAskForm;
+  /** Called with every question's answer, to answer it in the terminal. */
+  onSend(replies: AskReply[]): unknown;
   /** An answer is on its way. */
   pending: boolean;
   /** Why the last answer did not go, or null. */
@@ -21,17 +24,32 @@ export interface QuestionCardsProps extends Pick<
   QuestionCall,
   "questions" | "answers" | "state" | "input"
 > {
-  /** Given when the terminal waits on a question: the card for that question answers it. */
+  /** Given when the terminal waits on a question: the call it waits on shows the answer form. */
   answering?: ChatAnswering | null;
+}
+
+/** Whether the terminal waits on this call: Herdr names its first question. */
+function waitsOn(
+  questions: QuestionCall["questions"],
+  answering: ChatAnswering | null,
+): boolean {
+  if (answering?.form.mode !== "question") return false;
+  const options = answering.form.questions[0]?.options ?? [];
+  return (
+    AskQuestions.waitingIndex(questions, {
+      question: answering.form.waiting,
+      options: options.map((o) => o.label),
+    }) >= 0
+  );
 }
 
 /**
  * An AskUserQuestion call: one card for each question it asks, and the
- * call's raw input behind Show input. While the call waits, the card for
- * the question the terminal waits on (`AskQuestions.waitingIndex`) answers
- * it; in a call of several questions the terminal asks one at a time,
- * so only one card answers at once. A failed answer shows only on the
- * card it came from.
+ * call's raw input behind Show input. While the terminal waits on the
+ * call, the answer form takes the cards' place: every question of the
+ * call in one form, answered in one go, as the terminal's own tabs take
+ * them. The terminal names only the call's first question, so a call
+ * whose first question matches is the one that waits.
  */
 export function QuestionCards({
   questions,
@@ -41,33 +59,28 @@ export function QuestionCards({
   answering = null,
 }: QuestionCardsProps) {
   const [open, setOpen] = useState(false);
-  // The card an answer was last sent from, so a failure shows on that card only.
-  const [tried, setTried] = useState<number | null>(null);
   const id = useId();
-  const waitsOn =
-    state === "waiting" && answering
-      ? AskQuestions.waitingIndex(questions, answering.waiting)
-      : -1;
   return (
     <div className="console-chat-asks">
-      {questions.map((question, i) => (
-        <QuestionCard
-          key={`${i}:${question.question}`}
-          question={question}
-          answer={answers[i] ?? null}
-          state={state}
-          {...(i === waitsOn && answering
-            ? {
-                onAnswer: (answer: ChatAnswer) => {
-                  setTried(i);
-                  answering.onAnswer(answer);
-                },
-                pending: answering.pending,
-                failed: tried === i ? answering.failed : null,
-              }
-            : {})}
+      {state === "waiting" && answering && waitsOn(questions, answering) ? (
+        <QuestionForm
+          key={answering.form.waiting}
+          questions={questions}
+          label="Answer the question"
+          pending={answering.pending}
+          failed={answering.failed}
+          onSend={(replies) => void answering.onSend(replies)}
         />
-      ))}
+      ) : (
+        questions.map((question, i) => (
+          <QuestionCard
+            key={`${i}:${question.question}`}
+            question={question}
+            answer={answers[i] ?? null}
+            state={state}
+          />
+        ))
+      )}
       <button
         type="button"
         className="console-chat-fold-line console-chat-ask-input"

@@ -39,7 +39,7 @@ const address = (name: string) =>
 const noteOf = (item: WaitingItem, asker: string, holding: boolean) => {
   const herdr = item.herdr;
   if (herdr?.mode === "permission")
-    return `It waits on a permission prompt in ${herdr.address}. Approve allows this one action.`;
+    return `It waits on a permission prompt in ${herdr.address}. Your answer picks its row there.`;
   if ((item.parts?.length ?? 0) > 1)
     return "It asks several things at once. Answer it in Beam.";
   if (herdr?.mode === "question")

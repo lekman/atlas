@@ -1,3 +1,8 @@
+import {
+  samplePermissionPrompt,
+  sampleWaitingCallDetail,
+} from "@atlas/fixtures";
+import type { ToolHandler } from "@atlas/runtime";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 
@@ -143,5 +148,99 @@ export const OpenAgent: Story = {
     await expect(
       await canvas.findByText("Section agents, agent Scratch, view terminal"),
     ).toBeVisible();
+  },
+};
+
+/** What the host's `herdr_answer` was called with, by the Herdr stories below. */
+const answered: Array<Record<string, unknown>> = [];
+
+/** Field Laptop's terminal on a question or a permission prompt, and a host that keeps each answer. */
+const blockedOn = (blocked: unknown): Record<string, ToolHandler> => ({
+  "host:dashboard/herdr_agents": () => ({
+    structuredContent: {
+      local: "server",
+      machines: [{ name: "server", state: "connected" }],
+      terminals: [
+        {
+          address: "server/t8",
+          agent: "claude-code",
+          state: "live",
+          status: "blocked",
+          space: "Field Laptop",
+          tab: "1",
+          blocked,
+        },
+      ],
+    },
+  }),
+  "host:dashboard/herdr_answer": (args) => {
+    answered.push(args ?? {});
+    return { structuredContent: { answered: true } };
+  },
+});
+
+/** The Herdr ask open in Beam, with these tools. */
+const openHerdr = (tools: Record<string, ToolHandler>) => () => (
+  <StoryConsole
+    section="beam"
+    tools={tools}
+    open={(state) => state.beam.setSelected("ask:herdr:server/t8")}
+  >
+    {(state) =>
+      state.beam.row ? (
+        <BeamDetailSection state={state} row={state.beam.row} />
+      ) : (
+        <p>Answer closed.</p>
+      )
+    }
+  </StoryConsole>
+);
+
+/** A call of two questions open in Beam: the shared answer form sends both answers in one `herdr_answer`, and the ask closes. */
+export const TerminalQuestions: Story = {
+  name: "Terminal Questions",
+  render: openHerdr(blockedOn(sampleWaitingCallDetail)),
+  play: async ({ canvasElement }) => {
+    answered.length = 0;
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("radio", { name: /^South yard/ }),
+    );
+    await userEvent.click(canvas.getByRole("checkbox", { name: /^Gate 3/ }));
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(await canvas.findByText("Answer closed.")).toBeVisible();
+    await expect(answered).toEqual([
+      {
+        address: "server/t8",
+        question: sampleWaitingCallDetail.question,
+        answers: [
+          { question: sampleWaitingCallDetail.question, picks: ["South yard"] },
+          {
+            question: sampleWaitingCallDetail.questions[1]!.question,
+            picks: ["Gate 3"],
+          },
+        ],
+      },
+    ]);
+  },
+};
+
+/** A permission prompt open in Beam: its real rows, and a row sent by its label. */
+export const TerminalPermission: Story = {
+  name: "Terminal Permission",
+  render: openHerdr(blockedOn(samplePermissionPrompt)),
+  play: async ({ canvasElement }) => {
+    answered.length = 0;
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("radio", { name: "Yes" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(await canvas.findByText("Answer closed.")).toBeVisible();
+    await expect(answered).toEqual([
+      {
+        address: "server/t8",
+        question: samplePermissionPrompt.message,
+        choice: "Yes",
+      },
+    ]);
   },
 };

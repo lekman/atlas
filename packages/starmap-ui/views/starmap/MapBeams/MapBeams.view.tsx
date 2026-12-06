@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { BeamAnswer } from "../BeamAnswer";
-import { BeamDesk, type BeamDeskState } from "../beam-desk";
+import { BeamDesk, type BeamDeskState, type BeamNotice } from "../beam-desk";
 import { BeamLayout } from "../beam-layout";
 import { BeamList } from "../BeamList";
 import { BEAM_LIMIT, type BeamFeed, Beams } from "../beams";
@@ -50,9 +50,7 @@ export function MapBeams({
   latest.current = feed.beams;
   const height = useHeight(box);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  // The last answer: on its beam when it failed (no text), or on the list once its beam left.
-  type Notice = { key: string | null; text: string | null };
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<BeamNotice | null>(null);
   const queue = Beams.waiting(feed.beams, desk.sent);
   const shown = queue.slice(0, BEAM_LIMIT);
   const beam = queue.find((b) => b.key === desk.open) ?? null;
@@ -63,9 +61,10 @@ export function MapBeams({
     if (beam?.ship) onFollow(beam.ship);
   }, [beam?.key, beam?.ship]);
 
-  const send = (key: string, asker: string, text: string) => {
+  // An answer on its way, from the answer box or from the beam's own form.
+  const send = (key: string, asker: string, sent: Promise<boolean>) => {
     setNotice(null);
-    void feed.onSend(key, text).then((ok) => {
+    void sent.then((ok) => {
       if (!ok) return setNotice({ key, text: null });
       setDrafts(({ [key]: _, ...rest }) => rest);
       setNotice({ key: null, text: `Sent to ${asker}.` });
@@ -131,15 +130,14 @@ export function MapBeams({
               setDrafts((all) => ({ ...all, [beam.key]: text }))
             }
             pending={feed.pending === beam.key}
-            status={
-              notice?.key === beam.key
-                ? (notice.text ??
-                  feed.failed ??
-                  "The answer was not sent. Try again.")
-                : null
-            }
+            status={BeamDesk.status(notice, beam.key, feed.failed)}
             onSelect={(key) => onDesk((d) => BeamDesk.select(d, key))}
-            onSend={(text) => send(beam.key, beam.asker, text)}
+            onSend={(text) =>
+              send(beam.key, beam.asker, feed.onSend(beam.key, text))
+            }
+            form={feed.renderForm?.(beam.key, (sent) =>
+              send(beam.key, beam.asker, sent),
+            )}
             onCopy={() => feed.onCopy(beam.key)}
           />
         </BeamWindow>

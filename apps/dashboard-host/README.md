@@ -172,6 +172,33 @@ arguments over 64 KB, except `herdr_upload`'s, which may weigh 36 MB: 25 MB
 of files as base64, with the names and the JSON. It stops reading a body as
 soon as it passes the limit.
 
+`herdr_answer` answers what a blocked terminal waits on, once Herdr's
+status line still names the question or prompt the reader saw.
+
+- **A question from AskUserQuestion.** `answers` holds one entry for each
+  question of the call, in order: `{question, picks, other}`, where
+  `picks` are choices by label and `other` is an answer in your own words.
+  The host reads the dialog on the screen before every key, ticks or picks
+  each question's rows, types `other` into its Type something row, and
+  checks the Review your answers screen against the answers before it
+  presses Submit answers. The older `choice` or `text` answers one
+  question.
+- **A permission prompt.** `choice` picks one of the prompt's rows by the
+  label `herdr_agents` read from the screen. `text` gives your own words on
+  the No row: in Claude Code 2.1 the host presses Tab on No, checks that
+  the row now reads "No, and tell Claude what to do differently", and types
+  the words. Approve picks the plain Yes, and Reject presses Escape.
+
+For a blocked terminal, `herdr_agents` adds `questions`, every question of
+the waiting call from the transcript, or a permission prompt's rows as
+`options` with `otherOption` when one row takes your own words.
+
+`herdr_send` to a terminal that waits on a question gives the message as
+the question's own-words answer, as `herdr_answer` does, and the same for a
+permission prompt with a row for own words. It refuses a prompt the host
+cannot read, and says to answer it from its card, so Enter never picks a
+row by mistake.
+
 After changing these tools, redeploy the dashboard host on each machine
 that runs it, and declare `herdr_commands` and `herdr_upload` on the console
 artifact, so the page may call them.
