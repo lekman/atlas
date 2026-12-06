@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.25.0](https://github.com/lekman/atlas/compare/v0.24.1...v0.25.0) (2026-12-06)
+
+
+### Features
+
+* **console:** attach pasted images and files in the send box ([#252](https://github.com/lekman/atlas/issues/252)) ([986a74f](https://github.com/lekman/atlas/commit/986a74f761d580af65974595795076f40d684781))
+
+
+### Bug Fixes
+
+* **console:** remember the open agent and task across sections and reloads ([#253](https://github.com/lekman/atlas/issues/253)) ([403f66f](https://github.com/lekman/atlas/commit/403f66f49d1bf6672d7456d1925e317d66a93833))
+
 ## [0.24.1](https://github.com/lekman/atlas/compare/v0.24.0...v0.24.1) (2026-12-06)
 
 
