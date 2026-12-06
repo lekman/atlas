@@ -12,6 +12,13 @@ export const SHOW_LIVE_RADIAL = false;
 export type AgentView = "terminal" | "plan";
 
 /**
+ * What the Terminal view draws: the Claude session as a chat, read from
+ * its transcript, or the plain screen, for a terminal with no transcript
+ * or when the reader asks for it.
+ */
+export type TerminalSource = "chat" | "screen";
+
+/**
  * The views of an open agent and which one shows. Terminal, the live
  * terminal, is what an agent opens on, from the list, the Map or Beam;
  * Plan holds what it is doing, what it hands the reader, and its tasks.

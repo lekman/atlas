@@ -129,6 +129,27 @@ instead, and Atlas remembers your choice on that device.
 To keep Atlas running after a restart, start the command in step 4 from a
 launchd agent on macOS or a systemd service on Linux.
 
+### Configuration
+
+The configuration file from step 2 is read when the page is built, so a
+change needs step 3 again. Besides clients and trackers it takes these
+optional settings at its top level:
+
+| Setting         | What it does                                                                                                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `planets`       | Fixed Star Map planet designs, by an agent's name or a planet's title, one of `desert`, `dust`, `jungle`, `settled`, `ice`, `ocean`, `gas-giant`, `ring-habitat` and `belt-station`: `{ "Ops Desk": "ocean" }` |
+| `carrierAgents` | Agent ids the Star Map draws as the carrier, such as Commander's: `["commander"]`                                                                                                                              |
+| `shortcuts`     | The Shortcuts panel on an agent's page, as `[{ "label": "Commit", "command": "/git:commit" }]`. A button puts its command in the send box and sends nothing. An empty list hides the panel                     |
+
+Without `shortcuts`, the panel offers Commit (`/git:commit`), Next task
+(`/planner:next`), Today (`/planner:today`), Share page (`/share:page`), Tone
+check (`/tone:write`), Wrap session (`/wrap:session`), Handover
+(`/wrap:handover`) and Restart sessions (`/commander:restart`). A label is at
+most 40 characters and a command starts with `/`. A list that breaks these
+rules is ignored, with a warning in the browser console, and the default
+list shows. A shortcut whose command the agent's Claude Code session does
+not have shows dimmed, with the reason.
+
 ### In the Claude Desktop App
 
 The built page is a single HTML file. You can publish

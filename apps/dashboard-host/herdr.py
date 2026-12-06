@@ -302,9 +302,95 @@ def entries(lines: list[str]) -> list[dict]:
     return out
 
 
+# The chat view's limits (`detail`): enough of each step to read it, while each poll stays small.
+DETAIL_TEXT_MAX = 16000  # what was typed, and what Claude wrote
+DETAIL_INPUT_MAX = 3000  # a tool call's input, as JSON
+DETAIL_OUTPUT_MAX = 6000  # a tool's result, its start and its end
+DETAIL_THINKING_MAX = 4000
+
+
+def result_text(content) -> str:
+    """A tool result's text: a string as it is, or the text blocks of a list joined, an image as [image]."""
+    if isinstance(content, str):
+        return content
+    parts = []
+    for block in content if isinstance(content, list) else []:
+        if isinstance(block, dict) and block.get("type") == "text":
+            parts.append(str(block.get("text") or ""))
+        elif isinstance(block, dict) and block.get("type") == "image":
+            parts.append("[image]")
+    return "\n".join(parts)
+
+
+def detail_entries(lines: list[str]) -> list[dict]:
+    """The conversation for the chat view: each step with an `id` that stays the same from read to read,
+    a tool call with its `input`, its result as a `result` step that names the call by `toolUseId`, and
+    thinking as a `thinking` step. Bookkeeping records and side chains are left out, as in `entries`."""
+    out: list[dict] = []
+    for line in lines:
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(rec, dict) or rec.get("isSidechain"):
+            continue
+        kind, at, uuid = rec.get("type"), rec.get("timestamp"), str(rec.get("uuid") or "")
+        if kind == "system" and rec.get("subtype") == "away_summary":
+            out.append({"id": uuid, "role": "summary", "at": at, "text": short(rec.get("content"), DETAIL_TEXT_MAX)})
+            continue
+        if kind not in ("user", "assistant") or rec.get("isMeta"):
+            continue
+        message = rec.get("message") if isinstance(rec.get("message"), dict) else {}
+        content = message.get("content")
+        if isinstance(content, str):
+            if kind == "user" and content.strip():
+                out.append({"id": uuid, "role": "user", "at": at, "text": short(content.strip(), DETAIL_TEXT_MAX)})
+            continue
+        # Claude Code writes each block of a reply as a record of its own, each with the reply's id and usage.
+        usage = message.get("usage") if isinstance(message.get("usage"), dict) else {}
+        reply = {}
+        if kind == "assistant" and isinstance(message.get("id"), str):
+            reply["messageId"] = message["id"]
+            if isinstance(usage.get("output_tokens"), int):
+                reply["outputTokens"] = usage["output_tokens"]
+        for n, block in enumerate(content if isinstance(content, list) else []):
+            if not isinstance(block, dict):
+                continue
+            step = {"id": "%s:%d" % (uuid, n), "at": at, **reply}
+            if block.get("type") == "text" and str(block.get("text") or "").strip():
+                text = str(block["text"]).strip()
+                out.append({**step, "role": kind, "text": short_ends(text, DETAIL_TEXT_MAX)})
+            elif kind == "assistant" and block.get("type") == "thinking" and str(block.get("thinking") or "").strip():
+                out.append({**step, "role": "thinking",
+                            "text": short(str(block["thinking"]).strip(), DETAIL_THINKING_MAX)})
+            elif kind == "assistant" and block.get("type") == "tool_use":
+                data = block.get("input") if isinstance(block.get("input"), dict) else {}
+                out.append({**step, "role": "tool", "tool": str(block.get("name") or ""), "text": tool_summary(block),
+                            "toolUseId": str(block.get("id") or ""),
+                            "input": short_ends(json.dumps(data, indent=2, ensure_ascii=False), DETAIL_INPUT_MAX)})
+            elif kind == "user" and block.get("type") == "tool_result":
+                out.append({**step, "role": "result", "toolUseId": str(block.get("tool_use_id") or ""),
+                            "text": short_ends(result_text(block.get("content")), DETAIL_OUTPUT_MAX),
+                            "isError": block.get("is_error") is True})
+    return out
+
+
+def claude_pid(address: str) -> int:
+    """The process id of the Claude Code session in a terminal, from `hc get`; an error when there is none."""
+    got = hc_json("get", address, timeout=10) or {}
+    foreground = got.get("foreground") if isinstance(got.get("foreground"), dict) else {}
+    pid = foreground.get("pid")
+    if not isinstance(pid, int):
+        raise HerdrError("%s has no running program" % address)
+    if not any("claude" in os.path.basename(str(a)) for a in foreground.get("argv") or []):
+        raise HerdrError("%s isn't running Claude Code" % address)
+    return pid
+
+
 def thread(args: dict) -> dict:
     """The newer part of the Claude transcript behind one Herdr terminal. `after` is the `size` an earlier
-    call returned; only what was written since is read. Without it, the last `maxBytes` are read."""
+    call returned; only what was written since is read. Without it, the last `maxBytes` are read. `detail`
+    gives each step an id, a tool call its input and result, and thinking (see `detail_entries`)."""
     address = str(args.get("address") or "").strip()
     if not ADDRESS.fullmatch(address):
         raise HerdrError("address must be a Herdr terminal address, such as t3 or server/t8")
@@ -318,14 +404,7 @@ def thread(args: dict) -> dict:
     if local and address.startswith(local + "/"):
         address = address[len(local) + 1:]
     machine, _ = split_address(address, local)
-    got = hc_json("get", address, timeout=10) or {}
-    foreground = got.get("foreground") if isinstance(got.get("foreground"), dict) else {}
-    pid = foreground.get("pid")
-    if not isinstance(pid, int):
-        raise HerdrError("%s has no running program" % address)
-    if not any("claude" in os.path.basename(str(a)) for a in foreground.get("argv") or []):
-        raise HerdrError("%s isn't running Claude Code" % address)
-
+    pid = claude_pid(address)
     on = ["--on", machine] if "/" in address else []
     # Bytes, not text: `tail -c` can cut a character in half at the start of the read.
     out = hc_bytes("exec", *on, "--timeout", "20", "/bin/sh", "-c", THREAD_SCRIPT, "sh",
@@ -337,7 +416,8 @@ def thread(args: dict) -> dict:
     session_id, path, body = head[0].decode(), head[1].decode("utf-8", "replace"), head[4]
     size, start = int(head[2]), int(head[3])
     complete, start, cursor = complete_lines(body, start, after)
-    found = entries([l.decode("utf-8", "replace") for l in complete.split(b"\n") if l.strip()])
+    steps = detail_entries if args.get("detail") is True else entries
+    found = steps([l.decode("utf-8", "replace") for l in complete.split(b"\n") if l.strip()])
     return {"address": address if "/" in address else "%s/%s" % (local, address) if local else address,
             "machine": machine, "sessionId": session_id, "transcript": os.path.basename(path),
             "size": cursor, "fileSize": size, "from": start, "truncated": start > after,
@@ -483,6 +563,8 @@ def send(args: dict) -> dict:
         raise HerdrError("no terminal address")
     if not text.strip():
         raise HerdrError("nothing to send")
+    if len(text.strip()) > SEND_MAX:
+        raise HerdrError("the message is over %d characters; send it in parts" % SEND_MAX)
     got = hc_json("get", address, timeout=10) or {}
     state = (got.get("status") or {}).get("state")
     if state == "blocked":
@@ -492,12 +574,14 @@ def send(args: dict) -> dict:
         raise HerdrError("%s is %s; a message goes only to an agent that is idle, working or done"
                          % (address, state or "not running an agent"))
     try:
-        hc("send", address, text.strip()[:4000], timeout=15)
+        hc("send", address, text.strip(), timeout=15)
     except HerdrTimeout as ex:
         return {"address": address, "sent": None, "unsure": True, "reason": str(ex),
                 "at": datetime.now(timezone.utc).isoformat()}
     return {"address": address, "sent": True, "at": datetime.now(timezone.utc).isoformat()}
 
+
+SEND_MAX = 8000  # characters one message holds: the box's 4,000 and the @path mentions of its files
 
 SCREEN_LINES_MAX = 1000  # lines of history `herdr_screen` reads above the screen, at most
 SCREEN_TEXT_MAX = 256 * 1024  # characters of screen text one call returns, the newest kept

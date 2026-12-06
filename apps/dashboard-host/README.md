@@ -101,23 +101,30 @@ until that account connects it, even when `dashboard` works.
 
 ## Herdr Agents
 
-`herdr_agents`, `herdr_thread` and `herdr_screen` read
+`herdr_agents`, `herdr_thread`, `herdr_screen` and `herdr_commands` read,
+and `herdr_upload` writes to,
 [Herdr](https://herdr.dev), which runs coding agents in terminals on each
 machine. They call herdr-core's `hc` command by its full path,
 `~/.local/bin/hc`, because apps that launchd or the Claude app start have
 no `~/.local/bin` on their `PATH`. Set `HERDR_HC` to use another path.
 Without `hc`, each tool answers that Herdr isn't installed.
 
-| Tool           | Reads                                                                                                                                                 |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `herdr_agents` | `hc ls`: every terminal on this computer and on the machines added to it. For a blocked terminal, `hc get` adds the reason and the waiting question   |
-| `herdr_thread` | The Claude transcript behind one terminal, from the session record of the terminal's foreground process, on that terminal's machine through `hc exec` |
-| `herdr_screen` | `hc read --json`: the text on one terminal's screen, plain with no colour. `lines` (at most 1000) adds that many lines of history above the screen    |
+| Tool             | Reads                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `herdr_agents`   | `hc ls`: every terminal on this computer and on the machines added to it. For a blocked terminal, `hc get` adds the reason and the waiting question                                                                                                                                                                                                                    |
+| `herdr_thread`   | The Claude transcript behind one terminal, from the session record of the terminal's foreground process, on that terminal's machine through `hc exec`                                                                                                                                                                                                                  |
+| `herdr_screen`   | `hc read --json`: the text on one terminal's screen, plain with no colour. `lines` (at most 1000) adds that many lines of history above the screen                                                                                                                                                                                                                     |
+| `herdr_commands` | The slash commands the Claude Code session in one terminal can run, read on that terminal's machine through `hc exec`: Claude Code's own, the user's and the project's `.claude/commands` and `.claude/skills`, and each enabled plugin's skills and commands as `plugin:name`. Only each one's name and the one-line `description` from its front matter are read out |
+| `herdr_upload`   | Writes files attached to a message beside the agent in one terminal, in one `hc exec -i` call with a tar archive on its input, and returns each file's path. See below                                                                                                                                                                                                 |
 
-The console's Terminal view calls `herdr_screen` while it is on screen and
-the page is visible: every 1.5 seconds for 12 seconds after the view opens
-or a line is sent, every 5 seconds after that, and less often after an
-error. Claude desktop allows an artifact 30 calls a minute to local MCP
+The console's Terminal view shows the Claude session as a chat. It calls
+`herdr_thread` with `detail` while the view is on screen and the page is
+visible: every 1.5 seconds for 12 seconds after the view opens or a line is
+sent, every 5 seconds after that, and less often after an error. Each read
+passes the last read's `size` as `after`, so it returns only the new steps.
+It calls `herdr_screen` at the same pace in place of `herdr_thread` when the
+reader picks Screen, or when the terminal has no Claude transcript. It never
+reads both. Claude desktop allows an artifact 30 calls a minute to local MCP
 servers, shared by every tool on the page, and refuses the rest with
 `rate_limited`. Its log, `~/Library/Logs/Claude/main.log`, records each
 call and refusal under `[ArtifactHostTools]`. The screen text is returned as `hc` gives it, cut to its last 262,144
@@ -137,5 +144,31 @@ and the cursor moves past it. It runs `tail` through `hc exec`, because
 It searches every account folder in the home folder (`~/.claude`,
 `~/.claude-*`), so a session started with a `CLAUDE_CONFIG_DIR` elsewhere is
 not found.
+
+With `detail`, `herdr_thread` returns each step with an `id`, a tool call's
+input as indented JSON and its `toolUseId`, each result joined to its call,
+and, for the agent's steps, the reply's `messageId` and
+`usage.output_tokens` as `outputTokens`. Thinking is returned as a step
+with its first 4,000 characters, which the chat keeps folded. Long inputs
+and outputs keep their start and end.
+
+`herdr_commands` is called once per terminal for the life of the console
+page: when an agent's page opens, for the slash menu and the Shortcuts
+panel.
+
+`herdr_upload` takes the terminal and each file's name and bytes in base64,
+never a folder. It writes them to a new folder,
+`$TMPDIR/atlas-uploads/<terminal>/up.XXXXXX/`, on the terminal's machine,
+made with `mktemp -d` so nothing already there can redirect a write. It
+refuses when `atlas-uploads` or the terminal's folder is a symbolic link or
+belongs to another user. Names lose any folder, leading dots and characters
+other than letters, digits, `.`, `_` and `-`. One message carries at most 20
+files, 10 MB each and 25 MB in all. The Atlas server's own route refuses
+tool arguments over 64 KB, so through the server's `/console` only small
+files go; the Claude desktop artifact calls the host directly.
+
+After changing these tools, redeploy the dashboard host on each machine
+that runs it, and declare `herdr_commands` and `herdr_upload` on the console
+artifact, so the page may call them.
 
 Run the tests with `python3 -m unittest discover -s apps/dashboard-host/tests`.

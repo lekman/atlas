@@ -5,9 +5,19 @@
  */
 import type { Plugin } from "vite";
 
-/** A script's text, made safe to sit inside a `<script>` element. */
+/**
+ * A script's text, made safe to sit inside a `<script>` element. The
+ * replacement character U+FFFD is written as the escape `�`, which
+ * means the same inside a string, template or regular expression: the
+ * artifact service refuses a page that holds the character itself, taking
+ * it for invalid UTF-8. The Markdown parser's character references put it
+ * in the bundle.
+ */
 export function scriptText(code: string): string {
-  return code.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
+  return code
+    .replace(/<\/script/gi, "<\\/script")
+    .replace(/<!--/g, "<\\!--")
+    .replace(/�/g, "\\uFFFD");
 }
 
 /** A stylesheet's text, made safe to sit inside a `<style>` element. */
@@ -15,6 +25,7 @@ export function styleText(css: string): string {
   return css.replace(/<\/style/gi, "<\\/style");
 }
 
+/** The Vite plugin that puts every script and stylesheet into the one HTML file. */
 export function inlineBundle(): Plugin {
   return {
     name: "atlas-inline-bundle",
@@ -62,6 +73,7 @@ export function woff2Only(css: string): string {
   return css.replace(/,\s*url\([^)]*\.woff\)\s*format\(["']woff["']\)/g, "");
 }
 
+/** The Vite plugin that drops the WOFF fallback from every bundled font face. */
 export function fontsWoff2Only(): Plugin {
   return {
     name: "atlas-fonts-woff2-only",

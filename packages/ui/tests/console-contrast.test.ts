@@ -64,6 +64,32 @@ describe("console contrast", () => {
   });
 });
 
+/** Syntax colours for code in the chat, on the chat's ground and the console's. */
+describe("chat code colours", () => {
+  const code = Object.keys(tokens).filter((t) => t.startsWith("--hud-code-"));
+
+  it("has its five colours", () => {
+    expect(code).toHaveLength(5);
+  });
+
+  for (const name of code) {
+    for (const ground of ["--map-ground", "--ground", "--card"])
+      it(`${name} on ${ground} is at least 4.5:1`, () => {
+        expect(ratio(tokens[name]!, tokens[ground]!)).toBeGreaterThanOrEqual(
+          4.5,
+        );
+      });
+
+    it(`${name} is too pale to read as a status`, () => {
+      const n = Number.parseInt(tokens[name]!.slice(1), 16);
+      const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      const saturation =
+        (Math.max(...rgb) - Math.min(...rgb)) / Math.max(...rgb);
+      expect(saturation).toBeLessThan(0.45);
+    });
+  }
+});
+
 /** The Star Map's hairline HUD: its panel is translucent, so text is checked on the panel laid over the map's ground. */
 const rgba = (name: string): [number, number, number, number] => {
   const found = new RegExp(`${name}:\\s*rgba\\(([^)]*)\\)`).exec(rule[1]!);

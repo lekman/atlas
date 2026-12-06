@@ -7,8 +7,11 @@
  */
 import {
   sampleDataset,
+  sampleSlashCommands,
   sampleTerminalAddress,
   sampleTerminalScreen,
+  sampleTranscript,
+  sampleTranscriptSession,
 } from "@atlas/fixtures";
 import { createFakeRuntime, Runtime, type ToolHandler } from "@atlas/runtime";
 
@@ -181,26 +184,32 @@ const tools: Record<string, ToolHandler> = {
     structuredContent: {
       address: args?.address,
       fetchedAt: ago(0),
-      entries: [
-        {
-          role: "user",
-          at: ago(6),
-          text: "Move the yard alerts to the new queue",
-        },
-        {
-          role: "tool",
-          at: ago(5),
-          tool: "Bash",
-          text: "List the alert queues",
-        },
-        {
-          role: "assistant",
-          at: ago(4),
-          text: "Both queues are ready; I need to know which goes first.",
-        },
-      ],
+      sessionId: sampleTranscriptSession,
+      size: sampleTranscript.length,
+      // Each read after the first asks from the end, where nothing is new.
+      from: args?.after ?? 0,
+      entries: args?.after === undefined ? sampleTranscript : [],
     },
   }),
+  "host:dashboard/herdr_commands": (args) => ({
+    structuredContent: {
+      address: args?.address,
+      commands: sampleSlashCommands,
+      fetchedAt: ago(0),
+    },
+  }),
+  "host:dashboard/herdr_upload": (args) => {
+    const folder = "/tmp/atlas-uploads/server-t8/up.Story1";
+    const files = (args?.files ?? []) as Array<{ name: string }>;
+    return {
+      structuredContent: {
+        address: args?.address,
+        folder,
+        paths: files.map((f) => `${folder}/${f.name}`),
+        fetchedAt: ago(0),
+      },
+    };
+  },
   "host:dashboard/herdr_screen": (args) => ({
     structuredContent: {
       address: args?.address,

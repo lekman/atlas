@@ -85,6 +85,11 @@ export const AgentPageLaptop: Story = {
     await expect(await within(head).findByRole("status")).toHaveTextContent(
       "Live",
     );
+    await expect(
+      await canvas.findByRole("log", {
+        name: "Conversation with Field Laptop",
+      }),
+    ).toBeVisible();
     const pane = canvas.getByRole("region", { name: "Detail" });
     await expect(pane.scrollHeight).toBeLessThanOrEqual(pane.clientHeight + 1);
     const paneBox = pane.getBoundingClientRect();
@@ -110,9 +115,21 @@ export const AgentPagePhone: Story = {
     await expect(
       canvas.getByRole("button", { name: "Terminal" }),
     ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      await canvas.findByRole("log", {
+        name: "Conversation with Field Laptop",
+      }),
+    ).toBeVisible();
     const frame = canvasElement.querySelector("[data-frame]")!;
     await expect(box.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       frame.getBoundingClientRect().bottom,
     );
+    // The controls beside the box are touch targets: 44 px at least.
+    for (const name of ["Slash commands", "Attach files", "Send"]) {
+      const control = canvas.getByRole("button", { name });
+      await expect(
+        control.getBoundingClientRect().height,
+      ).toBeGreaterThanOrEqual(44);
+    }
   },
 };

@@ -9,5 +9,11 @@ export {
   sampleLogNow,
   sampleRecordedEvents,
 } from "./item-log";
+export { type SampleSlashCommand, sampleSlashCommands } from "./slash-commands";
 export { sampleMapStats, SampleStats } from "./stats";
 export { sampleTerminalAddress, sampleTerminalScreen } from "./terminal-screen";
+export {
+  sampleTranscript,
+  sampleTranscriptSession,
+  type SampleTranscriptEntry,
+} from "./terminal-transcript";

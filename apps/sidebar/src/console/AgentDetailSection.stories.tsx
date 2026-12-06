@@ -1,6 +1,6 @@
 import type { ToolHandler } from "@atlas/runtime";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { AgentDetailSection } from "./AgentDetailSection";
 import {
@@ -38,17 +38,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An agent in a Herdr terminal opens on Terminal: its live screen, read through the host, and a line sent to it. */
-export const TerminalLive: Story = {
-  name: "Terminal, Live",
+/** An agent in a Herdr terminal opens on Terminal: its Claude session as a chat, read through the host, and a line sent to it. */
+export const TerminalChat: Story = {
+  name: "Terminal, Chat",
   render: openOn("field"),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const screen = await canvas.findByRole("region", {
-      name: "Terminal screen of Field Laptop",
+    const chat = await canvas.findByRole("log", {
+      name: "Conversation with Field Laptop",
     });
     await expect(
-      await within(screen).findByText(/Shall I move the depot alerts next/),
+      await within(chat).findByRole("heading", { name: "Yard alerts moved" }),
     ).toBeVisible();
     await userEvent.type(
       canvas.getByRole("textbox", { name: "A message for Field Laptop" }),
@@ -56,6 +56,58 @@ export const TerminalLive: Story = {
     );
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(await canvas.findByText("Sent to server/t8.")).toBeVisible();
+  },
+};
+
+/** The Screen switch in the header shows the plain screen, and pressed again, the chat. */
+export const TerminalScreen: Story = {
+  name: "Terminal, Screen",
+  render: openOn("field"),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("log", { name: "Conversation with Field Laptop" });
+    const toggle = canvas.getByRole("button", { name: "Screen" });
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    const screen = await canvas.findByRole("region", {
+      name: "Terminal screen of Field Laptop",
+    });
+    await expect(
+      await within(screen).findByText(/Shall I move the depot alerts next/),
+    ).toBeVisible();
+    await userEvent.click(toggle);
+    await expect(
+      await canvas.findByRole("log", {
+        name: "Conversation with Field Laptop",
+      }),
+    ).toBeVisible();
+  },
+};
+
+/** A terminal with no Claude transcript shows its screen, says why, and offers no switch. */
+export const TerminalNoTranscript: Story = {
+  name: "Terminal, No Transcript",
+  render: openOn("field", {
+    "host:dashboard/herdr_thread": () => {
+      throw {
+        code: "tool_error",
+        message: "no Claude transcript found for server/t8",
+      };
+    },
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText(
+        "This terminal has no Claude transcript, so it shows the screen.",
+      ),
+    ).toBeVisible();
+    await expect(
+      await canvas.findByRole("region", {
+        name: "Terminal screen of Field Laptop",
+      }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Screen" })).toBeNull();
   },
 };
 
@@ -137,12 +189,13 @@ export const TerminalRanOutOfTime: Story = {
 export const TerminalWaiting: Story = {
   name: "Terminal, Waiting",
   render: openOn("field", {
-    "host:dashboard/herdr_screen": () => new Promise(() => {}),
+    "host:dashboard/herdr_thread": () => new Promise(() => {}),
   }),
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByText("Reading the screen…"),
-    ).toBeVisible();
+    const [first] = await within(canvasElement).findAllByText(
+      "Reading the conversation…",
+    );
+    await expect(first).toBeVisible();
   },
 };
 
@@ -150,7 +203,7 @@ export const TerminalWaiting: Story = {
 export const TerminalNotReachable: Story = {
   name: "Terminal, Not Reachable",
   render: openOn("field", {
-    "host:dashboard/herdr_screen": () => {
+    "host:dashboard/herdr_thread": () => {
       throw {
         code: "tool_error",
         message: "Herdr isn't installed on this computer",
@@ -203,12 +256,57 @@ export const OutsideHerdr: Story = {
   },
 };
 
-/** The conversation behind its terminal sits in the metadata column, smaller. */
-export const Conversation: Story = {
+/** Shortcuts at the bottom of the metadata column, where Conversation was: one fills the send box; one the terminal lacks is dimmed. */
+export const Shortcuts: Story = {
   render: openOn("field"),
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
     await expect(
-      await within(canvasElement).findByText(/Both queues are ready/),
+      await canvas.findByRole("heading", { name: "Shortcuts" }),
     ).toBeVisible();
+    await expect(
+      canvas.queryByRole("heading", { name: "Conversation" }),
+    ).toBeNull();
+    const restart = canvas.getByRole("button", { name: /^Restart sessions/ });
+    await waitFor(() =>
+      expect(restart).toHaveAttribute("aria-disabled", "true"),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: /^Commit/ }));
+    const box = canvas.getByRole("textbox", {
+      name: "A message for Field Laptop",
+    });
+    await waitFor(() => expect(box).toHaveValue("/git:commit "));
+    await expect(box).toHaveFocus();
+  },
+};
+
+/** What reached the host's herdr_send in the Files story. */
+const typed: string[] = [];
+
+/** A file attached to a message goes to the host first, and the message then names it with an @ mention. */
+export const TerminalFiles: Story = {
+  name: "Terminal, Files",
+  render: openOn("field", {
+    "host:dashboard/herdr_send": (args) => {
+      typed.push(String(args?.text));
+      return { structuredContent: { address: args?.address, sent: true } };
+    },
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = await canvas.findByRole("textbox", {
+      name: "A message for Field Laptop",
+    });
+    const picker =
+      canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await userEvent.upload(
+      picker,
+      new File(["gate,route\n4,north"], "yard-routes.csv"),
+    );
+    await userEvent.type(box, "Read the routes{Enter}");
+    await expect(await canvas.findByText("Sent to server/t8.")).toBeVisible();
+    await expect(typed.at(-1)).toBe(
+      "Read the routes\n\n@/tmp/atlas-uploads/server-t8/up.Story1/yard-routes.csv",
+    );
   },
 };

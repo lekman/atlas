@@ -11,7 +11,7 @@
   "scripts": {
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests/ src/",
+    "test": "bun test tests/ src/ build/",
     "harness": "bun scripts/harness.ts",
     "check": "SIDEBAR_CONFIG=sidebar.config.example.json vite build && bun scripts/harness.ts",
     "build:console": "ATLAS_VIEW=console vite build",
@@ -25,7 +25,8 @@
     "@atlas/ui": "workspace:*",
     "@atlas/worlds": "workspace:*",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@atlas/fixtures": "workspace:*",

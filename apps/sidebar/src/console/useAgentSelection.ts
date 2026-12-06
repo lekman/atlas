@@ -5,22 +5,26 @@ import {
   AgentViews,
   herdrLive,
 } from "@atlas/ui/console";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ConsoleStorage } from "./console-storage";
 import { useAgentConversation } from "./useAgentConversation";
 import { useAgentMessages } from "./useAgentMessages";
-import { useAgentScreen } from "./useAgentScreen";
+import { useAgentTerminal } from "./useAgentTerminal";
 import { useKeptFlag } from "./useKeptFlag";
+import { useSlashCommands } from "./useSlashCommands";
 import { useTerminalSend } from "./useTerminalSend";
 
 /**
  * The Agents section's state: the agent open and its view, its live
- * terminal and the lines sent to it, its conversation and the messages
- * sent to it, and the list's filters. An agent opens on Terminal. Its
- * screen is read only while Agents is open on Terminal. Showing closed
- * messages and hiding idle agents are kept on this device; the rest lasts
- * the page.
+ * terminal and the lines sent to it, the messages it sent Atlas and those
+ * sent to it, and the list's filters. An agent opens on Terminal, as a
+ * chat; the Screen switch shows the plain screen until another agent
+ * opens. The terminal is read only while Agents is open on Terminal.
+ * Its slash commands are read once, as its page opens, for the slash
+ * menu and the Shortcuts panel; a shortcut puts a draft in the send box.
+ * Showing closed messages and hiding idle agents are kept on this device;
+ * the rest lasts the page.
  */
 export function useAgentSelection(
   runtime: Runtime,
@@ -33,16 +37,24 @@ export function useAgentSelection(
   const [showClosed, setShowClosed] = useKeptFlag(ConsoleStorage.CLOSED);
   const [hideIdle, setHideIdle] = useKeptFlag(ConsoleStorage.HIDE_IDLE);
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  const [wantScreen, setWantScreen] = useState(false);
   const row = agents?.find((a) => a.id === selected) ?? null;
   const address = row ? (herdrLive(row)[0]?.address ?? null) : null;
   const conversation = useAgentConversation(runtime, row, selected);
   const messages = useAgentMessages(runtime);
-  const screen = useAgentScreen(
+  const reading = useAgentTerminal(
     runtime,
     address,
     inAgents && AgentViews.showsTerminal(view, address !== null),
+    wantScreen,
   );
-  const terminal = useTerminalSend(runtime, screen.refresh);
+  const terminal = useTerminalSend(runtime, reading.refresh);
+  const commands = useSlashCommands(runtime, address);
+  const [draft, setDraft] = useState<{ text: string; key: number } | null>(
+    null,
+  );
+  const { load } = commands;
+  useEffect(load, [load]);
   return {
     selected,
     /** Opens an agent, or closes it, keeping the view and the last results. */
@@ -52,6 +64,8 @@ export function useAgentSelection(
       messages.clearResult();
       terminal.clearResult();
       setView(AgentViews.opening());
+      setWantScreen(false);
+      setDraft(null);
       setSelected(id);
     },
     /** The open agent's row, or null. */
@@ -60,8 +74,29 @@ export function useAgentSelection(
     setView,
     /** The terminal the open agent runs in, the one that matters most, or null. */
     address,
+    /** What its Terminal view draws: the chat, or the plain screen. */
+    source: reading.source,
+    /** Whether its terminal has no Claude transcript, so the screen shows. */
+    noTranscript: reading.noTranscript,
+    /** Shows the plain screen, or the chat again. */
+    setScreen: setWantScreen,
     /** Its screen, as last read. */
-    screen: screen.screen,
+    screen: reading.screen,
+    /** Its conversation, as last read. */
+    chat: reading.chat,
+    /** What its send box shows besides the message: the turn's clock, the slash commands, a shortcut's draft. */
+    sendBox: {
+      working: row ? herdrLive(row)[0]?.status === "working" : false,
+      commands: commands.commands,
+      commandsNote: commands.note,
+      onCommands: commands.load,
+      draft,
+    },
+    /** Puts text in the send box, as a shortcut does, and shows Terminal, where the box is. */
+    fill: (text: string) => {
+      setView("terminal");
+      setDraft((d) => ({ text, key: (d?.key ?? 0) + 1 }));
+    },
     terminal,
     showOffline,
     setShowOffline,
