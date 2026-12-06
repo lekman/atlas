@@ -256,19 +256,6 @@ Which colour do you prefer?
 Enter to select"""
 
 
-class Answering(unittest.TestCase):
-    def test_moves_from_the_cursor_to_the_choice(self):
-        rows = [(1, "Red", False), (2, "Blue", True), (3, "Type something.", False)]
-        self.assertEqual(herdr.answer_keys(rows, "Red"), ["up", "enter"])
-        self.assertEqual(herdr.answer_keys(rows, "blue"), ["enter"])
-
-    def test_refuses_a_choice_not_on_the_screen(self):
-        with self.assertRaises(herdr.HerdrError):
-            herdr.answer_keys([(1, "Red", True)], "Green")
-        with self.assertRaises(herdr.HerdrError):
-            herdr.answer_keys([], "Red")
-
-
 class AnswerCall(unittest.TestCase):
     """herdr_answer: checks the waiting question with `hc get`, then hands the answers to herdr_ask."""
 
@@ -322,35 +309,46 @@ PERMISSION = """ Bash command
 
 
 class Permission(unittest.TestCase):
+    """herdr_answer on a permission prompt: the prompt checked against Herdr's message, then a row pressed."""
+
     def setUp(self):
         self.pressed = []
-        self.saved = herdr.hc
+        self.saved = (herdr.hc, herdr_ask.PAUSE)
+        herdr_ask.PAUSE = 0
         herdr.hc = lambda *args, timeout=20: PERMISSION if args[0] == "read" else self.pressed.append(args[2:])
 
     def tearDown(self):
-        herdr.hc = self.saved
+        herdr.hc, herdr_ask.PAUSE = self.saved
 
     def test_approve_picks_the_plain_yes(self):
-        rows = herdr.permission_rows(PERMISSION)
-        self.assertEqual(rows[0], (1, "Yes", True))
         got = herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Approve")
         self.assertEqual(self.pressed, [("enter",)])
         self.assertEqual(got["choice"], "Approve")
+
+    def test_a_row_is_picked_by_its_label(self):
+        got = herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q",
+                                      "Yes, and don't ask again for git push commands in /work/kestrel")
+        self.assertEqual(self.pressed, [("down", "enter")])
+        self.assertTrue(got["choice"].startswith("Yes, and don't ask again"))
+
+    def test_own_words_go_on_the_row_that_takes_them(self):
+        got = herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q",
+                                      None, " Push to the fork instead ")
+        self.assertEqual(self.pressed, [("down", "down"), ("t3", "Push to the fork instead")])
+        self.assertEqual(got["text"], "Push to the fork instead")
 
     def test_reject_presses_escape(self):
         herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "reject")
         self.assertEqual(self.pressed, [("esc",)])
 
-    def test_nothing_is_pressed_when_the_prompt_changed_or_the_choice_is_neither(self):
+    def test_nothing_is_pressed_when_the_prompt_changed_or_the_choice_is_not_there(self):
         with self.assertRaises(herdr.HerdrError):
             herdr.answer_permission("t3", {"msg": "Approve Bash: rm notes.md"}, "Approve Bash: git push -q", "Approve")
         with self.assertRaises(herdr.HerdrError):
-            herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Yes")
-        self.assertEqual(self.pressed, [])
-
-    def test_no_prompt_on_the_screen(self):
+            herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", "Maybe")
         with self.assertRaises(herdr.HerdrError):
-            herdr.permission_rows(SCREEN)
+            herdr.answer_permission("t3", {"msg": "Approve Bash: git push -q"}, "Approve Bash: git push -q", None)
+        self.assertEqual(self.pressed, [])
 
 
 class Screen(unittest.TestCase):
@@ -552,12 +550,26 @@ class Send(unittest.TestCase):
         herdr.send({"address": "t3", "text": "first\nsecond\n"})
         self.assertEqual(self.ran[-1], ("send", "t3", "first\nsecond"))
 
-    def test_refuses_an_agent_blocked_on_a_permission_prompt_and_types_nothing(self):
+    def test_refuses_a_prompt_it_cannot_read_and_types_nothing(self):
         self.state = "blocked"
         self.kind, self.msg = "permission", "Approve Bash: git push -q"
-        with self.assertRaisesRegex(herdr.HerdrError, "waits on a permission prompt; answer it from its card"):
+        with self.assertRaisesRegex(herdr.HerdrError, "waits on a prompt Atlas cannot read; answer it from its card"):
             herdr.send({"address": "t3", "text": "yes"})
-        self.assertEqual([r[0] for r in self.ran], ["get"])
+        self.assertEqual([r[0] for r in self.ran], ["get", "read"])
+
+    def test_gives_a_permission_prompt_the_words_on_its_row_for_them(self):
+        self.state = "blocked"
+        self.kind, self.msg = "permission", "Approve Bash: git push -q"
+        saved, pause = herdr.hc, herdr_ask.PAUSE
+        herdr_ask.PAUSE = 0
+        herdr.hc = lambda *args, timeout=20: PERMISSION if args[0] == "read" else saved(*args, timeout=timeout)
+        try:
+            got = herdr.send({"address": "t3", "text": "Push to the fork instead"})
+        finally:
+            herdr.hc, herdr_ask.PAUSE = saved, pause
+        self.assertTrue(got["sent"])
+        self.assertEqual(got["text"], "Push to the fork instead")
+        self.assertEqual(self.ran[-1], ("send", "--force", "t3", "Push to the fork instead"))
 
     def test_answers_a_waiting_question_in_own_words(self):
         self.state = "blocked"

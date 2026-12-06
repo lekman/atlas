@@ -319,3 +319,75 @@ def waiting_questions(entries: list[dict]) -> list[dict] | None:
                                       for o in q.get("options") or [] if isinstance(o, dict) and o.get("label")]})
         return found or None
     return None
+
+
+# A permission prompt, as Claude Code 2.1 draws it:
+#
+#     Do you want to proceed?
+#     ❯ 1. Yes
+#       2. Yes, and don't ask again for mkdir -p yard commands in
+#          /work/yard                              a long label wraps onto the next line
+#       3. No
+#     Esc to cancel · Tab to amend
+#
+# Up and Down move the cursor and Enter picks the row. Tab on a row lets it carry your own words: "No"
+# becomes "No, and tell Claude what to do differently", and typed text then goes with it when Enter is
+# pressed. Older versions list "No, and tell Claude what to do differently (esc)" as a row of its own.
+PERMISSION_ASK = re.compile(r"^\s*Do you want ", re.I)
+FOOTER = re.compile(r"^\s*Esc to cancel", re.I)
+AMEND = re.compile(r"tab to amend", re.I)
+TELL = re.compile(r"^no, and tell claude", re.I)
+
+
+def read_permission(screen: str) -> dict | None:
+    """The last permission prompt on the screen: {ask, rows: [{index, label, cursor}], other, amend}, where
+    `other` is the row that takes your own words, or -1, and `amend` says Tab gives a row words. None when
+    the screen shows no prompt."""
+    lines = screen.splitlines()
+    start = max((i for i, line in enumerate(lines) if PERMISSION_ASK.match(line)), default=-1)
+    if start < 0:
+        return None
+    rows: list[dict] = []
+    amend = False
+    for line in lines[start + 1:]:
+        found = ROW.match(line)
+        if found:
+            rows.append({"index": len(rows), "label": found.group(3), "cursor": bool(found.group(1))})
+        elif FOOTER.match(line):
+            amend = bool(AMEND.search(line))
+            break
+        elif RULE.match(line):
+            break
+        elif rows and line.strip():
+            rows[-1]["label"] += " " + line.strip()
+    told = next((r["index"] for r in rows if TELL.match(r["label"])), -1)
+    plain_no = next((r["index"] for r in rows if plain(r["label"]) == "no"), -1) if amend else -1
+    return {"ask": lines[start].strip(), "rows": rows, "other": told if told >= 0 else plain_no, "amend": amend}
+
+
+def answer_permission(address: str, choice: str | None, text: str | None) -> str:
+    """Picks a row of the permission prompt by its label, or gives the prompt your own words on the row
+    that takes them. Returns the label of the row pressed. Nothing is pressed when the row is not there."""
+    prompt = read_permission(herdr.hc("read", address, timeout=10))
+    if not prompt or not prompt["rows"]:
+        raise herdr.HerdrError("no permission prompt on the screen of %s" % address)
+    rows = prompt["rows"]
+    at = next((r["index"] for r in rows if r["cursor"]), 0)
+    if text:
+        other = prompt["other"]
+        if other < 0:
+            raise herdr.HerdrError("the permission prompt in %s takes no answer in your own words" % address)
+        amend = [] if TELL.match(rows[other]["label"]) else ["tab"]
+        herdr.hc("keys", address, *moves(at, other), *amend, timeout=10)
+        time.sleep(PAUSE)
+        again = read_permission(herdr.hc("read", address, timeout=10))
+        if not again or other >= len(again["rows"]) or not TELL.match(again["rows"][other]["label"]):
+            raise herdr.HerdrError("the permission prompt in %s did not open a row for your own words; "
+                                   "nothing was sent" % address)
+        herdr.hc("send", "--force", address, text[:TEXT_MAX], timeout=15)
+        return again["rows"][other]["label"]
+    target = next((r["index"] for r in rows if plain(r["label"]) == plain(choice or "")), -1)
+    if target < 0:
+        raise herdr.HerdrError("%r is not one of the choices on the screen" % choice)
+    herdr.hc("keys", address, *moves(at, target), "enter", timeout=10)
+    return rows[target]["label"]

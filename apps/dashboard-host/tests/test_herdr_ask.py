@@ -326,6 +326,101 @@ class Driving(unittest.TestCase):
         self.assertIsNone(dialog.result)
 
 
+PERMISSION = """ Bash command
+ Create the yard folder
+ mkdir -p yard && touch yard/gate.txt
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for mkdir -p yard and touch yard/gate.txt commands in
+      /work/yard
+
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+ Esc to cancel · Tab to amend
+──────────────────────────────────────── probe ─
+"""
+
+
+class FakePermission:
+    """A permission prompt as Claude Code 2.1 drew it: Tab on No opens it for words, Enter picks a row."""
+
+    def __init__(self):
+        self.amended = False
+        self.cursor = 0
+        self.picked = None
+        self.words = ""
+        self.pressed = []
+
+    def screen(self) -> str:
+        if self.picked is not None:
+            return "❯ \n"
+        text = PERMISSION.replace("   4. No", "   4. No, and tell Claude what to do differently") if self.amended else PERMISSION
+        lines = text.splitlines()
+        rows = [i for i, line in enumerate(lines) if herdr_ask.ROW.match(line)]
+        for n, i in enumerate(rows):
+            lines[i] = (" ❯ " if n == self.cursor else "   ") + lines[i].strip().lstrip("❯ ")
+        return "\n".join(lines) + "\n"
+
+    def hc(self, *args, timeout=20):
+        if args[0] == "read":
+            return self.screen()
+        if args[0] == "keys":
+            for key in args[2:]:
+                self.pressed.append(key)
+                if key in ("up", "down"):
+                    self.cursor = max(0, min(3, self.cursor + (1 if key == "down" else -1)))
+                elif key == "tab" and self.cursor == 3:
+                    self.amended = True
+                elif key == "enter":
+                    self.picked = self.cursor
+        elif args[0] == "send":
+            self.pressed.append("type:" + args[3])
+            self.words, self.picked = args[3], self.cursor
+        return ""
+
+
+class Permission(unittest.TestCase):
+    def setUp(self):
+        self.saved = (herdr.hc, herdr_ask.PAUSE)
+        herdr_ask.PAUSE = 0
+
+    def tearDown(self):
+        herdr.hc, herdr_ask.PAUSE = self.saved
+
+    def test_reads_the_rows_with_a_wrapped_label_and_the_row_for_own_words(self):
+        got = herdr_ask.read_permission(PERMISSION)
+        self.assertEqual([r["label"] for r in got["rows"]], [
+            "Yes", "Yes, and don't ask again for mkdir -p yard and touch yard/gate.txt commands in /work/yard",
+            "Yes, and switch to auto mode · auto mode handles these prompts for you", "No"])
+        self.assertEqual((got["other"], got["amend"]), (3, True))
+        self.assertIsNone(herdr_ask.read_permission(SINGLE))
+
+    def test_no_row_for_own_words_without_tab_to_amend(self):
+        got = herdr_ask.read_permission(PERMISSION.replace(" · Tab to amend", ""))
+        self.assertEqual(got["other"], -1)
+
+    def test_picks_a_row_by_its_label(self):
+        fake = FakePermission()
+        herdr.hc = fake.hc
+        herdr_ask.answer_permission("t3", "Yes, and switch to auto mode · auto mode handles these prompts for you", None)
+        self.assertEqual((fake.picked, fake.pressed), (2, ["down", "down", "enter"]))
+
+    def test_own_words_amend_no_then_go_with_enter(self):
+        fake = FakePermission()
+        herdr.hc = fake.hc
+        label = herdr_ask.answer_permission("t3", None, "Use the depot folder")
+        self.assertEqual(fake.pressed, ["down", "down", "down", "tab", "type:Use the depot folder"])
+        self.assertEqual((fake.picked, fake.words, label), (3, "Use the depot folder",
+                                                           "No, and tell Claude what to do differently"))
+
+    def test_own_words_are_refused_when_no_row_takes_them(self):
+        fake = FakePermission()
+        herdr.hc = lambda *args, timeout=20: PERMISSION.replace(" · Tab to amend", "") if args[0] == "read" else fake.hc(*args)
+        with self.assertRaisesRegex(herdr.HerdrError, "takes no answer in your own words"):
+            herdr_ask.answer_permission("t3", None, "Use the depot folder")
+        self.assertEqual(fake.pressed, [])
+
+
 class WaitingQuestions(unittest.TestCase):
     def test_the_call_without_a_result(self):
         entries = [
