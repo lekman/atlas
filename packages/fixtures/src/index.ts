@@ -11,6 +11,13 @@ export {
 } from "./item-log";
 export { type SampleSlashCommand, sampleSlashCommands } from "./slash-commands";
 export { sampleMapStats, SampleStats } from "./stats";
+export { sampleCommandError, sampleLocalCommand } from "./terminal-commands";
+export {
+  sampleAnsweredQuestion,
+  samplePendingQuestion,
+  sampleQuestionsCall,
+  sampleWaitingQuestion,
+} from "./terminal-questions";
 export { sampleTerminalAddress, sampleTerminalScreen } from "./terminal-screen";
 export {
   sampleTranscript,

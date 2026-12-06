@@ -1,3 +1,10 @@
+import {
+  samplePendingQuestion,
+  sampleTerminalAddress,
+  sampleTranscript,
+  sampleTranscriptSession,
+  sampleWaitingQuestion,
+} from "@atlas/fixtures";
 import type { ToolHandler } from "@atlas/runtime";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -182,6 +189,88 @@ export const TerminalRanOutOfTime: Story = {
         /^It may have been sent, and no answer came back: hc send took longer than 15 seconds\. Check the screen/,
       ),
     ).toBeVisible();
+  },
+};
+
+/** Every `herdr_answer` call the Question story's host received, in order. */
+const answered: Array<Record<string, unknown>> = [];
+
+/** The host while server/t8 waits on the depot question: Herdr reports it blocked, the transcript ends on the question, and answers are kept. */
+const waitingOnQuestion: Record<string, ToolHandler> = {
+  "host:dashboard/herdr_agents": () => ({
+    structuredContent: {
+      local: "server",
+      fetchedAt: "2026-10-19T07:30:00.000Z",
+      machines: [],
+      hiddenFinished: 0,
+      terminals: [
+        {
+          address: sampleTerminalAddress,
+          machine: "server",
+          terminal: "t8",
+          agent: "claude-code",
+          folder: "depot",
+          cwd: "/work/depot",
+          state: "live",
+          status: "blocked",
+          where: "Field Laptop / 1",
+          space: "Field Laptop",
+          tab: "1",
+          turn: 13,
+          blocked: sampleWaitingQuestion,
+        },
+      ],
+    },
+  }),
+  "host:dashboard/herdr_thread": (args) => ({
+    structuredContent: {
+      address: args?.address,
+      sessionId: sampleTranscriptSession,
+      size: 1,
+      from: args?.after ?? 0,
+      entries:
+        args?.after === undefined
+          ? [...sampleTranscript, ...samplePendingQuestion]
+          : [],
+    },
+  }),
+  "host:dashboard/herdr_answer": (args) => {
+    answered.push(args ?? {});
+    return {
+      structuredContent: {
+        address: args?.address,
+        question: args?.question,
+        answered: true,
+        choice: args?.choice,
+      },
+    };
+  },
+};
+
+/** The terminal waits on a question: its card's choices answer it through Beam's `herdr_answer`, with Herdr's words for the question and the choice's label. */
+export const TerminalQuestion: Story = {
+  name: "Terminal, Question",
+  render: openOn("field", waitingOnQuestion),
+  play: async ({ canvasElement }) => {
+    answered.length = 0;
+    const canvas = within(canvasElement);
+    const chat = await canvas.findByRole("log", {
+      name: "Conversation with Field Laptop",
+    });
+    await userEvent.click(
+      await within(chat).findByRole("button", {
+        name: /^depot-new\s*Recommended/,
+      }),
+    );
+    await waitFor(() =>
+      expect(answered).toEqual([
+        {
+          address: sampleTerminalAddress,
+          question: sampleWaitingQuestion.question,
+          choice: "depot-new (Recommended)",
+        },
+      ]),
+    );
   },
 };
 

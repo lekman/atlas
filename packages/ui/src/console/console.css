@@ -3464,6 +3464,193 @@ p.console-chat-fold {
   overflow-wrap: anywhere;
 }
 
+/* A local slash command: a small chip on the person's side, its output a monospace block under it. */
+.console-chat-list > li[data-kind="command"] {
+  justify-self: end;
+  max-width: min(85%, 680px);
+  margin-top: 10px;
+}
+
+.console-chat-command {
+  margin: 0;
+  padding: 2px 8px;
+  border: var(--hud-stroke-width) solid var(--hud-hairline);
+  background: var(--hud-selected);
+  color: var(--hud-text);
+  font: 400 12px/1.6 var(--face-label);
+  overflow-wrap: anywhere;
+}
+
+.console-chat-command-args {
+  color: var(--hud-label);
+}
+
+.console-chat-command-output {
+  margin: 2px 0 8px;
+  padding: 2px 0 2px 12px;
+  border-left: var(--hud-stroke-width) solid var(--hud-faint);
+}
+
+.console-chat-command-output .console-chat-markdown {
+  font: 400 12px/1.5 var(--face-label);
+}
+
+.console-chat-command-output[data-stream="stderr"] > .console-chat-tool-label {
+  color: var(--coral);
+}
+
+/* A question the agent asks: a card per question, its choices in rows. The
+   card that waits on the reader has an amber edge, as everything that needs
+   you is amber. Dimmed choices use --secondary, 8.9:1 on the ground. */
+.console-chat-asks {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.console-chat-ask {
+  padding: 10px 12px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  border-left: 2px solid var(--hud-hairline);
+}
+
+.console-chat-ask[data-state="waiting"] {
+  border-left-color: var(--amber);
+}
+
+.console-chat-ask-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+.console-chat-ask-head:empty {
+  display: none;
+}
+
+.console-chat-ask-chip,
+.console-chat-ask-kind,
+.console-chat-ask-mark {
+  padding: 1px 7px;
+  border: var(--hud-stroke-width) solid var(--hud-hairline);
+  color: var(--hud-text);
+  font: 400 11px/1.6 var(--face-label);
+  letter-spacing: var(--hud-tracking);
+}
+
+.console-chat-ask-chip {
+  background: var(--hud-selected);
+}
+
+.console-chat-ask-kind {
+  border-style: dashed;
+  color: var(--hud-label);
+}
+
+.console-chat-ask-options {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-chat-ask-option {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--target);
+  padding: 6px 10px;
+  border: var(--hud-stroke-width) solid var(--hud-faint);
+  background: transparent;
+  color: var(--hud-text);
+  font: 400 13px/1.45 var(--face-body);
+  text-align: left;
+}
+
+button.console-chat-ask-option:hover:not(:disabled) {
+  border-color: var(--amber);
+  background: var(--hud-selected);
+}
+
+.console-chat-ask-option[data-chosen] {
+  border-color: var(--hud-hairline);
+  background: var(--hud-selected);
+}
+
+.console-chat-ask-option[data-dimmed] {
+  color: var(--secondary);
+}
+
+.console-chat-ask-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.console-chat-ask-mark {
+  font-size: 10.5px;
+  color: var(--hud-label);
+}
+
+.console-chat-ask-mark[data-chosen] {
+  color: var(--hud-text);
+}
+
+.console-chat-ask-description {
+  color: var(--secondary);
+  font-size: 12.5px;
+}
+
+.console-chat-ask-own {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.console-chat-ask-own-label {
+  color: var(--hud-label);
+  font: 400 11px/1.6 var(--face-label);
+}
+
+.console-chat-ask-own-row {
+  display: flex;
+  gap: 8px;
+}
+
+.console-chat-ask-own-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--target);
+  padding: 0 10px;
+  border: var(--hud-stroke-width) solid var(--hud-hairline);
+  background: var(--hud-field);
+  color: var(--hud-text);
+  font: 400 13px/1.4 var(--face-body);
+}
+
+.console-chat-ask-answer {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.console-chat-ask-answer-label {
+  color: var(--hud-label);
+  font: 400 11px/1.6 var(--face-label);
+  letter-spacing: var(--hud-tracking);
+  text-transform: uppercase;
+}
+
+.console-chat-ask .console-note {
+  margin: 8px 0 0;
+}
+
+.console-chat-ask-failed {
+  color: var(--coral);
+}
+
 /* The Screen switch in the header row: a small hairline button, lit while the screen shows. */
 .console-session-switch {
   min-width: var(--target);
