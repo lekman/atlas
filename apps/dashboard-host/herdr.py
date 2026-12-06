@@ -597,7 +597,10 @@ def send(args: dict) -> dict:
     state = status.get("state")
     asked = parse_question(str(status.get("msg") or "")) if state == "blocked" else None
     if asked and status.get("kind") in (None, "question"):
-        return {**answer({"address": address, "question": asked["question"], "text": text.strip()[:2000]}),
+        if len(text.strip()) > ANSWER_MAX:
+            raise HerdrError("%s waits on a question, and an answer in your own words holds at most %d characters"
+                             % (address, ANSWER_MAX))
+        return {**answer({"address": address, "question": asked["question"], "text": text.strip()}),
                 "sent": True, "asAnswer": True}
     if state == "blocked":
         raise HerdrError("%s waits on a %s; answer it from its card, so Enter does not pick a choice by mistake"
@@ -614,6 +617,7 @@ def send(args: dict) -> dict:
 
 
 SEND_MAX = 8000  # characters one message holds: the box's 4,000 and the @path mentions of its files
+ANSWER_MAX = 2000  # characters an answer in your own words holds, as the Other row takes it
 
 SCREEN_LINES_MAX = 1000  # lines of history `herdr_screen` reads above the screen, at most
 SCREEN_TEXT_MAX = 256 * 1024  # characters of screen text one call returns, the newest kept
