@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.28.0](https://github.com/lekman/atlas/compare/v0.27.1...v0.28.0) (2026-12-06)
+
+
+### Features
+
+* **console:** send whole Edit, Write and TodoWrite inputs so large ones draw ([#266](https://github.com/lekman/atlas/issues/266)) ([9153e83](https://github.com/lekman/atlas/commit/9153e836302ac3d59e166046c83cfaf93ea277b0))
+
+
+### Bug Fixes
+
+* **console:** keep question drafts by terminal until the prompt is answered ([#265](https://github.com/lekman/atlas/issues/265)) ([bcbcfb9](https://github.com/lekman/atlas/commit/bcbcfb9a1e32459f15e47f5c9401eecb200edac8))
+
 ## [0.27.1](https://github.com/lekman/atlas/compare/v0.27.0...v0.27.1) (2026-12-06)
 
 
