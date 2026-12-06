@@ -17,26 +17,26 @@ export interface ChatAnswering {
   pending: boolean;
   /** Why the last answer did not go, or null. */
   failed: string | null;
+  /** Names the prompt in QuestionDrafts, by terminal address and prompt, as Beam and the Map name it. */
+  draft?: string;
 }
 
-/** What the permission prompt's answer form in the chat answers, and the name its draft is kept by. */
+/** What the permission prompt's answer form in the chat answers. */
 export interface PermissionAnswerProps {
-  /** The prompt, and where its answer goes. */
+  /** The prompt, where its answer goes, and the name its draft is kept by. */
   answering: ChatAnswering;
-  /** Names the prompt, so the form keeps what was typed when it moves under its tool call. */
-  draft: string;
 }
 
 /**
  * The permission prompt's answer form in the chat, under the tool call
  * that waits on it or at the end. It may move once the transcript shows
- * that call, so its unsent answer is kept by `draft`.
+ * that call, so its unsent answer is kept by the answering's `draft`.
  */
-export function PermissionAnswer({ answering, draft }: PermissionAnswerProps) {
+export function PermissionAnswer({ answering }: PermissionAnswerProps) {
   return (
     <QuestionForm
       key={answering.form.waiting}
-      draft={draft}
+      draft={answering.draft}
       questions={answering.form.questions}
       other={answering.form.other}
       label="Answer the permission prompt"
@@ -93,6 +93,7 @@ export function QuestionCards({
       {state === "waiting" && answering && waitsOn(questions, answering) ? (
         <QuestionForm
           key={answering.form.waiting}
+          draft={answering.draft}
           questions={questions}
           label="Answer the question"
           pending={answering.pending}

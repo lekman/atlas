@@ -1,5 +1,5 @@
 import type { Runtime } from "@atlas/runtime";
-import { beamKey } from "@atlas/ui/console";
+import { beamKey, QuestionDrafts } from "@atlas/ui/console";
 import type { AskAnswer, WaitingItem } from "@atlas/ui/sidebar";
 import { type Dispatch, type SetStateAction, useState } from "react";
 
@@ -51,6 +51,8 @@ export function useBeamAnswer(
             );
             return false;
           }
+          // Sent and confirmed: the same question asked again must start empty.
+          if (item.herdr) QuestionDrafts.forget(item.herdr.address);
           close(key);
           herdrChanged();
           return true;

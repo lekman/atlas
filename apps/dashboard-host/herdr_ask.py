@@ -147,9 +147,9 @@ def other_of(answer: dict) -> str | None:
 
 
 def review_words(answer: dict, dialog: Dialog) -> str:
-    """The answer as the review tab lists it: the picks in the order of the rows, then the Other words."""
-    order = [plain(r["label"]) for r in dialog.rows[:-1]]
-    picks = sorted(picks_of(answer), key=lambda p: order.index(plain(p)) if plain(p) in order else len(order))
+    """The answer as the review tab lists it: the picks in the order of the rows each resolves to, then the
+    Other words. `one` has already resolved every pick, so labels that differ only in case keep their rows."""
+    picks = sorted(picks_of(answer), key=lambda p: resolve(dialog.rows[:-1], p))
     other = other_of(answer)
     return ", ".join(picks + ([other] if other else []))
 

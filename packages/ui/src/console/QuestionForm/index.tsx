@@ -19,7 +19,7 @@ export interface QuestionFormProps {
   failed?: string | null;
   /** Called with every question's answer when Send is pressed. */
   onSend(replies: AskReply[]): void;
-  /** Names the prompt, such as its terminal and question, so a form that remounts gets its unsent answer back. */
+  /** Names the prompt (see `QuestionDrafts.name`), so a form that remounts gets its unsent answer back. */
   draft?: string;
 }
 
@@ -34,8 +34,8 @@ export interface QuestionFormProps {
  * has one. Send answers every question of the call in one go, once each
  * has a pick or words. The rows reuse the chat card's chip and Choose
  * any mark, so the form reads as the card it replaces. The unsent answer
- * is kept in QuestionDrafts under `draft`, and starts again empty when
- * the questions change.
+ * is kept in QuestionDrafts under `draft`, through Send too, since the
+ * answer may not go; it starts again empty when the questions change.
  */
 export function QuestionForm({
   questions,
@@ -65,9 +65,7 @@ export function QuestionForm({
       aria-busy={pending || undefined}
       onSubmit={(event) => {
         event.preventDefault();
-        if (!ready) return;
-        QuestionDrafts.drop(draft, questions);
-        onSend(AskReplies.sent(replies));
+        if (ready) onSend(AskReplies.sent(replies));
       }}
     >
       <fieldset className="console-question-form-all" disabled={pending}>

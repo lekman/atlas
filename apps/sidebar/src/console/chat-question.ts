@@ -3,6 +3,7 @@ import {
   type ChatAnswering,
   type HerdrAnswer,
   HerdrAskForms,
+  QuestionDrafts,
 } from "@atlas/ui/console";
 import type { WaitingItem } from "@atlas/ui/sidebar";
 
@@ -53,6 +54,7 @@ export class ChatQuestion {
         beam.answering.answer(row.item, HerdrAskForms.answer(form, replies)),
       pending: beam.answering.pending === beamKey(row.item),
       failed: beam.answering.failed,
+      draft: QuestionDrafts.name(address, form.waiting),
     };
   }
 }

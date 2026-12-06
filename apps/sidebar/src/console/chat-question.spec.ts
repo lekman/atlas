@@ -75,6 +75,15 @@ describe("ChatQuestion.ask", () => {
 });
 
 describe("ChatQuestion.answering", () => {
+  it("names the draft by the terminal's address, as Beam and the Map do, not by the agent", () => {
+    expect(ChatQuestion.answering(beam().value, "server/t9")?.draft).toBe(
+      "server/t9\napprove Bash: mkdir -p yard",
+    );
+    expect(ChatQuestion.answering(beam().value, "server/t8")?.draft).toBe(
+      "server/t8\nWhich queue first?",
+    );
+  });
+
   it("gives the chat the ask's form", () => {
     expect(ChatQuestion.answering(beam().value, "server/t8")?.form).toBe(
       questionForm!,

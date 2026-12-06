@@ -323,6 +323,11 @@ class Driving(unittest.TestCase):
             herdr_ask.answer("t3", [{"question": "Ship it?", "picks": ["YES"]}])
         self.assertEqual(dialog.pressed, [])
 
+    def test_a_review_lists_labels_that_differ_only_in_case_in_their_rows_order(self):
+        ship = {"question": "Ship it?", "header": "Ship", "multiSelect": True, "options": ["Yes", "Later", "yes"]}
+        got = self.run_dialog([ship], [{"question": "Ship it?", "picks": ["yes", "Later"]}])
+        self.assertEqual(got.result, [["Later", "yes"]])
+
     def test_multi_select_first_then_single_select(self):
         got = self.run_dialog([GATES, DEPOT], [{"question": GATES["question"], "picks": ["Gate 1"]},
                                                {"question": DEPOT["question"], "picks": ["South"]}])
