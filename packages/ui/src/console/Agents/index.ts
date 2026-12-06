@@ -7,6 +7,7 @@ export { AgentMessages, type AgentMessagesProps } from "./Messages";
 export { AgentChat, type AgentChatProps } from "../AgentChat";
 export type { ChatAnswering } from "../AgentChat/QuestionCards";
 export { QuestionForm, type QuestionFormProps } from "../QuestionForm";
+export { QuestionDrafts } from "../question-drafts";
 export { HerdrAskDetail, type HerdrAskDetailProps } from "../HerdrAskDetail";
 export { AskReplies, type AskReply } from "../ask-reply";
 export {

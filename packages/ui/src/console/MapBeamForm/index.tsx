@@ -4,6 +4,7 @@ import {
   type HerdrAskForm,
   HerdrAskForms,
 } from "../herdr-ask-form";
+import { QuestionDrafts } from "../question-drafts";
 import { QuestionForm } from "../QuestionForm";
 
 /** What a beam's own answer form on the Map shows, and where its answer goes. */
@@ -31,7 +32,7 @@ export function MapBeamForm({ item, form, pending, onSend }: MapBeamFormProps) {
   return (
     <QuestionForm
       key={form.waiting}
-      draft={`${item.herdr?.address ?? item.worker ?? ""}\n${form.waiting}`}
+      draft={QuestionDrafts.name(item.herdr?.address, form.waiting)}
       questions={form.questions}
       other={form.other}
       label={`Answer ${item.worker ?? "the agent"}`}
