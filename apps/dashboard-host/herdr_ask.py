@@ -1,0 +1,321 @@
+"""Answering an AskUserQuestion dialog in a Herdr terminal: the screen read as rows, then the keys that pick.
+
+Claude Code draws the dialog as below. The keys were learned on a live Claude Code 2.1 terminal:
+
+    ←  ☐ Gates  ☐ Depot  ✔ Submit  →      tabs, when the call has several questions or one multi-select
+    Which gates need a check?
+    ❯ 1. [ ] Gate 1                       a multi-select row; a single-select row has no box
+             North side                   the option's description, not a row
+      4. [ ] Type something               the Other row: the last numbered row before the rule
+         Next                             multi-select only: "Next", or "Submit" on the last question
+    ──────────
+      5. Chat about this                  below the rule, never pressed
+
+- Up and Down move the cursor. A single-select row is picked with Enter, which moves on to the next question,
+  or ends the call when it has only one question.
+- Enter toggles a multi-select row and leaves the cursor where it is. Enter on Next or Submit moves on.
+- Typed text goes into the Other row. In a multi-select question typing ticks the row, and the Enter that
+  `hc send` presses after the text unticks it, so the row is read again and ticked when it is not.
+- Ctrl+U empties the Other row.
+- Left and Right move between the tabs, and stop at either end. On the Other row they move the text caret.
+- After the last question a "Review your answers" tab lists every answer; Enter on "Submit answers" ends it.
+
+Every step reads the screen again, so a key is pressed only where the screen says it lands.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+
+import herdr
+
+RULE = re.compile(r"^\s*─{8,}")
+ROW = re.compile(r"^\s*(❯)?\s*(\d+)\.\s+(.*?)\s*$")
+MOVE_ON = re.compile(r"^\s*(❯)?\s*(Submit|Next)\s*$")
+BOX = re.compile(r"^\[(.)\]\s?(.*)$")
+TAB = re.compile(r"[☐☒]")
+HEADER = re.compile(r"^\s*(?:←\s+)?[☐☒]")
+REVIEW = "Review your answers"
+OTHER_EMPTY = re.compile(r"^type something\.?$", re.I)
+PAUSE = 0.3  # seconds for the terminal to draw what a key changed
+TEXT_MAX = 2000
+REVIEW_PREFIX = 60  # characters of each answer the review must show, spaces left out
+
+
+class Dialog:
+    """One reading of the question dialog on a terminal's screen."""
+
+    def __init__(self, kind: str, tabs: int, question: str, rows: list[dict], move_on: dict | None,
+                 lines: list[str]):
+        self.kind = kind  # "question", "review" or "none"
+        self.tabs = tabs  # how many question tabs; 0 when the dialog has no tab line
+        self.question = question
+        self.rows = rows  # [{index, label, checked, cursor}], the Other row last
+        self.move_on = move_on  # {cursor} for the Next or Submit line, or None
+        self.lines = lines  # the dialog's lines, for the review's check
+
+    @property
+    def multi(self) -> bool:
+        return any(r["box"] for r in self.rows)
+
+    @property
+    def cursor(self) -> int:
+        """Where the cursor is: a row's index, len(rows) on Next or Submit, or 0 when no line shows it."""
+        if self.move_on and self.move_on["cursor"]:
+            return len(self.rows)
+        return next((i for i, r in enumerate(self.rows) if r["cursor"]), 0)
+
+
+def plain(text: str) -> str:
+    """Text as both sides can compare it: no Markdown marks, single spaces, no case."""
+    return re.sub(r"\s+", " ", re.sub(r"[*_`]", "", str(text or ""))).strip().lower()
+
+
+def same_question(screen: str, asked: str) -> bool:
+    """Whether the question on the screen is the one asked. A long question can be cut on the screen."""
+    mine, theirs = plain(asked), plain(screen)
+    if not mine or not theirs:
+        return False
+    return mine == theirs or (len(theirs) >= 20 and mine.startswith(theirs)) or theirs.startswith(mine)
+
+
+def read_dialog(screen: str) -> Dialog:
+    """The dialog at the bottom of a terminal's screen, from its last tab or header line."""
+    lines = screen.splitlines()
+    start = max((i for i, line in enumerate(lines) if HEADER.match(line)), default=-1)
+    if start < 0:
+        return Dialog("none", 0, "", [], None, [])
+    header = lines[start]
+    end = next((i for i in range(start + 1, len(lines)) if RULE.match(lines[i])), len(lines))
+    body = lines[start + 1:end]
+    tabs = len(TAB.findall(header)) if header.strip().startswith("←") else 0
+    if next((line.strip() for line in body if line.strip()), "") == REVIEW:
+        return Dialog("review", tabs, REVIEW, [], None, body)
+    first = next((i for i, line in enumerate(body) if ROW.match(line)), len(body))
+    question = " ".join(line.strip() for line in body[:first] if line.strip())
+    rows, move_on = [], None
+    for line in body[first:]:
+        found = ROW.match(line)
+        if found:
+            label = found.group(3)
+            box = BOX.match(label)
+            checked = bool(box) and box.group(1).strip() != ""
+            if box:
+                label = box.group(2)
+            elif label.endswith(" ✔"):
+                label, checked = label[:-2].rstrip(), True
+            rows.append({"index": len(rows), "label": label, "checked": checked, "cursor": bool(found.group(1)),
+                         "box": bool(box)})
+            continue
+        found = MOVE_ON.match(line)
+        if found:
+            move_on = {"cursor": bool(found.group(1)), "label": found.group(2)}
+    return Dialog("question" if rows else "none", tabs, question, rows, move_on, body)
+
+
+def moves(start: int, target: int) -> list[str]:
+    """The arrow keys from one row to another."""
+    return ["down"] * (target - start) if target > start else ["up"] * (start - target)
+
+
+def picks_of(answer: dict) -> list[str]:
+    picks = answer.get("picks")
+    return [p for p in picks if isinstance(p, str) and p.strip()] if isinstance(picks, list) else []
+
+
+def other_of(answer: dict) -> str | None:
+    other = answer.get("other")
+    return other.strip()[:TEXT_MAX] if isinstance(other, str) and other.strip() else None
+
+
+def review_words(answer: dict, dialog: Dialog) -> str:
+    """The answer as the review tab lists it: the picks in the order of the rows, then the Other words."""
+    order = [plain(r["label"]) for r in dialog.rows[:-1]]
+    picks = sorted(picks_of(answer), key=lambda p: order.index(plain(p)) if plain(p) in order else len(order))
+    other = other_of(answer)
+    return ", ".join(picks + ([other] if other else []))
+
+
+def review_answers(lines: list[str]) -> list[str]:
+    """Each answer the review tab lists after its "→", with the lines a long one wraps onto."""
+    found: list[str] = []
+    wrapping = False
+    for line in lines:
+        text = line.strip()
+        if text.startswith("→"):
+            found.append(text[1:].strip())
+            wrapping = True
+        elif not text or text.startswith("●") or ROW.match(line):
+            wrapping = False
+        elif wrapping:
+            found[-1] += " " + text
+    return found
+
+
+def same_words(sent: str, shown: str) -> bool:
+    """Whether the review shows the answer sent. Compared without spaces, since the terminal wraps a long
+    answer, and on its first REVIEW_PREFIX characters when it is long, since the review may cut it."""
+    mine, theirs = re.sub(r"\s+", "", plain(sent)), re.sub(r"\s+", "", plain(shown))
+    if len(mine) <= REVIEW_PREFIX:
+        return mine == theirs
+    return theirs.startswith(mine[:REVIEW_PREFIX])
+
+
+class Driver:
+    """Presses the keys for one call's answers in one terminal, reading the screen before each step."""
+
+    def __init__(self, address: str):
+        self.address = address
+        self.expected: list[str] = []
+
+    def read(self, wait: bool = True) -> Dialog:
+        if wait:
+            time.sleep(PAUSE)
+        return read_dialog(herdr.hc("read", self.address, timeout=10))
+
+    def keys(self, *keys: str) -> None:
+        if keys:
+            herdr.hc("keys", self.address, *keys, timeout=10)
+
+    def type_other(self, text: str) -> None:
+        herdr.hc("send", "--force", self.address, text, timeout=15)
+
+    def first_tab(self, dialog: Dialog, count: int) -> Dialog:
+        """The first question's tab. Left moves the caret on the Other row, so the cursor leaves it first."""
+        if dialog.kind == "question" and dialog.rows and dialog.cursor == len(dialog.rows) - 1:
+            self.keys("up")
+        self.keys(*["left"] * (count + 1))
+        return self.read()
+
+    def answer(self, answers: list[dict]) -> None:
+        dialog = self.read(wait=False)
+        if dialog.kind == "none":
+            raise herdr.HerdrError("no question on the screen of %s" % self.address)
+        if dialog.tabs and dialog.tabs != len(answers):
+            raise herdr.HerdrError("%s asks %d questions at once; answer them all from the question card"
+                                   % (self.address, dialog.tabs))
+        if not dialog.tabs and len(answers) != 1:
+            raise herdr.HerdrError("%s asks one question; the answer gave %d" % (self.address, len(answers)))
+        if dialog.tabs:
+            dialog = self.first_tab(dialog, dialog.tabs)
+        for n, answer in enumerate(answers):
+            if n:
+                dialog = self.read()
+            self.one(dialog, answer)
+        if dialog.tabs:
+            self.submit(answers)
+
+    def one(self, dialog: Dialog, answer: dict) -> None:
+        """Answers the question on the screen, which must be `answer`'s."""
+        if dialog.kind != "question" or not same_question(dialog.question, str(answer.get("question") or "")):
+            raise herdr.HerdrError("%s shows another question than %r; nothing more was pressed"
+                                   % (self.address, str(answer.get("question") or "")[:80]))
+        picks, other = picks_of(answer), other_of(answer)
+        options = dialog.rows[:-1]
+        labels = [plain(r["label"]) for r in options]
+        for pick in picks:
+            if plain(pick) not in labels:
+                raise herdr.HerdrError("%r is not one of the choices on the screen" % pick)
+        if not picks and not other:
+            raise herdr.HerdrError("give a choice or an answer in your own words")
+        self.expected.append(review_words(answer, dialog))
+        if dialog.multi:
+            self.multi(dialog, picks, other)
+        else:
+            self.single(dialog, picks, other)
+
+    def single(self, dialog: Dialog, picks: list[str], other: str | None) -> None:
+        if len(picks) + (1 if other else 0) != 1:
+            raise herdr.HerdrError("the question takes one answer: a choice or your own words")
+        if other:
+            self.to_other(dialog)
+            self.type_other(other)
+            return
+        target = [plain(r["label"]) for r in dialog.rows].index(plain(picks[0]))
+        self.keys(*moves(dialog.cursor, target), "enter")
+
+    def multi(self, dialog: Dialog, picks: list[str], other: str | None) -> None:
+        wanted = {plain(p) for p in picks}
+        at, keys = dialog.cursor, []
+        for row in dialog.rows[:-1]:
+            if row["checked"] != (plain(row["label"]) in wanted):
+                keys += moves(at, row["index"]) + ["enter"]
+                at = row["index"]
+        self.keys(*keys)
+        last = len(dialog.rows) - 1
+        dialog = self.read() if keys else dialog
+        other_row = dialog.rows[last]
+        if other:
+            self.to_other(dialog)
+            self.type_other(other)
+            dialog = self.read()
+            if not dialog.rows[last]["checked"]:
+                self.keys("enter")
+                dialog = self.read()
+            if not dialog.rows[last]["checked"]:
+                raise herdr.HerdrError("the answer in your own words did not stay ticked in %s" % self.address)
+        elif other_row["checked"] or not OTHER_EMPTY.match(other_row["label"]):
+            # Words left in the Other row from before: emptied, and unticked if they stay ticked.
+            self.to_other(dialog)
+            dialog = self.read()
+            if dialog.rows[last]["checked"]:
+                self.keys("enter")
+                dialog = self.read()
+        if dialog.move_on is None:
+            raise herdr.HerdrError("no Next or Submit under the question in %s" % self.address)
+        self.keys(*moves(dialog.cursor, len(dialog.rows)), "enter")
+
+    def to_other(self, dialog: Dialog) -> None:
+        """The cursor on the Other row, emptied of words typed before."""
+        last = len(dialog.rows) - 1
+        row = dialog.rows[last]
+        self.keys(*moves(dialog.cursor, last), *([] if OTHER_EMPTY.match(row["label"]) else ["ctrl+u"]))
+
+    def submit(self, answers: list[dict]) -> None:
+        """Checks the review lists each answer as sent, then presses Submit answers."""
+        dialog = self.read()
+        if dialog.kind != "review":
+            raise herdr.HerdrError("%s did not reach the review of the answers; nothing was submitted" % self.address)
+        listed = review_answers(dialog.lines)
+        if len(listed) != len(self.expected):
+            raise herdr.HerdrError("the review in %s lists %d answers; nothing was submitted" % (self.address, len(listed)))
+        for words, shown in zip(self.expected, listed):
+            if not same_words(words, shown):
+                raise herdr.HerdrError("the review in %s does not show %r; nothing was submitted" % (self.address, words))
+        rows = [(i, line) for i, line in enumerate(l for l in dialog.lines if ROW.match(l))]
+        at = next((i for i, line in rows if ROW.match(line).group(1)), 0)
+        target = next((i for i, line in rows if "submit answers" in line.lower()), -1)
+        if target < 0:
+            raise herdr.HerdrError("no Submit answers in the review in %s" % self.address)
+        self.keys(*moves(at, target), "enter")
+
+
+def answer(address: str, answers: list[dict]) -> None:
+    """Answers the question dialog in a terminal: each question in the call's order, then the review."""
+    Driver(address).answer(answers)
+
+
+def waiting_questions(entries: list[dict]) -> list[dict] | None:
+    """The questions of the AskUserQuestion call that has no result yet, from `herdr.thread` with `detail`:
+    [{question, header, multiSelect, options: [{label, description}]}], or None."""
+    answered = {e.get("toolUseId") for e in entries if e.get("role") == "result"}
+    for entry in reversed(entries):
+        if entry.get("role") != "tool" or entry.get("tool") != "AskUserQuestion":
+            continue
+        if entry.get("toolUseId") in answered:
+            return None
+        try:
+            data = json.loads(entry.get("input") or "")
+        except ValueError:
+            return None
+        found = []
+        for q in data.get("questions") or [] if isinstance(data, dict) else []:
+            if not isinstance(q, dict) or not str(q.get("question") or "").strip():
+                continue
+            found.append({"question": str(q["question"]), "header": str(q.get("header") or ""),
+                          "multiSelect": q.get("multiSelect") is True,
+                          "options": [{"label": str(o.get("label") or ""), "description": str(o.get("description") or "")}
+                                      for o in q.get("options") or [] if isinstance(o, dict) and o.get("label")]})
+        return found or None
+    return None
