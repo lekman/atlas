@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.1](https://github.com/lekman/atlas/compare/v0.27.0...v0.27.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **console:** answer questions and permission prompts with one form everywhere ([#259](https://github.com/lekman/atlas/issues/259)) ([4bea5bf](https://github.com/lekman/atlas/commit/4bea5bf2ac181754c98564e7fafd64b7149b1200))
+* **console:** keep a Mermaid block that points outside the page as text ([#263](https://github.com/lekman/atlas/issues/263)) ([80b41be](https://github.com/lekman/atlas/commit/80b41be2c380d384cd82dbd90710d63d03d13b44))
+
 ## [0.27.0](https://github.com/lekman/atlas/compare/v0.26.0...v0.27.0) (2026-12-06)
 
 
