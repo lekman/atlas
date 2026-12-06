@@ -64,7 +64,8 @@ export function QuestionCard({
 }: QuestionCardProps) {
   const buttons = state === "waiting" && onAnswer && !question.multiSelect;
   const line = note(question, state, onAnswer !== undefined);
-  const own = AskAnswers.ownWords(question, answer);
+  const picked = AskAnswers.picks(question, answer);
+  const own = AskAnswers.ownWords(question, answer, picked);
   return (
     <section
       className="console-chat-ask"
@@ -87,7 +88,7 @@ export function QuestionCard({
           <li key={option.label}>
             <QuestionOption
               option={option}
-              chosen={AskAnswers.chose(question, option, answer)}
+              chosen={picked.includes(option.label)}
               answered={state === "answered"}
               {...(buttons
                 ? { onPick: () => onAnswer({ choice: option.label }), pending }
