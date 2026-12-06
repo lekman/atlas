@@ -21,6 +21,10 @@ export class ConsoleStorage {
   static readonly TRIAGE_SAVED = "atlas-console-triage-saved";
   /** Whether the agent list hides idle agents. */
   static readonly HIDE_IDLE = "atlas-console-agents-hide-idle";
+  /** The agent open in Agents, by id. */
+  static readonly AGENT = "atlas-console-agent";
+  /** The task open in Missions, by its `taskKey`. */
+  static readonly TASK = "atlas-console-task";
 
   /** A kept text; null when there is none or storage is blocked. Without `storage` it reads the browser's. */
   static readText(key: string, storage?: ConsoleStore | null): string | null {

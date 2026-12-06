@@ -38,6 +38,36 @@ describe("useAgentSelection", () => {
     expect(fake.calls).toEqual([]);
   });
 
+  it("reopens the agent this device kept, and keeps the one opened next", async () => {
+    const { runtime } = fakeRuntime();
+    const kept = await withStorage(
+      () => {
+        const selection = probe(() =>
+          useAgentSelection(runtime, [agent("ops-desk"), agent("field")]),
+        );
+        expect(selection.selected).toBe("field");
+        expect(selection.row?.id).toBe("field");
+        selection.open("ops-desk");
+      },
+      { [ConsoleStorage.AGENT]: "field" },
+    );
+    expect(kept.get(ConsoleStorage.AGENT)).toBe("ops-desk");
+  });
+
+  it("opens no agent when the kept one is no longer in the list", async () => {
+    const { runtime } = fakeRuntime();
+    await withStorage(
+      () => {
+        const selection = probe(() =>
+          useAgentSelection(runtime, [agent("ops-desk")]),
+        );
+        expect(selection.row).toBeNull();
+        expect(selection.address).toBeNull();
+      },
+      { [ConsoleStorage.AGENT]: "retired" },
+    );
+  });
+
   it("keeps the switch for hiding idle agents", async () => {
     const { runtime } = fakeRuntime();
     const kept = await withStorage(() =>

@@ -63,3 +63,47 @@ describe("Attachments.mention", () => {
     expect(Attachments.mention("  ", ["/t/a.txt"])).toBe("@/t/a.txt");
   });
 });
+
+describe("Attachments.pasted", () => {
+  const now = new Date(2026, 11, 6, 9, 5, 7);
+  const image = (name: string, type = "image/png") =>
+    new File([new Uint8Array(4)], name, { type });
+
+  it("names a pasted image by the time it was pasted", async () => {
+    const [named] = await Attachments.pasted([image("image.png")], now);
+    expect(named?.name).toBe("pasted-2026-12-06-090507.png");
+    expect(named?.type).toBe("image/png");
+    expect(named?.size).toBe(4);
+  });
+
+  it("numbers each image after the first in one paste", async () => {
+    const got = await Attachments.pasted(
+      [image("image.png"), image("", "image/jpeg")],
+      now,
+    );
+    expect(got.map((f) => f.name)).toEqual([
+      "pasted-2026-12-06-090507.png",
+      "pasted-2026-12-06-090507-2.jpg",
+    ]);
+  });
+
+  it("keeps the name of a file copied with its own", async () => {
+    const own = image("gate-4.png");
+    const webp = image("image.webp", "image/webp");
+    const text = new File(["gate,route"], "", { type: "text/csv" });
+    const got = await Attachments.pasted([own, webp, text], now);
+    expect(got[0]).toBe(own);
+    expect(got[1]).toBe(webp);
+    expect(got[2]).toBe(text);
+  });
+});
+
+describe("Attachments.extension", () => {
+  it("writes the ending for an image's type", () => {
+    expect(Attachments.extension({ type: "image/png" })).toBe("png");
+    expect(Attachments.extension({ type: "image/jpeg" })).toBe("jpg");
+    expect(Attachments.extension({ type: "image/svg+xml" })).toBe("svg");
+    expect(Attachments.extension({ type: "image/WEBP" })).toBe("webp");
+    expect(Attachments.extension({ type: "image/" })).toBe("png");
+  });
+});
