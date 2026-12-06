@@ -63,6 +63,7 @@ export function useConsole(
   const missions = useMissions(runtime, items, commander);
   const menu = useTaskMenu(commander, core.actions, relay, missions.range);
   const go = ConsoleNavigation.of({
+    section,
     setSection,
     setRange: missions.setRange,
     setTask: missions.setSelected,

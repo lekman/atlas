@@ -12,6 +12,7 @@ import { useAgentConversation } from "./useAgentConversation";
 import { useAgentMessages } from "./useAgentMessages";
 import { useAgentTerminal } from "./useAgentTerminal";
 import { useKeptFlag } from "./useKeptFlag";
+import { useKeptText } from "./useKeptText";
 import { useSlashCommands } from "./useSlashCommands";
 import { useTerminalSend } from "./useTerminalSend";
 
@@ -23,15 +24,17 @@ import { useTerminalSend } from "./useTerminalSend";
  * opens. The terminal is read only while Agents is open on Terminal.
  * Its slash commands are read once, as its page opens, for the slash
  * menu and the Shortcuts panel; a shortcut puts a draft in the send box.
- * Showing closed messages and hiding idle agents are kept on this device;
- * the rest lasts the page.
+ * The agent open, showing closed messages and hiding idle agents are kept
+ * on this device, so a reload opens the same agent; the rest lasts the
+ * page. A kept agent that is no longer in the list opens nothing. Its
+ * messages to Atlas are read only while Agents is open.
  */
 export function useAgentSelection(
   runtime: Runtime,
   agents: readonly AgentRecord[] | null,
   inAgents = true,
 ) {
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useKeptText(ConsoleStorage.AGENT);
   const [view, setView] = useState<AgentView>(AgentViews.opening);
   const [showOffline, setShowOffline] = useState(false);
   const [showClosed, setShowClosed] = useKeptFlag(ConsoleStorage.CLOSED);
@@ -40,7 +43,11 @@ export function useAgentSelection(
   const [wantScreen, setWantScreen] = useState(false);
   const row = agents?.find((a) => a.id === selected) ?? null;
   const address = row ? (herdrLive(row)[0]?.address ?? null) : null;
-  const conversation = useAgentConversation(runtime, row, selected);
+  const conversation = useAgentConversation(
+    runtime,
+    row,
+    inAgents ? selected : null,
+  );
   const messages = useAgentMessages(runtime);
   const reading = useAgentTerminal(
     runtime,

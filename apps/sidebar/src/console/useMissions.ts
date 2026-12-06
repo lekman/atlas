@@ -12,11 +12,15 @@ import type { Commander } from "../useCommander";
 import { readDetailsIndex, useDetails } from "../useDetails";
 import { usePullRequests } from "../usePullRequests";
 import { useStored } from "../useStored";
+import { ConsoleStorage } from "./console-storage";
+import { useKeptText } from "./useKeptText";
 
 /**
  * Missions' state: the range and view shown, the search, the filter and
  * the folded groups, and the task open with its details page, its pull
- * requests, Jira's statuses and Commander's latest word on it.
+ * requests, Jira's statuses and Commander's latest word on it. The task
+ * open is kept on this device, so a reload opens it again; a kept task
+ * that is no longer on the board opens nothing.
  */
 export function useMissions(
   runtime: Runtime,
@@ -27,7 +31,7 @@ export function useMissions(
   const detailsIndex = useStored(runtime, "board/details", readDetailsIndex);
   const [range, setRange] = useState<Range>("today");
   const [view, setView] = useState<MissionsView>("list");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useKeptText(ConsoleStorage.TASK);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<MissionsFilter>({
     done: false,

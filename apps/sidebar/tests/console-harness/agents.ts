@@ -1,4 +1,10 @@
-import { callArrives, type Check, openSection, shows } from "./page";
+import {
+  backIfSingle,
+  callArrives,
+  type Check,
+  openSection,
+  shows,
+} from "./page";
 
 /**
  * The Agents list: who is online, by system, with the offline hidden. The
@@ -7,9 +13,14 @@ import { callArrives, type Check, openSection, shows } from "./page";
  */
 export async function checkAgents({ tab, at, problems }: Check): Promise<void> {
   await openSection(tab, "Agents");
-  if (!(await shows(tab.getByText("Ops Desk", { exact: true }))))
+  // Agents keeps the agent Triage opened: a single pane shows it until
+  // Back, and a wider page shows it beside the list, so the checks read
+  // the list alone.
+  await backIfSingle(tab);
+  const list = tab.getByRole("region", { name: "List" });
+  if (!(await shows(list.getByText("Ops Desk", { exact: true }))))
     problems.push(`${at}: Agents shows no agent`);
-  if (await tab.getByText("Gone Agent", { exact: true }).isVisible())
+  if (await list.getByText("Gone Agent", { exact: true }).isVisible())
     problems.push(`${at}: Agents shows an offline agent`);
   const hideIdle = async (escape: boolean) => {
     await openSection(tab, "Filter");
@@ -33,11 +44,11 @@ export async function checkAgents({ tab, at, problems }: Check): Promise<void> {
   // Agents group by system; a heading folds its group; the filter hides idle ones.
   const heading = tab.getByRole("button", { name: /Kestrel Freight/ }).first();
   await heading.click();
-  if (await tab.getByText("Ops Desk", { exact: true }).isVisible())
+  if (await list.getByText("Ops Desk", { exact: true }).isVisible())
     problems.push(`${at}: a folded system still shows its agents`);
   await heading.click();
   await hideIdle(true);
-  if (await tab.getByText("Field Laptop", { exact: true }).isVisible())
+  if (await list.getByText("Field Laptop", { exact: true }).isVisible())
     problems.push(`${at}: Hide idle still shows an idle agent`);
   await hideIdle(true);
   await tab.getByRole("button", { name: /^Actions for Ops Desk/ }).click();
