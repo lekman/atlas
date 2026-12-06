@@ -37,6 +37,28 @@ const longChange = (() => {
   return read?.kind === "edit" ? read.changes : [];
 })();
 
+/** An edit whose new text the host cut short, as `inputCut` names it: the diff has the twelve lines it sent. */
+const cutChange = (() => {
+  const before = Array.from(
+    { length: 10 },
+    (_, i) => `gate.${i + 1} = "depot-old"`,
+  );
+  const after = Array.from(
+    { length: 12 },
+    (_, i) => `gate.${i + 1} = "depot-new"`,
+  );
+  const read = FileCalls.read(
+    "Edit",
+    JSON.stringify({
+      file_path: "alerts/gates.toml",
+      old_string: `${before.join("\n")}\n`,
+      new_string: `${after.join("\n")}\n`,
+    }),
+    ["/new_string"],
+  );
+  return read?.kind === "edit" ? read.changes : [];
+})();
+
 const meta = {
   title: "Components/Console/Agent Chat/File Edit",
   tags: ["autodocs"],
@@ -96,6 +118,24 @@ export const Running: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole("button", { name: /· Running$/ }),
+    ).toBeVisible();
+  },
+};
+
+/** An edit the host cut short: its line, its label and a note under the diff say so. */
+export const CutShort: Story = {
+  name: "Cut Short",
+  args: { ...edit("edit"), path: "alerts/gates.toml", changes: cutChange },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", {
+        name: "Edit · alerts/gates.toml · 12 added, 10 removed, cut short",
+      }),
+    ).toBeVisible();
+    await expect(canvas.getByText("Cut short")).toBeVisible();
+    await expect(
+      canvas.getByText(/This change is too long to send whole/),
     ).toBeVisible();
   },
 };

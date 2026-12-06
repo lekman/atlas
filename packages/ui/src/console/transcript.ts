@@ -14,6 +14,8 @@ export interface TranscriptEntry {
   toolUseId?: string;
   /** A tool call's input, as indented JSON. */
   input?: string;
+  /** The texts of the input the host cut short, as JSON Pointers such as "/old_string". */
+  inputCut?: string[];
   /** Whether a tool's result is an error. */
   isError?: boolean;
   /** The reply a step of the agent's belongs to; its blocks share it. */

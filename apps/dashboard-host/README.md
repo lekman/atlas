@@ -152,6 +152,16 @@ and, for the agent's steps, the reply's `messageId` and
 with its first 4,000 characters, which the chat keeps folded. Long inputs
 and outputs keep their start and end.
 
+The chat draws an Edit or MultiEdit call as a diff, a Write call as the file
+and a TodoWrite call as a checklist, so these four get their input whole, up
+to 65,536 characters each. Past that, each long text (`old_string`,
+`new_string`, `content`) keeps its start, cut at a line break, and the list
+of a TodoWrite call keeps its first items. The step's `inputCut` names each
+text that was cut, as a JSON Pointer such as `/old_string` or
+`/edits/1/new_string`, and the chat says the call was cut short. One read
+spends at most 262,144 characters on these inputs, the newest first; older
+ones get 3,000 characters, cut the same way. See `herdr_inputs.py`.
+
 `herdr_commands` is called once per terminal for the life of the console
 page: when an agent's page opens, for the slash menu and the Shortcuts
 panel.

@@ -10,6 +10,8 @@ export interface TodoListProps {
   todos: readonly TodoItem[];
   /** Whether it is the newest list in the chat, which starts open; earlier lists start folded. */
   latest: boolean;
+  /** Whether the host sent only the first items of the list. */
+  cut: boolean;
   /** Its result, or null while it runs or when the host sent none. */
   output: string | null;
   /** Whether it still runs. */
@@ -31,11 +33,13 @@ const STATE: Record<TodoState, { mark: string; word: string }> = {
  * never rests on the mark or its colour alone. Done and in progress take
  * mint, the theme's running and done hue; to do stays in the label grey.
  * The newest list in the chat is open; each earlier list folds to one
- * line, "Todo list · 2 of 5 done", and opens on a press.
+ * line, "Todo list · 2 of 5 done", and opens on a press. A list the
+ * host cut short shows its first items and says the rest were left out.
  */
 export function TodoList({
   todos,
   latest,
+  cut,
   output,
   running,
   failed,
@@ -47,7 +51,7 @@ export function TodoList({
   } | null>(null);
   const open = choice?.latest === latest ? choice.open : latest;
   const id = useId();
-  const summary = TodoCalls.summary(todos);
+  const summary = `${TodoCalls.summary(todos)}${cut ? ", cut short" : ""}`;
   const state = failed ? "Failed" : running ? "Running" : null;
   return (
     <div className="console-chat-tool" data-failed={failed || undefined}>
@@ -84,6 +88,11 @@ export function TodoList({
               </li>
             ))}
           </ul>
+          {cut ? (
+            <p className="console-note">
+              This list is too long to send whole, so only its first items show.
+            </p>
+          ) : null}
           {failed ? <CallResult output={output} /> : null}
         </div>
       ) : null}

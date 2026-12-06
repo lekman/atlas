@@ -17,6 +17,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
+import herdr_inputs
+
 HC = os.environ.get("HERDR_HC") or os.path.expanduser("~/.local/bin/hc")
 # hc names the terminal it runs in as the sender and wraps what it types in <hc from="..."> tags, which a
 # shell can't parse. The host acts for the person at the console, so it runs hc without that identity.
@@ -376,8 +378,10 @@ def result_text(content) -> str:
 def detail_entries(lines: list[str]) -> list[dict]:
     """The conversation for the chat view: each step with an `id` that stays the same from read to read,
     a tool call with its `input`, its result as a `result` step that names the call by `toolUseId`, and
-    thinking as a `thinking` step. Bookkeeping records and side chains are left out, as in `entries`."""
+    thinking as a `thinking` step. Bookkeeping records and side chains are left out, as in `entries`.
+    The calls the chat draws from their input (see herdr_inputs) get it whole, within the page's share."""
     out: list[dict] = []
+    drawn: list[tuple[dict, str, dict]] = []
     for line in lines:
         try:
             rec = json.loads(line)
@@ -430,11 +434,29 @@ def detail_entries(lines: list[str]) -> list[dict]:
                 out.append({**step, "role": "tool", "tool": name, "text": tool_summary(block),
                             "toolUseId": str(block.get("id") or ""),
                             "input": short_ends(json.dumps(data, indent=2, ensure_ascii=False), limit)})
+                if name in herdr_inputs.DRAWN_TOOLS:
+                    drawn.append((out[-1], name, data))
             elif kind == "user" and block.get("type") == "tool_result":
                 out.append({**step, "role": "result", "toolUseId": str(block.get("tool_use_id") or ""),
                             "text": short_ends(result_text(block.get("content")), DETAIL_OUTPUT_MAX),
                             "isError": block.get("is_error") is True})
+    fit_drawn_inputs(drawn)
     return out
+
+
+def fit_drawn_inputs(drawn: list[tuple[dict, str, dict]]) -> None:
+    """Gives each drawn call, as (step, tool, input), its input whole up to `WHOLE_INPUT_MAX` characters, the
+    newest first, until the page has spent `WHOLE_INPUT_PAGE`; older ones get `DETAIL_INPUT_MAX`. Each text
+    cut short is named in the step's `inputCut`. An input that cannot be cut that way keeps its start and end."""
+    spent = 0
+    for step, name, data in reversed(drawn):
+        limit = min(herdr_inputs.WHOLE_INPUT_MAX, max(DETAIL_INPUT_MAX, herdr_inputs.WHOLE_INPUT_PAGE - spent))
+        fitted = herdr_inputs.fit(name, data, limit)
+        if fitted:
+            step["input"] = fitted[0]
+            if fitted[1]:
+                step["inputCut"] = fitted[1]
+        spent += len(step["input"])
 
 
 def claude_pid(address: str) -> int:
