@@ -1,7 +1,7 @@
 import type { AskedOption, AskedQuestion } from "./ask-questions";
 
-/** The end of the last answer: its closing quote, then the full stop before Claude Code's closing words. */
-const LAST_END = /"\.(?:\s|$)/;
+/** The closing quote and the first closing words Claude Code has written after the last answer. */
+const TAILS = ['". You can now continue', '". Read the answers'];
 
 /** Every `"question"="answer"` pair, for a result whose questions are not known. */
 const PAIR = /"([^"]*)"="([^"]*)"/g;
@@ -40,9 +40,24 @@ export class AskAnswers {
         .reduce((end, n) => Math.min(end, n!.at), result.length);
       const rest = result.slice(m.start, next);
       if (next < result.length) return AskAnswers.unquote(rest, true);
-      const end = LAST_END.exec(rest);
-      return end ? rest.slice(0, end.index) : AskAnswers.unquote(rest, false);
+      const end = AskAnswers.lastEnd(rest);
+      return end >= 0 ? rest.slice(0, end) : rest.trimEnd();
     });
+  }
+
+  /**
+   * Where the last answer ends: before Claude Code's known closing words;
+   * at the closing quote when the result ends there; or else at the last
+   * quote and full stop. Each looks from the end, so an answer that
+   * quotes a sentence of its own keeps all of it. -1 when there is none.
+   */
+  static lastEnd(rest: string): number {
+    for (const tail of TAILS) {
+      const at = rest.lastIndexOf(tail);
+      if (at >= 0) return at;
+    }
+    const text = rest.trimEnd();
+    return text.endsWith('"') ? text.length - 1 : rest.lastIndexOf('".');
   }
 
   /**
@@ -66,21 +81,38 @@ export class AskAnswers {
   }
 
   /**
-   * Whether an answer chose this option. A question that takes several
-   * answers gets them joined with ", ", so each part is matched too.
+   * The labels of the options an answer took. A question that takes
+   * several answers gets them joined with ", ", and a label may hold ", "
+   * itself, so the parts are read from the left, each time as the longest
+   * run of parts that names a whole option.
    */
+  static picks(question: AskedQuestion, answer: string | null): string[] {
+    if (answer === null) return [];
+    const named = (words: string) =>
+      question.options.find((o) => o.label === words || o.title === words);
+    const whole = named(answer.trim());
+    if (whole || !question.multiSelect) return whole ? [whole.label] : [];
+    const parts = answer.split(", ").map((p) => p.trim());
+    const picked: string[] = [];
+    for (let i = 0; i < parts.length;) {
+      let j = parts.length;
+      while (j > i && !named(parts.slice(i, j).join(", "))) j--;
+      if (j === i) i++;
+      else {
+        picked.push(named(parts.slice(i, j).join(", "))!.label);
+        i = j;
+      }
+    }
+    return picked;
+  }
+
+  /** Whether an answer took this option of the question. */
   static chose(
+    question: AskedQuestion,
     option: AskedOption,
     answer: string | null,
-    multiSelect: boolean,
   ): boolean {
-    if (answer === null) return false;
-    const names = [option.label, option.title];
-    if (names.includes(answer.trim())) return true;
-    return (
-      multiSelect &&
-      answer.split(", ").some((part) => names.includes(part.trim()))
-    );
+    return AskAnswers.picks(question, answer).includes(option.label);
   }
 
   /** Whether an answer is the person's own words, matching none of the options. */
@@ -88,9 +120,7 @@ export class AskAnswers {
     return (
       answer !== null &&
       answer.trim() !== "" &&
-      !question.options.some((o) =>
-        AskAnswers.chose(o, answer, question.multiSelect),
-      )
+      AskAnswers.picks(question, answer).length === 0
     );
   }
 }

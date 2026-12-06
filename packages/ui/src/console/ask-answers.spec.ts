@@ -57,6 +57,25 @@ describe("AskAnswers.read", () => {
     ).toEqual(['Call it "yard-spare"', "It is empty. Mostly."]);
   });
 
+  it("keeps a sentence the last answer quotes, up to Claude Code's closing words", () => {
+    const [q] = AskQuestions.read(
+      JSON.stringify({
+        questions: [{ question: "Which queue?", options: [] }],
+      }),
+    )!;
+    expect(
+      AskAnswers.read(
+        'Your questions have been answered: "Which queue?"="Use "depot-new". Keep retries on.". You can now continue with these answers in mind.',
+        [q!],
+      ),
+    ).toEqual(['Use "depot-new". Keep retries on.']);
+    expect(
+      AskAnswers.read('"Which queue?"="Use "depot-new". Keep retries on."', [
+        q!,
+      ]),
+    ).toEqual(['Use "depot-new". Keep retries on.']);
+  });
+
   it("answers by order when the result's question words differ from the call's", () => {
     const questions = AskQuestions.read(
       JSON.stringify({ questions: [{ question: "Go?", options: [] }] }),
@@ -88,21 +107,48 @@ describe("AskAnswers.chose and ownWords", () => {
 
   it("marks the option chosen, by its whole label or its title", () => {
     const [add, skip] = gate!.options;
-    expect(AskAnswers.chose(add!, "Add the route (Recommended)", false)).toBe(
+    expect(AskAnswers.chose(gate!, add!, "Add the route (Recommended)")).toBe(
       true,
     );
-    expect(AskAnswers.chose(add!, "Add the route", false)).toBe(true);
-    expect(AskAnswers.chose(skip!, "Add the route (Recommended)", false)).toBe(
+    expect(AskAnswers.chose(gate!, add!, "Add the route")).toBe(true);
+    expect(AskAnswers.chose(gate!, skip!, "Add the route (Recommended)")).toBe(
       false,
     );
-    expect(AskAnswers.chose(skip!, null, false)).toBe(false);
+    expect(AskAnswers.chose(gate!, skip!, null)).toBe(false);
   });
 
   it("marks each of several answers chosen", () => {
     const chosen = notify!.options.map((o) =>
-      AskAnswers.chose(o, "Yard crew, Night shift", true),
+      AskAnswers.chose(notify!, o, "Yard crew, Night shift"),
     );
     expect(chosen).toEqual([true, false, true]);
+  });
+
+  it("reads a label that holds a comma as one choice among several", () => {
+    const [regions] = AskQuestions.read(
+      JSON.stringify({
+        questions: [
+          {
+            question: "Which gates?",
+            multiSelect: true,
+            options: [
+              { label: "North, East" },
+              { label: "East" },
+              { label: "West" },
+            ],
+          },
+        ],
+      }),
+    )!;
+    expect(AskAnswers.picks(regions!, "North, East, West")).toEqual([
+      "North, East",
+      "West",
+    ]);
+    expect(AskAnswers.picks(regions!, "East")).toEqual(["East"]);
+  });
+
+  it("matches the whole answer only, for a question of one answer", () => {
+    expect(AskAnswers.picks(gate!, "Skip gate 4, Add the route")).toEqual([]);
   });
 
   it("tells an answer in the person's own words", () => {

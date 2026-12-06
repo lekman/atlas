@@ -87,7 +87,7 @@ export function QuestionCard({
           <li key={option.label}>
             <QuestionOption
               option={option}
-              chosen={AskAnswers.chose(option, answer, question.multiSelect)}
+              chosen={AskAnswers.chose(question, option, answer)}
               answered={state === "answered"}
               {...(buttons
                 ? { onPick: () => onAnswer({ choice: option.label }), pending }

@@ -28,7 +28,7 @@ export interface QuestionCardsProps extends Pick<
 /**
  * An AskUserQuestion call: one card for each question it asks, and the
  * call's raw input behind Show input. While the call waits, the card for
- * the question the terminal waits on (`AskQuestions.waitsOn`) answers
+ * the question the terminal waits on (`AskQuestions.waitingIndex`) answers
  * it; in a call of several questions the terminal asks one at a time,
  * so only one card answers at once. A failed answer shows only on the
  * card it came from.
@@ -41,11 +41,12 @@ export function QuestionCards({
   answering = null,
 }: QuestionCardsProps) {
   const [open, setOpen] = useState(false);
-  const [tried, setTried] = useState(false);
+  // The card an answer was last sent from, so a failure shows on that card only.
+  const [tried, setTried] = useState<number | null>(null);
   const id = useId();
   const waitsOn =
     state === "waiting" && answering
-      ? questions.findIndex((q) => AskQuestions.waitsOn(q, answering.waiting))
+      ? AskQuestions.waitingIndex(questions, answering.waiting)
       : -1;
   return (
     <div className="console-chat-asks">
@@ -58,11 +59,11 @@ export function QuestionCards({
           {...(i === waitsOn && answering
             ? {
                 onAnswer: (answer: ChatAnswer) => {
-                  setTried(true);
+                  setTried(i);
                   answering.onAnswer(answer);
                 },
                 pending: answering.pending,
-                failed: tried ? answering.failed : null,
+                failed: tried === i ? answering.failed : null,
               }
             : {})}
         />

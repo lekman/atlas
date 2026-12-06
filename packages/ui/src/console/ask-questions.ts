@@ -100,23 +100,46 @@ export class AskQuestions {
   }
 
   /**
-   * Whether the terminal waits on this question. Herdr gives the question
-   * in its own words: often the question with its choices after it in
-   * brackets, sometimes cut short. So it matches when either starts with
-   * the other, or when Herdr read the same choices.
+   * Which of a call's questions the terminal waits on, or -1 when that is
+   * not certain. Herdr gives the question in its own words: often the
+   * question with its choices after it in brackets, sometimes cut short.
+   * So the words match when either starts with the other. Only when no
+   * question's words match do the choices Herdr read decide, since two
+   * questions can offer the same choices. Either way, exactly one
+   * question must match, so a click never answers a question the card
+   * does not show.
    */
-  static waitsOn(
-    asked: AskedQuestion,
+  static waitingIndex(
+    questions: readonly AskedQuestion[],
     waiting: WaitingQuestion | null,
-  ): boolean {
-    if (!waiting) return false;
+  ): number {
+    if (!waiting) return -1;
+    const only = (match: (q: AskedQuestion) => boolean) => {
+      const found = questions.flatMap((q, i) => (match(q) ? [i] : []));
+      return found.length === 1 ? found[0]! : found.length > 1 ? -2 : -1;
+    };
+    const byWords = only((q) => AskQuestions.sameWords(q, waiting));
+    if (byWords !== -1) return Math.max(byWords, -1);
+    return Math.max(
+      only((q) => AskQuestions.sameChoices(q, waiting)),
+      -1,
+    );
+  }
+
+  /** Whether Herdr's words for the question start with the question's, or the question's with Herdr's cut words. */
+  static sameWords(asked: AskedQuestion, waiting: WaitingQuestion): boolean {
     const mine = plain(asked.question);
     const theirs = plain(waiting.question);
-    if (mine && theirs) {
-      if (theirs.startsWith(mine)) return true;
-      // A cut question must keep enough words to tell it from another.
-      if (theirs.length >= 20 && mine.startsWith(theirs)) return true;
-    }
+    if (!mine || !theirs) return false;
+    // A cut question must keep enough words to tell it from another.
+    return (
+      theirs.startsWith(mine) ||
+      (theirs.length >= 20 && mine.startsWith(theirs))
+    );
+  }
+
+  /** Whether Herdr read the same choices as the question offers. */
+  static sameChoices(asked: AskedQuestion, waiting: WaitingQuestion): boolean {
     const labels = asked.options.map((o) => plain(o.label)).sort();
     const read = waiting.options.map(plain).sort();
     return read.length > 0 && read.join("\n") === labels.join("\n");

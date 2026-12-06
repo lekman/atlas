@@ -72,6 +72,32 @@ describe("LocalCommands.of", () => {
     expect(performance.now() - started).toBeLessThan(200);
   });
 
+  it("keeps what is left of an output the host cut before its closing tag", () => {
+    expect(
+      LocalCommands.of("<local-command-stdout>## Context usage\n| a |…"),
+    ).toEqual([
+      {
+        kind: "output",
+        stream: "stdout",
+        markdown: true,
+        text: "## Context usage\n| a |…",
+      },
+    ]);
+  });
+
+  it("reads a step with the person's words outside the tags as no command, so the words stay", () => {
+    expect(
+      LocalCommands.of(
+        "<command-name>/context</command-name> and then tidy the queues",
+      ),
+    ).toBeNull();
+    expect(
+      LocalCommands.of(
+        "<command-name>/context</command-name>\n<command-args></command-args>\n",
+      ),
+    ).toEqual([{ kind: "command", name: "/context", args: "" }]);
+  });
+
   it("leaves an empty output out", () => {
     expect(
       LocalCommands.of("<local-command-stdout></local-command-stdout>"),

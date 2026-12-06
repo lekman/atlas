@@ -42,14 +42,39 @@ const MARKDOWN = [
   /^[ \t]*\|(?:[ \t]*:?-{3,}:?[ \t]*\|)+[ \t]*$/m,
 ];
 
-/** What is between a tag's first opening and its last closing, as written, so text in it that looks like a tag stays. */
-function between(text: string, tag: string): string | null {
+/** One tag's envelope in the text: what is inside it, and where the whole envelope starts and ends. */
+interface Envelope {
+  inner: string;
+  from: number;
+  to: number;
+}
+
+/**
+ * A tag's envelope, from its first opening to its last closing, as
+ * written, so text inside it that looks like a tag stays. A tag that is
+ * never closed, as when the host cut a long output short, runs to the
+ * end of the text, so what is left of the output still shows.
+ */
+function envelope(text: string, tag: string): Envelope | null {
   const open = `<${tag}>`;
-  const start = text.indexOf(open);
-  const end = text.lastIndexOf(`</${tag}>`);
-  return start < 0 || end < start + open.length
-    ? null
-    : text.slice(start + open.length, end);
+  const close = `</${tag}>`;
+  const from = text.indexOf(open);
+  if (from < 0) return null;
+  const start = from + open.length;
+  const end = text.lastIndexOf(close);
+  return end < start
+    ? { inner: text.slice(start), from, to: text.length }
+    : { inner: text.slice(start, end), from, to: end + close.length };
+}
+
+/** Whether the text holds anything but space outside these envelopes. */
+function textOutside(text: string, envelopes: readonly Envelope[]): boolean {
+  let at = 0;
+  for (const e of [...envelopes].sort((a, b) => a.from - b.from)) {
+    if (e.from > at && text.slice(at, e.from).trim()) return true;
+    at = Math.max(at, e.to);
+  }
+  return text.slice(at).trim() !== "";
 }
 
 /**
@@ -61,23 +86,35 @@ function between(text: string, tag: string): string | null {
  * out, since it says nothing to the reader.
  */
 export class LocalCommands {
-  /** The steps a user step holds, or null when it is no local command. A caveat alone holds none. */
+  /**
+   * The steps a user step holds, or null when it is no local command. A
+   * caveat alone holds none. A step with words of the person's outside
+   * the tags is null too, so the chat shows it as their message and
+   * nothing they wrote is lost.
+   */
   static of(raw: string): LocalCommandStep[] | null {
     const text = raw.trim();
     const first = TagText.tokens(text.slice(0, 200))[0];
     if (first?.kind !== "open" || !LOCAL_TAGS.includes(first.name)) return null;
+    const found = new Map<string, Envelope>();
+    for (const tag of LOCAL_TAGS) {
+      const e = envelope(text, tag);
+      if (e) found.set(tag, e);
+    }
+    if (textOutside(text, [...found.values()])) return null;
+    const inner = (tag: string) => found.get(tag)?.inner.trim();
     const steps: LocalCommandStep[] = [];
-    const name = between(text, "command-name")?.trim();
-    const message = between(text, "command-message")?.trim();
-    const called = name || (message ? `/${message.split(/\s/)[0]}` : "");
+    const message = inner("command-message");
+    const called =
+      inner("command-name") || (message ? `/${message.split(/\s/)[0]}` : "");
     if (called)
       steps.push({
         kind: "command",
         name: called.startsWith("/") ? called : `/${called}`,
-        args: between(text, "command-args")?.trim() ?? "",
+        args: inner("command-args") ?? "",
       });
     for (const stream of ["stdout", "stderr"] as const) {
-      const printed = between(text, `local-command-${stream}`);
+      const printed = found.get(`local-command-${stream}`)?.inner;
       const clean = printed?.replace(ESCAPE, "").trimEnd().replace(/^\n+/, "");
       if (clean)
         steps.push({

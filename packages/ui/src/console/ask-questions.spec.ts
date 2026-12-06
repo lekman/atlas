@@ -76,45 +76,76 @@ describe("AskQuestions.read", () => {
   });
 });
 
-describe("AskQuestions.waitsOn", () => {
+describe("AskQuestions.waitingIndex", () => {
   const [depot] = AskQuestions.read(inputOf(samplePendingQuestion))!;
-  const [gate] = AskQuestions.read(inputOf(sampleQuestionsCall))!;
-
-  it("matches Herdr's question, which ends with its choices in brackets", () => {
-    const waiting = { question: sampleWaitingQuestion.question, options: [] };
-    expect(AskQuestions.waitsOn(depot!, waiting)).toBe(true);
-    expect(AskQuestions.waitsOn(gate!, waiting)).toBe(false);
+  const gates = AskQuestions.read(inputOf(sampleQuestionsCall))!;
+  const both = [depot!, ...gates];
+  const waiting = (question: string, options: string[] = []) => ({
+    question,
+    options,
   });
 
-  it("matches a question Herdr cut short, or wrote without its Markdown", () => {
+  it("finds Herdr's question, which ends with its choices in brackets", () => {
     expect(
-      AskQuestions.waitsOn(depot!, {
-        question: "Which queue should the depot alerts move…",
-        options: [],
-      }),
-    ).toBe(true);
+      AskQuestions.waitingIndex(both, waiting(sampleWaitingQuestion.question)),
+    ).toBe(0);
+  });
+
+  it("finds a question Herdr cut short, or wrote without its Markdown", () => {
     expect(
-      AskQuestions.waitsOn(depot!, {
-        question:
+      AskQuestions.waitingIndex(
+        both,
+        waiting("Which queue should the depot alerts move…"),
+      ),
+    ).toBe(0);
+    expect(
+      AskQuestions.waitingIndex(
+        both,
+        waiting(
           "Which queue should the depot alerts move to? depot-new is empty today.",
-        options: [],
-      }),
-    ).toBe(true);
-    expect(
-      AskQuestions.waitsOn(depot!, { question: "Which", options: [] }),
-    ).toBe(false);
+        ),
+      ),
+    ).toBe(0);
+    expect(AskQuestions.waitingIndex(both, waiting("Which"))).toBe(-1);
   });
 
-  it("matches by the same choices when the words differ", () => {
+  it("finds a question by its choices when no question's words match", () => {
     expect(
-      AskQuestions.waitsOn(gate!, {
-        question: "Gate 4",
-        options: ["Skip gate 4", "Add the route (Recommended)"],
-      }),
-    ).toBe(true);
+      AskQuestions.waitingIndex(
+        both,
+        waiting("Gate 4", ["Skip gate 4", "Add the route (Recommended)"]),
+      ),
+    ).toBe(1);
   });
 
-  it("matches nothing when the terminal waits on nothing", () => {
-    expect(AskQuestions.waitsOn(depot!, null)).toBe(false);
+  it("finds none when two questions offer the same choices and no words match", () => {
+    const [logs, debug] = AskQuestions.read(
+      JSON.stringify({
+        questions: [
+          {
+            question: "Enable request logs?",
+            options: [{ label: "Yes" }, { label: "No" }],
+          },
+          {
+            question: "Enable debug logs?",
+            options: [{ label: "Yes" }, { label: "No" }],
+          },
+        ],
+      }),
+    )!;
+    const pair = [logs!, debug!];
+    expect(
+      AskQuestions.waitingIndex(pair, waiting("Logs", ["Yes", "No"])),
+    ).toBe(-1);
+    expect(
+      AskQuestions.waitingIndex(
+        pair,
+        waiting("Enable debug logs? (Yes · No)", ["Yes", "No"]),
+      ),
+    ).toBe(1);
+  });
+
+  it("finds none when the terminal waits on nothing", () => {
+    expect(AskQuestions.waitingIndex(both, null)).toBe(-1);
   });
 });
