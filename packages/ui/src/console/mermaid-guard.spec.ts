@@ -36,23 +36,29 @@ describe("MermaidGuard.loadsOutside", () => {
     ).toBe(true);
   });
 
-  it("holds back url( or href with a web address", () => {
+  it("holds back url( anywhere, even with no web address", () => {
     expect(
       MermaidGuard.loadsOutside(
         flowchart("  style gate fill:url(https://example.invalid/a.png)"),
       ),
     ).toBe(true);
     expect(
+      MermaidGuard.loadsOutside(flowchart("  style gate fill:url(#pattern)")),
+    ).toBe(true);
+  });
+
+  it("holds back href with a web address, and draws one without", () => {
+    expect(
       MermaidGuard.loadsOutside(
         flowchart('  click gate href "//example.invalid/queue"'),
       ),
     ).toBe(true);
-  });
-
-  it("draws url( or href with no web address, and a web address alone", () => {
     expect(
       MermaidGuard.loadsOutside(flowchart('  click gate href "#queue"')),
     ).toBe(false);
+  });
+
+  it("draws text that only mentions a web address", () => {
     expect(
       MermaidGuard.loadsOutside(
         flowchart('  note["See https://example.invalid for the runbook"]'),
@@ -62,12 +68,27 @@ describe("MermaidGuard.loadsOutside", () => {
 });
 
 describe("MermaidGuard.namesImage", () => {
-  it("reads only inside @{ … }, and an unclosed block to the end", () => {
-    expect(MermaidGuard.namesImage('a@{ label: "x" } img: y')).toBe(false);
-    expect(MermaidGuard.namesImage('a@{ label: "x", img: "y"')).toBe(true);
+  it("holds back an img key written in quotes", () => {
+    expect(MermaidGuard.namesImage('a@{ "img": "/a.png" }')).toBe(true);
+    expect(MermaidGuard.namesImage("a@{ 'img': '/a.png' }")).toBe(true);
   });
 
-  it("reads a long run of unclosed blocks in linear time", () => {
+  it("is not fooled by a } inside a quoted value", () => {
+    expect(MermaidGuard.namesImage('a@{ label: "}", img: "/a.png" }')).toBe(
+      true,
+    );
+  });
+
+  it("holds back an escape, which could spell img", () => {
+    expect(MermaidGuard.namesImage('a@{ "\\x69mg": "/a.png" }')).toBe(true);
+  });
+
+  it("reads img only once a shape has settings", () => {
+    expect(MermaidGuard.namesImage("a[img: the gate]")).toBe(false);
+    expect(MermaidGuard.namesImage('a@{ label: "x" }')).toBe(false);
+  });
+
+  it("reads a long run of settings in linear time", () => {
     const started = performance.now();
     expect(MermaidGuard.namesImage("@{".repeat(10_000))).toBe(false);
     expect(MermaidGuard.namesImage("@{}".repeat(7_000))).toBe(false);
