@@ -12,6 +12,7 @@ export {
 export { type SampleSlashCommand, sampleSlashCommands } from "./slash-commands";
 export { sampleMapStats, SampleStats } from "./stats";
 export { sampleCommandError, sampleLocalCommand } from "./terminal-commands";
+export { sampleFileCalls } from "./terminal-edits";
 export {
   sampleAnsweredQuestion,
   samplePendingQuestion,
@@ -19,6 +20,7 @@ export {
   sampleWaitingQuestion,
 } from "./terminal-questions";
 export { sampleTerminalAddress, sampleTerminalScreen } from "./terminal-screen";
+export { sampleTodoCalls } from "./terminal-todos";
 export {
   sampleTranscript,
   sampleTranscriptSession,

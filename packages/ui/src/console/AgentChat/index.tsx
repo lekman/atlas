@@ -7,7 +7,10 @@ import { ChatFold } from "./ChatFold";
 import { ChatMessage } from "./ChatMessage";
 import { CommandChip } from "./CommandChip";
 import { CommandOutput } from "./CommandOutput";
+import { FileEdit } from "./FileEdit";
+import { FileWrite } from "./FileWrite";
 import { type ChatAnswering, QuestionCards } from "./QuestionCards";
+import { TodoList } from "./TodoList";
 import { ToolCall } from "./ToolCall";
 
 /** What an agent's chat shows. */
@@ -47,6 +50,12 @@ function Item({
       );
     case "tool":
       return <ToolCall {...item} />;
+    case "edit":
+      return <FileEdit {...item} />;
+    case "write":
+      return <FileWrite {...item} />;
+    case "todo":
+      return <TodoList {...item} />;
     case "question":
       return <QuestionCards {...item} answering={answering} />;
     case "command":
@@ -63,6 +72,7 @@ function Item({
 /**
  * The Claude session behind an agent's terminal, as a chat: the person's
  * messages and the agent's, each tool call folded to one line, each
+ * edit as a diff, each written file as code, the agent's todo list, each
  * question the agent asks as a card that answers it while the terminal
  * waits, local slash commands with what they printed, and thinking and
  * notices folded small. The newest message is at the bottom,
