@@ -16,10 +16,13 @@ export type { SessionInputProps } from "./types";
  * The send box under an agent's terminal: the message box, and to its
  * right Slash commands, Attach files and Send. Files dropped on it or
  * pasted into the box are attached as the + button attaches them, and
- * show as chips above the box. Under it one quiet line
- * gives the turn's time and tokens, and Sending… or what happened in
- * their place. Send waits while its own message is out, so a double press
- * sends once even when the caller gives no `pending`.
+ * show as chips above the box. A paste's files are added to the files
+ * held when they are ready, so a file added or removed meanwhile stays
+ * as it is. Under it one quiet line gives the turn's time and tokens, and
+ * Sending… or what happened in their place. Send waits while its own
+ * message is out, so a double press sends once even when the caller
+ * gives no `pending`: a ref stops the second press before React draws
+ * the first, and the state draws Send waiting.
  */
 export function SessionInput({
   agentName,
@@ -39,11 +42,9 @@ export function SessionInput({
   const [files, setFiles] = useState<File[]>([]);
   const [notice, setNotice] = useState<SessionInputProps["result"]>(null);
   const [menu, setMenu] = useState(false);
-  // The ref stops a second press before React draws the first; the state draws Send waiting.
   const inFlight = useRef(false);
   const [sending, setSending] = useState(false);
   const message = Lines.message(text);
-  const empty = !message && !files.length;
   const put = (value: string) => {
     setText(value);
     setCaret((n) => n + 1);
@@ -52,8 +53,10 @@ export function SessionInput({
   useEffect(() => {
     if (draft) put(draft.text);
   }, [draft?.key]);
+  const held = useRef(files);
+  held.current = files;
   const attach = (more: File[]) => {
-    const next = Attachments.add(files, more);
+    const next = Attachments.add(held.current, more);
     setFiles(next.files);
     setNotice(next.refused ? { tone: "bad", text: next.refused } : null);
   };
@@ -61,8 +64,9 @@ export function SessionInput({
     onCommands();
     setMenu(true);
   };
-  const send = () => {
-    if (empty || pending || inFlight.current) return;
+  const send = (event?: { preventDefault(): void }) => {
+    event?.preventDefault();
+    if ((!message && !files.length) || pending || inFlight.current) return;
     inFlight.current = true;
     setSending(true);
     setNotice(null);
@@ -83,10 +87,7 @@ export function SessionInput({
     <form
       className="console-session-input"
       aria-label={`Send to ${agentName}`}
-      onSubmit={(e) => {
-        e.preventDefault();
-        send();
-      }}
+      onSubmit={send}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
@@ -123,7 +124,7 @@ export function SessionInput({
           slashOpen={menu}
           onSlash={() => (menu ? setMenu(false) : openMenu())}
           onFiles={attach}
-          sendWaits={empty || pending || sending}
+          sendWaits={(!message && !files.length) || pending || sending}
         />
       </div>
       <InputStatus

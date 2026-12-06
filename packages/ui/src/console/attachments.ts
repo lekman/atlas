@@ -83,10 +83,10 @@ export class Attachments {
     );
   }
 
-  /** Whether a file is an image that carries only the clipboard's own name, or none. */
+  /** Whether a file is an image that carries only the clipboard's own name, "image.png", or none. */
   static unnamedImage(file: Pick<File, "name" | "type">): boolean {
     if (!file.type.startsWith("image/")) return false;
-    return !file.name || /^image\.[a-z0-9]+$/i.test(file.name);
+    return !file.name || file.name.toLowerCase() === "image.png";
   }
 
   /** The file name ending for an image's type: "png" for image/png, "jpg" for image/jpeg. */

@@ -89,10 +89,12 @@ describe("Attachments.pasted", () => {
 
   it("keeps the name of a file copied with its own", async () => {
     const own = image("gate-4.png");
+    const webp = image("image.webp", "image/webp");
     const text = new File(["gate,route"], "", { type: "text/csv" });
-    const got = await Attachments.pasted([own, text], now);
+    const got = await Attachments.pasted([own, webp, text], now);
     expect(got[0]).toBe(own);
-    expect(got[1]).toBe(text);
+    expect(got[1]).toBe(webp);
+    expect(got[2]).toBe(text);
   });
 });
 
