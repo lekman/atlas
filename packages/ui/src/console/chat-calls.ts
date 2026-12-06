@@ -56,6 +56,8 @@ export interface TodoCall extends CallOutcome {
   todos: TodoItem[];
   /** Whether no later TodoWrite call follows it in the chat, so it is the list now. */
   latest: boolean;
+  /** Whether the host sent only the first items of the list. */
+  cut: boolean;
 }
 
 /** Any tool call, as the chat draws it. */
@@ -66,8 +68,9 @@ export type ChatCall =
  * A tool call and its result as one line of the chat. An AskUserQuestion
  * call whose input reads as questions becomes a question card with the
  * answers from its result. An Edit or MultiEdit call shows its diff, a
- * Write call its new content, and a TodoWrite call its list. Any other
- * call, and one of these whose input the host cut short, stays a folded
+ * Write call its new content, and a TodoWrite call its list, each the
+ * part the host sent when it cut a long one at a line break. Any other
+ * call, and one of these whose input is no longer JSON, stays a folded
  * tool line.
  */
 export class ChatCalls {
@@ -97,7 +100,8 @@ export class ChatCalls {
       running: !result && last,
       failed: result?.isError === true,
     };
-    const file = FileCalls.read(e.tool, e.input);
+    const cut = Array.isArray(e.inputCut) ? e.inputCut : [];
+    const file = FileCalls.read(e.tool, e.input, cut);
     if (file)
       return {
         ...file,
@@ -105,7 +109,14 @@ export class ChatCalls {
         ...outcome,
       };
     const todos = e.tool === "TodoWrite" ? TodoCalls.read(e.input) : null;
-    if (todos) return { kind: "todo", todos, latest: false, ...outcome };
+    if (todos)
+      return {
+        kind: "todo",
+        todos,
+        latest: false,
+        cut: cut.includes("/todos"),
+        ...outcome,
+      };
     return {
       kind: "tool",
       name: e.tool || "Tool",

@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 
-import { FileCalls, type FileEditChange } from "../file-calls";
+import type { FileEditChange } from "../file-change";
+import { FileCalls } from "../file-calls";
 import { CallLine } from "./CallLine";
 import { CallResult } from "./CallResult";
 import { DiffLines } from "./DiffLines";
@@ -27,7 +28,9 @@ export interface FileEditProps {
  * unified diff of each change with three unchanged lines around it. A
  * MultiEdit names each change, "Change 2 of 3". A long diff shows its
  * first `FileCalls.FOLD_LINES` rows and a Show all button. A failed call
- * says Failed, and shows the error under the diff it tried to make.
+ * says Failed, and shows the error under the diff it tried to make. A
+ * change the host cut short says so in its label and under its diff,
+ * since the diff then ends early and its last lines may not match.
  */
 export function FileEdit({
   name,
@@ -46,12 +49,13 @@ export function FileEdit({
     all ? Number.POSITIVE_INFINITY : undefined,
   );
   const state = failed ? "Failed" : running ? "Running" : null;
+  const cut = changes.some((change) => change.cut);
   return (
     <div className="console-chat-tool" data-failed={failed || undefined}>
       <CallLine
         name={name}
         summary={path}
-        detail={`${added} added, ${removed} removed`}
+        detail={`${added} added, ${removed} removed${cut ? ", cut short" : ""}`}
         state={state}
         open={open}
         controls={id}
@@ -63,19 +67,27 @@ export function FileEdit({
             folded.rows[i]?.length ? (
               // biome-ignore lint/suspicious/noArrayIndexKey: a call's changes never move.
               <div key={i} className="console-chat-diff-change">
-                {changes.length > 1 || change.everyMatch ? (
+                {changes.length > 1 || change.everyMatch || change.cut ? (
                   <p className="console-chat-tool-label">
                     {[
                       changes.length > 1
                         ? `Change ${i + 1} of ${changes.length}`
                         : null,
                       change.everyMatch ? "Every match" : null,
+                      change.cut ? "Cut short" : null,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
                 ) : null}
                 <DiffLines rows={folded.rows[i]} />
+                {change.cut ? (
+                  <p className="console-note">
+                    This change is too long to send whole. The diff shows the
+                    start of the old and the new text, so its last lines may
+                    show as added or removed when they are not.
+                  </p>
+                ) : null}
               </div>
             ) : null,
           )}

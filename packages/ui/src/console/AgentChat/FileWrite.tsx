@@ -12,10 +12,12 @@ export interface FileWriteProps {
   name: string;
   /** The file, from the terminal's folder when it is inside it. */
   path: string;
-  /** The whole new content of the file. */
+  /** The new content of the file: all of it, or its start when `cut`. */
   content: string;
   /** The language its extension names, when the chat colours it; otherwise null. */
   language: string | null;
+  /** Whether the host sent only the start of the content. */
+  cut: boolean;
   /** Its result, or null while it runs or when the host sent none. */
   output: string | null;
   /** Whether it still runs. */
@@ -29,13 +31,16 @@ export interface FileWriteProps {
  * lines it holds, and under it the new content as a code block, coloured
  * in the language the file's extension names. A file longer than
  * `FileCalls.FOLD_LINES` lines shows its start and a Show all button, as
- * a command's output does. A failed call says Failed and shows the error.
+ * a command's output does. A file the host cut short shows the lines it
+ * sent, "first 1500 lines", and says the rest was left out. A failed call
+ * says Failed and shows the error.
  */
 export function FileWrite({
   name,
   path,
   content,
   language,
+  cut,
   output,
   running,
   failed,
@@ -55,7 +60,7 @@ export function FileWrite({
       <CallLine
         name={name}
         summary={path}
-        detail={size}
+        detail={cut ? `first ${size}` : size}
         state={state}
         open={open}
         controls={id}
@@ -72,6 +77,11 @@ export function FileWrite({
             >
               {all ? "Show less" : `Show all (${clipped.hidden} more lines)`}
             </button>
+          ) : null}
+          {cut ? (
+            <p className="console-note">
+              This file is too long to send whole, so only its start shows.
+            </p>
           ) : null}
           {failed ? <CallResult output={output} /> : null}
         </div>

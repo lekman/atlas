@@ -47,7 +47,8 @@ export class LineDiff {
   /**
    * The furthest reach on each diagonal before each step, until the end of
    * both texts is reached; null past `MAX_STEPS`. Diagonal k holds the
-   * points where x - y = k, at index k + offset.
+   * points where x - y = k. Step d's copy keeps diagonals -(d + 1) to
+   * d + 1 at k + d + 1, so 1,000 steps take about 4 MB for any texts.
    */
   static trace(
     a: readonly string[],
@@ -59,7 +60,7 @@ export class LineDiff {
     const reach = new Int32Array(2 * offset + 1);
     const trace: Int32Array[] = [];
     for (let d = 0; d <= Math.min(n + m, LineDiff.MAX_STEPS); d++) {
-      trace.push(reach.slice());
+      trace.push(reach.slice(offset - d - 1, offset + d + 2));
       for (let k = -d; k <= d; k += 2) {
         const down = LineDiff.down(reach, offset, k, d);
         let x = down ? reach[offset + k + 1]! : reach[offset + k - 1]! + 1;
@@ -88,12 +89,12 @@ export class LineDiff {
     a: readonly string[],
     b: readonly string[],
   ): DiffLine[] {
-    const offset = a.length + b.length + 1;
     const out: DiffLine[] = [];
     let x = a.length;
     let y = b.length;
     for (let d = trace.length - 1; d >= 0; d--) {
       const reach = trace[d]!;
+      const offset = d + 1;
       const k = x - y;
       const previousK = LineDiff.down(reach, offset, k, d) ? k + 1 : k - 1;
       const previousX = reach[offset + previousK]!;

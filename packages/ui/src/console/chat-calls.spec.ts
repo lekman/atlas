@@ -89,7 +89,27 @@ describe("ChatCalls.of, for edits and todo lists", () => {
     expect(line.kind === "todo" && line.todos).toHaveLength(3);
   });
 
-  it("keeps an edit or a list the host cut short as a tool line", () => {
+  it("draws an edit or a list the host cut at a line break, and says it was cut", () => {
+    const cutEdit = { ...edit, inputCut: ["/new_string"] };
+    const line = ChatCalls.of(cutEdit, undefined, false, null);
+    expect(line.kind === "edit" && line.changes[0]?.cut).toBe(true);
+    const cutTodo = { ...todo, inputCut: ["/todos"] };
+    expect(ChatCalls.of(cutTodo, undefined, false, null)).toMatchObject({
+      kind: "todo",
+      cut: true,
+    });
+    expect(ChatCalls.of(todo, undefined, false, null)).toMatchObject({
+      cut: false,
+    });
+  });
+
+  it("reads an inputCut that is not a list as nothing cut", () => {
+    const odd = { ...edit, inputCut: "/new_string" as unknown as string[] };
+    const line = ChatCalls.of(odd, undefined, false, null);
+    expect(line.kind === "edit" && line.changes[0]?.cut).toBe(false);
+  });
+
+  it("keeps an edit or a list whose input is no longer JSON as a tool line", () => {
     for (const call of [edit, todo]) {
       const cut = { ...call, input: `${call.input!.slice(0, 60)}\n…\n}` };
       expect(ChatCalls.of(cut, undefined, false, null).kind).toBe("tool");

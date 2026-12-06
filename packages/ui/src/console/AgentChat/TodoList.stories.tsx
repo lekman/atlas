@@ -18,6 +18,7 @@ const meta = {
   args: {
     todos: lists[2] ?? [],
     latest: true,
+    cut: false,
     output: "Todos have been modified successfully.",
     running: false,
     failed: false,
@@ -63,6 +64,36 @@ export const Earlier: Story = {
     await expect(canvas.queryByRole("list")).toBeNull();
     await userEvent.click(line);
     await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
+  },
+};
+
+/** A list the host cut short: its line and a note under the items say so. */
+export const CutShort: Story = {
+  name: "Cut Short",
+  args: { cut: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", {
+        name: "Todo list · 2 of 4 done, 1 in progress, cut short",
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(/This list is too long to send whole/),
+    ).toBeVisible();
+  },
+};
+
+/** A cut list with no item sent never reads as one the agent cleared. */
+export const CutShortEmpty: Story = {
+  name: "Cut Short Empty",
+  args: { todos: [], cut: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("The agent cleared its list.")).toBeNull();
+    await expect(
+      canvas.getByText(/This list is too long to send whole/),
+    ).toBeVisible();
   },
 };
 
