@@ -16,9 +16,11 @@ interface Draft {
  * the Terminal view, Beam and the Map share one draft. A draft is kept
  * for the questions it was made for: when they change, as when the full
  * call replaces Herdr's one question, the form starts empty for the new
- * ones. Send keeps the draft, since the answer may not go; `keep` drops
- * it once its terminal no longer waits, whichever view answered. At most
- * MOST drafts are kept; the oldest goes first.
+ * ones. Send keeps the draft, since the answer may not go. `forget`
+ * drops a terminal's drafts once an answer to it is confirmed sent, and
+ * `keep` drops them once a reliable read shows the terminal no longer
+ * waits, whichever view answered. At most MOST drafts are kept; the
+ * oldest goes first.
  */
 export class QuestionDrafts {
   /** The most drafts kept at once. */
@@ -75,15 +77,26 @@ export class QuestionDrafts {
   }
 
   /**
-   * Drops every draft whose terminal no longer waits. `waiting` holds the
-   * addresses of the terminals that still wait on a prompt, so a draft
-   * stays through a failed send and goes once the prompt is answered from
-   * any view, before the same question can be asked again.
+   * Drops every draft whose terminal a read reached and found no longer
+   * waiting. `waiting` holds the addresses of the terminals that still
+   * wait on a prompt; `read` says whether the read reached a terminal's
+   * machine, so a draft stays while its machine cannot be reached, and
+   * through a failed send.
    */
-  static keep(waiting: Iterable<string>): void {
+  static keep(
+    waiting: Iterable<string>,
+    read: (address: string) => boolean,
+  ): void {
     const still = new Set(waiting);
     for (const [key, draft] of QuestionDrafts.#held)
-      if (!still.has(draft.address)) QuestionDrafts.#held.delete(key);
+      if (read(draft.address) && !still.has(draft.address))
+        QuestionDrafts.#held.delete(key);
+  }
+
+  /** Drops every draft for the terminal at `address`, once an answer to it is confirmed sent. */
+  static forget(address: string): void {
+    for (const [key, draft] of QuestionDrafts.#held)
+      if (draft.address === address) QuestionDrafts.#held.delete(key);
   }
 
   static #key(draft: string, questions: readonly AskedQuestion[]): string {

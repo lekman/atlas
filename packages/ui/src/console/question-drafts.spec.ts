@@ -70,11 +70,29 @@ describe("QuestionDrafts", () => {
     const t7 = QuestionDrafts.name("server/t7", "Which depot?");
     QuestionDrafts.put(t6, [depot], picked);
     QuestionDrafts.put(t7, [depot], picked);
-    QuestionDrafts.keep(["server/t6", "server/t7"]);
+    QuestionDrafts.keep(["server/t6", "server/t7"], () => true);
     expect(QuestionDrafts.get(t6, [depot])).toEqual(picked);
-    QuestionDrafts.keep(["server/t7"]);
+    QuestionDrafts.keep([], () => false);
+    expect(QuestionDrafts.get(t6, [depot])).toEqual(picked);
+    QuestionDrafts.keep(["server/t7"], () => true);
     expect(QuestionDrafts.get(t6, [depot])).toEqual(AskReplies.empty([depot]));
     expect(QuestionDrafts.get(t7, [depot])).toEqual(picked);
+  });
+
+  it("forgets a terminal's drafts once an answer to it is confirmed sent", () => {
+    const picked = AskReplies.pick(
+      AskReplies.empty([depot]),
+      [depot],
+      0,
+      "South",
+    );
+    const t8 = QuestionDrafts.name("server/t8", "Which depot?");
+    const t9 = QuestionDrafts.name("server/t9", "Which depot?");
+    QuestionDrafts.put(t8, [depot], picked);
+    QuestionDrafts.put(t9, [depot], picked);
+    QuestionDrafts.forget("server/t8");
+    expect(QuestionDrafts.get(t8, [depot])).toEqual(AskReplies.empty([depot]));
+    expect(QuestionDrafts.get(t9, [depot])).toEqual(picked);
   });
 
   it("keeps no draft without a name", () => {

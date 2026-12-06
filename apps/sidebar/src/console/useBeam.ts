@@ -1,5 +1,5 @@
 import type { Runtime } from "@atlas/runtime";
-import { beamKey, type AgentRecord, QuestionDrafts } from "@atlas/ui/console";
+import { beamKey, type AgentRecord, type HerdrDoc } from "@atlas/ui/console";
 import { askKey, DISMISS_CHOICE, type WaitingItem } from "@atlas/ui/sidebar";
 import { useEffect, useMemo, useState } from "react";
 
@@ -7,6 +7,7 @@ import { askClient, type SidebarConfig } from "../config";
 import type { Commander } from "../useCommander";
 import { useWaiting } from "../useWaiting";
 import { BeamRows } from "./beam-rows";
+import { DraftSweep } from "./draft-sweep";
 import { useBeamAnswer } from "./useBeamAnswer";
 
 /**
@@ -20,13 +21,12 @@ export function useBeam(
   commander: Commander,
   agents: readonly AgentRecord[] | null,
   herdrChanged: () => void,
+  herdrLive: HerdrDoc | null = null,
 ) {
   const waiting = useWaiting(runtime);
   const herdrAsks = useMemo(() => BeamRows.herdr(agents), [agents]);
-  // An answer from any view, or a failed one, shows here: a draft goes once its terminal no longer waits.
-  useEffect(() => {
-    if (agents) QuestionDrafts.keep(BeamRows.blocked(herdrAsks));
-  }, [agents, herdrAsks]);
+  // An answer from any view shows in a live read: a draft goes once its terminal no longer waits.
+  useEffect(() => DraftSweep.run(herdrLive), [herdrLive]);
   const rows = BeamRows.all(
     BeamRows.waiting(waiting, (item) => askClient(item, config)),
     herdrAsks,

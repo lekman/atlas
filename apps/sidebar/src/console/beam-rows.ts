@@ -112,15 +112,6 @@ export class BeamRows {
     return waiting !== null && !waiting.errors?.length && agents !== null;
   }
 
-  /** The addresses of the terminals that wait on a question or a prompt, for `QuestionDrafts.keep`. */
-  static blocked(herdr: readonly BeamRow[]): string[] {
-    return herdr.flatMap((r) =>
-      r.item.herdr && r.item.herdr.mode !== "holding"
-        ? [r.item.herdr.address]
-        : [],
-    );
-  }
-
   /** Both lists together; null while neither has anything to show. */
   static all(
     waiting: readonly BeamRow[] | null,

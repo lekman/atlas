@@ -210,7 +210,7 @@ function ShownAgain(args: QuestionFormProps) {
         type="button"
         className="console-secondary"
         onClick={() => {
-          QuestionDrafts.keep([]);
+          QuestionDrafts.keep([], () => true);
           setShown((n) => n + 1);
         }}
       >

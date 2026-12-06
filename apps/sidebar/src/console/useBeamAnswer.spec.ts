@@ -1,5 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import { beamKey } from "@atlas/ui/console";
+import {
+  type AskedQuestion,
+  AskReplies,
+  beamKey,
+  QuestionDrafts,
+} from "@atlas/ui/console";
 import type { WaitingItem } from "@atlas/ui/sidebar";
 import type { SetStateAction } from "react";
 
@@ -55,6 +60,47 @@ describe("useBeamAnswer", () => {
     });
     expect(changed).toBe(1);
     expect(open.state.open).toBeNull();
+  });
+
+  it("forgets the terminal's draft once the answer is confirmed, and keeps it when it is refused", async () => {
+    const asked: AskedQuestion = {
+      question: "Which queue first?",
+      header: "Queue",
+      multiSelect: false,
+      options: [
+        { label: "Depot", title: "Depot", description: "", recommended: false },
+      ],
+    };
+    const picked = AskReplies.pick(
+      AskReplies.empty([asked]),
+      [asked],
+      0,
+      "Depot",
+    );
+    const draft = QuestionDrafts.name("server/t2", "Which queue first?");
+    let refuse = true;
+    const { runtime } = fakeRuntime({
+      "host:dashboard/herdr_answer": () => {
+        if (refuse) throw { code: "upstream_error", message: "Not now." };
+        return { structuredContent: { answered: true } };
+      },
+    });
+    const answering = probe(() =>
+      useBeamAnswer(
+        runtime,
+        stubCommander(),
+        () => {},
+        () => {},
+      ),
+    );
+    QuestionDrafts.put(draft, [asked], picked);
+    await answering.answer(herdrAsk, { choice: "Depot" });
+    expect(QuestionDrafts.get(draft, [asked])).toEqual(picked);
+    refuse = false;
+    await answering.answer(herdrAsk, { choice: "Depot" });
+    expect(QuestionDrafts.get(draft, [asked])).toEqual(
+      AskReplies.empty([asked]),
+    );
   });
 
   it("hands any other ask to Commander, and closes it once Commander has it", async () => {

@@ -75,5 +75,7 @@ export function useAgents(runtime: Runtime, fast: boolean, herdrTick: number) {
     notes,
     /** Herdr's terminals as last read, for the Map to lay over its agents. */
     terminals: herdr.data?.terminals ?? NONE,
+    /** Herdr's answer when it is a live read, not the stored snapshot, or null. */
+    herdrLive: herdr.live ? herdr.data : null,
   };
 }
