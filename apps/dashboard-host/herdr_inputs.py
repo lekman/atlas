@@ -65,14 +65,19 @@ def cut_at_line(text: str, room: int) -> str:
         kept, end = kept + size, stop
     if end:
         return text[:end]
-    part = text[:max(0, room)]
-    while encoded(part) > room:
-        part = part[:len(part) - (encoded(part) - room)]
-    return part
+    low, high = 0, min(len(text), max(0, room))  # `low` characters fit; more than `high` do not
+    while low < high:
+        middle = (low + high + 1) // 2
+        if encoded(text[:middle]) <= room:
+            low = middle
+        else:
+            high = middle - 1
+    return text[:low]
 
 
 def fit_todos(data: dict, limit: int) -> tuple[str, list[str]] | None:
-    """A TodoWrite input with as many of its items, from the first, as fit in `limit` characters."""
+    """A TodoWrite input with as many of its items, from the first, as fit in `limit` characters. None when
+    not even the first fits, since an empty list would read as one the agent cleared."""
     todos = data.get("todos")
     if not isinstance(todos, list):
         return None
@@ -83,8 +88,7 @@ def fit_todos(data: dict, limit: int) -> tuple[str, list[str]] | None:
             low = middle
         else:
             high = middle - 1
-    text = as_json({**data, "todos": todos[:low]})
-    return (text, ["/todos"]) if len(text) <= limit else None
+    return (as_json({**data, "todos": todos[:low]}), ["/todos"]) if low else None
 
 
 def fit(name: str, data: dict, limit: int) -> tuple[str, list[str]] | None:

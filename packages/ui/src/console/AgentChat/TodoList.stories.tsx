@@ -84,6 +84,19 @@ export const CutShort: Story = {
   },
 };
 
+/** A cut list with no item sent never reads as one the agent cleared. */
+export const CutShortEmpty: Story = {
+  name: "Cut Short Empty",
+  args: { todos: [], cut: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("The agent cleared its list.")).toBeNull();
+    await expect(
+      canvas.getByText(/This list is too long to send whole/),
+    ).toBeVisible();
+  },
+};
+
 /** Every item done. */
 export const AllDone: Story = {
   name: "All Done",

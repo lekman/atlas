@@ -85,6 +85,16 @@ class Fit(unittest.TestCase):
         self.assertLessEqual(len(text), CAP)
         self.assertGreater(len(json.loads(text)["content"]), CAP - 100)
 
+    def test_a_first_line_full_of_escapes_keeps_as_much_as_fits(self):
+        text, cut = herdr_inputs.fit("Write", {"file_path": "/work/depot/a.json", "content": '"' * (CAP * 2)}, CAP)
+        self.assertEqual(cut, ["/content"])
+        self.assertLessEqual(len(text), CAP)
+        self.assertGreater(len(json.loads(text)["content"]), CAP // 2 - 100)
+
+    def test_a_todo_list_whose_first_item_does_not_fit_is_not_drawn(self):
+        todos = [{"content": "x" * CAP, "status": "pending", "activeForm": "Doing"}]
+        self.assertIsNone(herdr_inputs.fit("TodoWrite", {"todos": todos}, CAP))
+
     def test_a_todo_list_keeps_its_first_items(self):
         todos = [{"content": "Step %d %s" % (n, "x" * 200), "status": "pending", "activeForm": "Doing"}
                  for n in range(600)]

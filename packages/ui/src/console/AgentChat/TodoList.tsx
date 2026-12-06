@@ -65,7 +65,7 @@ export function TodoList({
       />
       {open ? (
         <div className="console-chat-tool-detail" id={id}>
-          {todos.length === 0 ? (
+          {todos.length === 0 && !cut ? (
             <p className="console-note">The agent cleared its list.</p>
           ) : null}
           <ul className="console-chat-todos" hidden={todos.length === 0}>
