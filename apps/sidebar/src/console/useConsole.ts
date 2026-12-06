@@ -60,7 +60,12 @@ export function useConsole(
   );
   const scope = useScope();
   const shortcuts = useMemo(() => ShortcutChoices.of(config), [config]);
-  const missions = useMissions(runtime, items, commander);
+  const missions = useMissions(
+    runtime,
+    items,
+    commander,
+    section === "missions",
+  );
   const menu = useTaskMenu(commander, core.actions, relay, missions.range);
   const go = ConsoleNavigation.of({
     section,

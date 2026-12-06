@@ -20,12 +20,14 @@ import { useKeptText } from "./useKeptText";
  * the folded groups, and the task open with its details page, its pull
  * requests, Jira's statuses and Commander's latest word on it. The task
  * open is kept on this device, so a reload opens it again; a kept task
- * that is no longer on the board opens nothing.
+ * that is no longer on the board opens nothing. Its details page and pull
+ * requests are read only while Missions is open.
  */
 export function useMissions(
   runtime: Runtime,
   items: readonly WorkItem[],
   commander: Commander,
+  inMissions = true,
 ) {
   const jira = useStored(runtime, "board/jira", jiraStatuses);
   const detailsIndex = useStored(runtime, "board/details", readDetailsIndex);
@@ -39,8 +41,9 @@ export function useMissions(
   });
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const task = items.find((t) => taskKey(t) === selected) ?? null;
-  const details = useDetails(runtime, task, detailsIndex?.items ?? {});
-  const pulls = usePullRequests(runtime, task);
+  const reading = inMissions ? task : null;
+  const details = useDetails(runtime, reading, detailsIndex?.items ?? {});
+  const pulls = usePullRequests(runtime, reading);
   const latest = task ? commander.latest(task.ref) : null;
   return {
     range,

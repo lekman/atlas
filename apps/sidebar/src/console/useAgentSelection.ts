@@ -22,12 +22,13 @@ import { useTerminalSend } from "./useTerminalSend";
  * sent to it, and the list's filters. An agent opens on Terminal, as a
  * chat; the Screen switch shows the plain screen until another agent
  * opens. The terminal is read only while Agents is open on Terminal.
- * Its slash commands are read once, as its page opens, for the slash
- * menu and the Shortcuts panel; a shortcut puts a draft in the send box.
- * The agent open, showing closed messages and hiding idle agents are kept
- * on this device, so a reload opens the same agent; the rest lasts the
- * page. A kept agent that is no longer in the list opens nothing. Its
- * messages to Atlas are read only while Agents is open.
+ * Its slash commands are read once, as its page opens in Agents, for the
+ * slash menu and the Shortcuts panel; a shortcut puts a draft in the send
+ * box. The agent open, showing closed messages and hiding idle agents are
+ * kept on this device, so a reload opens the same agent; the rest lasts
+ * the page. A kept agent that is no longer in the list opens nothing and
+ * reads nothing. Its messages to Atlas are read only while Agents is open
+ * and the agent is in the list.
  */
 export function useAgentSelection(
   runtime: Runtime,
@@ -46,7 +47,7 @@ export function useAgentSelection(
   const conversation = useAgentConversation(
     runtime,
     row,
-    inAgents ? selected : null,
+    inAgents && row ? row.id : null,
   );
   const messages = useAgentMessages(runtime);
   const reading = useAgentTerminal(
@@ -61,7 +62,9 @@ export function useAgentSelection(
     null,
   );
   const { load } = commands;
-  useEffect(load, [load]);
+  useEffect(() => {
+    if (inAgents) load();
+  }, [load, inAgents]);
   return {
     selected,
     /** Opens an agent, or closes it, keeping the view and the last results. */
