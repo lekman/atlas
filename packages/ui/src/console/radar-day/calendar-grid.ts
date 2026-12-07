@@ -1,5 +1,21 @@
 import type { RadarMeeting } from "./types";
 
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
 /** A meeting placed on a day's column: its offset and height in per cent, and its lane when meetings overlap. */
 export interface PlacedMeeting {
   meeting: RadarMeeting;
@@ -99,13 +115,9 @@ export class CalendarGrid {
     return at < 0 || at > span ? null : round((at / span) * 100);
   }
 
-  /** A day as the grid heads it: "Thu 12 Mar". */
+  /** A day as the grid heads it, "Thu 12 Mar", built by hand so every system's locale data says the same. */
   static dayName(d: Date): string {
-    return d.toLocaleDateString("en-GB", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-    });
+    return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
   }
 
   /** A time in 24-hour form: "09:30". */
