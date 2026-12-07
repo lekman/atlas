@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.0](https://github.com/lekman/atlas/compare/v0.28.2...v0.29.0) (2026-12-07)
+
+
+### Features
+
+* **server:** read the day report's day at GET /api/day ([#270](https://github.com/lekman/atlas/issues/270)) ([f208f01](https://github.com/lekman/atlas/commit/f208f0179378ede1ac85ecc194c9b25284bf88b8))
+
 ## [0.28.2](https://github.com/lekman/atlas/compare/v0.28.1...v0.28.2) (2026-12-07)
 
 
