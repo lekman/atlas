@@ -77,13 +77,13 @@ const isWrap = (value: unknown) =>
   list(value.tomorrow, isText);
 
 /**
- * Reads today in Commander's day report, as the map tool sends it, for the
- * day report's cards. Every field the cards read is checked here; a part
- * in a shape the cards do not know is dropped, and the other parts still
- * show. A day with no date, or no part the cards can show, gives null.
+ * Reads today in Commander's day report, as the host's atlas_day tool
+ * sends it, for Radar's Day area. Every field Radar reads is checked here;
+ * a part in a shape Radar does not know is dropped, and the other parts
+ * still show. A day with no date, or no part Radar can show, gives null.
  */
-export class MapDayReader {
-  /** The day, with only the parts the cards can draw; null otherwise. */
+export class DayReportReader {
+  /** The day, with only the parts Radar can draw; null otherwise. */
   static read(value: unknown): DayView | null {
     if (!isObject(value) || !isDay(value.date)) return null;
     const day: DayView = { date: value.date };

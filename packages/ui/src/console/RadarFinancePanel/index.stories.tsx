@@ -1,11 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
-import {
-  storyClientName,
-  storyClientOrder,
-  storyFinance,
-} from "../stories/radar-day";
+import { storyFinance } from "../stories/radar-day";
 import { RadarFinancePanel } from ".";
 
 const meta = {
@@ -14,8 +10,6 @@ const meta = {
   component: RadarFinancePanel,
   args: {
     finance: storyFinance,
-    clientOrder: storyClientOrder,
-    clientName: storyClientName,
   },
   render: (args) => (
     <ConsoleComponentFrame width={1100}>

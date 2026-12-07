@@ -8,6 +8,7 @@ describe("FinanceWords", () => {
     expect(FinanceWords.money(12400.4, "£")).toBe("£12,400");
     expect(FinanceWords.money(-1200, "£")).toBe("−£1,200");
     expect(FinanceWords.hours(12.46)).toBe("12.5 h");
+    expect(FinanceWords.round(7.25)).toBe(7.3);
   });
 
   test("hangs a loss below the zero line", () => {
@@ -29,14 +30,22 @@ describe("FinanceWords", () => {
     });
   });
 
-  test("lists clients with hours in the order given, then the rest", () => {
+  test("lists clients with hours, most hours first", () => {
     const months: MonthHours[] = [
-      { month: "Jan", hours: { kestrel: 10, other: 2 } },
-      { month: "Feb", hours: { halcyon: 4 } },
+      { month: "2026-01", hours: { Kestrel: 10, Other: 2 } },
+      { month: "2026-02", hours: { Halcyon: 4, Other: 1 } },
     ];
-    expect(
-      FinanceWords.hourClients(months, ["halcyon", "kestrel", "meridian"]),
-    ).toEqual(["halcyon", "kestrel", "other"]);
+    expect(FinanceWords.hourClients(months)).toEqual([
+      "Kestrel",
+      "Halcyon",
+      "Other",
+    ]);
+  });
+
+  test("names a month in short words", () => {
+    expect(FinanceWords.month("2026-11")).toBe("Nov 2026");
+    expect(FinanceWords.month("2026-13")).toBe("2026-13");
+    expect(FinanceWords.month("Q3")).toBe("Q3");
   });
 
   test("a row's share of the widest", () => {

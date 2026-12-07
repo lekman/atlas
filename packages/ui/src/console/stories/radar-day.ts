@@ -35,9 +35,6 @@ export const storyStates: DayStates = {
 export const storyClientName = (key: string) =>
   exampleClients.find((c) => c.key === key)?.name ?? key;
 
-/** The sample clients' keys, in the order the console lists them. */
-export const storyClientOrder = exampleClients.map((c) => c.key);
-
 const on = (day: number, h: number, m: number) => {
   const d = new Date(STORY_NOW);
   d.setDate(d.getDate() + day);

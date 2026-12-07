@@ -1,8 +1,11 @@
+import { useLayoutEffect, useRef, useState } from "react";
+
 import {
   CalendarGrid,
   type CalendarSpan,
   type RadarMeeting,
 } from "../radar-day";
+import { RadarCalendarDay } from "../RadarCalendarDay";
 import { SegmentedSwitch } from "../SegmentedSwitch";
 
 /** What the RadarCalendar component draws from, and what it reports. */
@@ -11,8 +14,8 @@ export interface RadarCalendarProps {
   meetings: readonly RadarMeeting[];
   /** The time now: the day shown, and where the now line sits. */
   now: Date;
-  /** One day or the working week. */
-  span: CalendarSpan;
+  /** One day or the whole week; null follows the calendar's width: Week from 720 px, Day below. */
+  span: CalendarSpan | null;
   /** Called with the span the reader picks. */
   onSpan(span: CalendarSpan): void;
   /** The meeting picked, by id, or null. */
@@ -28,10 +31,16 @@ const SPANS = [
   { value: "week" as const, name: "Week" },
 ];
 
+/** The width from which the calendar opens on the week. */
+const WEEK_FROM = 720;
+
 /**
  * The calendar as a calendar: hour rows, a column per day, each meeting a
  * block as long as it lasts. Overlapping meetings share the width, all-day
- * ones sit above the hours, and a line marks now in today's column.
+ * ones sit above the hours, and a line marks now in today's column. Until
+ * the reader picks, it opens on the week where seven columns fit and on
+ * the day where they do not, measured on the calendar itself, because the
+ * console can be a narrow sidebar on a wide screen.
  */
 export function RadarCalendar({
   meetings,
@@ -42,23 +51,36 @@ export function RadarCalendar({
   onSelect,
   clientName,
 }: RadarCalendarProps) {
-  const days = CalendarGrid.days(now, span);
+  const box = useRef<HTMLElement>(null);
+  const [fits, setFits] = useState<CalendarSpan>("day");
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const measure = () =>
+      setFits(element.clientWidth >= WEEK_FROM ? "week" : "day");
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
+  const shown = span ?? fits;
+  const days = CalendarGrid.days(now, shown);
   const hours = CalendarGrid.hours(meetings);
   const rows = Array.from(
     { length: hours.to - hours.from },
     (_, i) => hours.from + i,
   );
-  const nowAt = CalendarGrid.nowAt(now, hours);
   const columns = {
     gridTemplateColumns: `3.5em repeat(${days.length}, minmax(0, 1fr))`,
   };
   return (
-    <section className="console-radar-calendar" aria-label="Calendar">
+    <section ref={box} className="console-radar-calendar" aria-label="Calendar">
       <div className="console-toolbar">
         <SegmentedSwitch
           label="Calendar span"
           options={SPANS}
-          value={span}
+          value={shown}
           onChange={onSpan}
         />
       </div>
@@ -96,47 +118,16 @@ export function RadarCalendar({
           ))}
         </ol>
         {days.map((d) => (
-          <ol
+          <RadarCalendarDay
             key={d.toISOString()}
-            className="console-radar-day-column"
-            aria-label={`Meetings, ${CalendarGrid.dayName(d)}`}
-            style={{ height: `calc(${rows.length} * var(--radar-hour))` }}
-          >
-            {CalendarGrid.sameDay(d, now) && nowAt !== null ? (
-              <li
-                className="console-radar-now"
-                aria-label={`Now, ${CalendarGrid.time(now)}`}
-                style={{ top: `${nowAt}%` }}
-              />
-            ) : null}
-            {CalendarGrid.place(meetings, d, hours).map((p) => (
-              <li
-                key={p.meeting.id}
-                style={{
-                  top: `${p.top}%`,
-                  height: `${p.height}%`,
-                  left: `${(p.lane / p.lanes) * 100}%`,
-                  width: `${100 / p.lanes}%`,
-                }}
-              >
-                <button
-                  type="button"
-                  aria-pressed={p.meeting.id === selectedId}
-                  data-ended={p.meeting.end <= now || undefined}
-                  onClick={() => onSelect(p.meeting)}
-                >
-                  <span className="console-radar-time">
-                    {CalendarGrid.time(p.meeting.start)}
-                  </span>{" "}
-                  {p.meeting.title}
-                  <span className="console-radar-quiet">
-                    {" "}
-                    · {clientName(p.meeting.client)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
+            day={d}
+            meetings={meetings}
+            now={now}
+            hours={hours}
+            selectedId={selectedId}
+            onSelect={onSelect}
+            clientName={clientName}
+          />
         ))}
       </div>
     </section>

@@ -1,75 +1,51 @@
 import type { Runtime } from "@atlas/runtime";
-import { radarTickets, type RadarView } from "@atlas/ui/console";
-import { jiraErrorText, readJira, type WorkItem } from "@atlas/ui/sidebar";
+import type { CalendarSpan, RadarArea } from "@atlas/ui/console";
+import type { WorkItem } from "@atlas/ui/sidebar";
 import { useMemo, useState } from "react";
 
 import type { SidebarConfig } from "../config";
-import { useCalendar } from "../useCalendar";
-import { useGitHub } from "../useGitHub";
-import { useMonday } from "../useMonday";
-import { useStored } from "../useStored";
-import { worklistMeetings } from "../worklist";
-import { StoredDocuments } from "./stored-documents";
+import { RadarInputs } from "./radar-inputs";
+import { useRadarFeeds } from "./useRadarFeeds";
+import { useRadarSources } from "./useRadarSources";
 
 /**
- * Radar's state: the trackers' tickets and the week's meetings, as the
- * sidebar reads them, with what failed in words, and the list's view.
+ * Radar's state: the day report, the meetings, the tickets and the
+ * finance pack, with each task's state now from the worklist, and what
+ * the reader has picked. The day and the pack are read only while Radar
+ * is open. The calendar's span stays null until the reader picks one, so
+ * the calendar opens on what its width fits.
  */
 export function useRadar(
   runtime: Runtime,
   config: SidebarConfig,
   items: WorkItem[],
   now: Date,
+  open: boolean,
 ) {
-  const mondayTracker = config.trackers.find((t) => t.monday);
-  const githubTracker = config.trackers.find((t) => t.github);
-  const jiraTracker = config.trackers.find((t) => t.logo === "jira");
-  const monday = useMonday(runtime, mondayTracker?.monday);
-  const github = useGitHub(runtime, githubTracker?.github);
-  const jiraDoc = useStored(runtime, "board/jira", readJira);
-  const eventsDoc = useStored(runtime, "board/events", StoredDocuments.events);
-  const workMeetings = useMemo(
-    () => worklistMeetings(items, config.calendar?.timeZone ?? "Europe/London"),
-    [items, config],
+  const sources = useRadarSources(runtime, config, items, now);
+  const feeds = useRadarFeeds(runtime, open);
+  const [area, setArea] = useState<RadarArea>("day");
+  const [span, setSpan] = useState<CalendarSpan | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const states = useMemo(() => RadarInputs.states(items), [items]);
+  const meetings = useMemo(
+    () => (sources.events ? RadarInputs.meetings(sources.events) : []),
+    [sources.events],
   );
-  const calendar = useCalendar(runtime, config, eventsDoc, now, workMeetings);
-  const tickets = useMemo(
-    () =>
-      jiraDoc === undefined && !monday.data && !github.data
-        ? null
-        : radarTickets({
-            jira: jiraTracker
-              ? { client: jiraTracker.client, doc: jiraDoc }
-              : null,
-            monday: mondayTracker
-              ? { client: mondayTracker.client, page: monday.data }
-              : null,
-            github: githubTracker
-              ? {
-                  client: githubTracker.client,
-                  page: github.data,
-                  me: github.me,
-                }
-              : null,
-            items,
-          }),
-    [jiraDoc, monday.data, github.data, github.me, items, config],
-  );
-  const [view, setView] = useState<RadarView>("meetings");
-  const [showTracked, setShowTracked] = useState(false);
   return {
-    tickets,
-    /** The week's meetings, null until a calendar has answered. */
-    events: calendar.events,
-    notes: [
-      ...(jiraDoc && !jiraDoc.ok ? [jiraErrorText(jiraDoc.error)] : []),
-      ...(monday.error ? [monday.error.text] : []),
-      ...(github.error ? [github.error.text] : []),
-      ...calendar.errors.map((e) => e.text),
-    ],
-    view,
-    setView,
-    showTracked,
-    setShowTracked,
+    ...sources,
+    ...feeds,
+    /** Each task's state now, by task id, for the day's progress. */
+    states,
+    /** The week's meetings in Radar's shape; empty until a calendar answers. */
+    meetings,
+    /** The area shown; Finance falls back to Day when there is no pack. */
+    area: area === "finance" && !feeds.finance ? "day" : area,
+    setArea,
+    span,
+    setSpan,
+    /** The meeting picked on the calendar, or null. */
+    picked: meetings.find((m) => m.id === picked) ?? null,
+    setPicked,
   };
 }

@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
-import { storyClientName, storyFinance } from "../stories/radar-day";
+import { storyFinance } from "../stories/radar-day";
 import { RadarForecast } from ".";
 
 const meta = {
   title: "Components/Radar Redesign/Forecast",
   tags: ["autodocs"],
   component: RadarForecast,
-  args: { rows: storyFinance.forecast, unit: "£", clientName: storyClientName },
+  args: { forecast: storyFinance.forecast },
   render: (args) => (
     <ConsoleComponentFrame width={560}>
       <RadarForecast {...args} />

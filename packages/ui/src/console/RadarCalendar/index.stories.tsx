@@ -25,10 +25,10 @@ const meta = {
     clientName: storyClientName,
   },
   render: function Render(args) {
-    const [span, setSpan] = useState<CalendarSpan>(args.span);
+    const [span, setSpan] = useState<CalendarSpan | null>(args.span);
     const [selectedId, setSelectedId] = useState(args.selectedId);
     return (
-      <ConsoleComponentFrame width={args.span === "week" ? 1100 : 402}>
+      <ConsoleComponentFrame width={args.span === "day" ? 402 : 1100}>
         <RadarCalendar
           {...args}
           span={span}
@@ -44,7 +44,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The working week: overlapping meetings share a column, the offsite sits in the all-day row, a line marks now. */
+/** The whole week: overlapping meetings share a column, the offsite sits in the all-day row, a line marks now. */
 export const Week: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -66,6 +66,21 @@ export const Day: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Week" }));
     await expect(
       canvas.getByRole("heading", { name: /Mon 9 Mar/ }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** With no span picked, a wide calendar opens on the week, Monday to Sunday. */
+export const FollowsItsWidth: Story = {
+  args: { span: null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Week" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(
+      canvas.getByRole("heading", { name: /Sun 15 Mar/ }),
     ).toBeInTheDocument();
   },
 };

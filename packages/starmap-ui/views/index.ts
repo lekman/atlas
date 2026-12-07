@@ -29,10 +29,6 @@ export {
   type DayView,
   DayWords,
 } from "./starmap/day";
-export { DayCards, type DayCardsProps } from "./starmap/DayCards";
-export { DaysHaulCard, type DaysHaulCardProps } from "./starmap/DaysHaulCard";
-export { StandupCard, type StandupCardProps } from "./starmap/StandupCard";
-export { TodayCard, type TodayCardProps } from "./starmap/TodayCard";
 export { SystemCard, type SystemCardProps } from "./starmap/SystemCard";
 export { MapControls, type MapControlsProps } from "./starmap/MapControls";
 export { useStarMapSettings } from "./starmap/useStarMapSettings";

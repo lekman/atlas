@@ -1,0 +1,85 @@
+import type { Runtime } from "@atlas/runtime";
+import type { DayView } from "@atlas/starmap-ui";
+import type { RadarFinance } from "@atlas/ui/console";
+
+import { useFeed } from "../useFeed";
+import { DayReportReader } from "./day-report";
+import { FinancePack } from "./finance-pack";
+
+/** The page's client key for each task database client, keeping only text. */
+const readSystems = (value: unknown): Record<string, string> =>
+  typeof value === "object" && value !== null
+    ? Object.fromEntries(
+        Object.entries(value).filter(
+          (pair): pair is [string, string] => typeof pair[1] === "string",
+        ),
+      )
+    : {};
+
+/** The host's answer to atlas_day, checked: today, or null, and the client keys. */
+const readDay = (
+  value: unknown,
+): { day: DayView | null; systems: Record<string, string> } | null =>
+  typeof value === "object" && value !== null
+    ? {
+        day: DayReportReader.read((value as { day?: unknown }).day),
+        systems: readSystems((value as { systems?: unknown }).systems),
+      }
+    : null;
+
+/** The host's answer to admin_pack, checked: the pack in Radar's shape, or null. */
+const readFinance = (
+  value: unknown,
+): { finance: RadarFinance | null } | null =>
+  typeof value === "object" && value !== null
+    ? { finance: FinancePack.read(value) }
+    : null;
+
+/**
+ * Radar's own reads from the dashboard host, while Radar is open: today in
+ * the day report every minute, and Admin's finance pack every five. The
+ * pack is real money, so it has no stored copy, the host may not answer it
+ * from a cache, and the Atlas server refuses to pass it on: on a device
+ * that reaches the host only through the server, Finance stays hidden.
+ */
+export function useRadarFeeds(runtime: Runtime, open: boolean) {
+  const day = useFeed(
+    runtime,
+    open
+      ? {
+          server: "host:dashboard",
+          tool: "atlas_day",
+          accept: readDay,
+          watch: { refetchInterval: 60000 },
+        }
+      : null,
+    "The dashboard host",
+    open ? "radar-day" : "",
+  );
+  const finance = useFeed(
+    runtime,
+    open
+      ? {
+          server: "host:dashboard",
+          tool: "admin_pack",
+          accept: readFinance,
+          watch: {
+            refetchInterval: 300000,
+            cache: { staleTime: 0, gcTime: 0 },
+          },
+        }
+      : null,
+    "The dashboard host",
+    open ? "radar-finance" : "",
+  );
+  return {
+    /** Today in the day report, or null before it is read or when there is none. */
+    day: day.data?.day ?? null,
+    /** The page's client key for a task database client, or the id itself. */
+    dayClient: (clientId: string) => day.data?.systems[clientId] ?? clientId,
+    /** Why the day could not be read, in words, or null. */
+    dayError: day.error?.text ?? null,
+    /** Admin's pack, or null when there is none or it cannot be read here. */
+    finance: finance.data?.finance ?? null,
+  };
+}

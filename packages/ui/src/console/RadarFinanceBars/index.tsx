@@ -22,6 +22,7 @@ export function RadarFinanceBars({
   unit,
 }: RadarFinanceBarsProps) {
   const { zero, bars } = FinanceWords.bars(months);
+  if (!months.length) return null;
   const summary = months
     .map((m) => `${m.month} ${FinanceWords.money(m.amount, unit)}`)
     .join(", ");
@@ -48,7 +49,9 @@ export function RadarFinanceBars({
         {bars.map((bar) => (
           <li key={bar.label}>
             <span>{FinanceWords.money(bar.amount, unit)}</span>
-            <span className="console-radar-quiet">{bar.label}</span>
+            <span className="console-radar-quiet">
+              {FinanceWords.month(bar.label).split(" ")[0]}
+            </span>
           </li>
         ))}
       </ol>

@@ -2,20 +2,20 @@ import { describe, expect, it } from "bun:test";
 
 import { SampleCommanderDay } from "@atlas/fixtures";
 
-import { MapDayReader } from "./map-day";
+import { DayReportReader } from "./day-report";
 
 const evening = SampleCommanderDay.evening("2026-10-19");
 
-describe("MapDayReader", () => {
+describe("DayReportReader", () => {
   it("reads every part of a day the cards can draw", () => {
-    const day = MapDayReader.read(JSON.parse(JSON.stringify(evening)));
+    const day = DayReportReader.read(JSON.parse(JSON.stringify(evening)));
     expect(day?.brief?.planned).toHaveLength(4);
     expect(day?.standup?.virtue).toBe("courage");
     expect(day?.wrap?.done).toHaveLength(2);
   });
 
   it("drops a part in a shape the cards do not know, and keeps the rest", () => {
-    const day = MapDayReader.read({
+    const day = DayReportReader.read({
       ...evening,
       wrap: { ...evening.wrap, done: [{ id: "x" }] },
     });
@@ -25,7 +25,7 @@ describe("MapDayReader", () => {
 
   it("drops a part whose words or days are not ones the cards know", () => {
     const brief = evening.brief!;
-    const odd = MapDayReader.read({
+    const odd = DayReportReader.read({
       ...evening,
       brief: { ...brief, load: { ...brief.load, verdict: "__proto__" } },
       standup: { ...evening.standup, virtue: "speed" },
@@ -35,7 +35,7 @@ describe("MapDayReader", () => {
       },
     });
     expect(odd).toBeNull();
-    const moved = MapDayReader.read({
+    const moved = DayReportReader.read({
       ...evening,
       brief: {
         ...brief,
@@ -54,6 +54,6 @@ describe("MapDayReader", () => {
       { brief: evening.brief },
       { date: "2026-10-19" },
     ])
-      expect(MapDayReader.read(value)).toBeNull();
+      expect(DayReportReader.read(value)).toBeNull();
   });
 });

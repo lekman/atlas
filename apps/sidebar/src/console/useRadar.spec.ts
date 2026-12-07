@@ -6,15 +6,31 @@ defineSidebarConfig();
 const { useRadar } = await import("./useRadar");
 
 describe("useRadar", () => {
-  it("opens on the meetings, with no tickets before a tracker answers", () => {
+  it("opens on the day, with the span left to the calendar and nothing picked", () => {
     const { runtime } = fakeRuntime();
     const config = { clients: [], trackers: [] };
     const radar = probe(() =>
-      useRadar(runtime, config, [], new Date("2026-10-19T09:00:00Z")),
+      useRadar(
+        runtime,
+        config,
+        [
+          {
+            ref: "db:7",
+            title: "Ship it",
+            customer: "halcyon",
+            state: "doing",
+          },
+        ],
+        new Date("2026-10-19T09:00:00Z"),
+        true,
+      ),
     );
-    expect(radar.view).toBe("meetings");
-    expect(radar.tickets).toBeNull();
-    expect(radar.showTracked).toBe(false);
-    expect(radar.notes).toEqual([]);
+    expect(radar.area).toBe("day");
+    expect(radar.span).toBeNull();
+    expect(radar.picked).toBeNull();
+    expect(radar.states).toEqual({ "7": "doing" });
+    expect(radar.meetings).toEqual([]);
+    expect(radar.finance).toBeNull();
+    expect(radar.day).toBeNull();
   });
 });

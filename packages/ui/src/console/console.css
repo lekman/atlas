@@ -4330,7 +4330,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
 
 @container (min-width: 720px) {
   .console-radar-lanes {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -4462,4 +4462,26 @@ button.console-chat-ask-option:hover:not(:disabled) {
 .console-radar-bar-labels li {
   display: grid;
   flex: 1;
+  min-width: 0;
+}
+
+/* Twelve amounts do not fit under the bars on a phone; the chart's name lists them for screen readers. */
+@container (max-width: 719px) {
+  .console-radar-bar-labels li > span:first-child {
+    display: none;
+  }
+}
+
+.console-radar-scroll {
+  overflow-x: auto;
+}
+
+.console-radar-board details summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font: 600 14px/1.3 var(--face-heading);
+  letter-spacing: 0.04em;
 }

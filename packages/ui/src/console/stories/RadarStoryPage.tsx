@@ -21,7 +21,6 @@ import { storyFleets } from "./ConsoleStoryFrame";
 import {
   STORY_NOW,
   storyClientName,
-  storyClientOrder,
   storyFinance,
   storyMeetings,
   storyMorning,
@@ -36,7 +35,7 @@ export interface RadarStoryPageProps {
   height: number;
   /** The area the story opens on. */
   area?: RadarArea;
-  /** The calendar span the story opens on; Week on a wide screen, Day on a narrow one, when left out. */
+  /** The calendar span the story opens on; when left out, the calendar picks from its own width. */
   span?: CalendarSpan;
   /** The day report; the morning when left out. */
   day?: DayView | null;
@@ -54,9 +53,7 @@ export function RadarStoryPage({
   withFinance = true,
 }: RadarStoryPageProps) {
   const [shown, setShown] = useState<RadarArea>(area);
-  const [calendarSpan, setSpan] = useState<CalendarSpan>(
-    span ?? (width >= 900 ? "week" : "day"),
-  );
+  const [calendarSpan, setSpan] = useState<CalendarSpan | null>(span ?? null);
   const [picked, setPicked] = useState<RadarMeeting | null>(null);
   const [fleetId, setFleetId] = useState("work");
   const list = (
@@ -100,13 +97,7 @@ export function RadarStoryPage({
         />
       }
       finance={
-        withFinance ? (
-          <RadarFinancePanel
-            finance={storyFinance}
-            clientOrder={storyClientOrder}
-            clientName={storyClientName}
-          />
-        ) : null
+        withFinance ? <RadarFinancePanel finance={storyFinance} /> : null
       }
     />
   );

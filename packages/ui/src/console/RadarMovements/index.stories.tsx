@@ -11,7 +11,7 @@ const meta = {
   args: {
     movements: storyFinance.movements,
     bank: storyFinance.bank,
-    unit: "£",
+    note: storyFinance.movementsNote,
   },
   render: (args) => (
     <ConsoleComponentFrame width={420}>

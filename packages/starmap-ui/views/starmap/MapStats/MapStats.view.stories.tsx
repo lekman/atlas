@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 
-import { STORY_DAY } from "../../stories/storyDay";
 import { STORY_STATS } from "../../stories/storyStats";
 import { THEME } from "../../stories/StoryTheme";
 import { MapStats } from "./MapStats.view";
@@ -140,32 +139,5 @@ export const NoStats: Story = {
     await expect(
       canvas.queryByRole("region", { name: "Your progress" }),
     ).toBeNull();
-  },
-};
-
-/** With today's day report: its buttons sit under the pilot card, and Today opens the order with each task's state from the map's open tasks. */
-export const WithDay: Story = {
-  args: { day: STORY_DAY, dataset: sampleDataset },
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Today" }));
-    await expect(
-      canvas.getByRole("region", { name: "Today's order" }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "Stand-up" }),
-    ).toBeVisible();
-  },
-};
-
-/** A day with no stats: the day report's buttons show alone. */
-export const DayWithoutStats: Story = {
-  args: { stats: null, day: STORY_DAY },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.queryByRole("region", { name: "Your progress" }),
-    ).toBeNull();
-    await expect(
-      canvas.getByRole("group", { name: "Day report" }),
-    ).toBeVisible();
   },
 };

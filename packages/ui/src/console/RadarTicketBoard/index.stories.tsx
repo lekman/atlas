@@ -27,12 +27,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Four lanes across a wide page; Plan hands a ticket to Commander. */
+/** Three lanes across a wide page with Done folded to a count; Plan hands a ticket to Commander. */
 export const Lanes: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Plan HAL-219" }));
     await expect(args.onPlan).toHaveBeenCalled();
+    await expect(
+      canvas.queryByText("Rate limits per partner"),
+    ).not.toBeVisible();
+    await userEvent.click(canvas.getByText(/^Done/, { selector: "summary" }));
+    await expect(canvas.getByText("Rate limits per partner")).toBeVisible();
   },
 };
 
@@ -47,5 +52,20 @@ export const AlreadyATask: Story = {
           }
         : t,
     ),
+  },
+};
+
+/** While Commander plans a ticket, its card says so in place of Plan. */
+export const BeingPlanned: Story = {
+  args: {
+    planning: (t) =>
+      t.key === "HAL-219" ? "Commander is planning this" : null,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Commander is planning this")).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: "Plan HAL-219" }),
+    ).toBeNull();
   },
 };

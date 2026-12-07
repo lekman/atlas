@@ -27,58 +27,61 @@ export interface RadarMeeting {
   who?: number;
 }
 
-/** One figure at the top of Finance, such as the month's invoiced amount. */
+/** One figure at the top of Finance, as Admin wrote it: "Bank", "£10,000", "2 accounts". */
 export interface FinanceTile {
   label: string;
-  amount: number;
-  /** One line under the figure, such as "Due 28 Mar". */
+  value: string;
+  /** One line under the figure. */
   note: string;
 }
 
-/** Money in or out of the bank, as Admin listed it. */
+/** Money in or out of the bank, as Admin listed it; the amount is written, with its sign. */
 export interface FinanceMovement {
   date: string;
   what: string;
-  amount: number;
+  amount: string;
 }
 
-/** Hours logged and still estimated for one client this month. */
+/** Hours logged and still estimated for one client this month, named as Admin names it. */
 export interface ForecastRow {
   client: string;
   logged: number;
   estimated: number;
-  /** The earnings the hours make at the client's rate. */
-  amount: number;
+  /** What the hours earn, as Admin wrote it. */
+  amount: string;
 }
 
-/** An amount for one month, such as the bank balance at its end. */
+/** An amount for one month, as YYYY-MM, such as the bank balance at its end. */
 export interface MonthAmount {
   month: string;
   amount: number;
 }
 
-/** The hours logged for each client in one month, by client key. */
+/** The hours logged for each client in one month, by the client's name. */
 export interface MonthHours {
   month: string;
   hours: Readonly<Record<string, number>>;
 }
 
-/** The finance pack, as Radar reads it. */
+/** The finance pack, as Radar reads it. Amounts in text are shown as Admin wrote them. */
 export interface RadarFinance {
-  /** The currency mark the amounts are in, such as "£". */
+  /** The day the pack is for, as YYYY-MM-DD. */
+  date: string;
+  /** The currency mark the charts' numbers are in, such as "£". */
   unit: string;
-  /** When Admin wrote the pack, ISO 8601. */
-  asOf: string;
   tiles: readonly FinanceTile[];
   movements: readonly FinanceMovement[];
-  forecast: readonly ForecastRow[];
+  /** What the movements cover, such as "The last seven days". */
+  movementsNote: string | null;
+  forecast: { title: string; note: string; rows: readonly ForecastRow[] };
+  /** The bank balances, or null when the pack has none. */
   bank: {
-    total: number;
-    accounts: ReadonlyArray<{ name: string; amount: number }>;
-  };
+    total: string;
+    accounts: ReadonlyArray<{ name: string; amount: string }>;
+  } | null;
   bankByMonth: readonly MonthAmount[];
   profitByMonth: readonly MonthAmount[];
   hoursByMonth: readonly MonthHours[];
   /** A warning Admin raised, such as too little cash for the next tax payment. */
-  warning?: string | null;
+  warning: string | null;
 }

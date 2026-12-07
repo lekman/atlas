@@ -19,9 +19,9 @@ const meeting = (
 });
 
 describe("CalendarGrid", () => {
-  test("a week is Monday to Friday of the day's week", () => {
+  test("a week is Monday to Sunday of the day's week", () => {
     const days = CalendarGrid.days(at(12, 9, 40), "week");
-    expect(days.map((d) => d.getDate())).toEqual([9, 10, 11, 12, 13]);
+    expect(days.map((d) => d.getDate())).toEqual([9, 10, 11, 12, 13, 14, 15]);
     expect(CalendarGrid.days(at(15, 9), "week")[0]?.getDate()).toBe(9);
     expect(CalendarGrid.days(at(12, 9), "day").map((d) => d.getDate())).toEqual(
       [12],

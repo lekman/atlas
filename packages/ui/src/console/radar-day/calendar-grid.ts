@@ -19,14 +19,14 @@ export class CalendarGrid {
     return a.toDateString() === b.toDateString();
   }
 
-  /** The days the grid shows: the one day, or Monday to Friday of its week. */
+  /** The days the grid shows: the one day, or Monday to Sunday of its week. */
   static days(now: Date, span: "day" | "week"): Date[] {
     const day = new Date(now);
     day.setHours(0, 0, 0, 0);
     if (span === "day") return [day];
     const monday = new Date(day);
     monday.setDate(day.getDate() - ((day.getDay() + 6) % 7));
-    return Array.from({ length: 5 }, (_, i) => {
+    return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(monday);
       d.setDate(monday.getDate() + i);
       return d;

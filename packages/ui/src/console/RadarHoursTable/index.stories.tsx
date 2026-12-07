@@ -1,11 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
-import {
-  storyClientName,
-  storyClientOrder,
-  storyFinance,
-} from "../stories/radar-day";
+import { storyFinance } from "../stories/radar-day";
 import { RadarHoursTable } from ".";
 
 const meta = {
@@ -14,8 +10,6 @@ const meta = {
   component: RadarHoursTable,
   args: {
     months: storyFinance.hoursByMonth,
-    clientOrder: storyClientOrder,
-    clientName: storyClientName,
   },
   render: (args) => (
     <ConsoleComponentFrame width={560}>
@@ -27,5 +21,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Three months of hours per client, with a total row. */
-export const ThreeMonths: Story = {};
+/** Six months of hours per client, most hours first, with a total row. */
+export const SixMonths: Story = {};
