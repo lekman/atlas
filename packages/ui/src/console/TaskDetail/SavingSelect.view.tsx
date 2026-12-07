@@ -37,7 +37,7 @@ export function SavingSelect({
       if (why) setFailed(why);
     } catch (error) {
       setFailed(
-        error instanceof Error ? error.message : "The change was not saved",
+        (error instanceof Error && error.message) || "The change was not saved",
       );
     } finally {
       setPending(null);

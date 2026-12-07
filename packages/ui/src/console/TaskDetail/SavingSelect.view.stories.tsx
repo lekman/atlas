@@ -69,3 +69,22 @@ export const Throws: Story = {
     await expect(select).toBeEnabled();
   },
 };
+
+// A save that throws an error with no message still says the change was not
+// saved, so the field never returns to its old value without a word.
+export const ThrowsWithoutMessage: Story = {
+  args: {
+    onSave: fn(async (): Promise<string | null> => {
+      throw new Error();
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const select = canvas.getByRole("combobox", { name: "Effort" });
+    await userEvent.selectOptions(select, "S");
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "The change was not saved",
+    );
+    await expect(select).toBeEnabled();
+  },
+};
