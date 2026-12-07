@@ -64,6 +64,23 @@ class AtlasMapTest(unittest.TestCase):
             self.assertIsNone(got["day"])
             self.assertEqual(got["stats"], STATS)
 
+    def test_leaves_out_a_day_that_takes_longer_than_its_deadline(self):
+        import time
+        slow = atlas(STATS, {"date": "2026-12-07", "day": DAY})
+
+        def get(path, headers=None, timeout=10):
+            if path == "/api/day":
+                time.sleep(0.3)
+            return slow(path, headers, timeout)
+        with mock.patch.object(dashboard_mcp, "_atlas_get", get), \
+                mock.patch.object(dashboard_mcp, "DAY_DEADLINE_SECONDS", 0.05), \
+                mock.patch.object(tasks_source, "config", lambda: {"clients": {}}):
+            started = time.monotonic()
+            got = dashboard_mcp.atlas_map({})
+        self.assertIsNone(got["day"])
+        self.assertEqual(got["stats"], STATS)
+        self.assertLess(time.monotonic() - started, 0.25)
+
     def test_describes_the_stats_in_the_tool_list(self):
         tool = next(t for t in dashboard_mcp.TOOLS if t["name"] == "atlas_map")
         self.assertIn("stats", tool["description"])

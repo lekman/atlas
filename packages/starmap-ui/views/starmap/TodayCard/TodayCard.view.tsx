@@ -9,8 +9,10 @@ export type TodayCardProps = Readonly<{
   states: DayStates;
   /** A client's name, by its id. */
   clientName(clientId: string): string;
-  /** Called with a task's id when it is picked, to show its planet. */
+  /** Called with a task's id when it is picked, to show its system. */
   onSelect(taskId: string): void;
+  /** Whether a client's tasks can be picked; a task that cannot shows as plain text. Every client can without it. */
+  canSelect?(clientId: string): boolean;
 }>;
 
 const pick = {
@@ -33,13 +35,14 @@ const pick = {
  * ore. The order is the brief's judgement and changes only when the brief
  * runs again; each task's state comes live from the task database, so a
  * task done or dropped since says so at once. Picking a task shows its
- * planet. No status hue is used: the load is a judgement, not a status.
+ * system; a task whose client has no system on the map is plain text. No status hue is used: the load is a judgement, not a status.
  */
 export function TodayCard({
   brief,
   states,
   clientName,
   onSelect,
+  canSelect = () => true,
 }: TodayCardProps) {
   const { load } = brief;
   return (
@@ -78,30 +81,41 @@ export function TodayCard({
         >
           {brief.planned.map((task) => {
             const since = DayWords.since(task, states);
-            const closed = since === "Done" || since === "Dropped";
+            const closed = ["Done", "Dropped", "Closed"].includes(since ?? "");
+            const words = (
+              <>
+                <span
+                  style={{
+                    textDecoration: closed ? "line-through" : "none",
+                    color: closed ? "var(--hud-label)" : "var(--hud-text)",
+                  }}
+                >
+                  <span style={HudShape.quiet}>{task.position}. </span>
+                  {task.title}
+                </span>
+                <span style={HudShape.dense}>
+                  {clientName(task.clientId)} · {task.value} XP ·{" "}
+                  {task.effortSize} ore
+                  {since ? ` · ${since}` : ""}
+                </span>
+              </>
+            );
             return (
               <li key={task.id}>
-                <button
-                  type="button"
-                  title={task.why}
-                  onClick={() => onSelect(task.id)}
-                  style={pick}
-                >
-                  <span
-                    style={{
-                      textDecoration: closed ? "line-through" : "none",
-                      color: closed ? "var(--hud-label)" : "var(--hud-text)",
-                    }}
+                {canSelect(task.clientId) ? (
+                  <button
+                    type="button"
+                    title={task.why}
+                    onClick={() => onSelect(task.id)}
+                    style={pick}
                   >
-                    <span style={HudShape.quiet}>{task.position}. </span>
-                    {task.title}
-                  </span>
-                  <span style={HudShape.dense}>
-                    {clientName(task.clientId)} · {task.value} XP ·{" "}
-                    {task.effortSize} ore
-                    {since ? ` · ${since}` : ""}
-                  </span>
-                </button>
+                    {words}
+                  </button>
+                ) : (
+                  <div title={task.why} style={{ ...pick, cursor: "default" }}>
+                    {words}
+                  </div>
+                )}
               </li>
             );
           })}

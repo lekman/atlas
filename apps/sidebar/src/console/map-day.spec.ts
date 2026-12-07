@@ -23,6 +23,29 @@ describe("MapDayReader", () => {
     expect(day?.brief).toBeDefined();
   });
 
+  it("drops a part whose words or days are not ones the cards know", () => {
+    const brief = evening.brief!;
+    const odd = MapDayReader.read({
+      ...evening,
+      brief: { ...brief, load: { ...brief.load, verdict: "__proto__" } },
+      standup: { ...evening.standup, virtue: "speed" },
+      wrap: {
+        ...evening.wrap,
+        moved: [{ ...evening.wrap!.moved[0], to: "2026-02-30" }],
+      },
+    });
+    expect(odd).toBeNull();
+    const moved = MapDayReader.read({
+      ...evening,
+      brief: {
+        ...brief,
+        planned: [{ ...brief.planned[0], moveTo: "not-a-date" }],
+      },
+    });
+    expect(moved?.brief).toBeUndefined();
+    expect(moved?.standup).toBeDefined();
+  });
+
   it("gives null for no day, a day with no date, or a day with nothing to show", () => {
     for (const value of [
       null,

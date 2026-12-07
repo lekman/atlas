@@ -21,7 +21,7 @@ import urllib.request
 import uuid
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timezone
 
 sys.dont_write_bytecode = True  # keep the vault free of __pycache__ folders
@@ -904,6 +904,8 @@ def atlas_map(args: dict) -> dict:
     """The map's data from the Atlas server: clients, groups, agents and workstreams as served, and only the
     open work items, without their history or summary, since the map draws neither done work nor summaries."""
     seen: dict = {}
+    # The day is fetched beside the map and given at most its deadline, so a slow day never holds the map back.
+    day = _DAY_POOL.submit(_atlas_day)
     dataset = _atlas_get("/api/dataset", seen)
     if not isinstance(dataset, dict) or not isinstance(dataset.get("items"), list):
         raise RuntimeError("Atlas's dataset had no items")
@@ -917,7 +919,7 @@ def atlas_map(args: dict) -> dict:
     return {"dataset": dataset, "systems": dict(conf.get("clients") or {}),
             "sequence": int(sequence) if sequence.isdigit() else None,
             "stats": _atlas_stats(),
-            "day": _atlas_day(),
+            "day": _day_within(day),
             "fetchedAt": datetime.now(timezone.utc).isoformat()}
 
 
@@ -931,6 +933,15 @@ def _atlas_stats() -> dict | None:
 
 
 DAY_DEADLINE_SECONDS = 3
+_DAY_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="atlas-day")
+
+
+def _day_within(future: Future) -> dict | None:
+    """The day the future gives, or None when it is not ready within the day's deadline."""
+    try:
+        return future.result(timeout=DAY_DEADLINE_SECONDS)
+    except Exception:  # noqa: BLE001 - a late or failed day leaves the cards out, never the map
+        return None
 
 
 def _atlas_day() -> dict | None:

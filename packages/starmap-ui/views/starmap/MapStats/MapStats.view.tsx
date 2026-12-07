@@ -23,6 +23,8 @@ export type MapStatsProps = Readonly<{
   dataset?: { items: ReadonlyArray<{ id: string; state: string }> };
   /** Called with a client to narrow the map to its system. */
   onScope?(clientId: string): void;
+  /** The systems the map can narrow to; a task of any other client cannot be picked. */
+  systems?: ReadonlyArray<{ id: string }>;
 }>;
 
 /** The cards' spot, kept as the map changes size; the panels play no part, so opening one never moves the cards. */
@@ -52,6 +54,7 @@ function StatsStack({
   day,
   dataset,
   onScope,
+  systems = [],
 }: MapStatsProps) {
   const stack = useRef<HTMLDivElement>(null);
   const spot = useSpot(stack);
@@ -88,10 +91,15 @@ function StatsStack({
       {day ? (
         <DayCards
           day={day}
-          states={DayWords.states(
-            dataset?.items ?? [],
-            day.brief?.planned.map((t) => t.id) ?? [],
-          )}
+          states={
+            dataset
+              ? DayWords.states(
+                  dataset.items,
+                  day.brief?.planned.map((t) => t.id) ?? [],
+                )
+              : {}
+          }
+          canScope={(id) => systems.some((system) => system.id === id)}
           clientName={(id) => names.find((s) => s.id === id)?.name ?? id}
           onScope={(id) => onScope?.(id)}
         />

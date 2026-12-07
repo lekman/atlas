@@ -46,15 +46,18 @@ export class DayReaders {
       });
       queue = next.catch(() => undefined);
       running.set(key, next);
-      next
-        .then((day) => {
+      // The first reaction to settle forgets the run, so a retry after a
+      // failure starts a new one at once.
+      next.then(
+        (day) => {
+          running.delete(key);
           cache.delete(date);
           cache.set(date, { stamp, day });
           if (cache.size > keptDays)
             cache.delete(cache.keys().next().value as string);
-        })
-        .catch(() => undefined)
-        .finally(() => running.delete(key));
+        },
+        () => running.delete(key),
+      );
       return next;
     };
     return {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { DayWords } from "./day";
+import { DayWords } from "./words";
 
 describe("DayWords", () => {
   it("says the load against a usual day, or alone when that is unknown", () => {
@@ -24,6 +24,12 @@ describe("DayWords", () => {
     const states = DayWords.states([{ id: "a", state: "doing" }], ["a", "b"]);
     expect(states).toEqual({ a: "doing", b: "closed" });
     expect(DayWords.since({ id: "b", moveTo: null }, states)).toBe("Closed");
+  });
+
+  it("writes a day the same on every system, and leaves text that is not a day", () => {
+    expect(DayWords.day("2026-10-20")).toBe("Tue 20 Oct");
+    expect(DayWords.day("2027-01-03")).toBe("Sun 3 Jan");
+    expect(DayWords.day("someday")).toBe("someday");
   });
 
   it("adds up XP and ore", () => {

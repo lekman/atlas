@@ -67,3 +67,19 @@ export const NothingPlanned: Story = {
     ).toBeVisible();
   },
 };
+
+/** A task whose client has no system on the map is plain text, so picking it never seems to do nothing. */
+export const ClientWithoutSystem: Story = {
+  args: { canSelect: (clientId: string) => clientId !== "larchwood" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("button", { name: /Device KPIs/ }),
+    ).toBeNull();
+    await expect(
+      canvas.getByText("Device KPIs into the warehouse"),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: /Partner webhooks/ }),
+    ).toBeVisible();
+  },
+};

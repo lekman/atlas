@@ -15,6 +15,8 @@ export type DayCardsProps = Readonly<{
   clientName(clientId: string): string;
   /** Called with a task's client when a task in Today is picked, to show its system. */
   onScope(clientId: string): void;
+  /** Whether the map can narrow to a client's system; without it, every client can. */
+  canScope?(clientId: string): boolean;
 }>;
 
 type Card = "today" | "standup" | "haul";
@@ -39,7 +41,13 @@ const choice = (pressed: boolean) =>
  * the one pressed. One card shows at a time and none at first, so a long
  * order never pushes the map aside. Pressing the open one closes it.
  */
-export function DayCards({ day, states, clientName, onScope }: DayCardsProps) {
+export function DayCards({
+  day,
+  states,
+  clientName,
+  onScope,
+  canScope = () => true,
+}: DayCardsProps) {
   const [open, setOpen] = useState<Card | null>(null);
   const parts: { card: Card; label: string; shown: boolean }[] = [
     { card: "today", label: "Today", shown: Boolean(day.brief) },
@@ -72,6 +80,7 @@ export function DayCards({ day, states, clientName, onScope }: DayCardsProps) {
           brief={day.brief}
           states={states}
           clientName={clientName}
+          canSelect={canScope}
           onSelect={(id) => {
             const task = day.brief?.planned.find((t) => t.id === id);
             if (task) onScope(task.clientId);
