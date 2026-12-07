@@ -10,11 +10,17 @@ package's events.ts sits beside the "cli" named in ~/.claude/calendar.json.
 Usage: python3 sync_events.py <feeds.json> <out.json>
 Needs: icalendar, recurring-ical-events (pip install --user icalendar recurring-ical-events)
 """
-import json, os, shutil, subprocess, sys, datetime as dt, urllib.request
+import json, os, shutil, subprocess, sys, time, datetime as dt, urllib.request
 
 UTC = dt.timezone.utc
 SKIP_PREFIX = ("canceled:", "cancelled:", "declined:")
 CALENDAR_CONFIG = os.path.expanduser("~/.claude/calendar.json")
+# dashboard_mcp.py stops this script after 150 s. Every feed shares a budget
+# below that, so a slow feed marks itself not ok and events.json is still written.
+BUDGET_SECONDS = 120
+ICS_TIMEOUT = 60
+GRAPH_TIMEOUT = 45
+MIN_SECONDS = 5  # a feed with less time left than this is skipped as timed out
 # launchd gives a background process only the system path, so look in the usual places too.
 BUN_PLACES = ("/opt/homebrew/bin/bun", "/usr/local/bin/bun", os.path.expanduser("~/.bun/bin/bun"))
 
@@ -25,11 +31,11 @@ def to_utc(v, tzname=None):
     return None
 
 
-def ics_items(customer, url, start, end):
+def ics_items(customer, url, start, end, timeout=ICS_TIMEOUT):
     import icalendar, recurring_ical_events
 
     url = url.replace("webcal://", "https://", 1)
-    raw = urllib.request.urlopen(url, timeout=60).read()
+    raw = urllib.request.urlopen(url, timeout=timeout).read()
     cal = icalendar.Calendar.from_ical(raw)
     items = []
     for ev in recurring_ical_events.of(cal).between(start, end):
@@ -82,33 +88,39 @@ def graph_items(customer, events):
     return items
 
 
-def graph_feed(customer, account, start, end, run=subprocess.run):
-    out = run(graph_command(account, start, end), capture_output=True, text=True, timeout=120)
+def graph_feed(customer, account, start, end, run=subprocess.run, timeout=GRAPH_TIMEOUT):
+    out = run(graph_command(account, start, end), capture_output=True, text=True, timeout=timeout)
     if out.returncode != 0:
         raise RuntimeError((out.stderr or "events.ts failed").strip()[:200])
     return graph_items(customer, json.loads(out.stdout))
 
 
-def main():
-    feeds = json.load(open(sys.argv[1], encoding="utf-8"))
+def main(argv=None, clock=time.monotonic):
+    argv = argv or sys.argv
+    deadline = clock() + BUDGET_SECONDS
+    feeds = json.load(open(argv[1], encoding="utf-8"))
     today = dt.date.today()
     start, end = today - dt.timedelta(days=1), today + dt.timedelta(days=15)
     items, status = [], {}
     for customer, feed in feeds.items():
         if customer.startswith("_") or not feed:
             continue
+        left = deadline - clock()
+        if left < MIN_SECONDS:
+            status[customer] = {"ok": False, "error": "Timeout"}
+            continue
         try:
             if isinstance(feed, dict) and feed.get("graph"):
-                got = graph_feed(customer, feed["graph"], start, end)
+                got = graph_feed(customer, feed["graph"], start, end, timeout=min(GRAPH_TIMEOUT, left))
             else:
-                got = ics_items(customer, feed, start, end)
+                got = ics_items(customer, feed, start, end, timeout=min(ICS_TIMEOUT, left))
             items += got
             status[customer] = {"ok": True, "events": len(got)}
         except Exception as ex:  # report per feed, keep the others
             status[customer] = {"ok": False, "error": type(ex).__name__}
     items.sort(key=lambda x: x["start"])
     doc = {"syncedAt": dt.datetime.now(UTC).isoformat(timespec="seconds"), "feeds": status, "items": items}
-    json.dump(doc, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump(doc, open(argv[2], "w", encoding="utf-8"), ensure_ascii=False)
     print(json.dumps(status), len(items), "events")
 
 

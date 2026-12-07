@@ -36,11 +36,14 @@ class GraphFeedTest(unittest.TestCase):
 
     def test_runs_events_ts_beside_the_configured_cli_for_the_account(self):
         path = config("/opt/toolkit/packages/calendar/src/day.ts")
+        which = sync_events.shutil.which
+        sync_events.shutil.which = lambda name: "/stub/bin/bun"
         try:
             cmd = sync_events.graph_command("halcyon", START, END, path)
         finally:
+            sync_events.shutil.which = which
             os.unlink(path)
-        self.assertEqual(cmd[1:], ["/opt/toolkit/packages/calendar/src/events.ts", "--account", "halcyon",
+        self.assertEqual(cmd, ["/stub/bin/bun", "/opt/toolkit/packages/calendar/src/events.ts", "--account", "halcyon",
                                    "--from", "2026-12-07", "--to", "2026-12-22"])
 
     def test_a_failed_run_raises_so_the_feed_reports_not_ok(self):
@@ -63,6 +66,53 @@ class GraphFeedTest(unittest.TestCase):
         finally:
             sync_events.graph_command = original
         self.assertEqual([e["title"] for e in got], ["Planning"])
+
+
+class DeadlineTest(unittest.TestCase):
+    def run_main(self, feeds, feed_fn):
+        clock = [0.0]
+        tmp = tempfile.mkdtemp()
+        feeds_path, out_path = os.path.join(tmp, "feeds.json"), os.path.join(tmp, "events.json")
+        with open(feeds_path, "w") as f:
+            json.dump(feeds, f)
+        original = sync_events.graph_feed
+        sync_events.graph_feed = lambda customer, account, start, end, timeout: feed_fn(customer, timeout, clock)
+        try:
+            sync_events.main(["sync_events.py", feeds_path, out_path], clock=lambda: clock[0])
+        finally:
+            sync_events.graph_feed = original
+        with open(out_path) as f:
+            return json.load(f)
+
+    def test_a_slow_feed_marks_itself_and_later_feeds_not_ok_and_the_file_is_still_written(self):
+        timeouts = {}
+
+        def feed(customer, timeout, clock):
+            timeouts[customer] = timeout
+            if customer == "halcyon":
+                return [{"customer": customer, "title": "Planning", "start": "2026-12-08T13:00:00+00:00",
+                         "end": "2026-12-08T14:00:00+00:00", "allDay": False, "location": None}]
+            clock[0] += sync_events.BUDGET_SECONDS  # this feed uses up the time, then fails
+            raise TimeoutError()
+
+        doc = self.run_main({"halcyon": {"graph": "halcyon"}, "kestrel": {"graph": "kestrel"},
+                             "larchwood": {"graph": "larchwood"}}, feed)
+        self.assertEqual(doc["feeds"]["halcyon"], {"ok": True, "events": 1})
+        self.assertEqual(doc["feeds"]["kestrel"], {"ok": False, "error": "TimeoutError"})
+        self.assertEqual(doc["feeds"]["larchwood"], {"ok": False, "error": "Timeout"})
+        self.assertNotIn("larchwood", timeouts)
+        self.assertEqual([i["title"] for i in doc["items"]], ["Planning"])
+
+    def test_a_feed_gets_no_more_than_the_time_left(self):
+        timeouts = {}
+
+        def feed(customer, timeout, clock):
+            timeouts[customer] = timeout
+            clock[0] += sync_events.BUDGET_SECONDS - 20  # leaves 20 s for the next feed
+            return []
+
+        self.run_main({"halcyon": {"graph": "halcyon"}, "kestrel": {"graph": "kestrel"}}, feed)
+        self.assertEqual(timeouts, {"halcyon": sync_events.GRAPH_TIMEOUT, "kestrel": 20})
 
 
 if __name__ == "__main__":
