@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.2](https://github.com/lekman/atlas/compare/v0.28.1...v0.28.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **dependabot:** Bump playwright from 1.65.1 to 1.65.2 ([#237](https://github.com/lekman/atlas/issues/237)) ([4f9b9bc](https://github.com/lekman/atlas/commit/4f9b9bcc2b05c25da73fd0185ea2cc6962c81ae3))
+
 ## [0.28.1](https://github.com/lekman/atlas/compare/v0.28.0...v0.28.1) (2026-12-07)
 
 
