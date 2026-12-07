@@ -52,8 +52,9 @@ export const sidebarTools = `
         end: { dateTime: new Date(Date.now() + 120 * 60000).toISOString() } },
       { summary: "Harness long-place meeting",
         location: "Conference room Aurora, fourth floor, north wing, behind the reception desk",
-        start: { dateTime: new Date(Date.now() + 150 * 60000).toISOString() },
-        end: { dateTime: new Date(Date.now() + 180 * 60000).toISOString() } }] } }),
+        // Today at 14:00 local, whatever the time the harness runs, so the day the calendar opens on holds it.
+        start: { dateTime: new Date(new Date().setHours(14, 0, 0, 0)).toISOString() },
+        end: { dateTime: new Date(new Date().setHours(14, 30, 0, 0)).toISOString() } }] } }),
     "Microsoft 365/outlook_calendar_search": () => ({ content: [{ type: "text", text: JSON.stringify({
       id: "o1", subject: "Harness Outlook meeting",
       start: { dateTime: new Date(Date.now() + 90 * 60000).toISOString().replace("Z", ""), timeZone: "UTC" },

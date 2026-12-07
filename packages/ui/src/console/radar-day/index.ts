@@ -1,3 +1,4 @@
+export { CalendarDays } from "./calendar-days";
 export { CalendarGrid, type PlacedMeeting } from "./calendar-grid";
 export { type Bar, FinanceWords } from "./finance";
 export { type DayProgress, RadarProgress, type TaskStanding } from "./progress";

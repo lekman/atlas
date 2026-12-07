@@ -55,6 +55,7 @@ export function RadarStoryPage({
   const [shown, setShown] = useState<RadarArea>(area);
   const [calendarSpan, setSpan] = useState<CalendarSpan | null>(span ?? null);
   const [picked, setPicked] = useState<RadarMeeting | null>(null);
+  const [calendarDay, setCalendarDay] = useState(STORY_NOW);
   const [fleetId, setFleetId] = useState("work");
   const list = (
     <RadarDashboard
@@ -66,6 +67,7 @@ export function RadarStoryPage({
           day={day}
           states={storyStates}
           now={STORY_NOW}
+          statesAt={STORY_NOW}
           meetings={storyMeetings}
           clientName={storyClientName}
           onOpenTask={() => {}}
@@ -77,6 +79,8 @@ export function RadarStoryPage({
           <RadarCalendar
             meetings={storyMeetings}
             now={STORY_NOW}
+            day={calendarDay}
+            onDay={setCalendarDay}
             span={calendarSpan}
             onSpan={setSpan}
             selectedId={picked?.id ?? null}

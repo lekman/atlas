@@ -28,6 +28,7 @@ describe("useRadar", () => {
     expect(radar.area).toBe("day");
     expect(radar.span).toBeNull();
     expect(radar.picked).toBeNull();
+    expect(radar.calendarDay).toEqual(new Date("2026-10-19T09:00:00Z"));
     expect(radar.states).toEqual({ "7": "doing" });
     expect(radar.meetings).toEqual([]);
     expect(radar.finance).toBeNull();

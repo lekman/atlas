@@ -21,7 +21,7 @@ const meta = {
     day: today,
     meetings: storyMeetings,
     now: STORY_NOW,
-    hours: CalendarGrid.hours(storyMeetings),
+    hours: CalendarGrid.hours(storyMeetings, [today]),
     selectedId: null,
     onSelect: fn(),
     clientName: storyClientName,

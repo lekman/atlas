@@ -90,7 +90,7 @@ export {
   type LogPeriod,
   type LogView,
 } from "./log";
-export { FinanceWords } from "./radar-day";
+export { CalendarDays, FinanceWords } from "./radar-day";
 export type * from "./radar-day/types";
 export { RadarCalendar, type RadarCalendarProps } from "./RadarCalendar";
 export { RadarDashboard, type RadarDashboardProps } from "./RadarDashboard";

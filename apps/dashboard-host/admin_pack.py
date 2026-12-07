@@ -56,7 +56,7 @@ def _read_day(template: str, day: date) -> dict | None:
         try:
             with open(candidate, encoding="utf-8") as f:
                 pack = parse(f.read())
-        except OSError:
+        except (OSError, UnicodeError):  # a missing or unreadable file falls back to the day before
             continue
         if pack is not None:
             return pack

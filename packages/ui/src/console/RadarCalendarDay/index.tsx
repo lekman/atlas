@@ -22,7 +22,9 @@ export interface RadarCalendarDayProps {
  * One day's column of the calendar: each meeting a block as long as it
  * lasts, overlapping ones side by side in lanes, and in today's column a
  * line at the time now. A meeting that has ended has a dashed edge, so it
- * stays readable rather than faded.
+ * stays readable rather than faded. A short meeting's block is half an
+ * hour tall and holds one line; one that runs past midnight shows on both
+ * days.
  */
 export function RadarCalendarDay({
   day,
@@ -52,6 +54,7 @@ export function RadarCalendarDay({
       {CalendarGrid.place(meetings, day, hours).map((p) => (
         <li
           key={p.meeting.id}
+          data-short={p.short || undefined}
           style={{
             top: `${p.top}%`,
             height: `${p.height}%`,

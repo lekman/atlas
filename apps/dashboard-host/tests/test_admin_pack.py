@@ -86,6 +86,11 @@ class AdminPackTest(unittest.TestCase):
         (self.root / "2026-03-09 pack.json").write_text(json.dumps(PACK))
         self.assertEqual(admin_pack.read(date(2026, 3, 10))["fetchedFor"], "2026-03-09")
 
+    def test_skips_a_pack_that_is_not_utf_8(self):
+        (self.root / "2026-03-10 pack.json").write_bytes(b"\xff\xfe not text")
+        (self.root / "2026-03-09 pack.json").write_text(json.dumps(PACK))
+        self.assertEqual(admin_pack.read(date(2026, 3, 10))["fetchedFor"], "2026-03-09")
+
     def test_the_tool_answers_with_the_pack_and_logs_no_money(self):
         (self.root / "2026-03-10 pack.json").write_text(json.dumps(PACK))
         with mock.patch.object(dashboard_mcp, "log") as log, \

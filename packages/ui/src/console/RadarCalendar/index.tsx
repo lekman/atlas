@@ -6,14 +6,18 @@ import {
   type RadarMeeting,
 } from "../radar-day";
 import { RadarCalendarDay } from "../RadarCalendarDay";
-import { SegmentedSwitch } from "../SegmentedSwitch";
+import { RadarCalendarToolbar } from "../RadarCalendarToolbar";
 
 /** What the RadarCalendar component draws from, and what it reports. */
 export interface RadarCalendarProps {
   /** The meetings to draw. */
   meetings: readonly RadarMeeting[];
-  /** The time now: the day shown, and where the now line sits. */
+  /** The time now, where the now line sits. */
   now: Date;
+  /** The day shown; in Week, the week it falls in. */
+  day: Date;
+  /** Called with the day to show instead, from Previous, Today and Next. */
+  onDay(day: Date): void;
   /** One day or the whole week; null follows the calendar's width: Week from 720 px, Day below. */
   span: CalendarSpan | null;
   /** Called with the span the reader picks. */
@@ -26,11 +30,6 @@ export interface RadarCalendarProps {
   clientName(client: string): string;
 }
 
-const SPANS = [
-  { value: "day" as const, name: "Day" },
-  { value: "week" as const, name: "Week" },
-];
-
 /** The width from which the calendar opens on the week. */
 const WEEK_FROM = 720;
 
@@ -40,11 +39,14 @@ const WEEK_FROM = 720;
  * ones sit above the hours, and a line marks now in today's column. Until
  * the reader picks, it opens on the week where seven columns fit and on
  * the day where they do not, measured on the calendar itself, because the
- * console can be a narrow sidebar on a wide screen.
+ * console can be a narrow sidebar on a wide screen. Each all-day meeting
+ * is a button too, so its details open like any other's.
  */
 export function RadarCalendar({
   meetings,
   now,
+  day,
+  onDay,
   span,
   onSpan,
   selectedId,
@@ -65,8 +67,8 @@ export function RadarCalendar({
     return () => watch.disconnect();
   }, []);
   const shown = span ?? fits;
-  const days = CalendarGrid.days(now, shown);
-  const hours = CalendarGrid.hours(meetings);
+  const days = CalendarGrid.days(day, shown);
+  const hours = CalendarGrid.hours(meetings, days);
   const rows = Array.from(
     { length: hours.to - hours.from },
     (_, i) => hours.from + i,
@@ -76,14 +78,13 @@ export function RadarCalendar({
   };
   return (
     <section ref={box} className="console-radar-calendar" aria-label="Calendar">
-      <div className="console-toolbar">
-        <SegmentedSwitch
-          label="Calendar span"
-          options={SPANS}
-          value={shown}
-          onChange={onSpan}
-        />
-      </div>
+      <RadarCalendarToolbar
+        span={shown}
+        onSpan={onSpan}
+        day={day}
+        onDay={onDay}
+        now={now}
+      />
       <div className="console-radar-grid" style={columns}>
         <span />
         {days.map((d) => (
@@ -104,7 +105,15 @@ export function RadarCalendar({
             {meetings
               .filter((m) => m.allDay && m.start <= d && m.end > d)
               .map((m) => (
-                <li key={m.id}>{m.title}</li>
+                <li key={m.id}>
+                  <button
+                    type="button"
+                    aria-pressed={m.id === selectedId}
+                    onClick={() => onSelect(m)}
+                  >
+                    {m.title}
+                  </button>
+                </li>
               ))}
           </ul>
         ))}

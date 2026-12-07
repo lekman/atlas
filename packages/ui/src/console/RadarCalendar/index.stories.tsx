@@ -18,6 +18,8 @@ const meta = {
   args: {
     meetings: storyMeetings,
     now: STORY_NOW,
+    day: STORY_NOW,
+    onDay: () => {},
     span: "week",
     onSpan: () => {},
     selectedId: null,
@@ -27,12 +29,15 @@ const meta = {
   render: function Render(args) {
     const [span, setSpan] = useState<CalendarSpan | null>(args.span);
     const [selectedId, setSelectedId] = useState(args.selectedId);
+    const [day, setDay] = useState(args.day);
     return (
       <ConsoleComponentFrame width={args.span === "day" ? 402 : 1100}>
         <RadarCalendar
           {...args}
           span={span}
           onSpan={setSpan}
+          day={day}
+          onDay={setDay}
           selectedId={selectedId}
           onSelect={(m) => setSelectedId(m.id)}
         />
@@ -51,7 +56,28 @@ export const Week: Story = {
     await expect(
       canvas.getByRole("listitem", { name: "Now, 09:40" }),
     ).toBeInTheDocument();
-    await expect(canvas.getByText("Studio offsite")).toBeInTheDocument();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Studio offsite" }),
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Studio offsite" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  },
+};
+
+/** Next week moves the grid on seven days, and Today brings it back. */
+export const StepThroughWeeks: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Next week" }));
+    await expect(
+      canvas.getByRole("heading", { name: "Mon 16 Mar" }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("listitem", { name: /^Now/ })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Today" }));
+    await expect(
+      canvas.getByRole("heading", { name: "Thu 12 Mar" }),
+    ).toBeVisible();
   },
 };
 

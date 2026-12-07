@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { storyClientName, storyMeetings } from "../stories/radar-day";
@@ -29,3 +30,21 @@ export const InARoom: Story = { args: { meeting: meeting("m8") } };
 
 /** An all-day event. */
 export const AllDay: Story = { args: { meeting: meeting("m12") } };
+
+/** A night change that runs past midnight names the day it ends, so it never reads as one hour. */
+export const PastMidnight: Story = {
+  args: {
+    meeting: {
+      ...meeting("m10"),
+      title: "Overnight cut-over",
+      start: new Date(2026, 2, 12, 23, 0),
+      end: new Date(2026, 2, 13, 1, 0),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText("Thursday 12 March, 23:00, to Friday 13 March, 01:00"),
+    ).toBeVisible();
+  },
+};

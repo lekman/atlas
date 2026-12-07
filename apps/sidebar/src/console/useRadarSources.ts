@@ -20,6 +20,8 @@ export function useRadarSources(
   config: SidebarConfig,
   items: WorkItem[],
   now: Date,
+  /** The days to read meetings for; the next seven when left out. */
+  range?: { from: Date; to: Date },
 ) {
   const mondayTracker = config.trackers.find((t) => t.monday);
   const githubTracker = config.trackers.find((t) => t.github);
@@ -32,7 +34,14 @@ export function useRadarSources(
     () => worklistMeetings(items, config.calendar?.timeZone ?? "Europe/London"),
     [items, config],
   );
-  const calendar = useCalendar(runtime, config, eventsDoc, now, workMeetings);
+  const calendar = useCalendar(
+    runtime,
+    config,
+    eventsDoc,
+    now,
+    workMeetings,
+    range,
+  );
   const tickets = useMemo(
     () =>
       jiraDoc === undefined && !monday.data && !github.data
@@ -60,7 +69,10 @@ export function useRadarSources(
     /** The week's meetings, null until a calendar has answered. */
     events: calendar.events,
     notes: [
-      ...(jiraDoc && !jiraDoc.ok ? [jiraErrorText(jiraDoc.error)] : []),
+      // The Mac's sync writes a Jira copy even where no tracker reads it; its failure matters only to a Jira reader.
+      ...(jiraTracker && jiraDoc && !jiraDoc.ok
+        ? [jiraErrorText(jiraDoc.error)]
+        : []),
       ...(monday.error ? [monday.error.text] : []),
       ...(github.error ? [github.error.text] : []),
       ...calendar.errors.map((e) => e.text),

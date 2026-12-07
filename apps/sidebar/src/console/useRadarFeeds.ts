@@ -79,7 +79,9 @@ export function useRadarFeeds(runtime: Runtime, open: boolean) {
     dayClient: (clientId: string) => day.data?.systems[clientId] ?? clientId,
     /** Why the day could not be read, in words, or null. */
     dayError: day.error?.text ?? null,
-    /** Admin's pack, or null when there is none or it cannot be read here. */
+    /** Admin's pack, or null when there is none or it cannot be read here; the last pack read stays while a read fails. */
     finance: finance.data?.finance ?? null,
+    /** Why the last read of the pack failed, in words, or null when it answered, with a pack or without. */
+    financeError: finance.error?.text ?? null,
   };
 }

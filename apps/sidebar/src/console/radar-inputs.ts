@@ -1,4 +1,4 @@
-import type { DayStates } from "@atlas/starmap-ui";
+import type { DayStates, DayView } from "@atlas/starmap-ui";
 import type { RadarMeeting } from "@atlas/ui/console";
 import type { CalendarEvent, WorkItem } from "@atlas/ui/sidebar";
 
@@ -9,17 +9,52 @@ const DATABASE = "db:";
 export class RadarInputs {
   /**
    * Each task database item's state now, by task id, from the worklist:
-   * "done" for one that is done, otherwise its state. A task the worklist
-   * no longer holds is left out, so the brief's order shows it as to do.
-   * The worklist is read again on every task change, so the counts follow.
+   * "done" for one that is done, otherwise its state. A task of the order
+   * (`ids`) that the worklist no longer holds is "closed", as the day
+   * report counts it, once the worklist holds any database task; before
+   * that nothing is known, and the order shows it as to do. The worklist
+   * is read again on every task change, so the counts follow.
    */
-  static states(items: readonly WorkItem[]): DayStates {
+  static states(
+    items: readonly WorkItem[],
+    ids: readonly string[] = [],
+  ): DayStates {
     const out: Record<string, string> = {};
+    const held = new Set<string>();
     for (const item of items) {
       if (!item.ref?.startsWith(DATABASE)) continue;
+      const id = item.ref.slice(DATABASE.length);
+      held.add(id);
       const state = item.done ? "done" : item.state;
-      if (state) out[item.ref.slice(DATABASE.length)] = state;
+      if (state) out[id] = state;
     }
+    if (held.size) for (const id of ids) if (!held.has(id)) out[id] = "closed";
+    return out;
+  }
+
+  /**
+   * The day narrowed to the clients kept: the order and the wrap's lists
+   * hold only their tasks. The brief's load and the stand-up are the whole
+   * day's, so they stay as they are.
+   */
+  static scopeDay(
+    day: DayView | null,
+    keep: (clientId: string) => boolean,
+  ): DayView | null {
+    if (!day) return null;
+    const out: DayView = { ...day };
+    if (day.brief)
+      out.brief = {
+        ...day.brief,
+        planned: day.brief.planned.filter((t) => keep(t.clientId)),
+      };
+    if (day.wrap)
+      out.wrap = {
+        ...day.wrap,
+        done: day.wrap.done.filter((t) => keep(t.clientId)),
+        moved: day.wrap.moved.filter((t) => keep(t.clientId)),
+        held: day.wrap.held.filter((t) => keep(t.clientId)),
+      };
     return out;
   }
 

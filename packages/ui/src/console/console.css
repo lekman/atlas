@@ -4247,10 +4247,46 @@ button.console-chat-ask-option:hover:not(:disabled) {
   font-size: 12px;
 }
 
-.console-radar-all-day li {
+.console-radar-all-day button {
+  width: 100%;
+  min-height: 24px;
   padding: 2px 6px;
+  border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.console-radar-all-day button[aria-pressed="true"] {
+  border-color: var(--amber);
+}
+
+.console-radar-calendar-toolbar {
+  align-items: center;
+}
+
+.console-radar-calendar-toolbar [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.console-radar-calendar-toolbar p {
+  margin: 0;
+}
+
+/* A short meeting's block holds one line, cut with an ellipsis; the button's name keeps the whole title.
+   Its half hour is 24px, so the button takes all of it and stays a 24px target. */
+.console-radar-day-column > li[data-short] {
+  padding-block: 0;
+}
+
+.console-radar-day-column > li[data-short] button {
+  padding: 1px 6px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .console-radar-hours {
@@ -4465,11 +4501,24 @@ button.console-chat-ask-option:hover:not(:disabled) {
   min-width: 0;
 }
 
-/* Twelve amounts do not fit under the bars on a phone; the chart's name lists them for screen readers. */
+/* Twelve amounts do not fit under the bars on a phone; Amounts by month opens them as a table there. */
 @container (max-width: 719px) {
   .console-radar-bar-labels li > span:first-child {
     display: none;
   }
+}
+
+@container (min-width: 720px) {
+  .console-radar-bar-values {
+    display: none;
+  }
+}
+
+.console-radar-bar-values summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
 }
 
 .console-radar-scroll {

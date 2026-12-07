@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 
 import { RadarProgress } from "../radar-day";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
@@ -38,5 +39,14 @@ export const LateAfternoon: Story = {
       "tls-slice-two": "merged",
       "device-kpis": "todo",
     }),
+  },
+};
+
+/** With no recent read of the worklist, the bar says so rather than claim a time. */
+export const NotReadLately: Story = {
+  args: { updatedAt: null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Task states not read lately")).toBeVisible();
   },
 };

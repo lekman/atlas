@@ -75,6 +75,7 @@ describe("RadarProgress", () => {
     expect(standing("merged")).toBe("done");
     expect(standing("done", "2026-03-13")).toBe("done");
     expect(standing("review")).toBe("doing");
+    expect(standing("approved")).toBe("doing");
     expect(standing("todo")).toBe("open");
   });
 

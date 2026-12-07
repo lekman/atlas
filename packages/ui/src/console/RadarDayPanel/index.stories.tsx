@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import {
@@ -11,6 +12,8 @@ import {
 } from "../stories/radar-day";
 import { RadarDayPanel } from ".";
 
+const { brief: _brief, ...eveningWithoutBrief } = storyEvening;
+
 const meta = {
   title: "Components/Radar Redesign/Day Panel",
   tags: ["autodocs"],
@@ -19,6 +22,7 @@ const meta = {
     day: storyMorning,
     states: storyStates,
     now: STORY_NOW,
+    statesAt: STORY_NOW,
     meetings: storyMeetings,
     clientName: storyClientName,
     onOpenTask: () => {},
@@ -44,3 +48,19 @@ export const Evening: Story = { args: { day: storyEvening } };
 
 /** Before the brief has run: only today's meetings. */
 export const NoBrief: Story = { args: { day: null } };
+
+/** A stand-up and a wrap without a brief: both still show, with a line where the order would be. */
+export const WrapWithoutABrief: Story = {
+  args: {
+    day: eveningWithoutBrief,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText("The morning brief has not run today."),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: /Day's haul/ }),
+    ).toBeVisible();
+  },
+};

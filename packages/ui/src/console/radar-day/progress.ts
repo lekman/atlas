@@ -21,7 +21,14 @@ export interface DayProgress {
 /** Each task of the order with where it stands now. */
 export type TaskStanding = "done" | "doing" | "moved" | "dropped" | "open";
 
-const UNDER_WAY = new Set(["doing", "review", "in progress", "in_progress"]);
+/** States of a task that has started and is not done: at work, in review, or approved and waiting for a merge. */
+const UNDER_WAY = new Set([
+  "doing",
+  "review",
+  "approved",
+  "in progress",
+  "in_progress",
+]);
 
 /** The day's live progress against the morning brief. */
 export class RadarProgress {

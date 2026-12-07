@@ -8,6 +8,7 @@ import {
   type RadarTicket,
 } from "@atlas/ui/console";
 
+import { RadarInputs } from "./radar-inputs";
 import type { ConsoleState } from "./useConsole";
 
 /** What Radar draws from. */
@@ -38,6 +39,14 @@ export function RadarSection({ state }: RadarSectionProps) {
   const { radar, scope, commander } = state;
   const inScope = (client: string) => !scope.scope || client === scope.scope;
   const meetings = radar.meetings.filter((m) => inScope(m.client));
+  // A meeting picked before the scope changed stays picked only while it is in scope.
+  const picked = meetings.find((m) => m.id === radar.picked) ?? null;
+  const day = RadarInputs.scopeDay(radar.day, (id) =>
+    inScope(radar.dayClient(id)),
+  );
+  const statesAt = state.worklist.liveAt
+    ? new Date(state.worklist.liveAt)
+    : null;
   return (
     <RadarDashboard
       area={radar.area}
@@ -48,9 +57,10 @@ export function RadarSection({ state }: RadarSectionProps) {
         <>
           {radar.dayError ? <Notes notes={[radar.dayError]} /> : null}
           <RadarDayPanel
-            day={radar.day}
+            day={day}
             states={radar.states}
             now={state.now}
+            statesAt={statesAt}
             meetings={meetings}
             clientName={(id) => state.systemName(radar.dayClient(id))}
             onOpenTask={(id) => state.go.openTask(`db:${id}`)}
@@ -64,15 +74,17 @@ export function RadarSection({ state }: RadarSectionProps) {
           <RadarCalendar
             meetings={meetings}
             now={state.now}
+            day={radar.calendarDay}
+            onDay={radar.setCalendarDay}
             span={radar.span}
             onSpan={radar.setSpan}
-            selectedId={radar.picked?.id ?? null}
+            selectedId={picked?.id ?? null}
             onSelect={(m) => radar.setPicked(m.id)}
             clientName={state.systemName}
           />
-          {radar.picked ? (
+          {picked ? (
             <RadarMeetingDetail
-              meeting={radar.picked}
+              meeting={picked}
               clientName={state.systemName}
             />
           ) : null}
@@ -103,7 +115,18 @@ export function RadarSection({ state }: RadarSectionProps) {
         </>
       }
       finance={
-        radar.finance ? <RadarFinancePanel finance={radar.finance} /> : null
+        radar.finance ? (
+          <>
+            {radar.financeError ? (
+              <Notes
+                notes={[
+                  `The pack could not be read again, so these figures may be old. ${radar.financeError}`,
+                ]}
+              />
+            ) : null}
+            <RadarFinancePanel finance={radar.finance} />
+          </>
+        ) : null
       }
     />
   );

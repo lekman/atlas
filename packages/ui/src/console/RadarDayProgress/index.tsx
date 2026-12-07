@@ -2,6 +2,7 @@ import type { DayView } from "@atlas/starmap-ui";
 import { DayWords } from "@atlas/starmap-ui";
 
 import {
+  CalendarGrid,
   type DayProgress,
   RadarProgress,
   type TaskStanding,
@@ -13,8 +14,8 @@ export interface RadarDayProgressProps {
   load: NonNullable<DayView["brief"]>["load"];
   /** The order's counts now, from `RadarProgress.of`. */
   progress: DayProgress;
-  /** When the task states were last read, shown so the reader knows the bar is live. */
-  updatedAt: Date;
+  /** When the task states were last read, shown so the reader knows the bar is live; null when no recent read. */
+  updatedAt: Date | null;
 }
 
 const ORDER: readonly TaskStanding[] = [
@@ -46,10 +47,7 @@ export function RadarDayProgress({
   updatedAt,
 }: RadarDayProgressProps) {
   const shares = RadarProgress.shares(progress);
-  const time = updatedAt.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const time = updatedAt ? CalendarGrid.time(updatedAt) : null;
   return (
     <section
       className="console-radar-card console-radar-progress"
@@ -86,7 +84,9 @@ export function RadarDayProgress({
             {NAMES[standing]} {progress[standing]}
           </li>
         ))}
-        <li className="console-radar-live">Updated {time}</li>
+        <li className="console-radar-live">
+          {time ? `Updated ${time}` : "Task states not read lately"}
+        </li>
       </ul>
     </section>
   );

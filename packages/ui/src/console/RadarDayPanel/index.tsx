@@ -15,6 +15,8 @@ export interface RadarDayPanelProps {
   states: DayStates;
   /** The time now. */
   now: Date;
+  /** When the task states were last read, or null when no read is recent. */
+  statesAt: Date | null;
   /** The week's meetings, for today's agenda. */
   meetings: readonly RadarMeeting[];
   /** A client's name, by its key. */
@@ -30,29 +32,20 @@ export interface RadarDayPanelProps {
  * across the top. Below it the order sits beside today's meetings, and the
  * stand-up beside the day's haul. Once the wrap has run, the haul moves up
  * beside the order, because in the evening it is what the reader came for.
- * On a phone the areas stack in the same order.
+ * On a phone the areas stack in the same order. Without a brief, a line
+ * says so in place of the progress and the order, and the stand-up and
+ * the haul still show.
  */
 export function RadarDayPanel({
   day,
   states,
   now,
+  statesAt,
   meetings,
   clientName,
   onOpenTask,
   onOpenCalendar,
 }: RadarDayPanelProps) {
-  if (!day?.brief)
-    return (
-      <div className="console-radar-day">
-        <p className="console-empty">The morning brief has not run today.</p>
-        <RadarAgenda
-          meetings={meetings}
-          now={now}
-          clientName={clientName}
-          onOpenCalendar={onOpenCalendar}
-        />
-      </div>
-    );
   const agenda = (
     <RadarAgenda
       meetings={meetings}
@@ -62,27 +55,34 @@ export function RadarDayPanel({
     />
   );
   const haul = (
-    <RadarDaysHaul wrap={day.wrap ?? null} clientName={clientName} />
+    <RadarDaysHaul wrap={day?.wrap ?? null} clientName={clientName} />
   );
-  const evening = Boolean(day.wrap);
+  const evening = Boolean(day?.wrap);
+  const brief = day?.brief;
   return (
     <div className="console-radar-day">
-      <RadarDayProgress
-        load={day.brief.load}
-        progress={RadarProgress.of(day.brief, states)}
-        updatedAt={now}
-      />
-      <div className="console-radar-columns">
-        <RadarTodayOrder
-          brief={day.brief}
-          states={states}
-          clientName={clientName}
-          onOpen={onOpenTask}
+      {brief ? (
+        <RadarDayProgress
+          load={brief.load}
+          progress={RadarProgress.of(brief, states)}
+          updatedAt={statesAt}
         />
+      ) : null}
+      <div className="console-radar-columns">
+        {brief ? (
+          <RadarTodayOrder
+            brief={brief}
+            states={states}
+            clientName={clientName}
+            onOpen={onOpenTask}
+          />
+        ) : (
+          <p className="console-empty">The morning brief has not run today.</p>
+        )}
         {evening ? haul : agenda}
       </div>
       <div className="console-radar-columns">
-        {day.standup ? <RadarStandup standup={day.standup} /> : null}
+        {day?.standup ? <RadarStandup standup={day.standup} /> : null}
         {evening ? agenda : haul}
       </div>
     </div>

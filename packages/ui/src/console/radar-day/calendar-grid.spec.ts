@@ -29,13 +29,18 @@ describe("CalendarGrid", () => {
   });
 
   test("the hours widen to fit early and late meetings, and ignore all-day ones", () => {
-    expect(CalendarGrid.hours([])).toEqual({ from: 8, to: 18 });
+    const days = [at(12, 0)];
+    expect(CalendarGrid.hours([], days)).toEqual({ from: 8, to: 18 });
     expect(
-      CalendarGrid.hours([
-        meeting("early", at(12, 7, 30), at(12, 8)),
-        meeting("late", at(12, 18), at(12, 19, 15)),
-        meeting("holiday", at(12, 0), at(13, 0), true),
-      ]),
+      CalendarGrid.hours(
+        [
+          meeting("early", at(12, 7, 30), at(12, 8)),
+          meeting("late", at(12, 18), at(12, 19, 15)),
+          meeting("holiday", at(12, 0), at(13, 0), true),
+          meeting("another day", at(13, 5), at(13, 6)),
+        ],
+        days,
+      ),
     ).toEqual({ from: 7, to: 20 });
   });
 
@@ -66,13 +71,46 @@ describe("CalendarGrid", () => {
     ]);
   });
 
-  test("a short meeting keeps a height of a quarter hour", () => {
-    const [placed] = CalendarGrid.place(
-      [meeting("m", at(12, 9), at(12, 9, 5))],
+  test("a short meeting is drawn half an hour tall, and the next one moves beside it", () => {
+    const placed = CalendarGrid.place(
+      [
+        meeting("a", at(12, 9), at(12, 9, 10)),
+        meeting("b", at(12, 9, 10), at(12, 9, 20)),
+      ],
       at(12, 0),
       { from: 8, to: 18 },
     );
-    expect(placed?.height).toBe(2.5);
+    expect(placed[0]?.height).toBe(5);
+    expect(placed[0]?.short).toBe(true);
+    expect(placed.map((p) => [p.lane, p.lanes])).toEqual([
+      [0, 2],
+      [1, 2],
+    ]);
+  });
+
+  test("a meeting past midnight shows on both days, each part up to the edge", () => {
+    const late = meeting("late", at(12, 23), at(13, 1));
+    expect(CalendarGrid.hours([late], [at(12, 0)])).toEqual({
+      from: 8,
+      to: 24,
+    });
+    expect(CalendarGrid.hours([late], [at(13, 0)])).toEqual({
+      from: 0,
+      to: 18,
+    });
+    const [first] = CalendarGrid.place([late], at(12, 0), { from: 8, to: 24 });
+    expect(first).toMatchObject({ top: 93.75, height: 6.25 });
+    const [second] = CalendarGrid.place([late], at(13, 0), { from: 0, to: 18 });
+    expect(second).toMatchObject({ top: 0 });
+    expect(CalendarGrid.place([late], at(14, 0), { from: 8, to: 18 })).toEqual(
+      [],
+    );
+    expect(
+      CalendarGrid.segment(
+        meeting("ends at midnight", at(12, 22), at(13, 0)),
+        at(13, 0),
+      ),
+    ).toBeNull();
   });
 
   test("the now line is placed only inside the hours shown", () => {

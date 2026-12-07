@@ -1,4 +1,4 @@
-import { CalendarGrid, type RadarMeeting } from "../radar-day";
+import { CalendarDays, CalendarGrid, type RadarMeeting } from "../radar-day";
 
 /** What the RadarMeetingDetail component draws from, and what it reports. */
 export interface RadarMeetingDetailProps {
@@ -6,6 +6,23 @@ export interface RadarMeetingDetailProps {
   meeting: RadarMeeting;
   /** A client's name, by its key. */
   clientName(client: string): string;
+}
+
+const longDay = CalendarDays.longName;
+
+/** When a meeting is, naming the end's day too when it ends on another day. */
+function whenWords(m: RadarMeeting): string {
+  const day = longDay(m.start);
+  if (m.allDay) {
+    // An all-day meeting ends at the midnight after its last day.
+    const last = new Date(m.end.getTime() - 1);
+    return CalendarGrid.sameDay(m.start, last)
+      ? `${day}, all day`
+      : `${day} to ${longDay(last)}, all day`;
+  }
+  return CalendarGrid.sameDay(m.start, m.end)
+    ? `${day}, ${CalendarGrid.time(m.start)}–${CalendarGrid.time(m.end)}`
+    : `${day}, ${CalendarGrid.time(m.start)}, to ${longDay(m.end)}, ${CalendarGrid.time(m.end)}`;
 }
 
 /**
@@ -17,14 +34,7 @@ export function RadarMeetingDetail({
   meeting,
   clientName,
 }: RadarMeetingDetailProps) {
-  const day = meeting.start.toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-  const when = meeting.allDay
-    ? `${day}, all day`
-    : `${day}, ${CalendarGrid.time(meeting.start)}–${CalendarGrid.time(meeting.end)}`;
+  const when = whenWords(meeting);
   const join = meeting.join?.startsWith("https://") ? meeting.join : null;
   return (
     <section className="console-radar-card" aria-labelledby="radar-meeting">
