@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.31.0](https://github.com/lekman/atlas/compare/v0.30.1...v0.31.0) (2026-12-07)
+
+
+### Features
+
+* **dashboard-host:** read a calendar feed through Microsoft Graph ([#278](https://github.com/lekman/atlas/issues/278)) ([d46bc1f](https://github.com/lekman/atlas/commit/d46bc1f381674781b52b8d30339bd3b88645f49b))
+
+
+### Bug Fixes
+
+* **dashboard-host:** match a long question drawn behind bars on the screen ([#276](https://github.com/lekman/atlas/issues/276)) ([9867cd6](https://github.com/lekman/atlas/commit/9867cd6fc8bfbd646e7b8370fbbf75f77f03501f))
+
 ## [0.30.1](https://github.com/lekman/atlas/compare/v0.30.0...v0.30.1) (2026-12-07)
 
 
