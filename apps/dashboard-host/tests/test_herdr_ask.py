@@ -384,6 +384,23 @@ class Driving(unittest.TestCase):
         herdr_ask.answer("t3", [{"question": DEPOT["question"], "picks": ["South"]}])
         self.assertEqual((len(reads), dialog.result), (2, [["South"]]))
 
+    def test_a_dialog_with_more_questions_on_the_second_read_presses_nothing(self):
+        dialog = FakeDialog([DEPOT, dict(DEPOT, question="Which gates need a check?", header="Gates")])
+        stale = FakeDialog([dict(DEPOT, question="Which yard opens first?")]).screen()
+        reads = []
+
+        def hc(*args, timeout=20):
+            if args[0] == "read":
+                reads.append(1)
+                if len(reads) == 1:
+                    return stale
+            return dialog.hc(*args, timeout=timeout)
+
+        herdr.hc = hc
+        with self.assertRaises(herdr.HerdrError):
+            herdr_ask.answer("t3", [{"question": DEPOT["question"], "picks": ["South"]}])
+        self.assertEqual((dialog.pressed, dialog.result), ([], None))
+
     def test_a_choice_not_on_the_screen_stops_before_a_key(self):
         dialog = FakeDialog([DEPOT])
         herdr.hc = dialog.hc

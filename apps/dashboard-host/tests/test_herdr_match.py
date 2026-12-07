@@ -73,6 +73,10 @@ class SameQuestion(unittest.TestCase):
     def test_a_long_shared_start_matches_when_the_ends_are_drawn_apart(self):
         self.assertTrue(herdr_match.same_question(ASKED[:120] + " [link]", ASKED))
 
+    def test_the_same_short_question_ending_in_dots_matches(self):
+        self.assertTrue(herdr_match.same_question("Continue...", "Continue..."))
+        self.assertTrue(herdr_match.same_question("Continue…", "Continue…"))
+
     def test_another_question_is_refused(self):
         dialog = herdr_ask.read_dialog(SCREEN)
         other = ASKED.replace("Old harbour-map commits", "New ferry-route tags")

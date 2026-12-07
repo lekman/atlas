@@ -63,7 +63,10 @@ def same_question(screen: str, asked: str) -> bool:
     """Whether the question on the screen is the one asked. Either side may be cut, so a start of the other
     counts when it holds at least SHORT characters, and two long questions count as the same when they
     share their first LONG characters. Anything else is another question."""
-    mine, theirs = squash(asked), CUT.sub("", squash(screen))
+    mine, drawn = squash(asked), squash(screen)
+    if mine and mine == drawn:
+        return True
+    theirs = CUT.sub("", drawn)
     if not mine or not theirs:
         return False
     if mine == theirs:

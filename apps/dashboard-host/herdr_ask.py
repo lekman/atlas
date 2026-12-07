@@ -226,7 +226,13 @@ class Driver:
         screen is read once more, since the terminal may still have been drawing it."""
         asked = str(answer.get("question") or "")
         if not self.shows(dialog, asked):
+            tabs = dialog.tabs
             dialog = self.read()
+            # Whether to submit a review was decided from the first read, so a dialog that now has another
+            # number of questions would be answered and never submitted.
+            if dialog.tabs != tabs:
+                raise herdr.HerdrError("%s showed another dialog when read again; nothing more was pressed"
+                                       % self.address)
         if not self.shows(dialog, asked):
             raise herdr.HerdrError("%s shows another question than %r; nothing more was pressed"
                                    % (self.address, asked[:80]))
