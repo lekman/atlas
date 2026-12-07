@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.28.1](https://github.com/lekman/atlas/compare/v0.28.0...v0.28.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **dependabot:** Bump @biomejs/biome from 2.6.8 to 2.6.9 ([#240](https://github.com/lekman/atlas/issues/240)) ([92259b3](https://github.com/lekman/atlas/commit/92259b31beeb3364a8332647c11cb44ad2a69056))
+* **dependabot:** Bump @vitejs/plugin-react from 6.3.0 to 6.3.1 ([#239](https://github.com/lekman/atlas/issues/239)) ([515e198](https://github.com/lekman/atlas/commit/515e198fe95425980964c0613422a8c8831fd356))
+* **dependabot:** Bump vite from 8.3.8 to 8.4.1 ([#238](https://github.com/lekman/atlas/issues/238)) ([8a903d0](https://github.com/lekman/atlas/commit/8a903d01e343e1147c1d3bee4ef774338e0f4e4d))
+
 ## [0.28.0](https://github.com/lekman/atlas/compare/v0.27.1...v0.28.0) (2026-12-06)
 
 
