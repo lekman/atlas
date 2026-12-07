@@ -20,7 +20,11 @@ describe("StoredDocuments", () => {
 
   it("takes a map whose dataset has every list the map draws", () => {
     const doc = { dataset: sampleDataset, systems: { halcyon: "halcyon" } };
-    expect(StoredDocuments.map(doc)).toEqual({ ...doc, stats: null });
+    expect(StoredDocuments.map(doc)).toEqual({
+      ...doc,
+      stats: null,
+      day: null,
+    });
     expect(
       StoredDocuments.map({ dataset: { ...sampleDataset, items: undefined } }),
     ).toBeNull();

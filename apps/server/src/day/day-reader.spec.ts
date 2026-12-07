@@ -49,6 +49,52 @@ describe("DayReaders", () => {
     expect(runs).toHaveLength(2);
   });
 
+  test("shares one run between reads of the same day, and runs again after a failure", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "atlas-days-"));
+    writeFileSync(join(folder, `${date}.json`), "{}");
+    let runs = 0;
+    let fail = true;
+    const read = DayReaders.create(
+      { folder, exportScript: "/plugins/export.ts" },
+      async () => {
+        runs += 1;
+        if (fail) throw new Error("export failed");
+        return JSON.stringify({ version: 1, date });
+      },
+    );
+    const failed = await Promise.allSettled([read.read(date), read.read(date)]);
+    expect(failed.map((r) => r.status)).toEqual(["rejected", "rejected"]);
+    expect(runs).toBe(1);
+    fail = false;
+    expect(await read.read(date)).toEqual({ version: 1, date });
+    expect(runs).toBe(2);
+  });
+
+  test("runs one export at a time across dates", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "atlas-days-"));
+    for (const day of ["2026-10-19", "2026-10-20"])
+      writeFileSync(join(folder, `${day}.json`), "{}");
+    let busy = 0;
+    let most = 0;
+    const read = DayReaders.create(
+      { folder, exportScript: "/plugins/export.ts" },
+      async (command) => {
+        busy += 1;
+        most = Math.max(most, busy);
+        await Bun.sleep(5);
+        busy -= 1;
+        return JSON.stringify({ version: 1, date: command[2] });
+      },
+    );
+    await Promise.all([read.read("2026-10-19"), read.read("2026-10-20")]);
+    expect(most).toBe(1);
+  });
+
+  test("tells a missing file from one it cannot read", () => {
+    expect(DayReaders.stamp("/nonexistent/day.json")).toBeNull();
+    expect(() => DayReaders.stamp("/dev/null/day.json")).toThrow();
+  });
+
   test("throws on a day at another version of the contract", async () => {
     const { read } = reader({ version: 2, date });
     expect(read.read(date)).rejects.toThrow();

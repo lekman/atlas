@@ -69,11 +69,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
         events={props.events}
       />
       {/* Before the panels, so on a narrow map an open panel draws over the cards rather than moving them. */}
-      <MapStats
-        stats={props.stats}
-        settings={viewing}
-        names={dataset.clients}
-      />
+      <MapStats {...props} settings={viewing} names={dataset.clients} />
       <MapPanel
         {...slot("roster", "Fleet", "top-left")}
         tools={

@@ -17,7 +17,7 @@ STATS = {"asOf": "2026-12-03T15:00:00.000Z", "pilot": {"level": 3, "xp": 300}, "
 
 def atlas(stats, day=None):
     """A stand-in for the Atlas server: the dataset, and stats and the day's answer as given (an exception is raised)."""
-    def get(path, headers=None):
+    def get(path, headers=None, timeout=10):
         if path == "/api/dataset":
             if headers is not None:
                 headers["x-atlas-sequence"] = "42"
@@ -27,6 +27,7 @@ def atlas(stats, day=None):
                 raise stats
             return stats
         if path == "/api/day":
+            assert timeout == dashboard_mcp.DAY_DEADLINE_SECONDS, "the day has its own short deadline"
             if isinstance(day, Exception):
                 raise day
             return day
@@ -62,6 +63,23 @@ class AtlasMapTest(unittest.TestCase):
             got = self.run_map(STATS, answer)
             self.assertIsNone(got["day"])
             self.assertEqual(got["stats"], STATS)
+
+    def test_leaves_out_a_day_that_takes_longer_than_its_deadline(self):
+        import time
+        slow = atlas(STATS, {"date": "2026-12-07", "day": DAY})
+
+        def get(path, headers=None, timeout=10):
+            if path == "/api/day":
+                time.sleep(0.3)
+            return slow(path, headers, timeout)
+        with mock.patch.object(dashboard_mcp, "_atlas_get", get), \
+                mock.patch.object(dashboard_mcp, "DAY_DEADLINE_SECONDS", 0.05), \
+                mock.patch.object(tasks_source, "config", lambda: {"clients": {}}):
+            started = time.monotonic()
+            got = dashboard_mcp.atlas_map({})
+        self.assertIsNone(got["day"])
+        self.assertEqual(got["stats"], STATS)
+        self.assertLess(time.monotonic() - started, 0.25)
 
     def test_describes_the_stats_in_the_tool_list(self):
         tool = next(t for t in dashboard_mcp.TOOLS if t["name"] == "atlas_map")

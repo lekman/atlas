@@ -1,6 +1,7 @@
 import type { Dataset } from "@atlas/core";
-import type { MapStatsView } from "@atlas/starmap-ui";
+import type { DayView, MapStatsView } from "@atlas/starmap-ui";
 
+import { MapDayReader } from "./map-day";
 import { MapStatsReader } from "./map-stats";
 
 /** The map tool's answer: a dataset and each Atlas client's system key. */
@@ -12,6 +13,8 @@ export interface MapDocument {
   fetchedAt?: string;
   /** The stats cards' figures; null when the host sent none, or sent them in a shape the cards do not know. */
   stats?: MapStatsView | null;
+  /** Today in Commander's day report; null when the host sent none the cards can draw. */
+  day?: DayView | null;
 }
 
 /** The calendar sync's stored document, as far as the console reads it. */
@@ -40,8 +43,8 @@ export class StoredDocuments {
 
   /**
    * The map tool's answer, when its dataset has every list the map draws.
-   * Its stats are checked apart, so stats in a shape the cards do not know
-   * become null and the map still draws.
+   * Its stats and its day are checked apart, so either in a shape the
+   * cards do not know becomes null and the map still draws.
    */
   static map(value: unknown): MapDocument | null {
     const doc = value as Partial<MapDocument> | null;
@@ -55,6 +58,10 @@ export class StoredDocuments {
       Array.isArray(d.items);
     if (!drawable) return null;
     const map = doc as MapDocument;
-    return { ...map, stats: MapStatsReader.read(map.stats) };
+    return {
+      ...map,
+      stats: MapStatsReader.read(map.stats),
+      day: MapDayReader.read(map.day),
+    };
   }
 }
