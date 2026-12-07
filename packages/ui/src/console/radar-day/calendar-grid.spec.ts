@@ -1,0 +1,95 @@
+import { describe, expect, test } from "bun:test";
+
+import { CalendarGrid } from "./calendar-grid";
+import type { RadarMeeting } from "./types";
+
+const at = (day: number, h: number, m = 0) => new Date(2026, 2, day, h, m);
+const meeting = (
+  id: string,
+  start: Date,
+  end: Date,
+  allDay = false,
+): RadarMeeting => ({
+  id,
+  client: "halcyon",
+  title: id,
+  start,
+  end,
+  allDay,
+});
+
+describe("CalendarGrid", () => {
+  test("a week is Monday to Friday of the day's week", () => {
+    const days = CalendarGrid.days(at(12, 9, 40), "week");
+    expect(days.map((d) => d.getDate())).toEqual([9, 10, 11, 12, 13]);
+    expect(CalendarGrid.days(at(15, 9), "week")[0]?.getDate()).toBe(9);
+    expect(CalendarGrid.days(at(12, 9), "day").map((d) => d.getDate())).toEqual(
+      [12],
+    );
+  });
+
+  test("the hours widen to fit early and late meetings, and ignore all-day ones", () => {
+    expect(CalendarGrid.hours([])).toEqual({ from: 8, to: 18 });
+    expect(
+      CalendarGrid.hours([
+        meeting("early", at(12, 7, 30), at(12, 8)),
+        meeting("late", at(12, 18), at(12, 19, 15)),
+        meeting("holiday", at(12, 0), at(13, 0), true),
+      ]),
+    ).toEqual({ from: 7, to: 20 });
+  });
+
+  test("places a meeting by its start and length", () => {
+    const [placed] = CalendarGrid.place(
+      [meeting("m", at(12, 9), at(12, 10))],
+      at(12, 0),
+      { from: 8, to: 18 },
+    );
+    expect(placed).toMatchObject({ top: 10, height: 10, lane: 0, lanes: 1 });
+  });
+
+  test("overlapping meetings share the width; the next free one does not", () => {
+    const placed = CalendarGrid.place(
+      [
+        meeting("a", at(12, 9), at(12, 10)),
+        meeting("b", at(12, 9, 30), at(12, 10, 30)),
+        meeting("c", at(12, 11), at(12, 12)),
+        meeting("other day", at(13, 9), at(13, 10)),
+      ],
+      at(12, 0),
+      { from: 8, to: 18 },
+    );
+    expect(placed.map((p) => [p.meeting.id, p.lane, p.lanes])).toEqual([
+      ["a", 0, 2],
+      ["b", 1, 2],
+      ["c", 0, 1],
+    ]);
+  });
+
+  test("a short meeting keeps a height of a quarter hour", () => {
+    const [placed] = CalendarGrid.place(
+      [meeting("m", at(12, 9), at(12, 9, 5))],
+      at(12, 0),
+      { from: 8, to: 18 },
+    );
+    expect(placed?.height).toBe(2.5);
+  });
+
+  test("the now line is placed only inside the hours shown", () => {
+    expect(CalendarGrid.nowAt(at(12, 13), { from: 8, to: 18 })).toBe(50);
+    expect(CalendarGrid.nowAt(at(12, 7), { from: 8, to: 18 })).toBeNull();
+    expect(CalendarGrid.nowAt(at(12, 19), { from: 8, to: 18 })).toBeNull();
+  });
+
+  test("says times in 24-hour form and finds the next meeting", () => {
+    expect(CalendarGrid.time(at(12, 9, 5))).toBe("09:05");
+    expect(CalendarGrid.dayName(at(12, 9))).toBe("Thu 12 Mar");
+    const list = [
+      meeting("past", at(12, 8), at(12, 9)),
+      meeting("next", at(12, 13), at(12, 14)),
+      meeting("later", at(12, 15), at(12, 16)),
+    ];
+    expect(CalendarGrid.next(list, at(12, 9, 40))?.id).toBe("next");
+    expect(CalendarGrid.next(list, at(12, 17))).toBeNull();
+  });
+});
