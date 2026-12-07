@@ -11,11 +11,12 @@ DATASET = {"clients": [{"id": "kestrel"}], "items": [
     {"id": "open-one", "state": "doing", "summary": "left out", "history": [{"on": "2026-12-01"}]},
     {"id": "done-one", "state": "done"},
 ]}
+DAY = {"version": 1, "date": "2026-12-07", "brief": {"planned": []}}
 STATS = {"asOf": "2026-12-03T15:00:00.000Z", "pilot": {"level": 3, "xp": 300}, "systems": []}
 
 
-def atlas(stats):
-    """A stand-in for the Atlas server: the dataset, and stats as given (an exception is raised)."""
+def atlas(stats, day=None):
+    """A stand-in for the Atlas server: the dataset, and stats and the day's answer as given (an exception is raised)."""
     def get(path, headers=None):
         if path == "/api/dataset":
             if headers is not None:
@@ -25,13 +26,17 @@ def atlas(stats):
             if isinstance(stats, Exception):
                 raise stats
             return stats
+        if path == "/api/day":
+            if isinstance(day, Exception):
+                raise day
+            return day
         raise AssertionError(f"unexpected path {path}")
     return get
 
 
 class AtlasMapTest(unittest.TestCase):
-    def run_map(self, stats):
-        with mock.patch.object(dashboard_mcp, "_atlas_get", atlas(stats)), \
+    def run_map(self, stats, day=None):
+        with mock.patch.object(dashboard_mcp, "_atlas_get", atlas(stats, day)), \
                 mock.patch.object(tasks_source, "config", lambda: {"clients": {"kestrel": "k"}}):
             return dashboard_mcp.atlas_map({})
 
@@ -47,10 +52,22 @@ class AtlasMapTest(unittest.TestCase):
             self.assertIsNone(got["stats"])
             self.assertEqual(got["systems"], {"kestrel": "k"})
 
+    def test_adds_today_from_the_day_report(self):
+        got = self.run_map(STATS, {"date": "2026-12-07", "day": DAY})
+        self.assertEqual(got["day"], DAY)
+
+    def test_gives_null_day_when_there_is_none_or_atlas_cannot_answer(self):
+        for answer in (None, {"date": "2026-12-07", "day": None}, RuntimeError("Atlas answered HTTP 503"),
+                       ["a list"], {"day": {"no": "date"}}):
+            got = self.run_map(STATS, answer)
+            self.assertIsNone(got["day"])
+            self.assertEqual(got["stats"], STATS)
+
     def test_describes_the_stats_in_the_tool_list(self):
         tool = next(t for t in dashboard_mcp.TOOLS if t["name"] == "atlas_map")
         self.assertIn("stats", tool["description"])
         self.assertIn("estimatedBefore", tool["description"])
+        self.assertIn("day report", tool["description"])
 
 
 if __name__ == "__main__":
