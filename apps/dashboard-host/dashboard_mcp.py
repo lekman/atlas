@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -885,15 +886,13 @@ def agents(args: dict) -> dict:
     return result
 
 
-def _atlas_get(path: str, headers: dict | None = None, timeout: float = 10, whole: float | None = None) -> dict:
-    """Atlas's JSON answer at the path. timeout bounds each socket wait; whole, when given, bounds the whole
-    request, so an answer that keeps sending a little at a time is cut off too."""
+def _atlas_get(path: str, headers: dict | None = None, timeout: float = 10) -> dict:
     req = urllib.request.Request(_atlas_url() + path, headers={"Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             if headers is not None:
                 headers.update({k.lower(): v for k, v in r.headers.items()})
-            return json.loads(_read_within(r, whole) or b"{}")
+            return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as ex:
         raise RuntimeError(f"Atlas answered HTTP {ex.code}") from None
     except (urllib.error.URLError, TimeoutError, OSError):
@@ -902,17 +901,22 @@ def _atlas_get(path: str, headers: dict | None = None, timeout: float = 10, whol
         raise RuntimeError("Atlas's answer wasn't JSON") from None
 
 
-def _read_within(response, whole: float | None) -> bytes:
-    """The response's body, read in parts; raises TimeoutError once the whole read takes longer than whole seconds."""
-    if whole is None:
-        return response.read()
-    ends = time.monotonic() + whole
-    parts: list[bytes] = []
-    while part := response.read1(65536):
-        parts.append(part)
-        if time.monotonic() > ends:
-            raise TimeoutError("the answer took longer than its deadline")
-    return b"".join(parts)
+def _atlas_get_within(path: str, seconds: float) -> dict:
+    """Atlas's JSON answer at the path, within seconds for the whole request. curl's --max-time bounds the
+    connection, the headers and the body together, so an answer that keeps sending a little at a time is cut off,
+    which a socket timeout cannot do."""
+    try:
+        done = subprocess.run(
+            ["curl", "-sS", "--fail", "--max-time", str(seconds), "-H", "Accept: application/json", _atlas_url() + path],
+            capture_output=True, timeout=seconds + 2, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        raise RuntimeError("Atlas didn't answer in time") from None
+    if done.returncode != 0:
+        raise RuntimeError(f"Atlas didn't answer in time or refused (curl {done.returncode})")
+    try:
+        return json.loads(done.stdout or b"{}")
+    except ValueError:
+        raise RuntimeError("Atlas's answer wasn't JSON") from None
 
 
 def atlas_map(args: dict) -> dict:
@@ -964,7 +968,7 @@ def _atlas_day() -> dict | None:
     can't be read, so the map still draws."""
     try:
         # A short deadline, so a slow day never holds back the map it rides along with.
-        answer = _atlas_get("/api/day", timeout=DAY_DEADLINE_SECONDS, whole=DAY_DEADLINE_SECONDS)
+        answer = _atlas_get_within("/api/day", DAY_DEADLINE_SECONDS)
     except Exception:  # noqa: BLE001 - any failure leaves the day out, never the map
         return None
     day = answer.get("day") if isinstance(answer, dict) else None
