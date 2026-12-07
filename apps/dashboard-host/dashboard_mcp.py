@@ -917,6 +917,7 @@ def atlas_map(args: dict) -> dict:
     return {"dataset": dataset, "systems": dict(conf.get("clients") or {}),
             "sequence": int(sequence) if sequence.isdigit() else None,
             "stats": _atlas_stats(),
+            "day": _atlas_day(),
             "fetchedAt": datetime.now(timezone.utc).isoformat()}
 
 
@@ -927,6 +928,17 @@ def _atlas_stats() -> dict | None:
     except Exception:  # noqa: BLE001 - any failure leaves the cards out, never the map
         return None
     return stats if isinstance(stats, dict) and isinstance(stats.get("pilot"), dict) else None
+
+
+def _atlas_day() -> dict | None:
+    """Today in Commander's day report from Atlas's /api/day, without money, or None when there is none or it
+    can't be read, so the map still draws."""
+    try:
+        answer = _atlas_get("/api/day")
+    except Exception:  # noqa: BLE001 - any failure leaves the day out, never the map
+        return None
+    day = answer.get("day") if isinstance(answer, dict) else None
+    return day if isinstance(day, dict) and isinstance(day.get("date"), str) else None
 
 
 def agent_feed(args: dict) -> dict:
@@ -1250,10 +1262,12 @@ TOOLS = [{
     "name": "atlas_map",
     "title": "Atlas map",
     "description": "The star map's data from the Atlas server: {dataset: {clients, accounts, groups, agents, requirements, "
-                   "workstreams, items, questions, decisions}, systems: {clientId: the page's system key}, stats, fetchedAt}. Items are the open ones only, with history "
+                   "workstreams, items, questions, decisions}, systems: {clientId: the page's system key}, stats, day, fetchedAt}. Items are the open ones only, with history "
                    "and summary left out. stats is Atlas's /api/stats for the map's cards: {asOf, pilot: {level, xp, levelFloor, levelCeiling, "
                    "today, week, streak, lastDay, yield, focus, estimatedBefore}, systems: [{clientId, today, week, streak}]}, where today and "
-                   "week are {done, xp, ore}; it is null when Atlas can't give it. Changes nothing.",
+                   "week are {done, xp, ore}; it is null when Atlas can't give it. day is today in Commander's day report from Atlas's "
+                   "/api/day, without money: {version, date, brief?: {generatedAt, load, planned}, standup?, wrap?: {generatedAt, done, "
+                   "moved, held, promiseKept, tomorrow}}; it is null when there is none. Changes nothing.",
     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},
 }, {

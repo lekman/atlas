@@ -2,7 +2,11 @@
  * Starts the Atlas server. The log holds methods, paths, statuses and
  * counts only, never the text of a record or an event.
  */
-import { sampleDataset, SampleStats } from "@atlas/fixtures";
+import {
+  SampleCommanderDay,
+  sampleDataset,
+  SampleStats,
+} from "@atlas/fixtures";
 import webApp from "@atlas/web/index.html";
 
 import rootPackage from "../../../package.json" with { type: "json" };
@@ -17,9 +21,9 @@ import { requestLine } from "./request-log";
 import { sidebarPageFile } from "./sidebar-routes";
 import { AgentStartup } from "./startup/agents";
 import { GithubStartup } from "./startup/github";
+import { ReportStartup } from "./startup/reports";
 import { SeedStartup } from "./startup/seed";
 import { TaskStartup } from "./startup/tasks";
-import { StatsStartup } from "./stats";
 import { passwordFromCommand } from "./task-database";
 
 const configuration = readConfiguration();
@@ -51,11 +55,10 @@ const dashboard = configuration.dashboardCommand
   ? createDashboardHost(stdioConnector(configuration.dashboardCommand))
   : undefined;
 
-// The Star Map's stats, invented on the invented dataset.
-const stats = StatsStartup.route({
-  configuration,
-  database,
-  sample: SampleStats.input,
+// The Star Map's stats and the day report's day, invented on the invented dataset.
+const reports = ReportStartup.routes(configuration, database, {
+  stats: SampleStats.input,
+  day: SampleCommanderDay.evening,
 });
 
 // Every start is a new build as far as open pages are concerned: a deploy
@@ -117,7 +120,7 @@ const server = Bun.serve({
     const address = server.requestIP(request)?.address;
     const response =
       refuseMcpMethod(request) ??
-      (await stats.handle(request, address)) ??
+      (await reports.handle(request, address)) ??
       (await api.handle(request, address)) ??
       new Response("Not found", { status: 404 });
     const line = requestLine(request, response.status, at, new Date());

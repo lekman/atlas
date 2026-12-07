@@ -11,6 +11,7 @@ export {
 } from "./item-log";
 export { type SampleSlashCommand, sampleSlashCommands } from "./slash-commands";
 export { sampleMapStats, SampleStats } from "./stats";
+export { SampleCommanderDay } from "./commander-day";
 export { sampleCommandError, sampleLocalCommand } from "./terminal-commands";
 export { sampleFileCalls } from "./terminal-edits";
 export {
