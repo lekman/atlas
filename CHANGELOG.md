@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/lekman/atlas/compare/v0.29.0...v0.30.0) (2026-12-07)
+
+
+### Features
+
+* **console:** the day report's cards on the Map ([#272](https://github.com/lekman/atlas/issues/272)) ([7725314](https://github.com/lekman/atlas/commit/772531406c687106e3db15cd4c4a4e5deed3f381))
+
 ## [0.29.0](https://github.com/lekman/atlas/compare/v0.28.2...v0.29.0) (2026-12-07)
 
 
