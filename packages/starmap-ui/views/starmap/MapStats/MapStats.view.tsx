@@ -1,6 +1,8 @@
 import type { StarMapSettings } from "@atlas/starmap";
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 
+import { type DayView, DayWords } from "../day";
+import { DayCards } from "../DayCards";
 import { Motion } from "../motion";
 import { PilotCard } from "../PilotCard";
 import { type MapStatsView, StatsWords } from "../stats";
@@ -15,6 +17,12 @@ export type MapStatsProps = Readonly<{
   settings: Pick<StarMapSettings, "showStats" | "scope">;
   /** The systems' names from the map's own data, by client id. */
   names: ReadonlyArray<{ id: string; name: string }>;
+  /** Today in Commander's day report; with none, its cards do not show. */
+  day?: DayView | null;
+  /** The map's data: its open tasks give each task's state now. */
+  dataset?: { items: ReadonlyArray<{ id: string; state: string }> };
+  /** Called with a client to narrow the map to its system. */
+  onScope?(clientId: string): void;
 }>;
 
 /** The cards' spot, kept as the map changes size; the panels play no part, so opening one never moves the cards. */
@@ -36,16 +44,19 @@ function useSpot(stack: RefObject<HTMLElement | null>): StatsSpot | null {
   return spot;
 }
 
-/** The two cards, placed; only mounted with stats to show. */
+/** The cards, placed; only mounted with stats or a day to show. */
 function StatsStack({
   stats,
   settings,
   names,
-}: MapStatsProps & { stats: MapStatsView }) {
+  day,
+  dataset,
+  onScope,
+}: MapStatsProps) {
   const stack = useRef<HTMLDivElement>(null);
   const spot = useSpot(stack);
   const [expanded, setExpanded] = useState(false);
-  const system = StatsWords.system(stats, settings.scope);
+  const system = stats ? StatsWords.system(stats, settings.scope) : null;
   const name = names.find((s) => s.id === settings.scope)?.name ?? null;
   // Anchored to the map's top centre, not placed between the panels, so
   // the cards keep their place whatever opens or closes around them.
@@ -66,12 +77,25 @@ function StatsStack({
         overflowY: "auto",
       }}
     >
-      <PilotCard
-        pilot={stats.pilot}
-        expanded={expanded}
-        onExpand={setExpanded}
-        still={Motion.reduced()}
-      />
+      {stats ? (
+        <PilotCard
+          pilot={stats.pilot}
+          expanded={expanded}
+          onExpand={setExpanded}
+          still={Motion.reduced()}
+        />
+      ) : null}
+      {day ? (
+        <DayCards
+          day={day}
+          states={DayWords.states(
+            dataset?.items ?? [],
+            day.brief?.planned.map((t) => t.id) ?? [],
+          )}
+          clientName={(id) => names.find((s) => s.id === id)?.name ?? id}
+          onScope={(id) => onScope?.(id)}
+        />
+      ) : null}
       {system && name ? <SystemCard name={name} system={system} /> : null}
     </div>
   );
@@ -82,10 +106,10 @@ function StatsStack({
  * of the system in scope. They are anchored to the map's top centre and
  * never move when a panel opens or closes; the panels open around them,
  * and on a narrow map a panel draws over them. Beams and the legend sit at
- * the bottom. Nothing shows without stats, or with Show stats off.
+ * the bottom. Under the pilot card, the day report's buttons open its
+ * cards. Nothing shows without stats or a day, or with Show stats off.
  */
 export function MapStats(props: MapStatsProps) {
-  const { stats } = props;
-  if (!stats || !props.settings.showStats) return null;
-  return <StatsStack {...props} stats={stats} />;
+  if (!(props.stats || props.day) || !props.settings.showStats) return null;
+  return <StatsStack {...props} />;
 }

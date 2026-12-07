@@ -20,6 +20,12 @@ describe("DayWords", () => {
     );
   });
 
+  it("reads each task's state from the open items, and a missing one as closed", () => {
+    const states = DayWords.states([{ id: "a", state: "doing" }], ["a", "b"]);
+    expect(states).toEqual({ a: "doing", b: "closed" });
+    expect(DayWords.since({ id: "b", moveTo: null }, states)).toBe("Closed");
+  });
+
   it("adds up XP and ore", () => {
     const task = {
       id: "a",

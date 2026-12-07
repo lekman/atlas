@@ -89,7 +89,20 @@ export class DayWords {
     const state = states[task.id];
     if (state === "done" || state === "merged") return "Done";
     if (state === "dropped") return "Dropped";
+    if (state === "closed") return "Closed";
     return task.moveTo ? `Moves to ${DayWords.day(task.moveTo)}` : null;
+  }
+
+  /**
+   * Each task's state now, from the map's open items. A task of the order
+   * that is no longer among them was closed since the brief: "closed".
+   */
+  static states(
+    items: ReadonlyArray<{ id: string; state: string }>,
+    ids: readonly string[],
+  ): DayStates {
+    const open = new Map(items.map((item) => [item.id, item.state]));
+    return Object.fromEntries(ids.map((id) => [id, open.get(id) ?? "closed"]));
   }
 
   /** A day as "Tue 20 Oct". */

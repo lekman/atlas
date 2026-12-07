@@ -1,6 +1,7 @@
 import type { Dataset } from "@atlas/core";
 import {
   type MapEvent,
+  type DayView,
   type MapStatsView,
   StarMapCompanies,
   StarMapScreen,
@@ -38,6 +39,8 @@ export interface MapViewProps {
   formOf?(item: WaitingItem): HerdrAskForm | null;
   /** The figures for the stats cards at the top of the map; without them, or with null, there are none. */
   stats?: MapStatsView | null;
+  /** Today in Commander's day report, for its cards under the pilot card; null for none. */
+  day?: DayView | null;
 }
 
 /** Shown when this browser cannot draw the 3D map. */
@@ -49,9 +52,8 @@ const UNAVAILABLE =
  * tasks as rocks and its agents as ships, in 3D on Atlas's live data. It
  * stays inside the system the console is narrowed to, and its panels
  * narrow the console too. Clicking a ship opens that agent, or its beam
- * when it asks something; a terminal's question or permission prompt is
- * answered there with the same answer form as in Beam and the Terminal
- * view. The renderer comes from the app, through StarMapScenes.
+ * when it asks something, answered with the answer form Beam and the
+ * Terminal view use. The renderer comes from the app, through StarMapScenes.
  */
 export function MapView({
   dataset,
@@ -64,6 +66,7 @@ export function MapView({
   formOf,
   events,
   stats,
+  day,
 }: MapViewProps) {
   // With no system picked, the whole galaxy is in scope.
   const scopedClient = scope
@@ -138,6 +141,7 @@ export function MapView({
           beams={feed}
           events={events}
           stats={stats}
+          day={day}
         />
       </StarMapCompanies.Provider>
     </div>

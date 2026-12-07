@@ -2,6 +2,7 @@ import type { AgentStatus, Dataset } from "@atlas/core";
 import type { StatusPalette } from "@atlas/starmap-scene";
 
 import type { BeamFeed } from "../beams";
+import type { DayView } from "../day";
 import type { MapStatsView } from "../stats";
 import type { MapEvent } from "../StarMapView";
 
@@ -27,4 +28,6 @@ export type StarMapScreenProps = Readonly<{
   events?: readonly MapEvent[];
   /** The reader's and each system's stats, for the cards at the top centre; without it, or with null, there are none. */
   stats?: MapStatsView | null;
+  /** Today in Commander's day report, for its cards under the pilot card; without it, or with null, there are none. */
+  day?: DayView | null;
 }>;
