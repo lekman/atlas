@@ -904,15 +904,15 @@ def _atlas_get(path: str, headers: dict | None = None, timeout: float = 10) -> d
 def _atlas_get_within(path: str, seconds: float) -> dict:
     """Atlas's JSON answer at the path, within seconds for the whole request. curl's --max-time bounds the
     connection, the headers and the body together, so an answer that keeps sending a little at a time is cut off,
-    which a socket timeout cannot do."""
+    which a socket timeout cannot do. -q comes first, so no ~/.curlrc changes the request or its output."""
     try:
         done = subprocess.run(
-            ["curl", "-sS", "--fail", "--max-time", str(seconds), "-H", "Accept: application/json", _atlas_url() + path],
+            ["curl", "-q", "-sS", "--fail", "--max-time", str(seconds), "-H", "Accept: application/json", _atlas_url() + path],
             capture_output=True, timeout=seconds + 2, check=False)
     except (OSError, subprocess.TimeoutExpired):
         raise RuntimeError("Atlas didn't answer in time") from None
     if done.returncode != 0:
-        raise RuntimeError(f"Atlas didn't answer in time or refused (curl {done.returncode})")
+        raise RuntimeError(f"Atlas didn't answer in time or refused (curl exit {done.returncode})")
     try:
         return json.loads(done.stdout or b"{}")
     except ValueError:

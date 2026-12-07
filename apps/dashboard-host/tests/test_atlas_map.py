@@ -92,7 +92,8 @@ class AtlasMapTest(unittest.TestCase):
 
 
 class DribbleHandler(http.server.BaseHTTPRequestHandler):
-    """Answers with chunked framing that arrives one byte at a time, so no socket wait ever times out."""
+    """Answers with valid chunks of one byte every 20 ms, so no socket wait ever times out and only the whole
+    deadline can end the request."""
     def do_GET(self):  # noqa: N802 - the name http.server calls
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -100,7 +101,7 @@ class DribbleHandler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         try:
             for _ in range(400):
-                self.wfile.write(b"1")
+                self.wfile.write(b"1\r\n \r\n")
                 self.wfile.flush()
                 time.sleep(0.02)
         except OSError:
@@ -118,7 +119,7 @@ class WholeDeadlineTest(unittest.TestCase):
         try:
             with mock.patch.object(dashboard_mcp, "_atlas_url", lambda: url):
                 started = time.monotonic()
-                with self.assertRaises(RuntimeError):
+                with self.assertRaisesRegex(RuntimeError, r"curl exit 28\)"):
                     dashboard_mcp._atlas_get_within("/api/day", 0.5)
                 self.assertLess(time.monotonic() - started, 1.5)
         finally:
