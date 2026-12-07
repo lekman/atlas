@@ -38,13 +38,40 @@ type Story = StoryObj<typeof meta>;
 /** A wide pane: actions at the top right, then the ticket, pull requests and the page. */
 export const Wide: Story = {};
 
-/** A narrow pane: the actions wrap under the title. */
+/**
+ * The full page, as on a laptop: the details page alone in the body and
+ * whole, with no Read more, and every fact and the pull requests in the
+ * column on the right, as in an agent's view.
+ */
+export const FullPage: Story = {
+  name: "Full Page",
+  render: (args) => (
+    <ConsoleComponentFrame width={1100} layout="wide">
+      <div className="console-pane-detail">
+        <TaskDetail {...args} />
+      </div>
+    </ConsoleComponentFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByText("Test plan")).toBeVisible();
+    await expect(page.queryByRole("button", { name: "Read more" })).toBeNull();
+  },
+};
+
+/** A narrow pane, as on a phone: the actions wrap under the title, and Read more shows the rest of the page. */
 export const Narrow: Story = {
   render: (args) => (
-    <ConsoleComponentFrame width={402}>
+    <ConsoleComponentFrame width={402} layout="single">
       <TaskDetail {...args} />
     </ConsoleComponentFrame>
   ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByText("Test plan")).not.toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Read more" }));
+    await expect(page.getByText("Test plan")).toBeVisible();
+  },
 };
 
 /** No page yet: Plan is offered, and the page section says so. */

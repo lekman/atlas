@@ -2084,8 +2084,9 @@
 
 /*
  * The task detail's body. Narrow: facts (the ticket among them), details,
- * pull requests, one under the other. From 820 px of pane: the facts
- * and details on the left, the pull requests down the right.
+ * pull requests, one under the other. From 820 px of pane, as in an agent's
+ * view: the details alone in the body, and the facts then the pull requests
+ * in a column on the right.
  */
 .console-pane-detail {
   container-type: inline-size;
@@ -2113,16 +2114,37 @@
 
 @container (min-width: 820px) {
   .console-detail-body {
-    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
     grid-template-rows: auto 1fr;
     grid-template-areas:
-      "facts pulls"
+      "page facts"
       "page pulls";
+    row-gap: 14px;
+  }
+
+  .console-detail-body > .console-facts,
+  .console-detail-pulls {
+    padding-left: 20px;
+    border-left: var(--hairline);
   }
 
   .console-detail-pulls {
     margin-top: 0;
   }
+}
+
+/* The rest of a long details page: behind Read more in the sidebar and on a
+   phone, shown whole on a full page, where Read more is not needed. */
+.console-read-rest:not([data-open="true"]) {
+  display: none;
+}
+
+.atlas-console[data-layout="wide"] .console-read-rest {
+  display: block;
+}
+
+.atlas-console[data-layout="wide"] .console-read-more {
+  display: none;
 }
 
 /* Agents: the live view. Stations round the agent, the lit one pulses. */
