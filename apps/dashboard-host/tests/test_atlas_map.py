@@ -1,4 +1,7 @@
+import http.server
 import sys
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -15,8 +18,8 @@ DAY = {"version": 1, "date": "2026-12-07", "brief": {"planned": []}}
 STATS = {"asOf": "2026-12-03T15:00:00.000Z", "pilot": {"level": 3, "xp": 300}, "systems": []}
 
 
-def atlas(stats, day=None):
-    """A stand-in for the Atlas server: the dataset, and stats and the day's answer as given (an exception is raised)."""
+def atlas(stats):
+    """A stand-in for the Atlas server: the dataset, and stats as given (an exception is raised)."""
     def get(path, headers=None, timeout=10):
         if path == "/api/dataset":
             if headers is not None:
@@ -26,18 +29,19 @@ def atlas(stats, day=None):
             if isinstance(stats, Exception):
                 raise stats
             return stats
-        if path == "/api/day":
-            assert timeout == dashboard_mcp.DAY_DEADLINE_SECONDS, "the day has its own short deadline"
-            if isinstance(day, Exception):
-                raise day
-            return day
         raise AssertionError(f"unexpected path {path}")
     return get
 
 
 class AtlasMapTest(unittest.TestCase):
     def run_map(self, stats, day=None):
-        with mock.patch.object(dashboard_mcp, "_atlas_get", atlas(stats, day)), \
+        def within(path, seconds):
+            assert path == "/api/day" and seconds == dashboard_mcp.DAY_DEADLINE_SECONDS
+            if isinstance(day, Exception):
+                raise day
+            return day
+        with mock.patch.object(dashboard_mcp, "_atlas_get", atlas(stats)), \
+                mock.patch.object(dashboard_mcp, "_atlas_get_within", within), \
                 mock.patch.object(tasks_source, "config", lambda: {"clients": {"kestrel": "k"}}):
             return dashboard_mcp.atlas_map({})
 
@@ -66,13 +70,12 @@ class AtlasMapTest(unittest.TestCase):
 
     def test_leaves_out_a_day_that_takes_longer_than_its_deadline(self):
         import time
-        slow = atlas(STATS, {"date": "2026-12-07", "day": DAY})
 
-        def get(path, headers=None, timeout=10):
-            if path == "/api/day":
-                time.sleep(0.3)
-            return slow(path, headers, timeout)
-        with mock.patch.object(dashboard_mcp, "_atlas_get", get), \
+        def within(path, seconds):
+            time.sleep(0.3)
+            return {"date": "2026-12-07", "day": DAY}
+        with mock.patch.object(dashboard_mcp, "_atlas_get", atlas(STATS)), \
+                mock.patch.object(dashboard_mcp, "_atlas_get_within", within), \
                 mock.patch.object(dashboard_mcp, "DAY_DEADLINE_SECONDS", 0.05), \
                 mock.patch.object(tasks_source, "config", lambda: {"clients": {}}):
             started = time.monotonic()
@@ -86,6 +89,42 @@ class AtlasMapTest(unittest.TestCase):
         self.assertIn("stats", tool["description"])
         self.assertIn("estimatedBefore", tool["description"])
         self.assertIn("day report", tool["description"])
+
+
+class DribbleHandler(http.server.BaseHTTPRequestHandler):
+    """Answers with valid chunks of one byte every 20 ms, so no socket wait ever times out and only the whole
+    deadline can end the request."""
+    def do_GET(self):  # noqa: N802 - the name http.server calls
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Transfer-Encoding", "chunked")
+        self.end_headers()
+        try:
+            for _ in range(400):
+                self.wfile.write(b"1\r\n \r\n")
+                self.wfile.flush()
+                time.sleep(0.02)
+        except OSError:
+            pass
+
+    def log_message(self, *args):
+        pass
+
+
+class WholeDeadlineTest(unittest.TestCase):
+    def test_cuts_off_an_answer_that_keeps_dribbling(self):
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), DribbleHandler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        try:
+            with mock.patch.object(dashboard_mcp, "_atlas_url", lambda: url):
+                started = time.monotonic()
+                with self.assertRaisesRegex(RuntimeError, r"curl exit 28\)"):
+                    dashboard_mcp._atlas_get_within("/api/day", 0.5)
+                self.assertLess(time.monotonic() - started, 1.5)
+        finally:
+            server.shutdown()
+            server.server_close()
 
 
 if __name__ == "__main__":

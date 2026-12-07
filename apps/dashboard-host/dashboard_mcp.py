@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -900,6 +901,24 @@ def _atlas_get(path: str, headers: dict | None = None, timeout: float = 10) -> d
         raise RuntimeError("Atlas's answer wasn't JSON") from None
 
 
+def _atlas_get_within(path: str, seconds: float) -> dict:
+    """Atlas's JSON answer at the path, within seconds for the whole request. curl's --max-time bounds the
+    connection, the headers and the body together, so an answer that keeps sending a little at a time is cut off,
+    which a socket timeout cannot do. -q comes first, so no ~/.curlrc changes the request or its output."""
+    try:
+        done = subprocess.run(
+            ["curl", "-q", "-sS", "--fail", "--max-time", str(seconds), "-H", "Accept: application/json", _atlas_url() + path],
+            capture_output=True, timeout=seconds + 2, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        raise RuntimeError("Atlas didn't answer in time") from None
+    if done.returncode != 0:
+        raise RuntimeError(f"Atlas didn't answer in time or refused (curl exit {done.returncode})")
+    try:
+        return json.loads(done.stdout or b"{}")
+    except ValueError:
+        raise RuntimeError("Atlas's answer wasn't JSON") from None
+
+
 def atlas_map(args: dict) -> dict:
     """The map's data from the Atlas server: clients, groups, agents and workstreams as served, and only the
     open work items, without their history or summary, since the map draws neither done work nor summaries."""
@@ -949,7 +968,7 @@ def _atlas_day() -> dict | None:
     can't be read, so the map still draws."""
     try:
         # A short deadline, so a slow day never holds back the map it rides along with.
-        answer = _atlas_get("/api/day", timeout=DAY_DEADLINE_SECONDS)
+        answer = _atlas_get_within("/api/day", DAY_DEADLINE_SECONDS)
     except Exception:  # noqa: BLE001 - any failure leaves the day out, never the map
         return None
     day = answer.get("day") if isinstance(answer, dict) else None
