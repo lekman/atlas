@@ -31,6 +31,7 @@ import re
 import time
 
 import herdr
+from herdr_match import same_question, screen_text
 
 RULE = re.compile(r"^\s*─{8,}")
 ROW = re.compile(r"^\s*(❯)?\s*(\d+)\.\s+(.*?)\s*$")
@@ -87,14 +88,6 @@ def resolve(rows: list[dict], label: str) -> int:
     return hits[0]
 
 
-def same_question(screen: str, asked: str) -> bool:
-    """Whether the question on the screen is the one asked. A long question can be cut on the screen."""
-    mine, theirs = plain(asked), plain(screen)
-    if not mine or not theirs:
-        return False
-    return mine == theirs or (len(theirs) >= 20 and mine.startswith(theirs)) or theirs.startswith(mine)
-
-
 def read_dialog(screen: str) -> Dialog:
     """The dialog at the bottom of a terminal's screen, from its last tab or header line."""
     lines = screen.splitlines()
@@ -108,7 +101,7 @@ def read_dialog(screen: str) -> Dialog:
     if next((line.strip() for line in body if line.strip()), "") == REVIEW:
         return Dialog("review", tabs, REVIEW, [], None, body)
     first = next((i for i, line in enumerate(body) if ROW.match(line)), len(body))
-    question = " ".join(line.strip() for line in body[:first] if line.strip())
+    question = screen_text(body[:first])
     rows, move_on = [], None
     column = ROW.match(body[first]).start(2) if first < len(body) else -1
     for line in body[first:]:
@@ -229,10 +222,14 @@ class Driver:
             self.submit(answers)
 
     def one(self, dialog: Dialog, answer: dict) -> None:
-        """Answers the question on the screen, which must be `answer`'s."""
-        if dialog.kind != "question" or not same_question(dialog.question, str(answer.get("question") or "")):
+        """Answers the question on the screen, which must be `answer`'s. When it does not look the same, the
+        screen is read once more, since the terminal may still have been drawing it."""
+        asked = str(answer.get("question") or "")
+        if not self.shows(dialog, asked):
+            dialog = self.read()
+        if not self.shows(dialog, asked):
             raise herdr.HerdrError("%s shows another question than %r; nothing more was pressed"
-                                   % (self.address, str(answer.get("question") or "")[:80]))
+                                   % (self.address, asked[:80]))
         picks, other = picks_of(answer), other_of(answer)
         for pick in picks:
             resolve(dialog.rows[:-1], pick)
@@ -243,6 +240,11 @@ class Driver:
             self.multi(dialog, picks, other)
         else:
             self.single(dialog, picks, other)
+
+    @staticmethod
+    def shows(dialog: Dialog, asked: str) -> bool:
+        """Whether the dialog read is a question, and the one asked."""
+        return dialog.kind == "question" and same_question(dialog.question, asked)
 
     def single(self, dialog: Dialog, picks: list[str], other: str | None) -> None:
         if len(picks) + (1 if other else 0) != 1:

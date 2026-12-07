@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import sys
+import textwrap
 import unittest
 
 sys.dont_write_bytecode = True
@@ -147,7 +148,11 @@ class FakeDialog:
                       ("❯" if self.review_cursor == 1 else " ") + " 2. Cancel", RULE + " probe ─"]
             return "\n".join(lines) + "\n"
         q = self.questions[self.tab]
-        lines.append(q["question"])
+        if q.get("width"):
+            # A long question, as Claude Code 2.1 drew one: a blank line, then wrapped lines behind a bar.
+            lines += [""] + ["│ " + part for part in textwrap.wrap(q["question"], q["width"])] + [""]
+        else:
+            lines.append(q["question"])
         for n, option in enumerate(q["options"]):
             mark = "❯" if self.cursor[self.tab] == n else " "
             if q["multiSelect"]:
@@ -243,6 +248,12 @@ DEPOT = {"question": "Which depot opens first?", "header": "Depot", "multiSelect
          "options": ["North", "South", "East"]}
 GATES = {"question": "Which gates need a check?", "header": "Gates", "multiSelect": True,
          "options": ["Gate 1", "Gate 2", "Gate 3"]}
+HARBOUR = {"question": 'Old harbour-map commits (public) contain "alpha" (8 commits) and "beta" (2), plus 2 commit '
+                       "messages; the current files are clean. The depot check lacks those words, so it passes. How "
+                       "should Kestrel Freight fix it? (Confidence high on the facts; the choice is about how much "
+                       "risk to take on a shared map.)",
+           "header": "Depot words", "multiSelect": False, "width": 90,
+           "options": ["Rewrite history (Recommended)", "New commits only", "Leave it"]}
 
 
 class Driving(unittest.TestCase):
@@ -343,6 +354,35 @@ class Driving(unittest.TestCase):
         with self.assertRaisesRegex(herdr.HerdrError, "another question"):
             herdr_ask.answer("t3", [{"question": "Which gates need a check?", "picks": ["North"]}])
         self.assertEqual(dialog.pressed, [])
+
+    def test_a_long_question_wrapped_behind_bars_is_answered(self):
+        asked = HARBOUR["question"].replace('"alpha"', "\u201calpha\u201d")
+        got = self.run_dialog([HARBOUR], [{"question": asked, "picks": ["Rewrite history (Recommended)"]}])
+        self.assertEqual(got.result, [["Rewrite history (Recommended)"]])
+
+    def test_a_long_question_on_the_screen_is_not_taken_for_another(self):
+        dialog = FakeDialog([HARBOUR])
+        herdr.hc = dialog.hc
+        other = HARBOUR["question"].replace("Old harbour-map commits", "New ferry-route tags")
+        with self.assertRaisesRegex(herdr.HerdrError, "another question"):
+            herdr_ask.answer("t3", [{"question": other, "picks": ["Leave it"]}])
+        self.assertEqual(dialog.pressed, [])
+
+    def test_the_screen_is_read_once_more_before_a_refusal(self):
+        dialog = FakeDialog([DEPOT])
+        stale = FakeDialog([dict(DEPOT, question="Which gates need a check?")]).screen()
+        reads = []
+
+        def hc(*args, timeout=20):
+            if args[0] == "read":
+                reads.append(1)
+                if len(reads) == 1:
+                    return stale
+            return dialog.hc(*args, timeout=timeout)
+
+        herdr.hc = hc
+        herdr_ask.answer("t3", [{"question": DEPOT["question"], "picks": ["South"]}])
+        self.assertEqual((len(reads), dialog.result), (2, [["South"]]))
 
     def test_a_choice_not_on_the_screen_stops_before_a_key(self):
         dialog = FakeDialog([DEPOT])
