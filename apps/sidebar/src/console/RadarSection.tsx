@@ -123,6 +123,12 @@ export function RadarSection({ state }: RadarSectionProps) {
                   `The pack could not be read again, so these figures may be old. ${radar.financeError}`,
                 ]}
               />
+            ) : radar.financeRefreshing ? (
+              <Notes
+                notes={[
+                  "Reading the pack again. These figures are from the last read.",
+                ]}
+              />
             ) : null}
             <RadarFinancePanel finance={radar.finance} />
           </>

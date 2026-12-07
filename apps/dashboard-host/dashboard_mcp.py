@@ -1318,10 +1318,11 @@ TOOLS = [{
     "title": "Finance pack",
     "description": "Admin's newest finance pack of the last two weeks, from the file the day report's configuration "
                    "(~/.claude/commander/day.json, adminPack) names on this machine, for Radar's Finance area: {pack, "
-                   "fetchedFor}. pack keeps only {date, readAt, profitUnit, tiles: [{k, v, s}], movements: [{date, what, "
+                   "fetchedFor, newerUnreadable}. pack keeps only {date, readAt, profitUnit, tiles: [{k, v, s}], movements: [{date, what, "
                    "amount}], movementsNote, forecast: {title, note, rows: [{client, loggedHours, estimateHours, amount}]}, "
                    "bank: {total, accounts: [{name, amount}]}, equity: {checkPassed, cashAfterTax, nextTaxDue}, "
-                   "profitByMonth, bankByMonth, hoursByMonth}; it is null when there is none. Amounts are as Admin wrote "
+                   "profitByMonth, bankByMonth, hoursByMonth}; it is null when there is none. newerUnreadable says a newer "
+                   "day's file was there but could not be read, so the pack is older than the newest. Amounts are as Admin wrote "
                    "them. Real money: read on each call, never stored or logged, and not offered through the Atlas "
                    "server. Changes nothing.",
     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},

@@ -2,6 +2,8 @@ import type { Runtime } from "@atlas/runtime";
 import type { DayView } from "@atlas/starmap-ui";
 import type { RadarFinance } from "@atlas/ui/console";
 
+import { useEffect, useState } from "react";
+
 import { useFeed } from "../useFeed";
 import { DayReportReader } from "./day-report";
 import { FinancePack } from "./finance-pack";
@@ -43,6 +45,11 @@ const readFinance = (
  * that reaches the host only through the server, Finance stays hidden.
  */
 export function useRadarFeeds(runtime: Runtime, open: boolean) {
+  // When Radar last opened, so a pack read before then shows as refreshing.
+  const [openedAt, setOpenedAt] = useState(() => Date.now());
+  useEffect(() => {
+    if (open) setOpenedAt(Date.now());
+  }, [open]);
   const day = useFeed(
     runtime,
     open
@@ -83,5 +90,7 @@ export function useRadarFeeds(runtime: Runtime, open: boolean) {
     finance: finance.data?.finance ?? null,
     /** Why the last read of the pack failed, in words, or null when it answered, with a pack or without. */
     financeError: finance.error?.text ?? null,
+    /** Whether the pack shown was read before Radar last opened, while a new read is on its way. */
+    financeRefreshing: FinancePack.refreshing(open, finance.liveAt, openedAt),
   };
 }

@@ -50,6 +50,10 @@ describe("FinancePack", () => {
   it("reads the pack into Radar's shape, dropping rows it does not know", () => {
     const finance = FinancePack.read({ pack, fetchedFor: "2026-03-10" });
     expect(finance?.unit).toBe("£");
+    expect(finance?.newerUnreadable).toBe(false);
+    expect(
+      FinancePack.read({ pack, newerUnreadable: true })?.newerUnreadable,
+    ).toBe(true);
     expect(finance?.tiles).toEqual([
       { label: "Bank", value: "£10,000", note: "2 accounts" },
     ]);
@@ -81,6 +85,13 @@ describe("FinancePack", () => {
     expect(FinancePack.read({ pack: bare })?.warning).toBe(
       "A full release does not leave enough cash for the tax.",
     );
+  });
+
+  it("is refreshing while open until a read answers after Radar opened", () => {
+    expect(FinancePack.refreshing(true, 1000, 2000)).toBe(true);
+    expect(FinancePack.refreshing(true, null, 2000)).toBe(true);
+    expect(FinancePack.refreshing(true, 3000, 2000)).toBe(false);
+    expect(FinancePack.refreshing(false, 1000, 2000)).toBe(false);
   });
 
   it("gives null with no pack, or one without a date", () => {

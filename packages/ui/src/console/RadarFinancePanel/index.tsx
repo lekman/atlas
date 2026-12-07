@@ -34,7 +34,14 @@ export function RadarFinancePanel({ finance }: RadarFinancePanelProps) {
           {finance.warning}
         </p>
       ) : null}
-      <p className="console-radar-quiet">Admin's pack of {day}</p>
+      {finance.newerUnreadable ? (
+        <p className="console-request" role="status">
+          A newer pack could not be read, so these figures are from Admin's pack
+          of {day}.
+        </p>
+      ) : (
+        <p className="console-radar-quiet">Admin's pack of {day}</p>
+      )}
       <ul className="console-radar-tiles" aria-label={`Figures of ${day}`}>
         {finance.tiles.map((tile) => (
           <li key={tile.label} className="console-radar-card">

@@ -138,5 +138,6 @@ export const storyFinance: RadarFinance = {
   bankByMonth: byMonth(bank),
   profitByMonth: byMonth(profit),
   hoursByMonth: hours,
+  newerUnreadable: false,
   warning: "Cash after tax is short of the payment due on 1 April.",
 };

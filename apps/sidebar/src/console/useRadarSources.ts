@@ -4,12 +4,10 @@ import { jiraErrorText, readJira, type WorkItem } from "@atlas/ui/sidebar";
 import { useMemo } from "react";
 
 import type { SidebarConfig } from "../config";
-import { useCalendar } from "../useCalendar";
 import { useGitHub } from "../useGitHub";
 import { useMonday } from "../useMonday";
 import { useStored } from "../useStored";
-import { worklistMeetings } from "../worklist";
-import { StoredDocuments } from "./stored-documents";
+import { useRadarMeetings } from "./useRadarMeetings";
 
 /**
  * What Radar shows from the sidebar's sources: the trackers' tickets and
@@ -20,8 +18,8 @@ export function useRadarSources(
   config: SidebarConfig,
   items: WorkItem[],
   now: Date,
-  /** The days to read meetings for; the next seven when left out. */
-  range?: { from: Date; to: Date },
+  /** The week the calendar shows, Monday to Monday, read beside the next seven days. */
+  week: { from: Date; to: Date },
 ) {
   const mondayTracker = config.trackers.find((t) => t.monday);
   const githubTracker = config.trackers.find((t) => t.github);
@@ -29,19 +27,7 @@ export function useRadarSources(
   const monday = useMonday(runtime, mondayTracker?.monday);
   const github = useGitHub(runtime, githubTracker?.github);
   const jiraDoc = useStored(runtime, "board/jira", readJira);
-  const eventsDoc = useStored(runtime, "board/events", StoredDocuments.events);
-  const workMeetings = useMemo(
-    () => worklistMeetings(items, config.calendar?.timeZone ?? "Europe/London"),
-    [items, config],
-  );
-  const calendar = useCalendar(
-    runtime,
-    config,
-    eventsDoc,
-    now,
-    workMeetings,
-    range,
-  );
+  const calendar = useRadarMeetings(runtime, config, items, now, week);
   const tickets = useMemo(
     () =>
       jiraDoc === undefined && !monday.data && !github.data
@@ -75,7 +61,7 @@ export function useRadarSources(
         : []),
       ...(monday.error ? [monday.error.text] : []),
       ...(github.error ? [github.error.text] : []),
-      ...calendar.errors.map((e) => e.text),
+      ...calendar.errors,
     ],
   };
 }

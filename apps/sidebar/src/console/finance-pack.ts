@@ -74,6 +74,19 @@ const warning = (equity: unknown, unit: string): string | null => {
  * and Radar leaves its Finance tab out. Nothing read here is stored.
  */
 export class FinancePack {
+  /**
+   * Whether the pack shown comes from before Radar last opened: Radar is
+   * open, and no read has answered since. The figures then wait for the
+   * new read and say so.
+   */
+  static refreshing(
+    open: boolean,
+    liveAt: number | null | undefined,
+    openedAt: number,
+  ): boolean {
+    return open && (liveAt ?? 0) < openedAt;
+  }
+
   /** The pack in Radar's shape, or null when there is none. */
   static read(value: unknown): RadarFinance | null {
     const pack = isObject(value) ? value.pack : null;
@@ -130,6 +143,7 @@ export class FinancePack {
       profitByMonth: months(pack.profitByMonth, ["amount"]),
       hoursByMonth: hours(pack.hoursByMonth),
       warning: warning(pack.equity, unit),
+      newerUnreadable: isObject(value) && value.newerUnreadable === true,
     };
   }
 }

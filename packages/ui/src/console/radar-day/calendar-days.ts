@@ -67,20 +67,10 @@ export class CalendarDays {
     return midnight(day, by * (span === "week" ? 7 : 1));
   }
 
-  /**
-   * The time to read meetings for: the next seven days from today, as the
-   * agenda needs, and the whole week of the day shown, Monday to Monday.
-   */
-  static range(today: Date, shown: Date): { from: Date; to: Date } {
-    const [monday] = CalendarDays.of(shown, "week");
-    const from = midnight(today);
-    const week = monday ?? from;
-    return {
-      from: week < from ? week : from,
-      to: new Date(
-        Math.max(midnight(today, 7).getTime(), midnight(week, 7).getTime()),
-      ),
-    };
+  /** The week a day falls in, Monday to the next Monday, to read its meetings in one bounded read. */
+  static week(day: Date): { from: Date; to: Date } {
+    const monday = midnight(day, -((day.getDay() + 6) % 7));
+    return { from: monday, to: midnight(monday, 7) };
   }
 
   /** A day as the grid heads it, "Thu 12 Mar", built by hand so every system's locale data says the same. */

@@ -21,12 +21,23 @@ export class CalendarReads {
     cache: { staleTime: 60000, gcTime: 6 * 3600000 },
   };
 
-  /** Whether a calendar has answered, with events or a failure; one not set up counts as answered. */
-  static answered(
-    feed: { data: unknown; failure: unknown },
-    on: boolean,
+  /**
+   * Whether the calendar can show its events: a calendar set up has
+   * answered, with events or a failure. One not set up never counts, so it
+   * cannot show an empty week while the other still reads; with none set
+   * up, the calendar is ready at once.
+   */
+  static ready(
+    calendars: ReadonlyArray<{
+      feed: { data: unknown; failure: unknown };
+      on: boolean;
+    }>,
   ): boolean {
-    return !on || feed.data !== null || feed.failure !== null;
+    const on = calendars.filter((c) => c.on);
+    return (
+      on.length === 0 ||
+      on.some((c) => c.feed.data !== null || c.feed.failure !== null)
+    );
   }
 
   /** A calendar's failure in words, as a list of none or one, for the errors the calendar gives. */
@@ -86,15 +97,14 @@ export class CalendarReads {
   static readFor(now: Date, range?: { from: Date; to: Date }) {
     const t0 = range?.from ?? startOfDay(now);
     const t7 = range?.to ?? new Date(new Date(t0).setDate(t0.getDate() + 7));
-    const days = Math.round((t7.getTime() - t0.getTime()) / 86400000);
     return {
       today: `${dayKey(now)}|${dayKey(t0)}|${dayKey(t7)}`,
-      /** Google Calendar's list_events arguments, with room for a second week. */
+      /** Google Calendar's list_events arguments. */
       googleArgs: {
         startTime: t0.toISOString(),
         endTime: t7.toISOString(),
         orderBy: "startTime",
-        pageSize: days > 7 ? 200 : 100,
+        pageSize: 100,
       },
       /** Microsoft 365's outlook_calendar_search arguments. */
       outlookArgs: {
@@ -102,7 +112,7 @@ export class CalendarReads {
         afterDateTime: dayKey(t0),
         beforeDateTime: dayKey(t7),
         order: "oldest",
-        limit: days > 7 ? 50 : 25,
+        limit: 25,
       },
     };
   }

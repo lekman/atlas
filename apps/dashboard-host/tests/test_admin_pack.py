@@ -53,6 +53,7 @@ class AdminPackTest(unittest.TestCase):
         got = admin_pack.read(date(2026, 3, 12))
         self.assertEqual(got["fetchedFor"], "2026-03-10")
         self.assertEqual(got["pack"]["date"], "2026-03-10")
+        self.assertFalse(got["newerUnreadable"])
 
     def test_reads_the_json_block_of_a_note_when_the_json_file_is_missing(self):
         note = f"# Finance\n\nWords first.\n\n```json\n{json.dumps(PACK)}\n```\n"
@@ -74,7 +75,7 @@ class AdminPackTest(unittest.TestCase):
         self.assertEqual(sorted({r["month"] for r in pack["hoursByMonth"]}), [f"2025-{m:02d}" for m in range(7, 13)])
 
     def test_gives_no_pack_when_there_is_none_or_no_configuration(self):
-        self.assertEqual(admin_pack.read(date(2026, 3, 10)), {"pack": None, "fetchedFor": None})
+        self.assertEqual(admin_pack.read(date(2026, 3, 10)), {"pack": None, "fetchedFor": None, "newerUnreadable": False})
         (self.root / "2026-02-20 pack.json").write_text(json.dumps(PACK))
         self.assertIsNone(admin_pack.read(date(2026, 3, 10))["pack"], "older than two weeks")
         (self.root / "day.json").write_text("{}")
@@ -84,12 +85,16 @@ class AdminPackTest(unittest.TestCase):
     def test_skips_a_pack_that_is_not_json(self):
         (self.root / "2026-03-10 pack.json").write_text("not json")
         (self.root / "2026-03-09 pack.json").write_text(json.dumps(PACK))
-        self.assertEqual(admin_pack.read(date(2026, 3, 10))["fetchedFor"], "2026-03-09")
+        got = admin_pack.read(date(2026, 3, 10))
+        self.assertEqual(got["fetchedFor"], "2026-03-09")
+        self.assertTrue(got["newerUnreadable"], "the newer file was there and could not be read")
 
     def test_skips_a_pack_that_is_not_utf_8(self):
         (self.root / "2026-03-10 pack.json").write_bytes(b"\xff\xfe not text")
         (self.root / "2026-03-09 pack.json").write_text(json.dumps(PACK))
-        self.assertEqual(admin_pack.read(date(2026, 3, 10))["fetchedFor"], "2026-03-09")
+        got = admin_pack.read(date(2026, 3, 10))
+        self.assertEqual(got["fetchedFor"], "2026-03-09")
+        self.assertTrue(got["newerUnreadable"])
 
     def test_the_tool_answers_with_the_pack_and_logs_no_money(self):
         (self.root / "2026-03-10 pack.json").write_text(json.dumps(PACK))

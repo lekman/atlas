@@ -31,16 +31,22 @@ describe("RadarInputs", () => {
     ).toEqual({ "1": "doing", "2": "done" });
   });
 
-  it("closes a task of the order the loaded worklist no longer holds", () => {
+  it("closes a task of the order only when the worklist holds its client's tasks", () => {
     const items = [
-      item({ ref: "db:1", state: "doing" }),
-      item({ ref: "db:3" }),
+      item({ ref: "db:1", state: "doing", customer: "halcyon" }),
+      item({ ref: "db:3", customer: "halcyon" }),
     ];
-    expect(RadarInputs.states(items, ["1", "3", "9"])).toEqual({
-      "1": "doing",
-      "9": "closed",
-    });
-    expect(RadarInputs.states([], ["9"])).toEqual({});
+    expect(
+      RadarInputs.states(items, [
+        { id: "1", client: "halcyon" },
+        { id: "3", client: "halcyon" },
+        { id: "9", client: "halcyon" },
+        { id: "12", client: "kestrel" },
+      ]),
+    ).toEqual({ "1": "doing", "9": "closed" });
+    expect(RadarInputs.states([], [{ id: "9", client: "halcyon" }])).toEqual(
+      {},
+    );
   });
 
   it("narrows the day's order and wrap to the clients kept", () => {

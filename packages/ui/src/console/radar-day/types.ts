@@ -84,4 +84,6 @@ export interface RadarFinance {
   hoursByMonth: readonly MonthHours[];
   /** A warning Admin raised, such as too little cash for the next tax payment. */
   warning: string | null;
+  /** A newer day's pack was there but could not be read, so this one is older than the newest. */
+  newerUnreadable: boolean;
 }

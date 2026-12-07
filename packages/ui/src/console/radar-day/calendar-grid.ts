@@ -18,6 +18,16 @@ const DAY = 24 * 60;
 /** The shortest a block is drawn, in minutes, so its one line of text fits. */
 const SHORTEST = 30;
 
+/**
+ * Where a meeting's block is drawn, in minutes from midnight: at least
+ * half an hour long, and moved up from midnight when it would run past
+ * it, so a meeting at 23:50 is as readable as one at noon.
+ */
+const drawn = (part: { start: number; end: number }) => {
+  const start = Math.min(part.start, DAY - SHORTEST);
+  return { start, end: Math.max(part.end, start + SHORTEST) };
+};
+
 /** Lays out meetings on an hour grid, one column per day. */
 export class CalendarGrid {
   /** Whether two times fall on the same local day. */
@@ -58,11 +68,9 @@ export class CalendarGrid {
       for (const m of meetings) {
         const part = CalendarGrid.segment(m, d);
         if (!part) continue;
-        from = Math.min(from, Math.floor(part.start / 60));
-        to = Math.max(
-          to,
-          Math.ceil(Math.max(part.end, part.start + SHORTEST) / 60),
-        );
+        const block = drawn(part);
+        from = Math.min(from, Math.floor(block.start / 60));
+        to = Math.max(to, Math.ceil(block.end / 60));
       }
     return { from, to: Math.min(24, to) };
   }
@@ -82,14 +90,7 @@ export class CalendarGrid {
       .flatMap((meeting) => {
         const part = CalendarGrid.segment(meeting, day);
         return part
-          ? [
-              {
-                meeting,
-                start: part.start,
-                end: Math.max(part.end, part.start + SHORTEST),
-                short: part.end - part.start < 45,
-              },
-            ]
+          ? [{ meeting, ...drawn(part), short: part.end - part.start < 45 }]
           : [];
       })
       .sort((a, b) => a.start - b.start || a.end - b.end);

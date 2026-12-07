@@ -12,6 +12,7 @@ describe("useRadarFeeds", () => {
       expect(feeds.dayError).toBeNull();
       expect(feeds.finance).toBeNull();
       expect(feeds.financeError).toBeNull();
+      expect(feeds.financeRefreshing).toBe(open);
     }
   });
 });

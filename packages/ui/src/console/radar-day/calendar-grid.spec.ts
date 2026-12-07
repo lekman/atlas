@@ -88,6 +88,32 @@ describe("CalendarGrid", () => {
     ]);
   });
 
+  test("a short meeting before midnight keeps its half hour, moved up from the edge", () => {
+    const late = meeting("late", at(12, 23, 50), at(13, 0));
+    const other = meeting("other", at(12, 23, 30), at(12, 23, 40));
+    expect(CalendarGrid.hours([late], [at(12, 0)])).toEqual({
+      from: 8,
+      to: 24,
+    });
+    // Both are drawn 23:30 to midnight, so they share the width.
+    const placed = CalendarGrid.place([late, other], at(12, 0), {
+      from: 8,
+      to: 24,
+    });
+    const byId = new Map(placed.map((p) => [p.meeting.id, p]));
+    expect(byId.get("late")).toMatchObject({
+      top: 96.88,
+      height: 3.13,
+      lanes: 2,
+    });
+    expect(byId.get("other")).toMatchObject({
+      top: 96.88,
+      height: 3.13,
+      lanes: 2,
+    });
+    expect(new Set(placed.map((p) => p.lane))).toEqual(new Set([0, 1]));
+  });
+
   test("a meeting past midnight shows on both days, each part up to the edge", () => {
     const late = meeting("late", at(12, 23), at(13, 1));
     expect(CalendarGrid.hours([late], [at(12, 0)])).toEqual({

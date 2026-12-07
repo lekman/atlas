@@ -34,15 +34,24 @@ export function useRadar(
     config,
     items,
     now,
-    CalendarDays.range(now, shownDay),
+    CalendarDays.week(shownDay),
   );
   const feeds = useRadarFeeds(runtime, open);
   const [area, setArea] = useState<RadarArea>("day");
   const [span, setSpan] = useState<CalendarSpan | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const planned = feeds.day?.brief?.planned;
+  const { dayClient } = feeds;
   const states = useMemo(
-    () => RadarInputs.states(items, planned?.map((t) => t.id) ?? []),
+    () =>
+      RadarInputs.states(
+        items,
+        (planned ?? []).map((t) => ({
+          id: t.id,
+          client: dayClient(t.clientId),
+        })),
+      ),
+    // biome-ignore lint/correctness/useExhaustiveDependencies: dayClient follows the day's answer, which planned follows too.
     [items, planned],
   );
   const meetings = useMemo(

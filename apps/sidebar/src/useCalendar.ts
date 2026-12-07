@@ -13,7 +13,7 @@ import { useFeed } from "./useFeed";
 
 /** The calendar as Radar and the agenda read it: the events, what failed, and whether some are placeholders. */
 export interface Calendar {
-  /** Every event of the week, merged; null until a calendar has answered. */
+  /** Every event of the week, merged; null until a calendar set up has answered, at once with none set up. */
   events: CalendarEvent[] | null;
   /** What failed, in words, with the calendar it belongs to. */
   errors: Array<{ text: string; tone: "warn" | "err" }>;
@@ -88,8 +88,10 @@ export function useCalendar(
 
   const ready =
     !runtime.present ||
-    CalendarReads.answered(google, Boolean(calendar?.google)) ||
-    CalendarReads.answered(outlook, Boolean(calendar?.outlook));
+    CalendarReads.ready([
+      { feed: google, on: Boolean(calendar?.google) },
+      { feed: outlook, on: Boolean(calendar?.outlook) },
+    ]);
 
   const events = useMemo(
     () =>

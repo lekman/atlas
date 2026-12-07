@@ -49,18 +49,23 @@ def parse(text: str) -> dict | None:
     return None
 
 
-def _read_day(template: str, day: date) -> dict | None:
-    """The pack of one day, from its .json file or the .md note beside it, or None."""
+def _read_day(template: str, day: date) -> tuple[dict | None, bool]:
+    """(the pack of one day, from its .json file or the .md note beside it, or None; whether a file of that day
+    was there but could not be read as a pack)."""
     path = os.path.expanduser(template.replace("{date}", day.isoformat()))
+    unreadable = False
     for candidate in (path, re.sub(r"\.json$", ".md", path)):
+        if not os.path.exists(candidate):
+            continue
         try:
             with open(candidate, encoding="utf-8") as f:
                 pack = parse(f.read())
-        except (OSError, UnicodeError):  # a missing or unreadable file falls back to the day before
-            continue
+        except (OSError, UnicodeError):  # an unreadable file falls back to the day before, and says so
+            pack = None
         if pack is not None:
-            return pack
-    return None
+            return pack, False
+        unreadable = True
+    return None, unreadable
 
 
 def _rows(value, keys: tuple[str, ...]) -> list:
@@ -99,12 +104,16 @@ def trim(pack: dict) -> dict:
 
 
 def read(today: date) -> dict:
-    """{pack, fetchedFor}: the newest pack of the last two weeks, trimmed, or a null pack when there is none."""
+    """{pack, fetchedFor, newerUnreadable}: the newest pack of the last two weeks, trimmed, or a null pack when
+    there is none. newerUnreadable says a newer day's file was there but could not be read, so the pack given
+    is older than the newest Admin wrote."""
     template = _template()
+    newer_unreadable = False
     if template:
         for back in range(DAYS_BACK + 1):
             day = today - timedelta(days=back)
-            pack = _read_day(template, day)
+            pack, unreadable = _read_day(template, day)
             if pack is not None:
-                return {"pack": trim(pack), "fetchedFor": day.isoformat()}
-    return {"pack": None, "fetchedFor": None}
+                return {"pack": trim(pack), "fetchedFor": day.isoformat(), "newerUnreadable": newer_unreadable}
+            newer_unreadable = newer_unreadable or unreadable
+    return {"pack": None, "fetchedFor": None, "newerUnreadable": newer_unreadable}

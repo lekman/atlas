@@ -10,25 +10,31 @@ export class RadarInputs {
   /**
    * Each task database item's state now, by task id, from the worklist:
    * "done" for one that is done, otherwise its state. A task of the order
-   * (`ids`) that the worklist no longer holds is "closed", as the day
-   * report counts it, once the worklist holds any database task; before
-   * that nothing is known, and the order shows it as to do. The worklist
-   * is read again on every task change, so the counts follow.
+   * (`tasks`, with the page's key for its client) that the worklist does
+   * not hold is "closed", as the day report counts it, but only when the
+   * worklist holds database tasks of that client: the worklist reads only
+   * the clients the task database is set up for, so for any other client a
+   * missing task says nothing, and the order shows it as to do. The
+   * worklist is read again on every task change, so the counts follow.
    */
   static states(
     items: readonly WorkItem[],
-    ids: readonly string[] = [],
+    tasks: ReadonlyArray<{ id: string; client: string }> = [],
   ): DayStates {
     const out: Record<string, string> = {};
     const held = new Set<string>();
+    const clients = new Set<string>();
     for (const item of items) {
       if (!item.ref?.startsWith(DATABASE)) continue;
       const id = item.ref.slice(DATABASE.length);
       held.add(id);
+      clients.add(item.customer);
       const state = item.done ? "done" : item.state;
       if (state) out[id] = state;
     }
-    if (held.size) for (const id of ids) if (!held.has(id)) out[id] = "closed";
+    for (const task of tasks)
+      if (!held.has(task.id) && clients.has(task.client))
+        out[task.id] = "closed";
     return out;
   }
 

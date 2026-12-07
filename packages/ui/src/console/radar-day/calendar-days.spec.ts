@@ -11,27 +11,10 @@ describe("CalendarDays", () => {
     expect(CalendarDays.step(at(12, 9), "week", 1)).toEqual(at(19));
   });
 
-  test("reads the next seven days and the whole week shown", () => {
-    // Thursday 12 March: the week began on Monday 9 March.
-    expect(CalendarDays.range(at(12, 9), at(12))).toEqual({
-      from: at(9),
-      to: at(19),
-    });
-    // The week after: from today to the Monday after it.
-    expect(CalendarDays.range(at(12, 9), at(19))).toEqual({
-      from: at(12),
-      to: at(23),
-    });
-    // A week back: from its Monday to seven days from today.
-    expect(CalendarDays.range(at(12, 9), at(5))).toEqual({
-      from: at(2),
-      to: at(19),
-    });
-    // On a Monday the two agree.
-    expect(CalendarDays.range(at(9, 9), at(9))).toEqual({
-      from: at(9),
-      to: at(16),
-    });
+  test("a day's week runs from its Monday to the next", () => {
+    expect(CalendarDays.week(at(12, 9))).toEqual({ from: at(9), to: at(16) });
+    expect(CalendarDays.week(at(15, 23))).toEqual({ from: at(9), to: at(16) });
+    expect(CalendarDays.week(at(16))).toEqual({ from: at(16), to: at(23) });
   });
 
   test("names days and times the same on every system", () => {

@@ -17,20 +17,36 @@ describe("CalendarReads", () => {
       limit: 25,
     });
     expect(week.today).toBe("2026-10-22|2026-10-22|2026-10-29");
-    const range = { from: new Date(2026, 9, 19), to: new Date(2026, 10, 2) };
-    const wider = CalendarReads.readFor(now, range);
-    expect(wider.googleArgs.pageSize).toBe(200);
-    expect(wider.outlookArgs.limit).toBe(50);
-    expect(wider.today).toBe("2026-10-22|2026-10-19|2026-11-02");
+    const range = { from: new Date(2026, 9, 26), to: new Date(2026, 10, 2) };
+    const later = CalendarReads.readFor(now, range);
+    expect(later.outlookArgs).toMatchObject({
+      afterDateTime: "2026-10-26",
+      beforeDateTime: "2026-11-02",
+    });
+    expect(later.today).toBe("2026-10-22|2026-10-26|2026-11-02");
   });
 
-  it("counts a calendar as answered once it gave events or failed, or when it is not set up", () => {
+  it("is ready once a calendar set up has answered, and at once with none set up", () => {
     const waiting = { data: null, failure: null };
-    expect(CalendarReads.answered(waiting, true)).toBe(false);
-    expect(CalendarReads.answered(waiting, false)).toBe(true);
-    expect(CalendarReads.answered({ data: [], failure: null }, true)).toBe(
-      true,
-    );
+    const answered = { data: [], failure: null };
+    expect(
+      CalendarReads.ready([
+        { feed: waiting, on: true },
+        { feed: waiting, on: false },
+      ]),
+    ).toBe(false);
+    expect(
+      CalendarReads.ready([
+        { feed: answered, on: true },
+        { feed: waiting, on: false },
+      ]),
+    ).toBe(true);
+    expect(
+      CalendarReads.ready([
+        { feed: waiting, on: false },
+        { feed: waiting, on: false },
+      ]),
+    ).toBe(true);
   });
 
   it("says a failure with its calendar's label, and only warns while a connector is away", () => {
