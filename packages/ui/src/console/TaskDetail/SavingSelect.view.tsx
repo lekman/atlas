@@ -32,9 +32,16 @@ export function SavingSelect({
   const change = async (next: string) => {
     setFailed(null);
     setPending(next);
-    const why = await onSave(next);
-    setPending(null);
-    if (why) setFailed(why);
+    try {
+      const why = await onSave(next);
+      if (why) setFailed(why);
+    } catch (error) {
+      setFailed(
+        error instanceof Error ? error.message : "The change was not saved",
+      );
+    } finally {
+      setPending(null);
+    }
   };
   return (
     <span className="console-pick">

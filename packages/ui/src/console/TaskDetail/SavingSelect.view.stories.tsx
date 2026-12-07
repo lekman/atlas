@@ -51,3 +51,21 @@ export const Fails: Story = {
     );
   },
 };
+
+/** A save that throws still ends: the dropdown comes back and says why. */
+export const Throws: Story = {
+  args: {
+    onSave: fn(async (): Promise<string | null> => {
+      throw new Error("The host did not answer");
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const select = canvas.getByRole("combobox", { name: "Effort" });
+    await userEvent.selectOptions(select, "S");
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "The host did not answer",
+    );
+    await expect(select).toBeEnabled();
+  },
+};
