@@ -17,7 +17,7 @@ STATS = {"asOf": "2026-12-03T15:00:00.000Z", "pilot": {"level": 3, "xp": 300}, "
 
 def atlas(stats, day=None):
     """A stand-in for the Atlas server: the dataset, and stats and the day's answer as given (an exception is raised)."""
-    def get(path, headers=None, timeout=10):
+    def get(path, headers=None, timeout=10, whole=None):
         if path == "/api/dataset":
             if headers is not None:
                 headers["x-atlas-sequence"] = "42"
@@ -28,6 +28,7 @@ def atlas(stats, day=None):
             return stats
         if path == "/api/day":
             assert timeout == dashboard_mcp.DAY_DEADLINE_SECONDS, "the day has its own short deadline"
+            assert whole == dashboard_mcp.DAY_DEADLINE_SECONDS, "the deadline covers the whole request"
             if isinstance(day, Exception):
                 raise day
             return day
@@ -68,10 +69,10 @@ class AtlasMapTest(unittest.TestCase):
         import time
         slow = atlas(STATS, {"date": "2026-12-07", "day": DAY})
 
-        def get(path, headers=None, timeout=10):
+        def get(path, headers=None, timeout=10, whole=None):
             if path == "/api/day":
                 time.sleep(0.3)
-            return slow(path, headers, timeout)
+            return slow(path, headers, timeout, whole)
         with mock.patch.object(dashboard_mcp, "_atlas_get", get), \
                 mock.patch.object(dashboard_mcp, "DAY_DEADLINE_SECONDS", 0.05), \
                 mock.patch.object(tasks_source, "config", lambda: {"clients": {}}):
@@ -80,6 +81,33 @@ class AtlasMapTest(unittest.TestCase):
         self.assertIsNone(got["day"])
         self.assertEqual(got["stats"], STATS)
         self.assertLess(time.monotonic() - started, 0.25)
+
+    def test_cuts_off_an_answer_that_keeps_dribbling(self):
+        import time
+
+        class Dribble:
+            def __init__(self):
+                self.parts = 0
+
+            def read1(self, size):
+                self.parts += 1
+                time.sleep(0.02)
+                return b" " if self.parts < 100 else b""
+
+        started = time.monotonic()
+        with self.assertRaises(TimeoutError):
+            dashboard_mcp._read_within(Dribble(), 0.1)
+        self.assertLess(time.monotonic() - started, 0.5)
+
+    def test_reads_a_whole_answer_within_its_deadline(self):
+        class Quick:
+            def __init__(self):
+                self.parts = [b'{"a"', b": 1}", b""]
+
+            def read1(self, size):
+                return self.parts.pop(0)
+
+        self.assertEqual(dashboard_mcp._read_within(Quick(), 1), b'{"a": 1}')
 
     def test_describes_the_stats_in_the_tool_list(self):
         tool = next(t for t in dashboard_mcp.TOOLS if t["name"] == "atlas_map")

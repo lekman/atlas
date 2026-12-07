@@ -885,19 +885,34 @@ def agents(args: dict) -> dict:
     return result
 
 
-def _atlas_get(path: str, headers: dict | None = None, timeout: float = 10) -> dict:
+def _atlas_get(path: str, headers: dict | None = None, timeout: float = 10, whole: float | None = None) -> dict:
+    """Atlas's JSON answer at the path. timeout bounds each socket wait; whole, when given, bounds the whole
+    request, so an answer that keeps sending a little at a time is cut off too."""
     req = urllib.request.Request(_atlas_url() + path, headers={"Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             if headers is not None:
                 headers.update({k.lower(): v for k, v in r.headers.items()})
-            return json.loads(r.read() or b"{}")
+            return json.loads(_read_within(r, whole) or b"{}")
     except urllib.error.HTTPError as ex:
         raise RuntimeError(f"Atlas answered HTTP {ex.code}") from None
     except (urllib.error.URLError, TimeoutError, OSError):
         raise RuntimeError("Atlas didn't answer; is the Mac mini awake and on the tailnet?") from None
     except ValueError:
         raise RuntimeError("Atlas's answer wasn't JSON") from None
+
+
+def _read_within(response, whole: float | None) -> bytes:
+    """The response's body, read in parts; raises TimeoutError once the whole read takes longer than whole seconds."""
+    if whole is None:
+        return response.read()
+    ends = time.monotonic() + whole
+    parts: list[bytes] = []
+    while part := response.read1(65536):
+        parts.append(part)
+        if time.monotonic() > ends:
+            raise TimeoutError("the answer took longer than its deadline")
+    return b"".join(parts)
 
 
 def atlas_map(args: dict) -> dict:
@@ -949,7 +964,7 @@ def _atlas_day() -> dict | None:
     can't be read, so the map still draws."""
     try:
         # A short deadline, so a slow day never holds back the map it rides along with.
-        answer = _atlas_get("/api/day", timeout=DAY_DEADLINE_SECONDS)
+        answer = _atlas_get("/api/day", timeout=DAY_DEADLINE_SECONDS, whole=DAY_DEADLINE_SECONDS)
     except Exception:  # noqa: BLE001 - any failure leaves the day out, never the map
         return None
     day = answer.get("day") if isinstance(answer, dict) else None
