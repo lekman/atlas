@@ -885,10 +885,10 @@ def agents(args: dict) -> dict:
     return result
 
 
-def _atlas_get(path: str, headers: dict | None = None) -> dict:
+def _atlas_get(path: str, headers: dict | None = None, timeout: float = 10) -> dict:
     req = urllib.request.Request(_atlas_url() + path, headers={"Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=10) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             if headers is not None:
                 headers.update({k.lower(): v for k, v in r.headers.items()})
             return json.loads(r.read() or b"{}")
@@ -930,11 +930,15 @@ def _atlas_stats() -> dict | None:
     return stats if isinstance(stats, dict) and isinstance(stats.get("pilot"), dict) else None
 
 
+DAY_DEADLINE_SECONDS = 3
+
+
 def _atlas_day() -> dict | None:
     """Today in Commander's day report from Atlas's /api/day, without money, or None when there is none or it
     can't be read, so the map still draws."""
     try:
-        answer = _atlas_get("/api/day")
+        # A short deadline, so a slow day never holds back the map it rides along with.
+        answer = _atlas_get("/api/day", timeout=DAY_DEADLINE_SECONDS)
     except Exception:  # noqa: BLE001 - any failure leaves the day out, never the map
         return None
     day = answer.get("day") if isinstance(answer, dict) else None

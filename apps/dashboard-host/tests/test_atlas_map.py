@@ -17,7 +17,7 @@ STATS = {"asOf": "2026-12-03T15:00:00.000Z", "pilot": {"level": 3, "xp": 300}, "
 
 def atlas(stats, day=None):
     """A stand-in for the Atlas server: the dataset, and stats and the day's answer as given (an exception is raised)."""
-    def get(path, headers=None):
+    def get(path, headers=None, timeout=10):
         if path == "/api/dataset":
             if headers is not None:
                 headers["x-atlas-sequence"] = "42"
@@ -27,6 +27,7 @@ def atlas(stats, day=None):
                 raise stats
             return stats
         if path == "/api/day":
+            assert timeout == dashboard_mcp.DAY_DEADLINE_SECONDS, "the day has its own short deadline"
             if isinstance(day, Exception):
                 raise day
             return day

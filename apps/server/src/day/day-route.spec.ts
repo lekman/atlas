@@ -50,8 +50,14 @@ describe("DayRoutes", () => {
   });
 
   test("refuses a date that is not a day", async () => {
-    const response = await route().day.handle(get("?date=../x"), "127.0.0.1");
-    expect(response?.status).toBe(400);
+    for (const date of ["../x", "2026-02-30", "2026-13-01"]) {
+      const response = await route().day.handle(
+        get(`?date=${date}`),
+        "127.0.0.1",
+      );
+      expect(response?.status).toBe(400);
+    }
+    expect(DayRoutes.isDay("2028-02-29")).toBe(true);
   });
 
   test("answers 503 and logs no day text when the export fails", async () => {

@@ -79,7 +79,7 @@ export class DayRoutes {
         }
         const date =
           url.searchParams.get("date") ?? StatCalendar.dayIn(now(), timeZone);
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))
+        if (!DayRoutes.isDay(date))
           return json({ error: "date must be a day, YYYY-MM-DD" }, 400);
         try {
           return json({ date, day: await read(date) });
@@ -89,5 +89,14 @@ export class DayRoutes {
         }
       },
     };
+  }
+
+  /** Whether the text is a real calendar day as YYYY-MM-DD, so 2026-02-30 is not. */
+  static isDay(text: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+    const time = Date.parse(`${text}T00:00:00Z`);
+    return (
+      !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text
+    );
   }
 }
