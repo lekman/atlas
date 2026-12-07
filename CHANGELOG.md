@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/lekman/atlas/compare/v0.31.0...v0.32.0) (2026-12-07)
+
+
+### Features
+
+* **console:** a Missions task on a full page reads like an agent's view ([#277](https://github.com/lekman/atlas/issues/277)) ([40edb92](https://github.com/lekman/atlas/commit/40edb92ffb603d2ad817a66a8814f96ec3f6149f))
+
 ## [0.31.0](https://github.com/lekman/atlas/compare/v0.30.1...v0.31.0) (2026-12-07)
 
 
