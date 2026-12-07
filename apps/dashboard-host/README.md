@@ -50,6 +50,22 @@ The configuration folder holds:
 | `jira.json`        | Jira site, account and queries                                                |
 | `release_state.py` | Optional. The release check behind `release_status`                           |
 
+`feeds.json` maps a customer key to its calendar. A value is an ICS link,
+or `{ "graph": "<account>" }` to read the mailbox through Microsoft Graph
+with the [ai-toolkit calendar package](https://github.com/lekman/ai-toolkit/tree/main/packages/calendar).
+Use Graph when the published link shows free and busy times only, with no
+meeting titles. `sync_events.py` runs that package's `events.ts`, found
+beside the `cli` path in `~/.claude/calendar.json`, with `--account
+<account>`, so the account must be set up and signed in on this machine
+first. Keys that start with `_` are notes and are skipped.
+
+```json
+{
+  "halcyon": "https://outlook.office365.com/owa/calendar/…/calendar.ics",
+  "kestrel": { "graph": "kestrel" }
+}
+```
+
 `host_config.py` describes the shape of `clients.json`. A missing file turns
 off the feature that reads it rather than stopping the server.
 
