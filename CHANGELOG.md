@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.1](https://github.com/lekman/atlas/compare/v0.30.0...v0.30.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **dashboard-host:** one deadline for the whole day request ([#274](https://github.com/lekman/atlas/issues/274)) ([5c61054](https://github.com/lekman/atlas/commit/5c610544afd7865cbf0c81cbc22728a9ab594ada))
+
 ## [0.30.0](https://github.com/lekman/atlas/compare/v0.29.0...v0.30.0) (2026-12-07)
 
 
