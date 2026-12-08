@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.1](https://github.com/lekman/atlas/compare/v0.33.0...v0.33.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **console:** Radar's finance notes on reopening, and weeks across a clock change ([#285](https://github.com/lekman/atlas/issues/285)) ([d780838](https://github.com/lekman/atlas/commit/d780838e3e0379937205788932a0512616ca3e5c))
+
 ## [0.33.0](https://github.com/lekman/atlas/compare/v0.32.0...v0.33.0) (2026-12-08)
 
 
