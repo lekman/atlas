@@ -8,6 +8,8 @@ export { Matrix } from "./matrix";
 export { Paths } from "./paths";
 export { GitRepository } from "./repository";
 export { SettingsFile } from "./settings";
+export type { Split } from "./warnings";
+export { Warnings } from "./warnings";
 export { WorkspaceRules } from "./workspace-rules";
 export type {
   Allowance,
