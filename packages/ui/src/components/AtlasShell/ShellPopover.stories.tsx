@@ -1,4 +1,4 @@
-import { defaultSoundSettings, worlds } from "@atlas/worlds";
+import { defaultSoundSettings, worldIds, worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, within } from "storybook/test";
 
@@ -12,7 +12,7 @@ import { ShellPopover } from "./ShellPopover";
 const settings = {
   world: worlds.astronomer,
   worldId: "astronomer",
-  offered: ["astronomer", "mariner"],
+  offered: worldIds,
   lightingPreference: "automatic",
   setLightingPreference: fn(),
   sound: defaultSoundSettings,
@@ -31,18 +31,25 @@ const meta = {
     onWorldAndClose: fn(),
     onPreview: fn(),
   },
-  render: (args, { globals }) => (
-    <WorldFrame
-      world={storyWorld(globals)}
-      lighting={storyLighting(globals)}
-      width={420}
-    >
-      {/* The popover sits under the bar, in a shell tall enough to hold it. */}
-      <div style={{ position: "relative", height: 960 }}>
-        <ShellPopover {...args} />
-      </div>
-    </WorldFrame>
-  ),
+  render: (args, { globals }) => {
+    // The popover and the frame show the world chosen in the toolbar.
+    const world = storyWorld(globals);
+    return (
+      <WorldFrame world={world} lighting={storyLighting(globals)} width={420}>
+        {/* The popover sits under the bar, in a shell tall enough to hold it. */}
+        <div style={{ position: "relative", height: 960 }}>
+          <ShellPopover
+            {...args}
+            settings={{
+              ...args.settings,
+              world: worlds[world],
+              worldId: world,
+            }}
+          />
+        </div>
+      </WorldFrame>
+    );
+  },
 } satisfies Meta<typeof ShellPopover>;
 
 export default meta;
@@ -66,7 +73,10 @@ export const SettingsOnly: Story = {
   args: { worldButton: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("group", { name: "World" })).toBeNull();
+    const settings = canvas.getByRole("dialog", { name: "Settings" });
+    await expect(
+      within(settings).queryByRole("group", { name: "World" }),
+    ).toBeNull();
   },
 };
 

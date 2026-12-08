@@ -41,8 +41,9 @@ export interface AtlasShellProps {
   /**
    * The worlds this view offers, for an app that shows only some of them.
    * Every world when left out. A remembered or initial world outside the
-   * list falls back to the first in it. With more than one and no world
-   * button in the bar, the settings panel offers the choice.
+   * list falls back to Astronomer when the list has it, otherwise to the
+   * first in it. With more than one and no world button in the bar, the
+   * settings panel offers the choice.
    */
   worlds?: readonly WorldId[];
   /** Compact, the sidebar pane, unless the page opens straight to full. */
