@@ -50,17 +50,29 @@ export const perFolderItems: readonly string[] = [
  * each relative `@path`. A linked `CLAUDE.md` resolves its imports in the
  * account folder, so these are linked too. Imports from the home folder
  * (`@~/…`) or an absolute path need no link. Lines in a fenced code block
- * are not imports.
+ * are not imports; a fence ends only at a fence of the same character and
+ * at least the same length.
  */
 export function claudeMarkdownImports(text: string): string[] {
   const found = new Set<string>();
-  let fenced = false;
+  let fence: string | null = null;
   for (const line of text.split("\n")) {
-    if (/^\s*(```|~~~)/.test(line)) {
-      fenced = !fenced;
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (!fence && marker) {
+      fence = marker;
       continue;
     }
-    if (fenced) continue;
+    if (fence) {
+      // A fence closes only with the same character, at least as many, and nothing after it.
+      if (
+        marker !== undefined &&
+        marker[0] === fence[0] &&
+        marker.length >= fence.length &&
+        line.trim() === marker
+      )
+        fence = null;
+      continue;
+    }
     for (const match of line.matchAll(/(?:^|\s)@([^\s`]+)/g)) {
       const path = match[1];
       if (!path || path.startsWith("~") || path.startsWith("/")) continue;

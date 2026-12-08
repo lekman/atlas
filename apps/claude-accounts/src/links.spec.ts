@@ -34,4 +34,14 @@ describe("links", () => {
       "standards",
     ]);
   });
+
+  test("a code block ends only at a fence as long as the one that opened it", () => {
+    const text = ["````", "```", "@EXAMPLE.md", "````", "@RULES.md"].join("\n");
+    expect(claudeMarkdownImports(text)).toEqual(["RULES.md"]);
+    expect(
+      claudeMarkdownImports(
+        ["~~~", "```", "@EXAMPLE.md", "~~~", "@RULES.md"].join("\n"),
+      ),
+    ).toEqual(["RULES.md"]);
+  });
 });

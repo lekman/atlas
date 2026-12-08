@@ -4,6 +4,12 @@ import { statusLine, statusReport, type AccountStatus } from "./status";
 
 const home = "/Users/example";
 
+/** The day a reset falls on in this machine's time zone, as the status line writes it. */
+const localDay = (at: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(
+    new Date(at),
+  );
+
 describe("status report", () => {
   const now = new Date("2026-11-09T12:00:00.000Z");
   const account = (
@@ -78,7 +84,9 @@ describe("status report", () => {
         }),
       ),
     ).toMatch(
-      /^ultra-a: NOT logged in; weekly limit, resets 10 Nov \d\d:00; 2 live sessions$/,
+      new RegExp(
+        `^ultra-a: NOT logged in; weekly limit, resets ${localDay(limit.resetsAt)} \\d\\d:\\d\\d; 2 live sessions$`,
+      ),
     );
   });
 });
