@@ -17,6 +17,23 @@ describe("CalendarDays", () => {
     expect(CalendarDays.week(at(16))).toEqual({ from: at(16), to: at(23) });
   });
 
+  test("a week starts at Monday's midnight when the Sunday's midnight is skipped by a clock change", () => {
+    const zone = process.env.TZ;
+    // On 4 November 2018 the clocks in São Paulo went from 00:00 straight to 01:00.
+    process.env.TZ = "America/Sao_Paulo";
+    try {
+      const sunday = new Date(2018, 10, 4, 12);
+      const { from, to } = CalendarDays.week(sunday);
+      expect([from.getDate(), from.getHours(), from.getMinutes()]).toEqual([
+        29, 0, 0,
+      ]);
+      expect([to.getDate(), to.getHours()]).toEqual([5, 0]);
+      expect(CalendarDays.of(sunday, "week")[0]?.getHours()).toBe(0);
+    } finally {
+      process.env.TZ = zone;
+    }
+  });
+
   test("names days and times the same on every system", () => {
     expect(CalendarDays.name(at(12, 9))).toBe("Thu 12 Mar");
     expect(CalendarDays.longName(at(12, 9))).toBe("Thursday 12 March");

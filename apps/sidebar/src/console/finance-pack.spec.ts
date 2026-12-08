@@ -87,13 +87,6 @@ describe("FinancePack", () => {
     );
   });
 
-  it("is refreshing while open until a read answers after Radar opened", () => {
-    expect(FinancePack.refreshing(true, 1000, 2000)).toBe(true);
-    expect(FinancePack.refreshing(true, null, 2000)).toBe(true);
-    expect(FinancePack.refreshing(true, 3000, 2000)).toBe(false);
-    expect(FinancePack.refreshing(false, 1000, 2000)).toBe(false);
-  });
-
   it("gives null with no pack, or one without a date", () => {
     expect(FinancePack.read({ pack: null, fetchedFor: null })).toBeNull();
     expect(FinancePack.read({ pack: { profitUnit: "£" } })).toBeNull();

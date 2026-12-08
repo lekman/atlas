@@ -43,8 +43,10 @@ const LONG_MONTHS = [
 /** Midnight of a day, a number of days on. */
 const midnight = (d: Date, plus = 0) => {
   const out = new Date(d);
-  out.setHours(0, 0, 0, 0);
+  // The day moves first: where a clock change skips a day's midnight, that
+  // day's 00:00 reads as 01:00, and moving on from there would keep the hour.
   out.setDate(out.getDate() + plus);
+  out.setHours(0, 0, 0, 0);
   return out;
 };
 
