@@ -1,6 +1,6 @@
 {
   "name": "@lekman/atlas",
-  "version": "0.34.3",
+  "version": "0.34.4",
   "type": "module",
   "private": true,
   "description": "A live map of agents, clients and work, drawn as a world you choose",
