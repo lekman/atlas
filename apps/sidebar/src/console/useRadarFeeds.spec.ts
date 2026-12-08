@@ -15,4 +15,11 @@ describe("useRadarFeeds", () => {
       expect(feeds.financeRefreshing).toBe(open);
     }
   });
+
+  it("hides an old failure while the first read since Radar opened is on its way", () => {
+    const { runtime } = fakeRuntime();
+    const feeds = probe(() => useRadarFeeds(runtime, true));
+    expect(feeds.financeRefreshing).toBe(true);
+    expect(feeds.financeError).toBeNull();
+  });
 });

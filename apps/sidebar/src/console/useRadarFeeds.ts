@@ -2,11 +2,12 @@ import type { Runtime } from "@atlas/runtime";
 import type { DayView } from "@atlas/starmap-ui";
 import type { RadarFinance } from "@atlas/ui/console";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useFeed } from "../useFeed";
 import { DayReportReader } from "./day-report";
 import { FinancePack } from "./finance-pack";
+import { type FinanceOpening, FinanceRefresh } from "./finance-refresh";
 
 /** The page's client key for each task database client, keeping only text. */
 const readSystems = (value: unknown): Record<string, string> =>
@@ -45,11 +46,6 @@ const readFinance = (
  * that reaches the host only through the server, Finance stays hidden.
  */
 export function useRadarFeeds(runtime: Runtime, open: boolean) {
-  // When Radar last opened, so a pack read before then shows as refreshing.
-  const [openedAt, setOpenedAt] = useState(() => Date.now());
-  useEffect(() => {
-    if (open) setOpenedAt(Date.now());
-  }, [open]);
   const day = useFeed(
     runtime,
     open
@@ -79,6 +75,20 @@ export function useRadarFeeds(runtime: Runtime, open: boolean) {
     "The dashboard host",
     open ? "radar-finance" : "",
   );
+  // When Radar last opened, taken in the render where it opens, so what is kept from before shows as refreshing at once.
+  const [last, setLast] = useState<FinanceOpening>({
+    open: false,
+    at: 0,
+    failure: null,
+  });
+  const opening = FinanceRefresh.opening(
+    last,
+    open,
+    Date.now(),
+    finance.failure,
+  );
+  if (opening !== last) setLast(opening);
+  const refreshing = FinanceRefresh.refreshing(open, finance, opening);
   return {
     /** Today in the day report, or null before it is read or when there is none. */
     day: day.data?.day ?? null,
@@ -88,9 +98,9 @@ export function useRadarFeeds(runtime: Runtime, open: boolean) {
     dayError: day.error?.text ?? null,
     /** Admin's pack, or null when there is none or it cannot be read here; the last pack read stays while a read fails. */
     finance: finance.data?.finance ?? null,
-    /** Why the last read of the pack failed, in words, or null when it answered, with a pack or without. */
-    financeError: finance.error?.text ?? null,
+    /** Why the last read of the pack failed, in words, or null when it answered, or while the first read since Radar opened is on its way. */
+    financeError: refreshing ? null : (finance.error?.text ?? null),
     /** Whether the pack shown was read before Radar last opened, while a new read is on its way. */
-    financeRefreshing: FinancePack.refreshing(open, finance.liveAt, openedAt),
+    financeRefreshing: refreshing,
   };
 }

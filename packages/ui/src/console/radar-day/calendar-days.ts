@@ -40,13 +40,14 @@ const LONG_MONTHS = [
   "December",
 ];
 
-/** Midnight of a day, a number of days on. */
-const midnight = (d: Date, plus = 0) => {
-  const out = new Date(d);
-  out.setHours(0, 0, 0, 0);
-  out.setDate(out.getDate() + plus);
-  return out;
-};
+/**
+ * Midnight of a day, a number of days on. The date is worked out first and
+ * the day is built from it, so no hour of the source carries over: where a
+ * clock change skips 23:30 or 00:00, the result still falls on the right
+ * day, at its first hour.
+ */
+const midnight = (d: Date, plus = 0) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate() + plus);
 
 /** The calendar's days: which it shows, how it moves between them, and their names. */
 export class CalendarDays {
