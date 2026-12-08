@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.0](https://github.com/lekman/atlas/compare/v0.32.0...v0.33.0) (2026-12-08)
+
+
+### Features
+
+* **console:** Radar is the day dashboard, on live data ([#282](https://github.com/lekman/atlas/issues/282)) ([9d8bf81](https://github.com/lekman/atlas/commit/9d8bf819f2838a7fe016636d0172925e0d926139))
+
 ## [0.32.0](https://github.com/lekman/atlas/compare/v0.31.0...v0.32.0) (2026-12-07)
 
 
