@@ -42,6 +42,17 @@ describe("AskDone", () => {
     expect(AskDone.taskIds(null).size).toBe(0);
   });
 
+  it("gives Radar only the asks of clients in its scope", () => {
+    const other = { ...taskAsk, ref: "db:02bb", customer: "halcyon" };
+    const radar = AskDone.radar(
+      [row(taskAsk), { item: other, client: "halcyon" }],
+      { done: async () => {}, pending: null },
+      (client) => client === "kestrel",
+    );
+    expect([...radar.asks]).toEqual(["01aa"]);
+    expect(radar.waiting.map((a) => a.id)).toEqual(["01aa"]);
+  });
+
   it("lists the asks that are tasks for Radar, with their client and since", () => {
     expect(
       AskDone.waiting([

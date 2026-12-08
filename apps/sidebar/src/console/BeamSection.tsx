@@ -19,7 +19,7 @@ export function BeamSection({ state }: BeamSectionProps) {
   return (
     <BeamList
       rows={beam.rows}
-      notes={beam.notes}
+      notes={askDone.error ? [...beam.notes, askDone.error] : beam.notes}
       operator={beam.operator}
       systemName={state.systemName}
       clientOrder={state.config.clients.map((c) => c.key)}

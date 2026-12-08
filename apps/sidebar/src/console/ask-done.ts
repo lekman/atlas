@@ -69,17 +69,19 @@ export class AskDone {
   /**
    * What Radar's Day area needs for Done: the ids of the tasks that are
    * asks, the asks to list, the call that marks one done, and the task
-   * being completed now.
+   * being completed now. Only the asks of clients in Radar's scope count.
    */
   static radar(
-    rows: readonly BeamRow[] | null,
+    all: readonly BeamRow[] | null,
     state: { done(item: WaitingItem): Promise<void>; pending: string | null },
+    inScope: (client: string) => boolean = () => true,
   ): {
     asks: ReadonlySet<string>;
     waiting: RadarAsk[];
     onDoneTask(taskId: string): void;
     completing: string | null;
   } {
+    const rows = (all ?? []).filter((r) => r.client && inScope(r.client));
     return {
       asks: AskDone.taskIds(rows),
       waiting: AskDone.waiting(rows),
