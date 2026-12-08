@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.2](https://github.com/lekman/atlas/compare/v0.34.1...v0.34.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **server:** log Tailscale output that is not JSON before finding no devices ([#294](https://github.com/lekman/atlas/issues/294)) ([31f817d](https://github.com/lekman/atlas/commit/31f817d12cd379302e0ea86a4c5f1ab73ed8022e))
+
 ## [0.34.1](https://github.com/lekman/atlas/compare/v0.34.0...v0.34.1) (2026-12-08)
 
 
