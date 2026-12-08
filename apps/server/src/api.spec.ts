@@ -77,6 +77,10 @@ describe("the API", () => {
     const stored = appendEvent(database, statusChange);
     const after = await call("/api/dataset");
     expect(after.headers.get(sequenceHeader)).toBe(String(stored.sequence));
+    const dataset = (await after.json()) as typeof sampleDataset;
+    expect(
+      dataset.agents.find((agent) => agent.id === statusChange.agentId)?.status,
+    ).toBe(statusChange.to);
   });
 
   test("leaves paths outside /api/ to the caller", async () => {
@@ -174,17 +178,20 @@ describe("the API", () => {
       "text/event-stream",
     );
     expect(api.listeners()).toBe(1);
-    await post(statusChange);
+    const posted = await post(statusChange);
+    expect(posted.status).toBe(201);
+    const live = (await posted.json()).sequence as number;
     const reader = response.body!.getReader();
     const decoder = new TextDecoder();
     let text = "";
-    while (!text.includes(`"agentId":"${statusChange.agentId}"`)) {
+    while (!text.includes(`id: ${live}\n`)) {
       const { value, done } = await reader.read();
       if (done) break;
       text += decoder.decode(value);
     }
     expect(text).toStartWith(`id: ${missed.sequence}\n`);
     expect(text).toContain(": connected");
+    expect(text).toContain(`id: ${live}\n`);
     controller.abort();
     expect(api.listeners()).toBe(0);
   });
@@ -210,9 +217,15 @@ describe("the build", () => {
       }),
     );
     const reader = response!.body!.getReader();
-    const { value } = await reader.read();
-    expect(new TextDecoder().decode(value)).toContain(
-      'event: build\ndata: {"build":"0.0.0-test-abc"}',
+    const decoder = new TextDecoder();
+    let text = "";
+    while (!text.includes(": connected")) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value);
+    }
+    expect(text).toStartWith(
+      'event: build\ndata: {"build":"0.0.0-test-abc"}\n\n',
     );
     controller.abort();
   });

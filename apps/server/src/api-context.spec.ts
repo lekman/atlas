@@ -61,9 +61,16 @@ describe("createApiContext", () => {
     expect(listEvents(database)).toEqual([stored]);
     const reader = response.body!.getReader();
     let text = "";
-    while (!text.includes(`id: ${stored.sequence}`))
-      text += new TextDecoder().decode((await reader.read()).value);
-    context.streams.closeAll();
+    try {
+      while (!text.includes(`id: ${stored.sequence}\n`)) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        text += new TextDecoder().decode(value);
+      }
+    } finally {
+      context.streams.closeAll();
+    }
+    expect(text).toContain(`id: ${stored.sequence}\n`);
   });
 });
 
