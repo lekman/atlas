@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.0](https://github.com/lekman/atlas/compare/v0.35.1...v0.36.0) (2026-12-08)
+
+
+### Features
+
+* **console:** reorder the menu's sections in Settings ([#334](https://github.com/lekman/atlas/issues/334)) ([c1153b8](https://github.com/lekman/atlas/commit/c1153b87b3191b784b6714f9217f66060e906d55))
+
 ## [0.35.1](https://github.com/lekman/atlas/compare/v0.35.0...v0.35.1) (2026-12-08)
 
 
