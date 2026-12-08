@@ -23,6 +23,12 @@ export interface BeamListProps {
   onSelect(item: WaitingItem): void;
   /** What happened to the last answer to an ask, in a few words, if one was sent. */
   answered?(item: WaitingItem): string | null;
+  /** Completes an ask's task today; Done shows on each ask `canDone` accepts. */
+  onDone?(item: WaitingItem): void;
+  /** Whether an ask can be marked done: an ask that is a task in the task database. */
+  canDone?(item: WaitingItem): boolean;
+  /** The key of the ask being marked done now, or null; its Done waits. */
+  completing?: string | null;
   /** The words in the search box. */
   query?: string;
   onQuery?(query: string): void;

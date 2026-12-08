@@ -96,6 +96,11 @@ export { RadarCalendar, type RadarCalendarProps } from "./RadarCalendar";
 export { RadarDashboard, type RadarDashboardProps } from "./RadarDashboard";
 export { RadarDayPanel, type RadarDayPanelProps } from "./RadarDayPanel";
 export {
+  RadarWaiting,
+  type RadarAsk,
+  type RadarWaitingProps,
+} from "./RadarWaiting";
+export {
   RadarFinancePanel,
   type RadarFinancePanelProps,
 } from "./RadarFinancePanel";

@@ -55,3 +55,40 @@ export const Selected: Story = {
     await expect(canvas.getByText("Sent")).toBeVisible();
   },
 };
+
+/**
+ * An ask that is a task has Done on its row, so an ask the reader already
+ * did closes without opening it. Other asks have none.
+ */
+export const DoneOnTasks: Story = {
+  name: "Done on Tasks",
+  args: {
+    onDone: fn(),
+    canDone: (item: WaitingItem) => item.kind === "task",
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const done = canvas.getAllByRole("button", { name: /^Done: / });
+    await expect(done).toHaveLength(
+      waitingItems.filter((i) => i.kind === "task").length,
+    );
+    await userEvent.click(done[0]!);
+    await expect(args.onDone).toHaveBeenCalledWith(waitingItems[0]);
+  },
+};
+
+/** An ask being marked done: its Done waits, so a second press sends nothing. */
+export const Completing: Story = {
+  args: {
+    onDone: fn(),
+    canDone: (item: WaitingItem) => item.kind === "task",
+    completing: BeamAsks.key(waitingItems[0]!),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getAllByRole("button", { name: /^Done: / })[0]!,
+    );
+    await expect(args.onDone).not.toHaveBeenCalled();
+  },
+};

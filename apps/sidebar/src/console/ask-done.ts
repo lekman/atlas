@@ -1,3 +1,4 @@
+import type { RadarAsk } from "@atlas/ui/console";
 import type {
   CommanderRequest,
   WaitingItem,
@@ -37,6 +38,22 @@ export class AskDone {
     );
   }
 
+  /** The asks that are tasks, as Radar lists them: id, title, client and since. */
+  static waiting(rows: readonly BeamRow[] | null): RadarAsk[] {
+    return (rows ?? []).flatMap((r) => {
+      const task = AskDone.task(r.item);
+      if (!task?.ref) return [];
+      return [
+        {
+          id: task.ref.slice(DATABASE.length),
+          title: task.title,
+          client: r.client ?? task.customer,
+          ...(r.item.since ? { since: r.item.since } : {}),
+        },
+      ];
+    });
+  }
+
   /** The ask whose task has this id, or null. */
   static find(
     rows: readonly BeamRow[] | null,
@@ -51,18 +68,21 @@ export class AskDone {
 
   /**
    * What Radar's Day area needs for Done: the ids of the tasks that are
-   * asks, the call that marks one done, and the task being completed now.
+   * asks, the asks to list, the call that marks one done, and the task
+   * being completed now.
    */
   static radar(
     rows: readonly BeamRow[] | null,
     state: { done(item: WaitingItem): Promise<void>; pending: string | null },
   ): {
     asks: ReadonlySet<string>;
+    waiting: RadarAsk[];
     onDoneTask(taskId: string): void;
     completing: string | null;
   } {
     return {
       asks: AskDone.taskIds(rows),
+      waiting: AskDone.waiting(rows),
       onDoneTask: (taskId) => {
         const ask = AskDone.find(rows, taskId);
         if (ask) void state.done(ask);

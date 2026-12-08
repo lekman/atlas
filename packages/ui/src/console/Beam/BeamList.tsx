@@ -22,6 +22,9 @@ export function BeamList({
   selectedKey,
   onSelect,
   answered = () => null,
+  onDone,
+  canDone,
+  completing = null,
   query = "",
   onQuery,
   showAnswered = false,
@@ -76,6 +79,9 @@ export function BeamList({
             selectedKey={selectedKey}
             onSelect={onSelect}
             answered={answered}
+            {...(onDone ? { onDone } : {})}
+            {...(canDone ? { canDone } : {})}
+            completing={completing}
             now={now}
           />
         ))

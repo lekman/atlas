@@ -14,10 +14,20 @@ export interface BeamGroupProps {
   onSelect(item: WaitingItem): void;
   /** What happened to the last answer to an ask, in a few words, if one was sent. */
   answered(item: WaitingItem): string | null;
+  /** Completes an ask's task today; Done shows on each ask `canDone` accepts. */
+  onDone?(item: WaitingItem): void;
+  /** Whether an ask can be marked done: an ask that is a task in the task database. */
+  canDone?(item: WaitingItem): boolean;
+  /** The key of the ask being marked done now, or null; its Done waits. */
+  completing?: string | null;
   now: Date;
 }
 
-/** One system's asks: its name and count, then each ask with who asks, how long it waits and its task. */
+/**
+ * One system's asks: its name and count, then each ask with who asks, how
+ * long it waits and its task. An ask that is a task has Done beside it,
+ * for an ask the reader already did, so it can be closed without opening.
+ */
 export function BeamGroup({
   name,
   rows,
@@ -25,6 +35,9 @@ export function BeamGroup({
   selectedKey,
   onSelect,
   answered,
+  onDone,
+  canDone,
+  completing = null,
   now,
 }: BeamGroupProps) {
   return (
@@ -76,6 +89,20 @@ export function BeamGroup({
                   ) : null}
                 </span>
               </button>
+              {onDone && canDone?.(r.item) ? (
+                <span className="console-task-side">
+                  <button
+                    type="button"
+                    className="console-chip"
+                    aria-disabled={completing === key || undefined}
+                    aria-label={`Done: ${askText(r.item, operator).ask}`}
+                    title="I have done this: complete the task today"
+                    onClick={() => completing !== key && onDone(r.item)}
+                  >
+                    Done
+                  </button>
+                </span>
+              ) : null}
             </li>
           );
         })}
