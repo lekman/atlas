@@ -89,6 +89,20 @@ describe("the keys", () => {
 });
 
 describe("storePullRequests", () => {
+  test("keeps the newest pull requests when one read saw them all", () => {
+    harness = readerHarness({ keptKeys: 1 });
+    storePullRequests(
+      harness.state,
+      [pullRequest({ number: 20 }), pullRequest({ number: 21 })],
+      "2026-10-24T10:00:00Z",
+    );
+    const rows = harness.state.database
+      .select()
+      .from(schema.githubPullRequests)
+      .all();
+    expect(rows.map((row) => row.number)).toEqual([20]);
+  });
+
   test("stores each pull request, and keeps the most recently seen", () => {
     harness = readerHarness({ keptKeys: 1 });
     storePullRequests(

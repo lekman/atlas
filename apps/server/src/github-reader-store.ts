@@ -126,18 +126,10 @@ export function storePullRequests(
         ci: item.ci,
       });
     }
-    // Keep the most recently seen pull requests only.
-    const oldest = transaction
-      .select({ seenAt: schema.githubPullRequests.seenAt })
-      .from(schema.githubPullRequests)
-      .orderBy(desc(schema.githubPullRequests.seenAt))
-      .limit(1)
-      .offset(state.keptKeys)
-      .get();
-    if (oldest)
-      transaction
-        .delete(schema.githubPullRequests)
-        .where(lte(schema.githubPullRequests.seenAt, oldest.seenAt))
-        .run();
+    // Keep the most recently seen pull requests only. Rows seen in the same
+    // read share `seenAt`, so the repository and number break the tie.
+    transaction.run(
+      sql`DELETE FROM github_pull_requests WHERE (repository, number) NOT IN (SELECT repository, number FROM github_pull_requests ORDER BY seen_at DESC, repository, number LIMIT ${state.keptKeys})`,
+    );
   });
 }
