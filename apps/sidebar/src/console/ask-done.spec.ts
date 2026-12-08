@@ -46,7 +46,7 @@ describe("AskDone", () => {
     const other = { ...taskAsk, ref: "db:02bb", customer: "halcyon" };
     const radar = AskDone.radar(
       [row(taskAsk), { item: other, client: "halcyon" }],
-      { done: async () => {}, pending: null },
+      { done: async () => undefined, pending: null },
       (client) => client === "kestrel",
     );
     expect([...radar.asks]).toEqual(["01aa"]);
@@ -58,7 +58,7 @@ describe("AskDone", () => {
       item: { ...taskAsk, customer: undefined },
       client: null,
     };
-    const state = { done: async () => {}, pending: null };
+    const state = { done: async () => undefined, pending: null };
     const scope = (picked: string | null) => (client: string) =>
       !picked || client === picked;
     expect([...AskDone.radar([loose], state, scope(null)).asks]).toEqual([
@@ -70,7 +70,7 @@ describe("AskDone", () => {
   it("names a waiting ask's client by its page key, as given", () => {
     const radar = AskDone.radar(
       [row(taskAsk)],
-      { done: async () => {}, pending: null },
+      { done: async () => undefined, pending: null },
       () => true,
       (client) => `Name of ${client}`,
     );
@@ -112,7 +112,10 @@ describe("AskDone", () => {
     radar.onDoneTask("01aa");
     radar.onDoneTask("other");
     expect(done).toEqual([taskAsk]);
-    const idle = AskDone.radar(null, { done: async () => {}, pending: null });
+    const idle = AskDone.radar(null, {
+      done: async () => undefined,
+      pending: null,
+    });
     expect(idle.completing).toBeNull();
   });
 
