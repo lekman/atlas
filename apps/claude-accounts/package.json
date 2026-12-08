@@ -14,7 +14,7 @@
   "scripts": {
     "build": "bun build src/main.ts --target=bun --outfile=dist/claude-accounts.js",
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests/"
+    "test": "bun test tests/ src/"
   },
   "dependencies": {
     "@atlas/collector": "workspace:*",
