@@ -1,56 +1,14 @@
 import type { Runtime } from "@atlas/runtime";
-import {
-  detailsKey,
-  readPulls,
-  type PullsDoc,
-  type WorkItem,
-} from "@atlas/ui/sidebar";
+import type { PullsDoc, WorkItem } from "@atlas/ui/sidebar";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const linkedOf = (t: WorkItem) => t.pullRequests ?? [];
+import { PullsStore } from "./pulls-store";
+import { Failure } from "./failure";
+
+const linkedOf = PullsStore.linked;
 
 /** Whether a task has anything to search for pull requests by. */
-export const searchable = (t: WorkItem): boolean =>
-  Boolean(t.key || linkedOf(t).length);
-
-const storeKey = (t: WorkItem) => `prs/${detailsKey(t.ref ?? "")}`;
-
-/**
- * A task's pull requests: asked of the local server, which searches GitHub
- * for the linked ones or the tracker key, and stored for other devices;
- * or else the stored copy.
- */
-export async function loadPulls(
-  runtime: Runtime,
-  t: WorkItem,
-): Promise<{ doc: PullsDoc; copy: boolean } | null> {
-  if (!searchable(t) || !t.ref) return null;
-  const live = await runtime
-    .call(
-      "host:dashboard",
-      "task_prs",
-      { key: t.key ?? "", customer: t.customer, linked: linkedOf(t) },
-      { cache: false },
-    )
-    .then(readPulls)
-    .catch(() => null);
-  if (live) {
-    await runtime
-      .write(storeKey(t), {
-        ref: t.ref,
-        prs: live.prs,
-        fetchedAt: live.fetchedAt,
-        linked: live.linked,
-      })
-      .catch(() => undefined);
-    return { doc: live, copy: false };
-  }
-  const copy = await runtime
-    .read(storeKey(t))
-    .then(readPulls)
-    .catch(() => null);
-  return copy ? { doc: copy, copy: true } : null;
-}
+export const searchable = PullsStore.searchable;
 
 /** The open task's pull requests, and a way to check again now. */
 export function usePullRequests(runtime: Runtime, item: WorkItem | null) {
@@ -69,7 +27,7 @@ export function usePullRequests(runtime: Runtime, item: WorkItem | null) {
     if (!item?.ref) return;
     setBusy(true);
     try {
-      const got = await loadPulls(runtime, item);
+      const got = await PullsStore.load(runtime, item);
       if (got) setFound({ ref: item.ref, ...got });
     } finally {
       setBusy(false);
@@ -79,7 +37,9 @@ export function usePullRequests(runtime: Runtime, item: WorkItem | null) {
   }, [runtime, ref, linked]);
 
   useEffect(() => {
-    load().catch(() => undefined);
+    load().catch((error: unknown) =>
+      console.warn("pull requests: the search failed", Failure.code(error)),
+    );
   }, [load]);
 
   const mine = found && found.ref === ref ? found : null;
@@ -131,12 +91,14 @@ export function usePullsRefresh(
         for (const t of due) {
           checkedAt.current.set(t.ref!, Date.now());
           seen.current.set(t.ref!, sig(t));
-          await loadPulls(runtime, t);
+          await PullsStore.load(runtime, t);
         }
       } finally {
         busy.current = false;
       }
-    })().catch(() => undefined);
+    })().catch((error: unknown) =>
+      console.warn("pull requests: the refresh stopped", Failure.code(error)),
+    );
     // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per live read.
   }, [runtime, liveAt]);
 }

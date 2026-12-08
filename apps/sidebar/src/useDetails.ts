@@ -3,11 +3,13 @@ import {
   detailsKey,
   isDetailsPage,
   type DetailsCopy,
-  type DetailsPage,
   type DetailsState,
   type WorkItem,
 } from "@atlas/ui/sidebar";
 import { useEffect, useRef, useState } from "react";
+
+import { DetailsStore } from "./details-store";
+import { Failure } from "./failure";
 
 /** The index of stored copies, `board/details`: each page's key and the change it was copied at. */
 export interface DetailsIndex {
@@ -22,46 +24,6 @@ export const readDetailsIndex = (d: unknown): DetailsIndex | null =>
   typeof (d as DetailsIndex).items === "object"
     ? (d as DetailsIndex)
     : null;
-
-/**
- * Stores a page for devices without the local server, at `details/<key>`,
- * and notes it in the index, unless the index already has this change.
- */
-export async function storeDetails(
-  runtime: Runtime,
-  page: DetailsPage,
-  index: Record<string, string>,
-): Promise<void> {
-  const key = detailsKey(page.path);
-  if (page.modifiedAt && index[key] === page.modifiedAt) return;
-  const copy: DetailsCopy = {
-    path: page.path,
-    title: page.title,
-    md: page.md,
-    truncated: Boolean(page.truncated),
-    modifiedAt: page.modifiedAt,
-    copiedAt: new Date().toISOString(),
-  };
-  await runtime.write(`details/${key}`, copy);
-  if (page.modifiedAt) index[key] = page.modifiedAt;
-  await runtime.write("board/details", {
-    items: index,
-    updatedAt: copy.copiedAt,
-  });
-}
-
-const readPage = async (
-  runtime: Runtime,
-  path: string,
-): Promise<DetailsPage | null> => {
-  const page = await runtime.call(
-    "host:dashboard",
-    "details_read",
-    { path },
-    { cache: false },
-  );
-  return isDetailsPage(page) ? page : null;
-};
 
 /**
  * An item's details page: read live through the local server and stored
@@ -85,17 +47,29 @@ export function useDetails(
     let gone = false;
     setState({ state: "loading" });
     (async () => {
-      const live = await readPage(runtime, path).catch(() => null);
+      // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: devices without the local server fail here, and the stored copy answers instead
+      const live = await DetailsStore.read(runtime, path).catch(() => null);
       if (live) {
         if (!gone) setState({ state: "ready", page: live });
-        await storeDetails(runtime, live, { ...latest.current }).catch(
-          () => undefined,
+        await DetailsStore.store(
+          runtime,
+          live,
+          { ...latest.current },
+          new Date(),
+        ).catch((error: unknown) =>
+          console.warn("details: a page was not stored", Failure.code(error)),
         );
         return;
       }
       const copy = await runtime
         .read<DetailsCopy>(`details/${detailsKey(path)}`)
-        .catch(() => undefined);
+        .catch((error: unknown) => {
+          console.warn(
+            "details: a stored page could not be read",
+            Failure.code(error),
+          );
+          return undefined;
+        });
       if (gone) return;
       setState(
         copy && isDetailsPage(copy)
@@ -140,14 +114,24 @@ export function useDetailsCopies(
     (async () => {
       try {
         for (const i of todo) {
-          const page = await readPage(runtime, i.details!).catch(() => null);
+          const page = await DetailsStore.read(runtime, i.details!).catch(
+            (error: unknown) => {
+              console.warn(
+                "details: a page could not be read",
+                Failure.code(error),
+              );
+              return null;
+            },
+          );
           if (!page) break;
-          await storeDetails(runtime, page, known);
+          await DetailsStore.store(runtime, page, known, new Date());
         }
       } finally {
         busy.current = false;
       }
-    })().catch(() => undefined);
+    })().catch((error: unknown) =>
+      console.warn("details: copying pages stopped", Failure.code(error)),
+    );
     // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per live read.
   }, [runtime, liveAt]);
 }
