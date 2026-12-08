@@ -1,4 +1,4 @@
-import { Dataset, type Agent } from "@atlas/core";
+import { Dataset } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
@@ -8,161 +8,17 @@ import { join } from "node:path";
 import {
   createApi,
   createSessionReader,
-  dockedAgentId,
   dockedNote,
   listEvents,
-  matchSession,
-  moreActive,
   openDatabase,
-  parseSessionFile,
   readDataset,
   seedDataset,
   type Api,
   type AtlasDatabase,
-  type Session,
   type SessionReader,
-} from "../src";
-import * as schema from "../src/schema";
-
-/** An invented agent, for the cases the fixtures do not cover. */
-function agent(id: string, name: string): Agent {
-  return {
-    id,
-    name,
-    groupId: "upkeep",
-    accountId: "claude-work",
-    host: "mini",
-    reach: "local",
-    status: "idle",
-    workingOn: [],
-    note: "",
-    classification: "internal",
-    boundary: "home-server",
-  };
-}
-
-function session(overrides: Partial<Session> = {}): Session {
-  return { pid: 100, status: "idle", statusUpdatedAt: 0, ...overrides };
-}
-
-/** The shape Claude Code writes, with fields Atlas must never keep. */
-function sessionFile(pid: number, name: string, status: string, at = 1) {
-  return JSON.stringify({
-    pid,
-    sessionId: `0000000${pid}-aaaa-bbbb-cccc-000000000000`,
-    cwd: "/Users/example/projects/sample-app",
-    startedAt: 1,
-    version: "9.9.9",
-    kind: "interactive",
-    entrypoint: "sdk-cli",
-    name,
-    nameSource: "user",
-    nameSince: 1,
-    status,
-    statusUpdatedAt: at,
-    updatedAt: at,
-  });
-}
-
-describe("session files", () => {
-  test("keep only the fields Atlas reads", () => {
-    const parsed = parseSessionFile(sessionFile(4321, " Invoices ", "busy"), 1);
-    expect(parsed).toEqual({
-      pid: 4321,
-      name: "Invoices",
-      status: "busy",
-      sessionId: "00000004321-aaaa-bbbb-cccc-000000000000",
-      statusUpdatedAt: 1,
-      entrypoint: "sdk-cli",
-      cwd: "/Users/example/projects/sample-app",
-      startedAt: 1,
-    });
-    for (const dropped of ["version", "kind", "nameSource", "updatedAt"])
-      expect(parsed).not.toHaveProperty(dropped);
-  });
-
-  test("read the newer states as the nearest of busy, waiting and idle", () => {
-    expect(parseSessionFile('{"status":"running"}', 1)?.status).toBe("busy");
-    expect(parseSessionFile('{"status":"requires_action"}', 1)?.status).toBe(
-      "waiting",
-    );
-    expect(parseSessionFile('{"status":"shell"}', 1)?.status).toBe("idle");
-  });
-
-  test("take the process id from the file name when the file has none", () => {
-    expect(parseSessionFile('{"status":"idle"}', 77)?.pid).toBe(77);
-  });
-
-  test("refuse text that is half written or has another shape", () => {
-    expect(parseSessionFile('{"status":"bu', 1)).toBeUndefined();
-    expect(parseSessionFile('{"status":"thinking"}', 1)).toBeUndefined();
-    expect(parseSessionFile("[]", 1)).toBeUndefined();
-    expect(parseSessionFile('{"status":"idle","pid":-1}', 0)).toBeUndefined();
-  });
-
-  test("read leniently: a field of the wrong type is dropped, not fatal", () => {
-    expect(
-      parseSessionFile('{"status":"idle","name":42,"statusUpdatedAt":"x"}', 5),
-    ).toEqual({ pid: 5, status: "idle", statusUpdatedAt: 0 });
-  });
-});
-
-describe("matching a session to an agent", () => {
-  const agents = [
-    agent("invoices", "Invoices"),
-    agent("tracker-sync", "Tracker sync"),
-    agent("release", "Release"),
-    agent("release-notes", "Release notes"),
-  ];
-
-  test("by id or name, without regard to case", () => {
-    expect(matchSession(agents, "INVOICES").agentId).toBe("invoices");
-    expect(matchSession(agents, " tracker SYNC ").agentId).toBe("tracker-sync");
-  });
-
-  test("by the id or name followed by a hyphen", () => {
-    expect(matchSession(agents, "invoices-69").agentId).toBe("invoices");
-    expect(matchSession(agents, "Tracker sync-2").agentId).toBe("tracker-sync");
-    expect(matchSession(agents, "invoicesX").agentId).toBeUndefined();
-  });
-
-  test("exact beats prefix, and the longer prefix wins", () => {
-    expect(matchSession(agents, "release-notes").agentId).toBe("release-notes");
-    expect(matchSession(agents, "release-notes-3").agentId).toBe(
-      "release-notes",
-    );
-    expect(matchSession(agents, "release-7").agentId).toBe("release");
-  });
-
-  test("two agents matching equally name nobody", () => {
-    const twins = [agent("harbour", "Pier"), agent("harbour-two", "Harbour")];
-    expect(matchSession(twins, "harbour")).toEqual({ ambiguous: true });
-    expect(matchSession(agents, "lighthouse")).toEqual({ ambiguous: false });
-  });
-
-  test("the most active session wins, then the latest change", () => {
-    const busy = session({ status: "busy" });
-    const waiting = session({ status: "waiting", statusUpdatedAt: 9 });
-    const idleLater = session({ statusUpdatedAt: 5 });
-    expect(moreActive(busy, waiting)).toBe(true);
-    expect(moreActive(waiting, idleLater)).toBe(true);
-    expect(moreActive(idleLater, session())).toBe(true);
-    expect(moreActive(session(), idleLater)).toBe(false);
-  });
-
-  test("a docked agent's id never collides", () => {
-    expect(dockedAgentId("Lighthouse Keeper!", new Set())).toBe(
-      "session-lighthouse-keeper",
-    );
-    expect(
-      dockedAgentId(
-        "lighthouse",
-        new Set(["session-lighthouse", "session-lighthouse-2"]),
-      ),
-    ).toBe("session-lighthouse-3");
-    expect(dockedAgentId("***", new Set())).toBe("session");
-  });
-});
+} from "./index";
+import * as schema from "./schema";
+import { agent, sessionFile } from "./tests/session-fixtures";
 
 describe("the session reader", () => {
   let directory: string;
