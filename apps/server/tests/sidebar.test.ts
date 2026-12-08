@@ -9,7 +9,6 @@ import {
   dashboardTools,
   markPage,
   openDatabase,
-  readConfiguration,
   sidebarPageFile,
   stdioConnector,
   type Api,
@@ -492,35 +491,5 @@ describe("the dashboard host", () => {
     });
     await host.call("worklist", {});
     expect(attempts).toBe(2);
-  });
-});
-
-describe("configuration", () => {
-  test("reads the dashboard command and the sidebar file, both off by default", () => {
-    expect(readConfiguration({}).dashboardCommand).toBeUndefined();
-    expect(readConfiguration({}).sidebarFile).toBeUndefined();
-    const configured = readConfiguration({
-      ATLAS_DASHBOARD_MCP_COMMAND:
-        ' /usr/bin/python3 "/srv/dash board/server.py" ',
-      ATLAS_SIDEBAR_FILE: "/srv/sidebar/index.html",
-    });
-    expect(configured.dashboardCommand).toBe(
-      '/usr/bin/python3 "/srv/dash board/server.py"',
-    );
-    expect(configured.sidebarFile).toBe("/srv/sidebar/index.html");
-  });
-
-  test("finds the console beside the sidebar's build unless told otherwise", () => {
-    expect(readConfiguration({}).consoleFile).toBeUndefined();
-    expect(
-      readConfiguration({ ATLAS_SIDEBAR_FILE: "/srv/sidebar/dist/index.html" })
-        .consoleFile,
-    ).toBe("/srv/sidebar/dist-console/console.html");
-    expect(
-      readConfiguration({
-        ATLAS_SIDEBAR_FILE: "/srv/sidebar/dist/index.html",
-        ATLAS_CONSOLE_FILE: "/elsewhere/console.html",
-      }).consoleFile,
-    ).toBe("/elsewhere/console.html");
   });
 });

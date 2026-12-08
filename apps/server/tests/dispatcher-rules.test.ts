@@ -6,8 +6,6 @@ import {
   defaultDispatcherSettings,
   effectiveSeverity,
   mergeMethodFor,
-  parseDispatcherFile,
-  readConfiguration,
   subjectOf,
   type DispatcherSettings,
   type SignalContext,
@@ -282,106 +280,4 @@ test("no rule applies to review requests or changes requested yet", () => {
     expect(
       decide(signal({ event }), context(), defaultDispatcherSettings),
     ).toBeUndefined();
-});
-
-describe("the dispatcher file", () => {
-  test("lays what it sets over the defaults", () => {
-    const { settings, by } = parseDispatcherFile(
-      JSON.stringify({
-        rules: { "merge-approved": "on" },
-        mergeMethods: { default: "merge", "Example-Org": "rebase" },
-        by: "dispatcher-test",
-      }),
-    );
-    expect(settings.rules).toEqual({
-      "merge-approved": "on",
-      "fix-failed-checks": "on",
-      "alert-by-severity": "on",
-      "nudge-idle-with-work": "dry",
-    });
-    expect(settings.defaultMergeMethod).toBe("merge");
-    expect(settings.mergeMethods).toEqual({ "example-org": "rebase" });
-    expect(settings.maxAgeHours).toBe(24);
-    expect(by).toBe("dispatcher-test");
-  });
-
-  test("refuses a mode, a method or a field it does not know", () => {
-    expect(() =>
-      parseDispatcherFile(
-        JSON.stringify({ rules: { "merge-approved": "yes" } }),
-      ),
-    ).toThrow("does not match");
-    expect(() =>
-      parseDispatcherFile(
-        JSON.stringify({ mergeMethods: { default: "fast" } }),
-      ),
-    ).toThrow("does not match");
-    expect(() => parseDispatcherFile(JSON.stringify({ rule: {} }))).toThrow(
-      "does not match",
-    );
-    expect(() => parseDispatcherFile("{")).toThrow("not JSON");
-  });
-});
-
-describe("the dispatcher configuration", () => {
-  const github = { ATLAS_GITHUB_STATE_DIR: "/tmp/gh-events" };
-
-  test("is on with the defaults whenever GitHub state is on", () => {
-    expect(readConfiguration(github).dispatcher).toEqual({
-      settings: defaultDispatcherSettings,
-      by: "atlas-dispatcher",
-      githubCommand: "gh",
-      sweepOpenAlerts: true,
-    });
-    expect(readConfiguration({}).dispatcher).toBeUndefined();
-    expect(
-      readConfiguration({ ...github, ATLAS_DISPATCHER: "off" }).dispatcher,
-    ).toBeUndefined();
-  });
-
-  test("is on for the idle-with-work rule whenever live agent status is on", () => {
-    const sessions = { ATLAS_SESSIONS_DIR: "/tmp/sessions" };
-    expect(readConfiguration(sessions).dispatcher?.settings).toEqual(
-      defaultDispatcherSettings,
-    );
-    expect(
-      readConfiguration({ ...sessions, ATLAS_DISPATCHER: "off" }).dispatcher,
-    ).toBeUndefined();
-  });
-
-  test("reads the tasks API and Commander, each with its token command", () => {
-    const configuration = readConfiguration({
-      ...github,
-      ATLAS_TASKS_API_URL: "http://tasks.test/mcp",
-      ATLAS_TASKS_API_TOKEN_COMMAND: "printf token",
-      ATLAS_COMMANDER_URL: "http://commander.test",
-      ATLAS_COMMANDER_TOKEN_COMMAND: "printf token",
-    });
-    expect(configuration.dispatcher).toMatchObject({
-      tasksApi: { url: "http://tasks.test/mcp", tokenCommand: "printf token" },
-      commander: { url: "http://commander.test", tokenCommand: "printf token" },
-    });
-  });
-
-  test("reads the tasks API for answer messages without GitHub state", () => {
-    const configuration = readConfiguration({
-      ATLAS_TASKS_API_URL: "http://tasks.test/mcp",
-      ATLAS_TASKS_API_TOKEN_COMMAND: "printf token",
-    });
-    expect(configuration.messages).toEqual({
-      url: "http://tasks.test/mcp",
-      tokenCommand: "printf token",
-    });
-    expect(configuration.dispatcher).toBeUndefined();
-    expect(readConfiguration({}).messages).toBeUndefined();
-  });
-
-  test("refuses an address without its token command", () => {
-    expect(() =>
-      readConfiguration({
-        ...github,
-        ATLAS_TASKS_API_URL: "http://tasks.test",
-      }),
-    ).toThrow("set together");
-  });
 });

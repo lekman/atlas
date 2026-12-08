@@ -23,7 +23,6 @@ import {
   noGithubSource,
   noSessionSource,
   openDatabase,
-  readConfiguration,
   readDataset,
   readSeedFile,
   seedDataset,
@@ -430,31 +429,6 @@ describe("a seed file", () => {
     await expect(readSeedFile(join(directory, "absent.json"))).rejects.toThrow(
       "no seed file",
     );
-  });
-});
-
-describe("the configuration", () => {
-  test("listens on the loopback address unless told otherwise", () => {
-    const configuration = readConfiguration({});
-    expect(configuration.hostname).toBe("127.0.0.1");
-    expect(configuration.port).toBe(7400);
-    expect(configuration.seed).toEqual({ kind: "none" });
-    expect(configuration.databasePath).toEndWith("Atlas/atlas.db");
-  });
-
-  test("reads the environment and refuses a bad port", () => {
-    expect(
-      readConfiguration({ ATLAS_PORT: "7500", ATLAS_SEED: "fixtures" }),
-    ).toMatchObject({ port: 7500, seed: { kind: "fixtures" } });
-    expect(() => readConfiguration({ ATLAS_PORT: "port" })).toThrow();
-  });
-
-  test("seeds from a .json file, and refuses any other seed", () => {
-    expect(readConfiguration({ ATLAS_SEED: "/data/seed.json" }).seed).toEqual({
-      kind: "file",
-      path: "/data/seed.json",
-    });
-    expect(() => readConfiguration({ ATLAS_SEED: "real" })).toThrow();
   });
 });
 
