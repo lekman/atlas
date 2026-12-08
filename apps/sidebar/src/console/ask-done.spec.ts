@@ -63,6 +63,42 @@ describe("AskDone", () => {
     expect(idle.completing).toBeNull();
   });
 
+  it("shows an ask again when its Done failed to queue, with the reason", () => {
+    const sent = new Map([
+      ["db:01aa", "2026-10-19T08:00:00.000Z"],
+      ["db:02bb", "2026-10-19T08:00:00.000Z"],
+    ]);
+    const failed = {
+      id: "r1",
+      ref: "db:01aa",
+      action: "done" as const,
+      state: "failed" as const,
+      requestedAt: "2026-10-19T08:00:01.000Z",
+      summary:
+        "Not sent: allow the Cloudflare connector for this page, then try again.",
+    };
+    const settled = AskDone.settled(sent, (ref) =>
+      ref === "db:01aa" ? failed : null,
+    );
+    expect([...settled.hidden]).toEqual(["db:02bb"]);
+    expect(settled.failure).toBe(failed.summary);
+  });
+
+  it("keeps an ask hidden when its ref's failed request is older than the Done", () => {
+    const settled = AskDone.settled(
+      new Map([["db:01aa", "2026-10-19T08:00:00.000Z"]]),
+      () => ({
+        id: "r0",
+        ref: "db:01aa",
+        action: "done",
+        state: "failed",
+        requestedAt: "2026-10-18T08:00:00.000Z",
+      }),
+    );
+    expect([...settled.hidden]).toEqual(["db:01aa"]);
+    expect(settled.failure).toBeNull();
+  });
+
   it("leaves out the asks marked done here, and keeps the rest", () => {
     const rows = [row(taskAsk), row(question)];
     expect(AskDone.open(rows, new Set(["db:01aa"]))).toEqual([row(question)]);

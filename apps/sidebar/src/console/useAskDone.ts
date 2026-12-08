@@ -1,6 +1,7 @@
 import type { WaitingItem } from "@atlas/ui/sidebar";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
+import type { Commander } from "../useCommander";
 import type { TaskActions } from "../useTaskActions";
 import { AskDone } from "./ask-done";
 
@@ -12,37 +13,51 @@ export interface AskDoneState {
   pending: string | null;
   /** Why the last Done failed, in words, or null. */
   error: string | null;
-  /** Completes the ask's task today. An ask that is not a task does nothing. */
+  /** Completes the ask's task today. An ask that is not a task, or a second Done while one runs, does nothing. */
   done(item: WaitingItem): Promise<void>;
 }
 
 /**
  * Done on an ask: completes its task in the task database today, through
  * the same path as Done on a task. From the phone it queues for the Mac
- * mini, which applies it within a minute.
+ * mini, which applies it within a minute; if the queue write fails, the
+ * ask shows again with the reason. One Done runs at a time.
  */
-export function useAskDone(actions: TaskActions): AskDoneState {
-  const [finished, setFinished] = useState<ReadonlySet<string>>(
-    () => new Set(),
+export function useAskDone(
+  actions: TaskActions,
+  commander: Pick<Commander, "latest">,
+): AskDoneState {
+  const [sent, setSent] = useState<ReadonlyMap<string, string>>(
+    () => new Map(),
   );
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const running = useRef(false);
   const done = useCallback(
     async (item: WaitingItem) => {
       const task = AskDone.task(item);
-      if (!task?.ref) return;
+      if (!task?.ref || running.current) return;
+      running.current = true;
       const ref = task.ref;
+      const at = new Date().toISOString();
       setPending(ref);
       setError(null);
       try {
         const failed = await actions.save(task, "task_done");
         if (failed) setError(failed);
-        else setFinished((prev) => new Set([...prev, ref]));
+        else setSent((prev) => new Map([...prev, [ref, at]]));
       } finally {
+        running.current = false;
         setPending(null);
       }
     },
     [actions],
   );
-  return { finished, pending, error, done };
+  const settled = AskDone.settled(sent, (ref) => commander.latest(ref));
+  return {
+    finished: settled.hidden,
+    pending,
+    error: error ?? settled.failure,
+    done,
+  };
 }

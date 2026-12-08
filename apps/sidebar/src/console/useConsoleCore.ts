@@ -29,7 +29,7 @@ export function useConsoleCore(
   const prefs = usePreferences();
   const commander = useCommander(runtime, config.inbox);
   const actions = useTaskActions(runtime, commander, worklist.apply);
-  const askDone = useAskDone(actions);
+  const askDone = useAskDone(actions, commander);
   const names = useMemo(
     () => new Map(config.clients.map((c) => [c.key, c.name])),
     [config],

@@ -1,4 +1,8 @@
-import type { WaitingItem, WorkItem } from "@atlas/ui/sidebar";
+import type {
+  CommanderRequest,
+  WaitingItem,
+  WorkItem,
+} from "@atlas/ui/sidebar";
 
 import type { BeamRow } from "./beam-rows";
 
@@ -67,6 +71,31 @@ export class AskDone {
         ? state.pending.slice(DATABASE.length)
         : null,
     };
+  }
+
+  /**
+   * Which asks marked done here stay hidden, from when each Done went out
+   * (by task ref) and Commander's latest request for its ref. From the
+   * phone, Done is queued for the Mac mini; a queue write that failed
+   * shows the ask again, with the reason. A request older than the Done
+   * says nothing about it.
+   */
+  static settled(
+    sent: ReadonlyMap<string, string>,
+    latest: (ref: string) => CommanderRequest | null,
+  ): { hidden: ReadonlySet<string>; failure: string | null } {
+    const hidden = new Set<string>();
+    let failure: string | null = null;
+    for (const [ref, at] of sent) {
+      const request = latest(ref);
+      const failed =
+        request?.action === "done" &&
+        request.state === "failed" &&
+        request.requestedAt >= at;
+      if (failed) failure = request.summary ?? "Done was not sent.";
+      else hidden.add(ref);
+    }
+    return { hidden, failure };
   }
 
   /**
