@@ -19,9 +19,7 @@ describe("useBeam", () => {
     const { runtime } = fakeRuntime();
     const beam = probe(() =>
       useBeam(
-        runtime,
-        config,
-        stubCommander(),
+        { runtime, config, commander: stubCommander() },
         [agent("ops-desk", { herdr: [blocked] })],
         () => undefined,
       ),
@@ -38,7 +36,11 @@ describe("useBeam", () => {
   it("has nothing to show while nothing has answered", () => {
     const { runtime } = fakeRuntime();
     const beam = probe(() =>
-      useBeam(runtime, config, stubCommander(), null, () => undefined),
+      useBeam(
+        { runtime, config, commander: stubCommander() },
+        null,
+        () => undefined,
+      ),
     );
     expect(beam.rows).toBeNull();
     expect(beam.unanswered).toBe(0);
@@ -59,9 +61,13 @@ describe("useBeam", () => {
     const asked = (state: "received" | "failed", choice: string) =>
       probe(() =>
         useBeam(
-          runtime,
-          config,
-          stubCommander({ "ask:question:q1": answer(state, choice) }),
+          {
+            runtime,
+            config,
+            commander: stubCommander({
+              "ask:question:q1": answer(state, choice),
+            }),
+          },
           null,
           () => undefined,
         ),

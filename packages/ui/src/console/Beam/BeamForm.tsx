@@ -19,6 +19,8 @@ export interface BeamFormProps {
   /** Why the last answer could not be sent, in words. */
   failed: string | null;
   onSend(answer: AskAnswer): void;
+  /** Completes the ask's task today, for an ask that is a task. */
+  onDone?(): void;
   onDismiss?(): void;
   onCopy?(): void;
 }
@@ -26,7 +28,7 @@ export interface BeamFormProps {
 /**
  * The answer form for one ask: one set of choices per part for a question
  * of several parts, else the asker's options and Other, then a note, then
- * Send, Dismiss and Copy reference. Send does nothing until the answer is
+ * Send, Done, Dismiss and Copy reference. Send does nothing until the answer is
  * complete, or while an answer is on its way.
  */
 export function BeamForm({
@@ -36,6 +38,7 @@ export function BeamForm({
   pending,
   failed,
   onSend,
+  onDone,
   onDismiss,
   onCopy,
 }: BeamFormProps) {
@@ -92,6 +95,7 @@ export function BeamForm({
       <BeamActions
         ready={ready}
         pending={pending}
+        {...(onDone ? { onDone } : {})}
         {...(onDismiss ? { onDismiss } : {})}
         {...(onCopy ? { onCopy } : {})}
       />

@@ -13,6 +13,12 @@ export interface RadarTodayOrderProps {
   clientName(client: string): string;
   /** Called with a task's id when the reader opens it. */
   onOpen(taskId: string): void;
+  /** The ids of the tasks that are asks waiting on the reader; each open one gets Done. */
+  asks?: ReadonlySet<string>;
+  /** Called with an ask's task id when the reader marks it done. */
+  onDone?(taskId: string): void;
+  /** The id of the task being marked done now, or null. */
+  completing?: string | null;
 }
 
 const WORDS = {
@@ -28,12 +34,18 @@ const WORDS = {
  * now. The order never changes during the day; the standing does, so a
  * task done since the brief is struck through at once. The brief's reason
  * for each place shows under it, and Open takes the reader to the task.
+ * A task that is an ask waiting on the reader also has Done while it is
+ * open, so an ask the reader already did is completed today rather than
+ * moved to another day.
  */
 export function RadarTodayOrder({
   brief,
   states,
   clientName,
   onOpen,
+  asks,
+  onDone,
+  completing = null,
 }: RadarTodayOrderProps) {
   return (
     <section className="console-radar-card" aria-labelledby="radar-today">
@@ -72,14 +84,31 @@ export function RadarTodayOrder({
                   {WORDS[standing]}
                   {moved}
                 </span>
-                <button
-                  type="button"
-                  className="console-chip"
-                  onClick={() => onOpen(task.id)}
-                  aria-label={`Open ${task.title}`}
-                >
-                  Open
-                </button>
+                <span className="console-radar-actions">
+                  {onDone &&
+                  asks?.has(task.id) &&
+                  standing !== "done" &&
+                  standing !== "dropped" ? (
+                    <button
+                      type="button"
+                      className="console-chip"
+                      aria-disabled={completing === task.id || undefined}
+                      aria-label={`Done: ${task.title}`}
+                      title="I have done this: complete the task today"
+                      onClick={() => completing !== task.id && onDone(task.id)}
+                    >
+                      Done
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="console-chip"
+                    onClick={() => onOpen(task.id)}
+                    aria-label={`Open ${task.title}`}
+                  >
+                    Open
+                  </button>
+                </span>
               </li>
             );
           })}

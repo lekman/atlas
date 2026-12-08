@@ -57,14 +57,7 @@ export function useConsole(
   );
   const map = useMapFeed(runtime, section === "map", agents.terminals);
   const mapEvents = useAtlasEvents(runtime, section === "map", map.sequence);
-  const beam = useBeam(
-    runtime,
-    config,
-    commander,
-    agents.all,
-    herdr.bump,
-    agents.herdrLive,
-  );
+  const beam = useBeam(core, agents.all, herdr.bump, agents.herdrLive);
   const agent = useAgentSelection(
     runtime,
     agents.all,

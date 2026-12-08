@@ -8,6 +8,7 @@ import { askReference, DISMISS_CHOICE } from "@atlas/ui/sidebar";
 
 import { copyText } from "../useTaskActions";
 import { AgentLinks } from "./agent-links";
+import { AskDone } from "./ask-done";
 import type { BeamRow } from "./beam-rows";
 import type { ConsoleState } from "./useConsole";
 
@@ -25,10 +26,11 @@ export interface BeamDetailSectionProps {
  * view and the Map use; any other ask, Beam's own. A Herdr ask cannot be
  * dismissed, only answered in its terminal; a task's ask opens its task.
  * When the agent that asked is known, Open agent shows it in Agents, on
- * its live terminal.
+ * its live terminal. A task's ask also has Done, for when the operator
+ * already did it: it completes the task today, and the ask leaves Beam.
  */
 export function BeamDetailSection({ state, row }: BeamDetailSectionProps) {
-  const { beam } = state;
+  const { beam, askDone } = state;
   const { item, form } = row;
   const key = beamKey(item);
   const asker = AgentLinks.forAsk(state.agents.all, item, row.client);
@@ -74,9 +76,15 @@ export function BeamDetailSection({ state, row }: BeamDetailSectionProps) {
           item={item}
           clientName={clientName}
           operator={beam.operator}
-          pending={beam.answering.pending === key}
-          failed={beam.answering.failed}
+          pending={
+            beam.answering.pending === key ||
+            (askDone.pending !== null && askDone.pending === item.ref)
+          }
+          failed={beam.answering.failed ?? askDone.error}
           onSend={(answer) => beam.answering.answer(item, answer)}
+          {...(AskDone.task(item)
+            ? { onDone: () => void askDone.done(item) }
+            : {})}
           {...(item.kind === "herdr"
             ? {}
             : {

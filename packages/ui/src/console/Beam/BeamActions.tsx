@@ -4,18 +4,22 @@ export interface BeamActionsProps {
   ready: boolean;
   /** An answer is on its way: Send and Dismiss wait. */
   pending: boolean;
+  /** Completes the ask's task today: the operator did what it asks. */
+  onDone?(): void;
   onDismiss?(): void;
   onCopy?(): void;
 }
 
 /**
- * Send, Dismiss and Copy reference in one row. Send submits the form;
- * it shows as off until the answer is complete. Dismiss and Copy show only
- * when given.
+ * Send, Done, Dismiss and Copy reference in one row. Send submits the
+ * form; it shows as off until the answer is complete. Done, Dismiss and
+ * Copy show only when given. Done is for an ask the operator has already
+ * done: it completes the task today rather than answering anyone.
  */
 export function BeamActions({
   ready,
   pending,
+  onDone,
   onDismiss,
   onCopy,
 }: BeamActionsProps) {
@@ -32,6 +36,17 @@ export function BeamActions({
       >
         Send
       </button>
+      {onDone ? (
+        <button
+          type="button"
+          className="console-secondary"
+          aria-disabled={pending || undefined}
+          title="I have done this: complete the task today"
+          onClick={() => !pending && onDone()}
+        >
+          Done
+        </button>
+      ) : null}
       {onDismiss ? (
         <button
           type="button"

@@ -23,6 +23,12 @@ export interface RadarDayPanelProps {
   clientName(client: string): string;
   /** Called with a task's id when the reader opens it. */
   onOpenTask(taskId: string): void;
+  /** The ids of the tasks that are asks waiting on the reader; each open one gets Done. */
+  asks?: ReadonlySet<string>;
+  /** Called with an ask's task id when the reader marks it done. */
+  onDoneTask?(taskId: string): void;
+  /** The id of the task being marked done now, or null. */
+  completing?: string | null;
   /** Called when the reader opens the calendar. */
   onOpenCalendar(): void;
 }
@@ -45,6 +51,9 @@ export function RadarDayPanel({
   clientName,
   onOpenTask,
   onOpenCalendar,
+  asks,
+  onDoneTask,
+  completing = null,
 }: RadarDayPanelProps) {
   const agenda = (
     <RadarAgenda
@@ -75,6 +84,9 @@ export function RadarDayPanel({
             states={states}
             clientName={clientName}
             onOpen={onOpenTask}
+            {...(asks ? { asks } : {})}
+            {...(onDoneTask ? { onDone: onDoneTask } : {})}
+            completing={completing}
           />
         ) : (
           <p className="console-empty">The morning brief has not run today.</p>

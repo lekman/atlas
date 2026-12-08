@@ -44,3 +44,33 @@ export const MidMorning: Story = {
 export const NothingPlanned: Story = {
   args: { brief: { ...storyMorning.brief!, planned: [] } },
 };
+
+/**
+ * Two tasks of the order are asks that wait on the reader. The open one
+ * has Done, which reports its task; the one already done has none.
+ */
+export const WithAsks: Story = {
+  name: "With Asks",
+  args: { asks: new Set(["device-kpis", "cut-over"]), onDone: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const done = canvas.getAllByRole("button", { name: /^Done: / });
+    await expect(done).toHaveLength(1);
+    await userEvent.click(done[0]!);
+    await expect(args.onDone).toHaveBeenCalledWith("device-kpis");
+  },
+};
+
+/** An ask being marked done: its Done waits, so a second press sends nothing. */
+export const Completing: Story = {
+  args: {
+    asks: new Set(["device-kpis"]),
+    onDone: fn(),
+    completing: "device-kpis",
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /^Done: / }));
+    await expect(args.onDone).not.toHaveBeenCalled();
+  },
+};

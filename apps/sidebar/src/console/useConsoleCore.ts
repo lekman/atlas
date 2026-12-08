@@ -9,12 +9,13 @@ import { usePreferences } from "../usePreferences";
 import { useTaskActions } from "../useTaskActions";
 import { useWorklist } from "../useWorklist";
 import { relayStateOf } from "./relay";
+import { useAskDone } from "./useAskDone";
 
 /**
  * What every section of the console shares: the time and the day keys, the
- * worklist and its task actions, the Commander inbox, the relay, the
- * sound and look preferences, and the clients' names. `fixedNow` fixes the
- * time, for tests and stories.
+ * worklist and its task actions, Done on an ask, the Commander inbox, the
+ * relay, the sound and look preferences, and the clients' names.
+ * `fixedNow` fixes the time, for tests and stories.
  */
 export function useConsoleCore(
   runtime: Runtime,
@@ -28,6 +29,7 @@ export function useConsoleCore(
   const prefs = usePreferences();
   const commander = useCommander(runtime, config.inbox);
   const actions = useTaskActions(runtime, commander, worklist.apply);
+  const askDone = useAskDone(actions);
   const names = useMemo(
     () => new Map(config.clients.map((c) => [c.key, c.name])),
     [config],
@@ -42,6 +44,7 @@ export function useConsoleCore(
     prefs,
     commander,
     actions,
+    askDone,
     /** The worklist's items; empty until it answers. */
     items: worklist.doc?.items ?? [],
     relay: relayStateOf(worklist.liveAt, Object.values(commander.records)),

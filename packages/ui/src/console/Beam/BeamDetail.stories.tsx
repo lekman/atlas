@@ -46,16 +46,18 @@ export const Options: Story = {
   },
 };
 
-/** A task's ask, with its summary and a way to open the task. */
+/** A task's ask, with its summary, a way to open the task, and Done for when it is already done. */
 export const TaskAsk: Story = {
   name: "Task Ask",
-  args: { item: waitingItems[0]! },
+  args: { item: waitingItems[0]!, onDone: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
       canvas.getByRole("button", { name: "Open the task" }),
     );
     await expect(args.onOpenTask).toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
+    await expect(args.onDone).toHaveBeenCalled();
   },
 };
 
