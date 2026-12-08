@@ -5,6 +5,7 @@
     "": {
       "name": "@lekman/atlas",
       "devDependencies": {
+        "@lekman/biome-config": "0.1.0",
         "@types/bun": "^1.4",
         "husky": "^9.1",
         "turbo": "^2.11.13",
@@ -517,6 +518,8 @@
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
+
+    "@lekman/biome-config": ["@lekman/biome-config@0.1.0", "", { "peerDependencies": { "@biomejs/biome": ">=2.6.9 <2.7.0" } }, "sha512-wCcCDJKsVclQK21lbu8a50zUCLHAA8P9yr+ExvrGZBMmF0BjGExlulC+gVV7AzfVesXg04OIMnsRTv/W64eiWQ=="],
 
     "@mdx-js/react": ["@mdx-js/react@3.1.1", "", { "dependencies": { "@types/mdx": "^2.0.0" }, "peerDependencies": { "@types/react": ">=16", "react": ">=16" } }, "sha512-f++rKLQgUVYDAtECQ6fn/is15GkEH9+nZPM3MS0RcxVqoTfawHvDlSCH7JbMhAM6uJ32v3eXLvLmLvjGu7PTQw=="],
 

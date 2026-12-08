@@ -1,7 +1,7 @@
 import type { PlanetColours } from "@atlas/starmap";
 
 import { Noise, type Rgb } from "./noise";
-import { type SphereDesign, surfaces, type Texel } from "./surfaces";
+import { type SphereDesign, Surfaces, type Texel } from "./surfaces";
 
 /** A painted texture: RGBA rows from the bottom up, and its night lights when it has any. */
 export interface Painted {
@@ -63,7 +63,7 @@ export class Painter {
     }
     const height = width / 2;
     const field = Noise.field(seed);
-    const surface = surfaces(colours)[design];
+    const surface = Surfaces.of(colours)[design];
     const paint = (i: number, j: number) => {
       const phi = (1 - (j + 0.5) / height) * Math.PI;
       const theta = ((i + 0.5) / width) * Math.PI * 2;
@@ -92,7 +92,7 @@ export class Painter {
   /** The inhabited inner face of a ring habitat, which wraps round without a seam. */
   static strip(seed: number, colours: PlanetColours): Painted {
     const field = Noise.field(seed);
-    const settled = surfaces(colours).settled;
+    const settled = Surfaces.of(colours).settled;
     const paint = (i: number, j: number): Texel => {
       const v = j / 64;
       if (v < 0.05 || v > 0.95) return { c: Noise.rgb(colours.surface.hull) };
