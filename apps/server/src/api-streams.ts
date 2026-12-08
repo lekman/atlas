@@ -8,8 +8,6 @@ import { listEvents, type StoredEvent } from "./store";
 
 /** How often an idle stream sends a comment, so proxies keep it open. */
 const keepAliveMilliseconds = 25_000;
-/** How many missed events a reconnecting stream reads from the log at a time. */
-const replayPage = 200;
 
 /** One stored event as a server-sent event, with its sequence as the id. */
 export function streamFrame(stored: StoredEvent): string {
@@ -37,20 +35,6 @@ export interface ApiStreams {
   closeAll(): void;
 }
 
-/** Every event after `after`, read a page at a time, oldest first. */
-function* eventsSince(
-  database: AtlasDatabase,
-  after: number,
-): Generator<StoredEvent> {
-  let last = after;
-  for (;;) {
-    const page = listEvents(database, last, replayPage);
-    yield* page;
-    if (page.length < replayPage) return;
-    last = page[page.length - 1]!.sequence;
-  }
-}
-
 /** The last event a request says it saw: Last-Event-ID, or `?after=`. */
 function lastSeen(request: Request): number | undefined {
   // A reconnecting browser names the last event it saw in Last-Event-ID; a
@@ -76,6 +60,12 @@ export function createStreams(
     let finish: (() => void) | undefined;
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
+        // A client that left before the stream started gets nothing, and
+        // the stream is never registered.
+        if (request.signal.aborted) {
+          controller.close();
+          return;
+        }
         const write = (text: string) => {
           try {
             controller.enqueue(encoder.encode(text));
@@ -86,7 +76,7 @@ export function createStreams(
         // A browser that reconnects names the last event it saw; send what
         // it missed before anything new.
         if (after !== undefined)
-          for (const missed of eventsSince(database, after))
+          for (const missed of listEvents(database, after))
             write(streamFrame(missed));
         if (build)
           write(`event: build\ndata: ${JSON.stringify({ build })}\n\n`);
@@ -110,8 +100,6 @@ export function createStreams(
         writers.add(write);
         closers.add(end);
         request.signal.addEventListener("abort", end);
-        // A client that left before the stream started never fires abort.
-        if (request.signal.aborted) end();
       },
       cancel() {
         finish?.();
