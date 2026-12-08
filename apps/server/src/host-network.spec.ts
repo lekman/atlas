@@ -1,5 +1,5 @@
 import { sampleDataset } from "@atlas/fixtures";
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
 import {
   createApi,
@@ -148,6 +148,24 @@ describe("host network store", () => {
       .where(eq(sidebarDocuments.path, "board/network"))
       .run();
     expect((await store.list()).map((h) => h.host)).toEqual(["server"]);
+  });
+
+  test("logs why the Tailscale devices are missing, and lists the reports", async () => {
+    const database = openDatabase(":memory:");
+    const store = createHostNetwork({
+      database,
+      devices: async () => {
+        throw new Error("tailscale is not installed");
+      },
+    });
+    store.record("server", report, new Date("2026-11-18T14:05:05Z"));
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect((await store.list()).map((h) => h.host)).toEqual(["server"]);
+      expect(String(warn.mock.calls[0]?.[0])).toContain("Tailscale devices");
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
 

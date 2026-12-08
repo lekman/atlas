@@ -96,7 +96,13 @@ export function createHostNetwork({
     },
     async list() {
       const stored = read();
-      const tailnet = await devices().catch(() => []);
+      const tailnet = await devices().catch((error: unknown) => {
+        console.warn(
+          "host network: the Tailscale devices could not be read",
+          error,
+        );
+        return [];
+      });
       const names = new Set([
         ...Object.keys(stored.hosts),
         ...tailnet.map((d) => d.name),
