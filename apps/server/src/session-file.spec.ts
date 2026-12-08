@@ -44,4 +44,9 @@ describe("session files", () => {
       parseSessionFile('{"status":"idle","name":42,"statusUpdatedAt":"x"}', 5),
     ).toEqual({ pid: 5, status: "idle", statusUpdatedAt: 0 });
   });
+
+  test("refuse a status that is only an inherited property name", () => {
+    expect(parseSessionFile('{"status":"toString"}', 1)).toBeUndefined();
+    expect(parseSessionFile('{"status":"constructor"}', 1)).toBeUndefined();
+  });
 });

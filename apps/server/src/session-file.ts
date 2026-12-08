@@ -28,7 +28,9 @@ const STATUS_ALIASES: Readonly<Record<string, SessionStatus>> = {
 };
 
 const SessionStatusField = z.string().transform((value, context) => {
-  const status = STATUS_ALIASES[value];
+  const status = Object.hasOwn(STATUS_ALIASES, value)
+    ? STATUS_ALIASES[value]
+    : undefined;
   if (!status) {
     context.addIssue({ code: "custom", message: "not a session status" });
     return z.NEVER;
