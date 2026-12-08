@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.0](https://github.com/lekman/atlas/compare/v0.34.4...v0.35.0) (2026-12-08)
+
+
+### Features
+
+* **console:** Done on an ask completes its task today ([#320](https://github.com/lekman/atlas/issues/320)) ([fb8c877](https://github.com/lekman/atlas/commit/fb8c87720f9c2d9d7b16b698d92cf294b23ffc60))
+
 ## [0.34.4](https://github.com/lekman/atlas/compare/v0.34.3...v0.34.4) (2026-12-08)
 
 
