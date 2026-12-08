@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.1](https://github.com/lekman/atlas/compare/v0.36.0...v0.36.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **storybook:** the sidebar order is set where Storybook 11 reads it ([#336](https://github.com/lekman/atlas/issues/336)) ([186573d](https://github.com/lekman/atlas/commit/186573df300e4163388115c1ea70f7a0a2101b51))
+
 ## [0.36.0](https://github.com/lekman/atlas/compare/v0.35.1...v0.36.0) (2026-12-08)
 
 
