@@ -44,6 +44,17 @@ describe("openRotated", () => {
   });
 });
 
+describe("openRotated when the folder cannot be listed", () => {
+  test("logs why, and finds no rotated file", () => {
+    harness = readerHarness();
+    harness.remove();
+    expect(openRotated(harness.state, "1")).toBeUndefined();
+    expect(harness.logged).toEqual([
+      "GitHub events: the folder could not be listed to find the rotated file (ENOENT)",
+    ]);
+  });
+});
+
 describe("closeFile", () => {
   test("closes the open file once, and does nothing with none open", () => {
     harness = readerHarness();

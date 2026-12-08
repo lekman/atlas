@@ -39,8 +39,11 @@ export function openRotated(
   let names: string[];
   try {
     names = readdirSync(state.directory);
-    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: removed in the next commit, which fixes this finding.
-  } catch {
+  } catch (error) {
+    // The new file is still read; only the rest of the rotated one is lost.
+    state.log(
+      `GitHub events: the folder could not be listed to find the rotated file (${failureName(error)})`,
+    );
     return undefined;
   }
   for (const name of names) {
