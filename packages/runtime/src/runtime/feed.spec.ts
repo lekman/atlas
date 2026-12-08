@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 
 import type { RuntimeError } from "../types";
 import { Feed } from "./feed";
@@ -77,6 +77,25 @@ describe("Feed.start", () => {
     drive.store(3);
     drive.answer(3);
     expect(drive.writes).toEqual([]);
+  });
+
+  it("logs a stored copy that was not written", async () => {
+    const drive = driven();
+    // biome-ignore lint/nursery/usePromiseRejectErrors: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this test copies it
+    drive.source.write = () => Promise.reject({ code: "not_granted" });
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const { states } = start(drive, "board/n");
+      drive.answer(1);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(warn).toHaveBeenCalledWith(
+        "runtime: the stored copy board/n was not written",
+        { code: "not_granted" },
+      );
+      expect(states.at(-1)?.live).toBe(1);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("stores nothing without a path", () => {

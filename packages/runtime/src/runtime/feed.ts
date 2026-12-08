@@ -109,8 +109,9 @@ export class Feed<T> {
     if (sig === this.#written) return;
     this.#written = sig;
     const doc = toStored ? toStored(data, this.#now()) : data;
-    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved as it was; the next commit logs the failed write
-    this.#source.write(path, doc).catch(() => undefined);
+    this.#source.write(path, doc).catch((error: unknown) => {
+      console.warn(`runtime: the stored copy ${path} was not written`, error);
+    });
   }
 
   #failed(error: RuntimeError): void {

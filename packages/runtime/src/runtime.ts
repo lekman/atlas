@@ -72,13 +72,13 @@ export class Runtime {
   }
 
   async #mcp(): Promise<Api.McpApi> {
-    // biome-ignore lint/style/useThrowOnlyError: kept as it was in the split; the next commit names the reason
+    // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts) that callers read as data, and an Error would add a message that toRuntimeError copies
     if (!this.#host) throw { code: "not_granted" };
     return this.#host.use("mcp");
   }
 
   async #db(): Promise<Api.DbApi> {
-    // biome-ignore lint/style/useThrowOnlyError: kept as it was in the split; the next commit names the reason
+    // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts) that callers read as data, and an Error would add a message that toRuntimeError copies
     if (!this.#host) throw { code: "not_granted" };
     return this.#host.use("db");
   }
