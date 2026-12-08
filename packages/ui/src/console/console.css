@@ -1543,6 +1543,49 @@
   font-size: 12px;
 }
 
+/* A setting whose control is too large to share a row with its name. */
+.console-settings-row.console-settings-stack {
+  display: grid;
+  justify-content: stretch;
+}
+
+.console-menu-order {
+  display: grid;
+  gap: 8px;
+}
+
+.console-menu-order-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-menu-order-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.console-menu-order-row .console-secondary {
+  padding: 0 12px;
+}
+
+.console-menu-order [aria-disabled="true"] {
+  color: var(--label);
+  cursor: default;
+}
+
+.console-menu-order .console-secondary[aria-disabled="true"]:hover {
+  border-color: var(--line-strong);
+}
+
+.console-menu-order-reset {
+  justify-self: start;
+}
+
 .console-choices {
   display: grid;
   gap: 6px;

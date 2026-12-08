@@ -2,11 +2,14 @@ import { ConsoleIcon } from "../ConsoleIcon";
 import type { RailSide } from "../layout";
 import { railSections, sectionNames, type Section } from "../sections";
 
+/** What the menu shows and reports. */
 export interface SectionRailProps {
   /** The section shown now. */
   current: Section;
   /** Which screen edge the menu is on. */
   side: RailSide;
+  /** The sections in the reader's order, from Settings. Leave out for the menu's own. */
+  order?: readonly Section[];
   /** A count beside a section, such as the beams waiting. Zero or absent shows none. */
   counts?: Partial<Record<Section, number>>;
   /** Whether the settings screen is open. */
@@ -31,6 +34,7 @@ export interface SectionRailProps {
 export function SectionRail({
   current,
   side,
+  order = railSections,
   counts = {},
   settingsOpen = false,
   onSelect,
@@ -41,7 +45,7 @@ export function SectionRail({
   return (
     <nav className="console-rail" aria-label="Sections" data-side={side}>
       <ul className="console-rail-sections">
-        {railSections.map((section) => {
+        {order.map((section) => {
           const count = counts[section] ?? 0;
           return (
             <li key={section}>

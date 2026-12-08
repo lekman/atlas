@@ -5,16 +5,19 @@ import {
   rememberRailSide,
   type FocusRing,
   type RailSide,
+  type Section,
 } from "@atlas/ui/console";
+import { RailOrder } from "@atlas/ui/console/rail-order";
 import { useState } from "react";
 
 /**
- * The console frame's own settings: which side the rail sits on and how
- * focus shows, both kept on this device, and whether the settings panel
- * is open.
+ * The console frame's own settings: which side the rail sits on, the
+ * order of its sections and how focus shows, all kept on this device, and
+ * whether the settings panel is open.
  */
 export function useFrameSettings() {
   const [railSide, setRailSide] = useState(rememberedRailSide);
+  const [railOrder, setRailOrder] = useState(() => RailOrder.remembered());
   const [focusRing, setFocusRing] = useState(rememberedFocusRing);
   const [settingsOpen, setSettingsOpen] = useState(false);
   return {
@@ -23,6 +26,12 @@ export function useFrameSettings() {
     chooseRailSide: (side: RailSide) => {
       setRailSide(side);
       rememberRailSide(side);
+    },
+    railOrder,
+    /** Reorders the rail's sections and keeps the order. */
+    chooseRailOrder: (order: Section[]) => {
+      setRailOrder(order);
+      RailOrder.remember(order);
     },
     focusRing,
     /** Changes how focus shows and keeps the choice. */
