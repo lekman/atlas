@@ -31,8 +31,10 @@ export const Default: Story = {
     await expect(
       canvas.getByRole("menuitem", { name: "Move to Tomorrow" }),
     ).toBeInTheDocument();
+    // Only what this play sent counts, so a replay cannot pass on an earlier run.
+    const before = commander.sent.length;
     await userEvent.click(canvas.getByRole("menuitem", { name: "Status" }));
-    await expect(commander.sent).toContain("status db:1");
+    await expect(commander.sent.slice(before)).toEqual(["status db:1"]);
   },
 };
 

@@ -58,10 +58,12 @@ export const Default: Story = {
         name: "Open the task for KF-12 in the worklist",
       }),
     ).toBeInTheDocument();
+    // Only what this play sent counts, so a replay cannot pass on an earlier run.
+    const before = commander.sent.length;
     await userEvent.click(
       canvas.getByRole("button", { name: "Plan KF-301 with Commander" }),
     );
-    await expect(commander.sent).toContain("plan monday:KF-301");
+    await expect(commander.sent.slice(before)).toEqual(["plan monday:KF-301"]);
   },
 };
 
