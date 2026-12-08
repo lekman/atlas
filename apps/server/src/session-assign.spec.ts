@@ -49,4 +49,26 @@ describe("applyRead", () => {
     expect(context.agentStates?.get("test-runner")?.state).toBe("busy");
     expect(context.agentStates?.get("session-beacon")?.state).toBe("waiting");
   });
+
+  test("reports the usage limit of a session docked while limited", () => {
+    const database = seededDatabase();
+    const recorded: AtlasEvent[] = [];
+    const told: string[] = [];
+    const context = testContext(database, recorded, [], {
+      onUsageLimit: (session) => told.push(session.agentId),
+    });
+    const usageLimit = {
+      kind: "weekly" as const,
+      at: "2026-10-24T08:55:00Z",
+      resetsAt: "2026-10-25T18:00:00.000Z",
+    };
+    applyRead(context, [liveSession({ name: "Beacon", usageLimit })], at);
+    expect(recorded).toContainEqual(
+      expect.objectContaining({ type: "signal", agentId: "session-beacon" }),
+    );
+    expect(told).toEqual(["session-beacon"]);
+    expect(
+      readDataset(database).agents.find((each) => each.id === "session-beacon"),
+    ).toMatchObject({ status: "blocked" });
+  });
 });

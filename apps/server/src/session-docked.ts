@@ -106,7 +106,9 @@ export function dockSession(
         agentId: id,
         docked: true,
         sessionName: name.toLowerCase(),
-        lastState: stateOf(session),
+        // Claude Code's own status, so a session docked while limited enters
+        // `limited` at its first apply and reports its usage limit there.
+        lastState: session.status,
         offlineSince: null,
       })
       .run();
