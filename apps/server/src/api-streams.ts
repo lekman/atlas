@@ -8,6 +8,8 @@ import { listEvents, type StoredEvent } from "./store";
 
 /** How often an idle stream sends a comment, so proxies keep it open. */
 const keepAliveMilliseconds = 25_000;
+/** How many missed events a reconnecting stream reads from the log at a time. */
+const replayPage = 200;
 
 /** One stored event as a server-sent event, with its sequence as the id. */
 export function streamFrame(stored: StoredEvent): string {
@@ -33,6 +35,20 @@ export interface ApiStreams {
   count(): number;
   /** Ends every open stream, for a clean shutdown. */
   closeAll(): void;
+}
+
+/** Every event after `after`, read a page at a time, oldest first. */
+function* eventsSince(
+  database: AtlasDatabase,
+  after: number,
+): Generator<StoredEvent> {
+  let last = after;
+  for (;;) {
+    const page = listEvents(database, last, replayPage);
+    yield* page;
+    if (page.length < replayPage) return;
+    last = page[page.length - 1]!.sequence;
+  }
 }
 
 /** The last event a request says it saw: Last-Event-ID, or `?after=`. */
@@ -70,7 +86,7 @@ export function createStreams(
         // A browser that reconnects names the last event it saw; send what
         // it missed before anything new.
         if (after !== undefined)
-          for (const missed of listEvents(database, after))
+          for (const missed of eventsSince(database, after))
             write(streamFrame(missed));
         if (build)
           write(`event: build\ndata: ${JSON.stringify({ build })}\n\n`);
@@ -83,6 +99,7 @@ export function createStreams(
           clearInterval(timer);
           writers.delete(write);
           closers.delete(end);
+          request.signal.removeEventListener("abort", end);
           try {
             controller.close();
           } catch {
@@ -93,6 +110,8 @@ export function createStreams(
         writers.add(write);
         closers.add(end);
         request.signal.addEventListener("abort", end);
+        // A client that left before the stream started never fires abort.
+        if (request.signal.aborted) end();
       },
       cancel() {
         finish?.();

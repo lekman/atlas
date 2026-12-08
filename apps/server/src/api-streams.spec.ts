@@ -87,4 +87,37 @@ describe("createStreams", () => {
     await response.body!.cancel();
     expect(streams.count()).toBe(0);
   });
+
+  test("replays every missed event, past one page of the log", async () => {
+    for (let i = 0; i < 250; i++)
+      appendEvent(database, {
+        type: "status-change",
+        agentId: "release",
+        to: "waiting",
+        text: `Waiting ${i}`,
+      });
+    const streams = createStreams(database);
+    const controller = new AbortController();
+    const response = streams.open(
+      new Request("http://atlas.test/api/stream?after=0", {
+        signal: controller.signal,
+      }),
+    );
+    const text = await readUntil(response, ": connected");
+    expect(text.match(/^id: /gm)).toHaveLength(250);
+    expect(text).toContain("id: 250\n");
+    controller.abort();
+  });
+
+  test("a request that ended before the stream started leaves no stream open", () => {
+    const controller = new AbortController();
+    controller.abort();
+    const streams = createStreams(database);
+    streams.open(
+      new Request("http://atlas.test/api/stream", {
+        signal: controller.signal,
+      }),
+    );
+    expect(streams.count()).toBe(0);
+  });
 });
