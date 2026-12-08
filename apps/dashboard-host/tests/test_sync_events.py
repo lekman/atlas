@@ -23,16 +23,22 @@ def config(cli):
 class GraphFeedTest(unittest.TestCase):
     def test_maps_events_to_the_fields_the_ics_path_writes(self):
         got = sync_events.graph_items("halcyon", [
-            {"title": "Planning", "start": "2026-12-08T13:00:00.000Z", "end": "2026-12-08T14:00:00.000Z", "allDay": False, "location": " Room 4 "},
+            {"title": "Planning", "start": "2026-12-08T13:00:00.000Z", "end": "2026-12-08T14:00:00.000Z", "allDay": False, "location": " Room 4 ", "attendees": ["Ada Byrne", " ", "team@example.com", 7]},
             {"title": "Offsite", "start": "2026-12-09", "end": "2026-12-10", "allDay": True, "location": None},
             {"title": "Declined: Review", "start": "2026-12-08T09:00:00.000Z", "end": "2026-12-08T10:00:00.000Z", "allDay": False},
             {"title": "", "start": "2026-12-10T08:00:00.000Z", "end": "2026-12-10T08:30:00.000Z", "allDay": False},
         ])
         self.assertEqual(got, [
-            {"customer": "halcyon", "title": "Planning", "start": "2026-12-08T13:00:00+00:00", "end": "2026-12-08T14:00:00+00:00", "allDay": False, "location": "Room 4"},
-            {"customer": "halcyon", "title": "Offsite", "start": "2026-12-09T00:00:00", "end": "2026-12-10T00:00:00", "allDay": True, "location": None},
-            {"customer": "halcyon", "title": "(no title)", "start": "2026-12-10T08:00:00+00:00", "end": "2026-12-10T08:30:00+00:00", "allDay": False, "location": None},
+            {"customer": "halcyon", "title": "Planning", "start": "2026-12-08T13:00:00+00:00", "end": "2026-12-08T14:00:00+00:00", "allDay": False, "location": "Room 4", "attendees": ["Ada Byrne", "team@example.com"]},
+            {"customer": "halcyon", "title": "Offsite", "start": "2026-12-09T00:00:00", "end": "2026-12-10T00:00:00", "allDay": True, "location": None, "attendees": []},
+            {"customer": "halcyon", "title": "(no title)", "start": "2026-12-10T08:00:00+00:00", "end": "2026-12-10T08:30:00+00:00", "allDay": False, "location": None, "attendees": []},
         ])
+
+    def test_keeps_at_most_fifty_names_each_cut_to_120_characters(self):
+        names = sync_events.attendee_names(["x" * 200] + ["Name %d" % i for i in range(60)])
+        self.assertEqual(len(names), 50)
+        self.assertEqual(len(names[0]), 120)
+        self.assertEqual(sync_events.attendee_names(None), [])
 
     def test_runs_events_ts_beside_the_configured_cli_for_the_account(self):
         path = config("/opt/toolkit/packages/calendar/src/day.ts")

@@ -22,6 +22,7 @@ ICS_TIMEOUT = 60
 GRAPH_TIMEOUT = 45
 MIN_SECONDS = 5  # a feed with less time left than this is skipped as timed out
 # launchd gives a background process only the system path, so look in the usual places too.
+ATTENDEES_MAX = 50
 BUN_PLACES = ("/opt/homebrew/bin/bun", "/usr/local/bin/bun", os.path.expanduser("~/.bun/bin/bun"))
 
 
@@ -69,7 +70,7 @@ def graph_command(account, start, end, config_path=CALENDAR_CONFIG):
 
 
 def graph_items(customer, events):
-    """Map events.ts output to the fields the ICS path writes: UTC times, or midnight for all-day dates."""
+    """Map events.ts output to the fields the ICS path writes, UTC times or midnight for all-day dates, plus the attendees' names."""
     items = []
     for ev in events:
         title = str(ev.get("title") or "").strip() or "(no title)"
@@ -84,8 +85,17 @@ def graph_items(customer, events):
             e_iso = dt.datetime.fromisoformat(ev["end"].replace("Z", "+00:00")).astimezone(UTC).isoformat()
         loc = str(ev.get("location") or "").strip()
         items.append({"customer": customer, "title": title[:200], "start": s_iso, "end": e_iso,
-                      "allDay": all_day, "location": loc[:120] or None})
+                      "allDay": all_day, "location": loc[:120] or None,
+                      "attendees": attendee_names(ev.get("attendees"))})
     return items
+
+
+def attendee_names(raw):
+    """The invited people's names, as events.ts gives them: text only, each cut to 120 characters, at most 50."""
+    if not isinstance(raw, list):
+        return []
+    names = [str(a).strip()[:120] for a in raw if isinstance(a, str) and a.strip()]
+    return names[:ATTENDEES_MAX]
 
 
 def graph_feed(customer, account, start, end, run=subprocess.run, timeout=GRAPH_TIMEOUT):
