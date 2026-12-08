@@ -1,90 +1,15 @@
 import type { AtlasEvent } from "@atlas/core";
-import {
-  sampleDataset,
-  sampleItemLogs,
-  sampleRecordedEvents,
-} from "@atlas/fixtures";
+import { sampleDataset } from "@atlas/fixtures";
 import { describe, expect, test } from "bun:test";
 
-import {
-  canonical,
-  createLiveLink,
-  loadItemLog,
-  loadRecentEvents,
-  loadSnapshot,
-  sequenceHeader,
-  type LiveEnvironment,
-} from "../src/live";
-
-const statusChange: AtlasEvent = {
-  type: "status-change",
-  agentId: "test-runner",
-  to: "running",
-  text: "Picked up the tests",
-};
-
-/** A stream the test writes to, standing in for the browser's EventSource. */
-class FakeStream extends EventTarget {
-  closed = false;
-  readyState = 1;
-  constructor(readonly url: string) {
-    super();
-  }
-  close() {
-    this.closed = true;
-  }
-  send(sequence: number, event: unknown) {
-    this.dispatchEvent(
-      new MessageEvent("atlas", {
-        data: JSON.stringify({ sequence, event }),
-        lastEventId: String(sequence),
-      }),
-    );
-  }
-}
-
-function harness(status = 201) {
-  const streams: FakeStream[] = [];
-  const posts: { url: string; body: string }[] = [];
-  const problems: string[] = [];
-  const environment: LiveEnvironment = {
-    openStream(url) {
-      const stream = new FakeStream(url);
-      streams.push(stream);
-      return stream as unknown as EventSource;
-    },
-    async fetch(url, init) {
-      posts.push({ url, body: String(init?.body) });
-      return new Response(null, { status });
-    },
-  };
-  return { environment, streams, posts, problems };
-}
+import { FakeStream, harness, statusChange } from "../tests/live-harness";
+import { canonical, createLiveLink } from "./live-link";
 
 describe("canonical", () => {
   test("is the same whatever order the keys were written in", () => {
     expect(canonical({ b: 1, a: { d: 2, c: [3] } })).toBe(
       canonical({ a: { c: [3], d: 2 }, b: 1 }),
     );
-  });
-});
-
-describe("loadSnapshot", () => {
-  test("reads the dataset and the sequence it includes", async () => {
-    const snapshot = await loadSnapshot(
-      async () =>
-        new Response(JSON.stringify(sampleDataset), {
-          headers: { [sequenceHeader]: "12" },
-        }),
-    );
-    expect(snapshot.sequence).toBe(12);
-    expect(snapshot.dataset).toEqual(sampleDataset);
-  });
-
-  test("fails when the server does", async () => {
-    expect(
-      loadSnapshot(async () => new Response(null, { status: 500 })),
-    ).rejects.toThrow("500");
   });
 });
 
@@ -250,59 +175,5 @@ describe("a stream the browser gives up on", () => {
     streams[0]?.dispatchEvent(new Event("error"));
     expect(streams[0]?.closed).toBe(false);
     expect(streams).toHaveLength(1);
-  });
-});
-
-describe("loadRecentEvents", () => {
-  test("asks for the latest events up to the snapshot, and leaves out later ones", async () => {
-    const asked: string[] = [];
-    const events = await loadRecentEvents(20, async (url) => {
-      asked.push(url);
-      return new Response(
-        JSON.stringify([
-          ...sampleRecordedEvents,
-          { sequence: 99, receivedAt: "2026-10-24T11:00:00Z", event: {} },
-        ]),
-      );
-    });
-    expect(asked).toEqual(["/api/events?after=0"]);
-    expect(events.map((stored) => stored.sequence)).toEqual(
-      sampleRecordedEvents
-        .map((stored) => stored.sequence)
-        .filter((sequence) => sequence <= 20),
-    );
-  });
-
-  test("reads only the last two hundred before the snapshot", async () => {
-    const asked: string[] = [];
-    await loadRecentEvents(450, async (url) => {
-      asked.push(url);
-      return new Response("[]");
-    });
-    expect(asked).toEqual(["/api/events?after=250"]);
-  });
-
-  test("fails when the server does", async () => {
-    expect(
-      loadRecentEvents(3, async () => new Response(null, { status: 401 })),
-    ).rejects.toThrow("401");
-  });
-});
-
-describe("loadItemLog", () => {
-  test("reads one item's log", async () => {
-    const asked: string[] = [];
-    const entries = await loadItemLog("webhooks", async (url) => {
-      asked.push(url);
-      return new Response(JSON.stringify({ entries: sampleItemLogs.webhooks }));
-    });
-    expect(asked).toEqual(["/api/items/webhooks/log"]);
-    expect(entries).toEqual([...(sampleItemLogs.webhooks ?? [])]);
-  });
-
-  test("fails when the server does", async () => {
-    expect(
-      loadItemLog("webhooks", async () => new Response(null, { status: 503 })),
-    ).rejects.toThrow("503");
   });
 });

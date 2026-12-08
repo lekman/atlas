@@ -12,12 +12,8 @@ import { AtlasShell } from "@atlas/ui";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import {
-  createLiveLink,
-  loadItemLog,
-  loadRecentEvents,
-  loadSnapshot,
-} from "./live";
+import { loadItemLog, loadRecentEvents, loadSnapshot } from "./live";
+import { createLiveLink } from "./live-link";
 
 /** The item log loader the view calls, one function for the page's life. */
 const itemLog = (itemId: string) => loadItemLog(itemId);
