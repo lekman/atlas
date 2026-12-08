@@ -42,6 +42,58 @@ describe("AskDone", () => {
     expect(AskDone.taskIds(null).size).toBe(0);
   });
 
+  it("gives Radar only the asks of clients in its scope", () => {
+    const other = { ...taskAsk, ref: "db:02bb", customer: "halcyon" };
+    const radar = AskDone.radar(
+      [row(taskAsk), { item: other, client: "halcyon" }],
+      { done: async () => {}, pending: null },
+      (client) => client === "kestrel",
+    );
+    expect([...radar.asks]).toEqual(["01aa"]);
+    expect(radar.waiting.map((a) => a.id)).toEqual(["01aa"]);
+  });
+
+  it("keeps an ask with no client unless Radar is narrowed to one client", () => {
+    const loose: BeamRow = {
+      item: { ...taskAsk, customer: undefined },
+      client: null,
+    };
+    const state = { done: async () => {}, pending: null };
+    const scope = (picked: string | null) => (client: string) =>
+      !picked || client === picked;
+    expect([...AskDone.radar([loose], state, scope(null)).asks]).toEqual([
+      "01aa",
+    ]);
+    expect(AskDone.radar([loose], state, scope("kestrel")).asks.size).toBe(0);
+  });
+
+  it("names a waiting ask's client by its page key, as given", () => {
+    const radar = AskDone.radar(
+      [row(taskAsk)],
+      { done: async () => {}, pending: null },
+      () => true,
+      (client) => `Name of ${client}`,
+    );
+    expect(radar.askClientName("kestrel")).toBe("Name of kestrel");
+  });
+
+  it("lists the asks that are tasks for Radar, with their client and since", () => {
+    expect(
+      AskDone.waiting([
+        row({ ...taskAsk, since: "2026-10-19T08:00:00Z" }),
+        row(question),
+      ]),
+    ).toEqual([
+      {
+        id: "01aa",
+        title: "Send the depot invites",
+        client: "kestrel",
+        since: "2026-10-19T08:00:00Z",
+      },
+    ]);
+    expect(AskDone.waiting(null)).toEqual([]);
+  });
+
   it("finds the ask of a task by its id", () => {
     expect(AskDone.find([row(question), row(taskAsk)], "01aa")).toBe(taskAsk);
     expect(AskDone.find([row(question)], "01aa")).toBeNull();
@@ -55,6 +107,7 @@ describe("AskDone", () => {
       pending: "db:01aa",
     });
     expect([...radar.asks]).toEqual(["01aa"]);
+    expect(radar.waiting.map((a) => a.id)).toEqual(["01aa"]);
     expect(radar.completing).toBe("01aa");
     radar.onDoneTask("01aa");
     radar.onDoneTask("other");

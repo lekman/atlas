@@ -4187,6 +4187,10 @@ button.console-chat-ask-option:hover:not(:disabled) {
   gap: 6px;
 }
 
+.console-radar-order li.console-radar-ask {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .console-radar-order [data-standing="done"] .console-radar-title,
 .console-radar-order [data-standing="dropped"] .console-radar-title {
   color: var(--label);

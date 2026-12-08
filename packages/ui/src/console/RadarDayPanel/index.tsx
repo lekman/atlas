@@ -6,6 +6,7 @@ import { RadarDayProgress } from "../RadarDayProgress";
 import { RadarDaysHaul } from "../RadarDaysHaul";
 import { RadarStandup } from "../RadarStandup";
 import { RadarTodayOrder } from "../RadarTodayOrder";
+import { type RadarAsk, RadarWaiting } from "../RadarWaiting";
 
 /** What the RadarDayPanel component draws from, and what it reports. */
 export interface RadarDayPanelProps {
@@ -25,6 +26,10 @@ export interface RadarDayPanelProps {
   onOpenTask(taskId: string): void;
   /** The ids of the tasks that are asks waiting on the reader; each open one gets Done. */
   asks?: ReadonlySet<string>;
+  /** Every ask that waits on the reader and is a task; those not in the order list on their own. */
+  waiting?: readonly RadarAsk[];
+  /** A waiting ask's client name, by its page key; the day's own clientName takes database ids. */
+  askClientName?(client: string): string;
   /** Called with an ask's task id when the reader marks it done. */
   onDoneTask?(taskId: string): void;
   /** The id of the task being marked done now, or null. */
@@ -35,7 +40,9 @@ export interface RadarDayPanelProps {
 
 /**
  * Radar's Day area, the whole day on one page. Progress on the brief runs
- * across the top. Below it the order sits beside today's meetings, and the
+ * across the top. Asks that wait on the reader and are not in the order,
+ * such as those raised after the brief, follow with Done on each. Below
+ * them the order sits beside today's meetings, and the
  * stand-up beside the day's haul. Once the wrap has run, the haul moves up
  * beside the order, because in the evening it is what the reader came for.
  * On a phone the areas stack in the same order. Without a brief, a line
@@ -52,6 +59,8 @@ export function RadarDayPanel({
   onOpenTask,
   onOpenCalendar,
   asks,
+  waiting = [],
+  askClientName,
   onDoneTask,
   completing = null,
 }: RadarDayPanelProps) {
@@ -68,6 +77,8 @@ export function RadarDayPanel({
   );
   const evening = Boolean(day?.wrap);
   const brief = day?.brief;
+  const planned = new Set(brief?.planned.map((t) => t.id));
+  const outside = waiting.filter((a) => !planned.has(a.id));
   return (
     <div className="console-radar-day">
       {brief ? (
@@ -75,6 +86,16 @@ export function RadarDayPanel({
           load={brief.load}
           progress={RadarProgress.of(brief, states)}
           updatedAt={statesAt}
+        />
+      ) : null}
+      {onDoneTask ? (
+        <RadarWaiting
+          asks={outside}
+          clientName={askClientName ?? clientName}
+          now={now}
+          onDone={onDoneTask}
+          onOpen={onOpenTask}
+          completing={completing}
         />
       ) : null}
       <div className="console-radar-columns">

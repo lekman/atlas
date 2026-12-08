@@ -70,7 +70,7 @@ export function RadarSection({ state }: RadarSectionProps) {
             clientName={(id) => state.systemName(radar.dayClient(id))}
             onOpenTask={(id) => state.go.openTask(`db:${id}`)}
             onOpenCalendar={() => radar.setArea("meetings")}
-            {...AskDone.radar(beam.rows, askDone)}
+            {...AskDone.radar(beam.rows, askDone, inScope, state.systemName)}
           />
         </>
       }
