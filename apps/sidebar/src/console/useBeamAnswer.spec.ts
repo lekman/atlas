@@ -81,6 +81,7 @@ describe("useBeamAnswer", () => {
     let refuse = true;
     const { runtime } = fakeRuntime({
       "host:dashboard/herdr_answer": () => {
+        // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
         if (refuse) throw { code: "upstream_error", message: "Not now." };
         return { structuredContent: { answered: true } };
       },
@@ -120,6 +121,7 @@ describe("useBeamAnswer", () => {
   it("leaves a Herdr ask open when the host refuses the answer", async () => {
     const { runtime } = fakeRuntime({
       "host:dashboard/herdr_answer": () => {
+        // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
         throw { code: "upstream_error", message: "The terminal closed." };
       },
     });

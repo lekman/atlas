@@ -132,7 +132,10 @@ describe("Runtime.fromWindow", () => {
   };
 
   it("prefers window.claude, so the artifact and VS Code keep their host", () => {
-    const claude = { use: () => Promise.reject({ code: "not_granted" }) };
+    const claude = {
+      // biome-ignore lint/nursery/usePromiseRejectErrors: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
+      use: () => Promise.reject({ code: "not_granted" }),
+    };
     const runtime = Runtime.fromWindow({ ...marked, claude });
     expect(runtime.present).toBe(true);
     expect(runtime.connectors).toBe(true);

@@ -111,6 +111,7 @@ describe("Runtime.call", () => {
     const fake = createFakeRuntime({
       tools: {
         "host:dashboard/worklist": () => {
+          // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
           throw { code, message: "x" };
         },
       },
@@ -188,6 +189,7 @@ describe("Runtime.feed", () => {
     const fake = createFakeRuntime({
       tools: {
         "host:dashboard/host_stats": () => {
+          // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
           throw { code: "server_not_connected" };
         },
       },
@@ -209,6 +211,7 @@ describe("Runtime.feed", () => {
     const fake = createFakeRuntime({
       tools: {
         "host:dashboard/host_stats": () => {
+          // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
           if (fail) throw { code: "server_unavailable" };
           return { payload: hosts };
         },

@@ -75,6 +75,7 @@ export const Throws: Story = {
 export const ThrowsWithoutMessage: Story = {
   args: {
     onSave: fn(async (): Promise<string | null> => {
+      // biome-ignore lint/suspicious/useErrorMessage: this story is about an error with no message
       throw new Error();
     }),
   },

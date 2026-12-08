@@ -41,6 +41,7 @@ describe("useTerminalSend", () => {
     ).toBe(true);
     const refused = fakeRuntime({
       "host:dashboard/herdr_send": () => {
+        // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
         throw { code: "tool_error", message: "The agent's turn is not over" };
       },
     });

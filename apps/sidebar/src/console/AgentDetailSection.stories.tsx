@@ -98,6 +98,7 @@ export const TerminalNoTranscript: Story = {
   name: "Terminal, No Transcript",
   render: openOn("field", {
     "host:dashboard/herdr_thread": () => {
+      // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
       throw {
         code: "tool_error",
         message: "no Claude transcript found for server/t8",
@@ -125,6 +126,7 @@ export const TerminalRefused: Story = {
   name: "Terminal, Refused",
   render: openOn("field", {
     "host:dashboard/herdr_send": (args) => {
+      // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
       throw {
         code: "tool_error",
         message: `${String(args?.address)} waits on a prompt; answer it from Beam, so Enter does not pick a choice by mistake`,
@@ -334,6 +336,7 @@ export const TerminalNotReachable: Story = {
   name: "Terminal, Not Reachable",
   render: openOn("field", {
     "host:dashboard/herdr_thread": () => {
+      // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this fake copies it
       throw {
         code: "tool_error",
         message: "Herdr isn't installed on this computer",
