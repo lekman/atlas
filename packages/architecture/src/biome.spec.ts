@@ -15,7 +15,7 @@ const root = resolve(import.meta.dir, "../../..");
 const scratch = mkdtempSync(join(tmpdir(), "atlas-biome-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
-/** Lints files in a scratch repository that uses the real biome.json and rules. */
+/** Lints files in a scratch repository that uses the real biome.json and @lekman/biome-config. */
 async function lint(files: Record<string, string>): Promise<string[]> {
   mkdirSync(join(scratch, "node_modules/.bin"), { recursive: true });
   symlinkSync(
@@ -23,12 +23,13 @@ async function lint(files: Record<string, string>): Promise<string[]> {
     join(scratch, "node_modules/.bin/biome"),
   );
   symlinkSync(
-    join(root, "packages/architecture/rules"),
-    join(scratch, "rules"),
+    join(root, "node_modules/@lekman"),
+    join(scratch, "node_modules/@lekman"),
   );
-  const config = (await Bun.file(join(root, "biome.json")).text())
-    .replaceAll("./packages/architecture/rules/", "./rules/")
-    .replace(/"vcs": \{[^}]*\},/, "");
+  const config = (await Bun.file(join(root, "biome.json")).text()).replace(
+    /"vcs": \{[^}]*\},/,
+    "",
+  );
   writeFileSync(join(scratch, "biome.json"), config);
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(scratch, path)), { recursive: true });
@@ -55,10 +56,13 @@ describe("Biome's rules", () => {
         "export interface PProps { a: string }\nexport type QProps = Readonly<{ a: string }>;\n",
       "packages/x/src/kept.ts":
         "export class Kept { static add(a: number, b: number) { return a + b; } }\n",
+      "packages/x/src/fallback.ts":
+        "export class F { static p(t: string) { try { return JSON.parse(t); } catch { return null; } } }\n",
       "packages/x/src/long.ts": `export class L { static f() {\n${"  let a = 1;\n".repeat(85)}  return 1;\n} }\n`,
     });
     expect(found.sort()).toEqual([
       "packages/x/src/clock.ts logic-takes-now",
+      "packages/x/src/fallback.ts catch-returns-fallback",
       "packages/x/src/index.ts barrel-only-reexports",
       "packages/x/src/long.ts noExcessiveLinesPerFunction",
       "packages/x/src/loose.ts logic-static-classes",
@@ -77,11 +81,19 @@ describe("Biome's rules", () => {
           message: "No (atlas: no-requests).",
           location: { path: "a.ts", start: { line: 3 } },
         },
+        {
+          severity: "error",
+          category: "plugin",
+          message:
+            "Too long (architecture/function-length: https://example.test/#function-length).",
+          location: { path: "b.ts", start: { line: 1 } },
+        },
         { severity: "warning", category: "plugin", message: "Skip." },
       ],
     });
     expect(Biome.findings(`noise ${report}`)).toEqual([
       { path: "a.ts", rule: "no-requests", message: "line 3: No." },
+      { path: "b.ts", rule: "function-length", message: "line 1: Too long." },
     ]);
     expect(Biome.command("biome", ["a.ts"]).slice(0, 2)).toEqual([
       "biome",

@@ -1,5 +1,8 @@
 import type { Finding } from "./types";
 
+/** The rule name at the end of a GritQL rule's message: `(atlas: name)` or `(architecture/name: link)`. */
+const NAMED = /\s*\((?:atlas: ([\w-]+)|[\w-]+\/([\w-]+):[^)]*)\)\.?\s*$/;
+
 interface Diagnostic {
   severity?: string;
   message?: string;
@@ -8,9 +11,8 @@ interface Diagnostic {
 }
 
 /**
- * Biome's part of the check: its GritQL rules in `rules/` and its function
- * length rule, run over the files the rule applies to, with the root
- * `biome.json`.
+ * Biome's part of the check: the GritQL rules from `@lekman/biome-config`,
+ * run over the files the rule applies to, with the root `biome.json`.
  */
 export class Biome {
   /** The command that lints these files, as JSON. */
@@ -36,11 +38,11 @@ export class Biome {
       .filter((d) => d.severity === "error")
       .map((d) => {
         const message = d.message ?? "";
-        const at = message.lastIndexOf("(atlas: ");
-        const close = at >= 0 ? message.indexOf(")", at) : -1;
-        const named =
-          close > at && at >= 0 ? message.slice(at + 8, close) : null;
-        const text = named ? `${message.slice(0, at).trimEnd()}.` : message;
+        const match = NAMED.exec(message);
+        const named = match ? (match[1] ?? match[2] ?? null) : null;
+        const text = match
+          ? `${message.slice(0, match.index).replace(/\.$/, "")}.`
+          : message;
         const line = d.location?.start?.line;
         return {
           path: d.location?.path ?? "",

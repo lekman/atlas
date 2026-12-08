@@ -1,8 +1,17 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "formatter": { "enabled": false },
-  "assist": { "enabled": false },
+  "extends": ["@lekman/biome-config/configs/silent-failures"],
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "assist": {
+    "enabled": false
+  },
   "linter": {
     "enabled": true,
     "rules": {
@@ -10,18 +19,61 @@
       "complexity": {
         "noExcessiveLinesPerFunction": {
           "level": "error",
-          "options": { "maxLines": 80, "skipBlankLines": true }
+          "options": {
+            "maxLines": 80,
+            "skipBlankLines": true
+          }
         }
       }
     }
   },
   "plugins": [
-    "./packages/architecture/rules/no-requests.grit",
-    "./packages/architecture/rules/logic-takes-now.grit",
-    "./packages/architecture/rules/logic-static-classes.grit",
-    "./packages/architecture/rules/barrel-only-reexports.grit",
-    "./packages/architecture/rules/types-hold-types.grit",
-    "./packages/architecture/rules/props-readonly.grit"
+    {
+      "path": "@lekman/biome-config/no-requests",
+      "includes": [
+        "**/packages/*/src/**/*.{ts,tsx}",
+        "**/packages/*/views/**/*.{ts,tsx}",
+        "!**/packages/runtime/**",
+        "!**/packages/collector/**",
+        "!**/*.spec.*",
+        "!**/*.test.*",
+        "!**/*.stories.*"
+      ]
+    },
+    {
+      "path": "@lekman/biome-config/logic-takes-now",
+      "includes": [
+        "**/packages/*/src/**/*.ts",
+        "!**/*.spec.ts",
+        "!**/*.test.ts"
+      ]
+    },
+    {
+      "path": "@lekman/biome-config/logic-static-classes",
+      "includes": [
+        "**/packages/*/src/**/*.ts",
+        "!**/*.spec.ts",
+        "!**/*.test.ts"
+      ]
+    },
+    {
+      "path": "@lekman/biome-config/barrel-only-reexports",
+      "includes": [
+        "**/packages/*/src/**/index.ts",
+        "**/packages/*/views/**/index.ts"
+      ]
+    },
+    {
+      "path": "@lekman/biome-config/types-hold-types",
+      "includes": [
+        "**/packages/*/src/**/types.ts",
+        "**/packages/*/views/**/types.ts"
+      ]
+    },
+    {
+      "path": "@lekman/biome-config/props-readonly",
+      "includes": ["**/packages/*/views/**/*.tsx"]
+    }
   ],
   "overrides": [
     {
@@ -33,7 +85,11 @@
         "**/tests/**"
       ],
       "linter": {
-        "rules": { "complexity": { "noExcessiveLinesPerFunction": "off" } }
+        "rules": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": "off"
+          }
+        }
       }
     }
   ]
