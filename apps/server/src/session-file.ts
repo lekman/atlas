@@ -38,18 +38,29 @@ const SessionStatusField = z.string().transform((value, context) => {
   return status;
 });
 
+/** The largest time, in milliseconds either side of 1970, that a `Date` can hold. */
+const MAX_TIME = 8.64e15;
+
+/** A time in milliseconds since 1970, dropped when a `Date` cannot hold it. */
+const Time = z
+  .number()
+  .min(-MAX_TIME)
+  .max(MAX_TIME)
+  .optional()
+  .catch(undefined);
+
 /** The fields Atlas reads from a session file. Everything else is dropped. */
 const SessionFileShape = z.object({
   pid: z.number().int().positive().optional().catch(undefined),
   name: z.string().optional().catch(undefined),
   status: SessionStatusField,
   sessionId: z.string().optional().catch(undefined),
-  statusUpdatedAt: z.number().optional().catch(undefined),
+  statusUpdatedAt: Time,
   entrypoint: z.string().optional().catch(undefined),
   cwd: z.string().optional().catch(undefined),
-  startedAt: z.number().optional().catch(undefined),
+  startedAt: Time,
   toolCalls: z.number().int().nonnegative().optional().catch(undefined),
-  lastCallAt: z.number().optional().catch(undefined),
+  lastCallAt: Time,
 });
 
 /** One live Claude Code session, as Atlas keeps it. */

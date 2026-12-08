@@ -49,4 +49,19 @@ describe("session files", () => {
     expect(parseSessionFile('{"status":"toString"}', 1)).toBeUndefined();
     expect(parseSessionFile('{"status":"constructor"}', 1)).toBeUndefined();
   });
+
+  test("drop a time a date cannot hold", () => {
+    const tooLate = 8_640_000_000_000_001;
+    expect(
+      parseSessionFile(
+        JSON.stringify({
+          status: "busy",
+          statusUpdatedAt: tooLate,
+          startedAt: tooLate,
+          lastCallAt: -tooLate,
+        }),
+        5,
+      ),
+    ).toEqual({ pid: 5, status: "busy", statusUpdatedAt: 0 });
+  });
 });
