@@ -82,6 +82,19 @@ describe("BeamAsks.matches", () => {
     ).toBe(true);
   });
 
+  it("matches the asker the list shows when the ask names no worker", () => {
+    const question = row({ ask: "Which day suits?" });
+    expect(BeamAsks.matches(question, "commander", "Alex", "Other")).toBe(true);
+    expect(
+      BeamAsks.matches(
+        row({ kind: "task", ask: "Approve" }),
+        "owner",
+        "Alex",
+        "Other",
+      ),
+    ).toBe(true);
+  });
+
   it("fails when one word is missing", () => {
     expect(
       BeamAsks.matches(ask, "cut-over meridian", "Alex", "Kestrel Freight"),

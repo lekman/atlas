@@ -69,7 +69,7 @@ export function BeamList({
       ) : (
         BeamAsks.groups(shown, clientOrder).map(([client, list]) => (
           <BeamGroup
-            key={client || "other"}
+            key={client}
             name={BeamAsks.groupName(client || null, systemName)}
             rows={list}
             operator={operator}

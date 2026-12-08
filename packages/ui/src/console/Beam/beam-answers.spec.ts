@@ -44,6 +44,17 @@ describe("BeamAnswers.partAnswer", () => {
     expect(BeamAnswers.partAnswer(d, "Which depot?")).toBe("South");
     expect(BeamAnswers.partAnswer(d, "Unknown")).toBe("");
   });
+
+  it("reads a question named like an object's own property as unanswered", () => {
+    expect(BeamAnswers.partAnswer(draft(), "constructor")).toBe("");
+    expect(BeamAnswers.own({}, "toString")).toBeUndefined();
+    const named: AskPart[] = [
+      { question: "constructor", options: [] },
+      { question: "toString", options: [] },
+    ];
+    expect(BeamAnswers.ready(named, draft())).toBe(false);
+    expect(() => BeamAnswers.answer(named, [], draft())).not.toThrow();
+  });
 });
 
 describe("BeamAnswers.ready", () => {

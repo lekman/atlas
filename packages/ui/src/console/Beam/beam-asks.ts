@@ -30,7 +30,11 @@ export class BeamAsks {
     return item.kind === "task" ? "The task's owner" : "Commander";
   }
 
-  /** Whether an ask matches the search words: every word in its question, asker, task or system. */
+  /**
+   * Whether an ask matches the search words: every word in its question,
+   * its asker (the worker, or the asker the list shows), its task or its
+   * system.
+   */
   static matches(
     row: BeamRow,
     query: string,
@@ -42,6 +46,7 @@ export class BeamAsks {
     const text = [
       askText(row.item, operator).ask,
       row.item.worker,
+      BeamAsks.asker(row.item),
       row.item.title,
       systemName,
     ]

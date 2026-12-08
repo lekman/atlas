@@ -16,11 +16,24 @@ export class BeamAnswers {
     return item.parts && item.parts.length > 1 ? item.parts : null;
   }
 
-  /** One part's answer: its chosen option, or its own words when Other is chosen. */
+  /**
+   * One part's answer: its chosen option, or its own words when Other is
+   * chosen. Only the draft's own keys count, so a question such as
+   * "constructor" is not read as answered.
+   */
   static partAnswer(draft: BeamDraft, question: string): string {
-    return draft.partChoice[question] === BeamAnswers.OTHER
-      ? (draft.partWords[question] ?? "").trim()
-      : (draft.partChoice[question] ?? "");
+    const choice = BeamAnswers.own(draft.partChoice, question) ?? "";
+    return choice === BeamAnswers.OTHER
+      ? (BeamAnswers.own(draft.partWords, question) ?? "").trim()
+      : choice;
+  }
+
+  /** A part's value in the draft, read only from the draft's own keys. */
+  static own(
+    values: Readonly<Record<string, string>>,
+    question: string,
+  ): string | undefined {
+    return Object.hasOwn(values, question) ? values[question] : undefined;
   }
 
   /** Whether the answer can be sent: every part answered, own words written, or an option chosen. */

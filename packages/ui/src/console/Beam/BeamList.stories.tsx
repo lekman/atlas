@@ -76,3 +76,19 @@ export const Answered: Story = {
     notes: ["Commander could not be read."],
   },
 };
+
+/** A client keyed "other" and the asks that name no client stay two groups. */
+export const OtherKey: Story = {
+  name: "Other Key",
+  args: {
+    rows: [
+      { item: waitingItems[1]!, client: "other" },
+      { item: waitingItems[2]!, client: null },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("region", { name: "other" })).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "Other" })).toBeVisible();
+  },
+};

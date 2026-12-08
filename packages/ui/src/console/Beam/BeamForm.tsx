@@ -70,8 +70,8 @@ export function BeamForm({
           count={parts.length}
           name={`${name}-${n}`}
           disabled={pending}
-          choice={partChoice[p.question]}
-          words={partWords[p.question] ?? ""}
+          choice={BeamAnswers.own(partChoice, p.question)}
+          words={BeamAnswers.own(partWords, p.question) ?? ""}
           onChoice={(label) =>
             setPartChoice({ ...partChoice, [p.question]: label })
           }
