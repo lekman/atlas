@@ -116,10 +116,10 @@ export function createRosterSource({
         );
     } catch (error) {
       const message = `the roster could not be read: ${String(error).slice(0, 120)}`;
-      // Once per new failure: poll runs every minute, and health keeps it.
-      if (state.error !== message)
-        log(`roster: ${path} could not be read`, error);
+      const known = state.error === message;
       state = { ...state, ok: false, error: message };
+      // Once per new failure: poll runs every minute, and health keeps it.
+      if (!known) log(`roster: ${path} could not be read`, error);
     }
   }
 

@@ -92,18 +92,28 @@ export function readRoster(path: string): Roster | null {
   return {
     commander: value.commander,
     machine: value.machine,
-    agents: value.agents.filter(isRosterAgent),
+    agents: value.agents.filter(hasNameAndClient).map(rosterAgent),
   };
 }
 
-/** An agent with a name and client, and owns and note of the right types. */
-function isRosterAgent(a: Partial<RosterAgent> | null): a is RosterAgent {
-  return (
-    !!a &&
-    typeof a.name === "string" &&
-    typeof a.client === "string" &&
-    (a.owns == null ||
-      (Array.isArray(a.owns) && a.owns.every((o) => typeof o === "string"))) &&
-    (a.note == null || typeof a.note === "string")
-  );
+const hasNameAndClient = (a: Partial<RosterAgent> | null): a is RosterAgent =>
+  !!a && typeof a.name === "string" && typeof a.client === "string";
+
+/** An agent with only the strings of its owns list, and its note when it is one. */
+function rosterAgent(agent: RosterAgent): RosterAgent {
+  // The file is not checked beyond name and client, so these may be anything.
+  const { owns, note, ...rest } = agent as Omit<
+    RosterAgent,
+    "owns" | "note"
+  > & {
+    owns?: unknown;
+    note?: unknown;
+  };
+  return {
+    ...rest,
+    ...(Array.isArray(owns)
+      ? { owns: owns.filter((o): o is string => typeof o === "string") }
+      : {}),
+    ...(typeof note === "string" ? { note } : {}),
+  };
 }
