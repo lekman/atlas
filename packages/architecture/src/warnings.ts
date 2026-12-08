@@ -18,6 +18,14 @@ export interface Split {
  * to be lowered, and a listed file that is gone asks for its entry to go.
  */
 export class Warnings {
+  /** The rules a count may hold. Every other rule fails on its first finding. */
+  static readonly RULES: readonly string[] = [
+    "barrel-only-reexports",
+    "logic-static-classes",
+    "noFloatingPromises",
+    "noMisusedPromises",
+  ];
+
   /** Splits the findings into those that fail and those the counts allow as warnings. */
   static split(
     findings: readonly Finding[],
@@ -71,6 +79,15 @@ export class Warnings {
           });
       }
     return found;
+  }
+
+  /** The files whose count on main is higher than on this branch, or gone from it. */
+  static lowered(base: Counts, now: Counts): string[] {
+    const paths = new Set<string>();
+    for (const [rule, counts] of Object.entries(base))
+      for (const [path, count] of Object.entries(counts))
+        if ((now[rule]?.[path] ?? 0) < count) paths.add(path);
+    return [...paths].sort();
   }
 
   /** How many warnings the counts allow, by rule. */

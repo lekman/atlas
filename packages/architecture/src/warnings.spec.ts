@@ -67,6 +67,12 @@ describe("Warnings", () => {
     ).toBe("b.ts");
   });
 
+  it("names the files whose count fell or went", () => {
+    const base = { "a-rule": { "a.ts": 2, "b.ts": 1, "c.ts": 1 } };
+    const now = { "a-rule": { "a.ts": 1, "c.ts": 1 } };
+    expect(Warnings.lowered(base, now)).toEqual(["a.ts", "b.ts"]);
+  });
+
   it("adds the counts by rule", () => {
     expect(Warnings.totals({ r: { "a.ts": 2, "b.ts": 3 } })).toEqual({ r: 5 });
   });

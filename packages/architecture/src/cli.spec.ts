@@ -34,4 +34,42 @@ describe("Cli", () => {
     );
     expect(Cli.main(["--root", root])).toBe(0);
   });
+
+  it("compares the warning counts with main once main has them", () => {
+    const settings = {
+      adopted: [],
+      known: {},
+      warnings: { noFloatingPromises: { "a.ts": 2 } },
+    };
+    const files: Record<string, string> = {
+      "architecture.json": JSON.stringify({ warnings: settings.warnings }),
+    };
+    const repository = {
+      files: Object.keys(files),
+      read: (p: string) => files[p] ?? "",
+      workspaces: [],
+      settings,
+      changed: [],
+    };
+    const before = {
+      ...settings,
+      warnings: { noFloatingPromises: { "a.ts": 1 } },
+    };
+    const first = Cli.branch(repository, "{}", before);
+    expect(first).toEqual([]);
+    const later = Cli.branch(
+      repository,
+      JSON.stringify({ warnings: before.warnings }),
+      before,
+    );
+    expect(later.map((f) => f.rule)).toEqual(["warnings-only-shrink"]);
+    files["architecture.json"] = "{}";
+    const dropped = Cli.branch(repository, JSON.stringify({ warnings: {} }), {
+      ...settings,
+      warnings: {},
+    });
+    expect(dropped.map((f) => f.message).join(" ")).toContain(
+      "has no warnings section",
+    );
+  });
 });

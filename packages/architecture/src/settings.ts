@@ -1,4 +1,5 @@
 import type { Settings } from "./types";
+import { Warnings } from "./warnings";
 
 /** Reads `architecture.json`: the adopted folders, the known findings and the allowed warnings. */
 export class SettingsFile {
@@ -17,6 +18,11 @@ export class SettingsFile {
       );
     const known = SettingsFile.counts("known", raw.known);
     const warnings = SettingsFile.counts("warnings", raw.warnings);
+    for (const rule of Object.keys(warnings))
+      if (!Warnings.RULES.includes(rule))
+        throw new Error(
+          `architecture.json: warnings may hold ${Warnings.RULES.join(", ")}, not ${rule}`,
+        );
     return { adopted, known, warnings };
   }
 

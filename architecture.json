@@ -126,8 +126,6 @@
       "packages/worlds/src/woodsman/terrain.ts": 5
     },
     "noFloatingPromises": {
-      "apps/sidebar/src/console/useBeamAnswer.spec.ts": 1,
-      "apps/sidebar/src/console/useTerminalSend.spec.ts": 1,
       "apps/sidebar/src/main.tsx": 1,
       "apps/sidebar/src/useDetails.ts": 1,
       "packages/ui/src/console/AgentChat/MermaidDiagram.tsx": 1

@@ -20,8 +20,12 @@ describe("SettingsFile", () => {
   });
 
   it("reads warning counts", () => {
-    const text = JSON.stringify({ warnings: { "a-rule": { "a.ts": 3 } } });
-    expect(SettingsFile.parse(text).warnings["a-rule"]?.["a.ts"]).toBe(3);
+    const text = JSON.stringify({
+      warnings: { "logic-static-classes": { "a.ts": 3 } },
+    });
+    expect(
+      SettingsFile.parse(text).warnings["logic-static-classes"]?.["a.ts"],
+    ).toBe(3);
   });
 
   it("refuses a count that is not a whole number above zero", () => {
@@ -29,8 +33,15 @@ describe("SettingsFile", () => {
       SettingsFile.parse(JSON.stringify({ known: { r: { p: 0 } } })),
     ).toThrow();
     expect(() =>
-      SettingsFile.parse(JSON.stringify({ warnings: { r: { p: 1.5 } } })),
+      SettingsFile.parse(
+        JSON.stringify({ warnings: { noFloatingPromises: { p: 1.5 } } }),
+      ),
     ).toThrow();
+    expect(() =>
+      SettingsFile.parse(
+        JSON.stringify({ warnings: { "line-cap": { p: 1 } } }),
+      ),
+    ).toThrow("not line-cap");
     expect(() =>
       SettingsFile.parse(JSON.stringify({ adopted: [1] })),
     ).toThrow();
