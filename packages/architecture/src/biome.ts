@@ -1,7 +1,7 @@
 import type { Finding } from "./types";
 
 /** The rule name at the end of a GritQL rule's message: `(atlas: name)` or `(architecture/name: link)`. */
-const NAMED = /\s*\((?:atlas: ([\w-]+)|[\w-]+\/([\w-]+):[^)]*)\)\.?\s*$/;
+const NAMED = /^\((?:atlas: ([\w-]+)|[\w-]+\/([\w-]+):[^)]*)\)\.?$/;
 
 interface Diagnostic {
   severity?: string;
@@ -38,10 +38,11 @@ export class Biome {
       .filter((d) => d.severity === "error")
       .map((d) => {
         const message = d.message ?? "";
-        const match = NAMED.exec(message);
+        const at = message.lastIndexOf("(");
+        const match = at >= 0 ? NAMED.exec(message.slice(at).trimEnd()) : null;
         const named = match ? (match[1] ?? match[2] ?? null) : null;
         const text = match
-          ? `${message.slice(0, match.index).replace(/\.$/, "")}.`
+          ? `${message.slice(0, at).trimEnd().replace(/\.$/, "")}.`
           : message;
         const line = d.location?.start?.line;
         return {
