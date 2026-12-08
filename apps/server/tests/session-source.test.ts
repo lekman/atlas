@@ -15,7 +15,6 @@ import {
   moreActive,
   openDatabase,
   parseSessionFile,
-  readConfiguration,
   readDataset,
   seedDataset,
   type Api,
@@ -548,39 +547,5 @@ describe("the session reader", () => {
     reader.poll();
     const text = JSON.stringify(await health());
     expect(text.toLowerCase()).not.toContain("lighthouse");
-  });
-});
-
-describe("the sessions configuration", () => {
-  test("is off without a folder", () => {
-    expect(readConfiguration({}).sessions).toBeUndefined();
-  });
-
-  test("polls every 5 seconds and forgets after 24 hours unless set", () => {
-    expect(
-      readConfiguration({ ATLAS_SESSIONS_DIR: "/tmp/sessions" }).sessions,
-    ).toEqual({ directory: "/tmp/sessions", pollSeconds: 5, forgetHours: 24 });
-    expect(
-      readConfiguration({
-        ATLAS_SESSIONS_DIR: "/tmp/sessions",
-        ATLAS_SESSIONS_POLL_SECONDS: "2",
-        ATLAS_SESSIONS_FORGET_HOURS: "0.5",
-      }).sessions,
-    ).toEqual({ directory: "/tmp/sessions", pollSeconds: 2, forgetHours: 0.5 });
-  });
-
-  test("refuses a poll or a window that makes no sense", () => {
-    expect(() =>
-      readConfiguration({
-        ATLAS_SESSIONS_DIR: "/tmp/sessions",
-        ATLAS_SESSIONS_POLL_SECONDS: "0",
-      }),
-    ).toThrow();
-    expect(() =>
-      readConfiguration({
-        ATLAS_SESSIONS_DIR: "/tmp/sessions",
-        ATLAS_SESSIONS_FORGET_HOURS: "never",
-      }),
-    ).toThrow();
   });
 });

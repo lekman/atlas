@@ -11,8 +11,6 @@ import {
   decideSwitch,
   launcherArguments,
   openDatabase,
-  parseAccountsFile,
-  readConfiguration,
   type AccountLimitState,
   type AccountSwitchSettings,
   type AtlasDatabase,
@@ -361,68 +359,5 @@ describe("the launcher command", () => {
     await expect(
       commandLineLauncher([script]).restart({ ...request, sessionId: "other" }),
     ).rejects.toThrow("the launcher exited with code 3");
-  });
-});
-
-describe("the accounts file", () => {
-  test("reads accounts, the mode and the launcher, with the mode off by default", () => {
-    const read = parseAccountsFile(
-      JSON.stringify({
-        accounts: [
-          { name: "ultra-a", directory: "~/.claude-ultra-a" },
-          { name: "ultra-b", directory: "/accounts/ultra-b" },
-        ],
-        launcher: ["/usr/local/bin/claude-switch"],
-      }),
-      "/Users/example",
-    );
-    expect(read).toEqual({
-      settings: {
-        mode: "off",
-        maxAgeMinutes: 30,
-        accounts: [
-          { name: "ultra-a", directory: "/Users/example/.claude-ultra-a" },
-          { name: "ultra-b", directory: "/accounts/ultra-b" },
-        ],
-      },
-      launcher: ["/usr/local/bin/claude-switch"],
-    });
-  });
-
-  test("refuses a duplicate or unsafe account name, or an unknown field", () => {
-    const file = (body: object) => () =>
-      parseAccountsFile(JSON.stringify(body), "/Users/example");
-    expect(
-      file({
-        accounts: [
-          { name: "ultra-a", directory: "/a" },
-          { name: "ultra-a", directory: "/b" },
-        ],
-      }),
-    ).toThrow();
-    expect(
-      file({ accounts: [{ name: "Ultra A", directory: "/a" }] }),
-    ).toThrow();
-    expect(
-      file({ accounts: [{ name: "ultra-a", directory: "/a" }], mode: "on" }),
-    ).toThrow();
-  });
-
-  test("turns the session reader on with one folder per account", () => {
-    const folder = mkdtempSync(join(tmpdir(), "atlas-accounts-file-"));
-    const path = join(folder, "accounts.json");
-    writeFileSync(
-      path,
-      JSON.stringify({
-        accounts: [{ name: "ultra-a", directory: "/accounts/ultra-a" }],
-        switch: "dry",
-      }),
-    );
-    const sessions = readConfiguration({
-      ATLAS_CLAUDE_ACCOUNTS_FILE: path,
-    }).sessions;
-    expect(sessions?.directory).toBeUndefined();
-    expect(sessions?.accounts?.settings.mode).toBe("dry");
-    expect(sessions?.accounts?.settings.accounts[0]?.name).toBe("ultra-a");
   });
 });

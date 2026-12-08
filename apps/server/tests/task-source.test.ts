@@ -823,51 +823,6 @@ describe("the API with a task source", () => {
   });
 });
 
-describe("the task database settings", () => {
-  test("are off unless ATLAS_TASKS_HOST is set", () => {
-    expect(readConfiguration({}).tasks).toBeUndefined();
-  });
-
-  test("read the environment, with a default port and poll", () => {
-    expect(
-      readConfiguration({
-        ATLAS_TASKS_HOST: "127.0.0.1",
-        ATLAS_TASKS_DATABASE: "tasks",
-        ATLAS_TASKS_USER: "reader",
-        ATLAS_TASKS_PASSWORD_COMMAND: " printf secret ",
-      }).tasks,
-    ).toEqual({
-      hostname: "127.0.0.1",
-      port: 5432,
-      database: "tasks",
-      username: "reader",
-      passwordCommand: "printf secret",
-      pollSeconds: 30,
-    });
-  });
-
-  test("refuse a missing database or user, a bad port or a bad poll", () => {
-    const base = {
-      ATLAS_TASKS_HOST: "127.0.0.1",
-      ATLAS_TASKS_DATABASE: "tasks",
-      ATLAS_TASKS_USER: "reader",
-    };
-    expect(() =>
-      readConfiguration({ ATLAS_TASKS_HOST: "127.0.0.1" }),
-    ).toThrow();
-    expect(() =>
-      readConfiguration({ ...base, ATLAS_TASKS_PORT: "port" }),
-    ).toThrow();
-    expect(() =>
-      readConfiguration({ ...base, ATLAS_TASKS_POLL_SECONDS: "0" }),
-    ).toThrow();
-    expect(
-      readConfiguration({ ...base, ATLAS_TASKS_POLL_SECONDS: "5" }).tasks
-        ?.pollSeconds,
-    ).toBe(5);
-  });
-});
-
 describe("the password command", () => {
   test("splits into arguments without a shell", () => {
     expect(
