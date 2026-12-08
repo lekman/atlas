@@ -83,6 +83,10 @@ describe("handleMcp", () => {
     expect((await post("https://elsewhere.example")).status).toBe(403);
   });
 
+  test("refuses an Origin that is not a URL", async () => {
+    expect((await post("null")).status).toBe(403);
+  });
+
   test("lets a request from its own host through", async () => {
     expect((await post("http://atlas.test")).status).not.toBe(403);
   });

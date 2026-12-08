@@ -40,13 +40,9 @@ export function createMcpServer(options: McpOptions): McpServer {
   return server;
 }
 
+/** Whether an Origin names the request's own host. One that is not a URL never does. */
 function sameHost(origin: string, url: string): boolean {
-  try {
-    return new URL(origin).host === new URL(url).host;
-    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: moved unchanged; the next commit fixes it
-  } catch {
-    return false;
-  }
+  return URL.parse(origin)?.host === new URL(url).host;
 }
 
 /**
