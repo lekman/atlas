@@ -11,11 +11,11 @@ import type {
   StoredAnswer,
 } from "./types";
 
-/** The followers of stored documents, and the version last seen of each. */
+/** Followers of stored documents, whether each had a report, and each document's newest state. */
 export class DocFollowers {
   readonly #options: FollowOptions;
-  readonly #followers = new Map<string, Set<DocListener>>();
-  readonly #versions = new Map<string, number>();
+  readonly #followers = new Map<string, Map<DocListener, boolean>>();
+  readonly #latest = new Map<string, StoredAnswer>();
   #stream: ServerStream | null = null;
   #streamTried = false;
   #poller: ReturnType<typeof setInterval> | null = null;
@@ -27,8 +27,8 @@ export class DocFollowers {
   /** Follows `path` for `onNext`, and starts listening for changes. */
   add(path: string, onNext: DocListener): void {
     let set = this.#followers.get(path);
-    if (!set) this.#followers.set(path, (set = new Set()));
-    set.add(onNext);
+    if (!set) this.#followers.set(path, (set = new Map()));
+    if (!set.has(onNext)) set.set(onNext, false);
     this.#listen();
   }
 
@@ -37,53 +37,68 @@ export class DocFollowers {
     return this.#followers.get(path)?.has(onNext) === true;
   }
 
-  /** Stops `onNext` following `path`; with no one left, stops listening. */
+  /**
+   * Stops `onNext` following `path`. With no one left on `path` its newest
+   * state is dropped; with no one left at all, the page stops listening.
+   */
   remove(path: string, onNext: DocListener): void {
-    this.#followers.get(path)?.delete(onNext);
+    const set = this.#followers.get(path);
+    set?.delete(onNext);
+    if (!set?.size) this.#latest.delete(path);
     this.#quietWhenUnfollowed();
   }
 
-  /** Records the version of `path` the page has seen. */
-  saw(path: string, version: number): void {
-    this.#versions.set(path, version);
-  }
-
-  /** Tells everyone following `path` its new state. */
-  tell(path: string, exists: boolean, data: unknown): void {
-    for (const follower of [...(this.#followers.get(path) ?? [])])
-      follower(ServerDocs.snapshot(path, exists, data));
+  /**
+   * Records `answer` as the newest state of a followed `path` and tells every
+   * follower, `head` first when given.
+   */
+  wrote(path: string, answer: StoredAnswer, head?: DocListener): void {
+    const set = this.#followers.get(path);
+    if (!set?.size) return;
+    this.#latest.set(path, answer);
+    const rest = [...set.keys()].filter((follower) => follower !== head);
+    const order = head && set.has(head) ? [head, ...rest] : rest;
+    for (const follower of order) {
+      if (set.has(follower)) set.set(follower, true);
+      follower(ServerDocs.snapshot(path, answer.exists, answer.data));
+    }
   }
 
   /**
-   * Delivers a new follower's first read. A read newer than the version seen
-   * goes to every follower, one that matches it goes to the new follower
-   * alone, and an older one goes to no one: the follower was already told
-   * of the newer write.
+   * Delivers a new follower's first read. A read newer than the page's
+   * newest state goes to every follower, the new one first. Otherwise the
+   * new follower gets the page's newest state, once, unless a write already
+   * told it.
    */
   first(path: string, onNext: DocListener, answer: StoredAnswer): void {
-    if (!this.has(path, onNext)) return;
-    const seen = this.#versions.get(path);
-    if (seen !== undefined && answer.version < seen) return;
-    if (seen !== undefined && answer.version > seen) {
-      this.saw(path, answer.version);
-      this.tell(path, answer.exists, answer.data);
-      return;
-    }
-    this.saw(path, answer.version);
-    onNext(ServerDocs.snapshot(path, answer.exists, answer.data));
+    const set = this.#followers.get(path);
+    if (!set?.has(onNext)) return;
+    const latest = this.#latest.get(path);
+    if (!latest || answer.version > latest.version)
+      return this.wrote(path, answer, onNext);
+    if (set.get(onNext)) return;
+    set.set(onNext, true);
+    onNext(ServerDocs.snapshot(path, latest.exists, latest.data));
   }
 
-  /** Reads a followed document and tells its followers when it is newer than the version seen. */
+  /**
+   * Reads a followed document and tells its followers when it changed. After
+   * a change event (`newer` given) only a newer read counts. A poll or a
+   * reconnect takes any other version, so a page recovers when the server's
+   * store was replaced and its versions started again.
+   */
   async refresh(path: string, newer?: number): Promise<void> {
     if (!this.#followers.get(path)?.size) return;
-    const seen = this.#versions.get(path);
+    const seen = this.#latest.get(path)?.version;
     if (newer !== undefined && seen !== undefined && newer <= seen) return;
     try {
       const answer = await this.#options.read(path);
-      const now = this.#versions.get(path);
-      if (now !== undefined && answer.version <= now) return;
-      this.#versions.set(path, answer.version);
-      this.tell(path, answer.exists, answer.data);
+      const now = this.#latest.get(path)?.version;
+      if (now !== undefined) {
+        if (answer.version === now) return;
+        if (newer !== undefined && answer.version < now) return;
+      }
+      this.wrote(path, answer);
     } catch {
       // The next event or poll reads it again.
     }

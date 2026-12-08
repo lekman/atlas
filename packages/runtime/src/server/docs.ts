@@ -52,8 +52,7 @@ export class ServerDocs {
               ServerDocs.route(path),
               data,
             )) as { version: number };
-            followers.saw(path, version);
-            followers.tell(path, exists, sent);
+            followers.wrote(path, { exists, data: sent, version });
             return null;
           },
           async delete() {
@@ -61,8 +60,7 @@ export class ServerDocs {
               "DELETE",
               ServerDocs.route(path),
             )) as { version: number };
-            followers.saw(path, version);
-            followers.tell(path, false, null);
+            followers.wrote(path, { exists: false, data: null, version });
             return null;
           },
           onSnapshot(onNext, onError) {
