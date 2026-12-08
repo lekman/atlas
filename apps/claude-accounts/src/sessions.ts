@@ -20,13 +20,21 @@ import type { SessionTail } from "./accounts";
 /** The bytes read from the end of a transcript: enough for its last turns, as the server reads. */
 export const TAIL_BYTES = 256 * 1024;
 
-/** The lines at the end of a file, at most `TAIL_BYTES` of them, without a cut first line. */
+/**
+ * The lines at the end of a file, at most `TAIL_BYTES` of them, without a
+ * cut first line. A missing file has no lines. A file that is there but
+ * cannot be opened is reported on stderr and read as empty, so one session
+ * does not stop `status` for every account.
+ */
 export function lastLines(path: string): string[] {
   let file: number;
   try {
     file = openSync(path, "r");
-    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: moved unchanged; the next commit reports the error
-  } catch {
+  } catch (error) {
+    if ((error as { code?: string }).code === "ENOENT") return [];
+    console.warn(
+      `claude-accounts: cannot open ${path} (${(error as Error).message}), so its usage limit is not read`,
+    );
     return [];
   }
   try {

@@ -65,8 +65,7 @@ export function add(
   try {
     body = mergeAccount(accounts?.body ?? null, { name, directory }, home);
   } catch (error) {
-    // biome-ignore lint/style/useErrorCause: moved unchanged; the next commit adds the cause
-    throw new Stop((error as Error).message);
+    throw new Stop((error as Error).message, { cause: error });
   }
   const say = (line: string) => console.log(`${name}: ${line}`);
   say(makeLinks(folder, home));

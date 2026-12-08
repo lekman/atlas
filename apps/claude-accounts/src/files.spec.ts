@@ -24,6 +24,16 @@ import { Stop } from "./stop";
 
 let home: string;
 
+/** The cause of the error a call throws. */
+function causeOf(call: () => unknown): unknown {
+  try {
+    call();
+  } catch (error) {
+    return (error as Error).cause;
+  }
+  throw new Error("the call did not throw");
+}
+
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), "claude-accounts-files-"));
 });
@@ -84,6 +94,7 @@ describe("readJsonObject", () => {
     writeFileSync(path, "{ not json");
     expect(() => readJsonObject(path)).toThrow(Stop);
     expect(() => readJsonObject(path)).toThrow("is not JSON");
+    expect(causeOf(() => readJsonObject(path))).toBeInstanceOf(SyntaxError);
     writeFileSync(path, "[1]");
     expect(() => readJsonObject(path)).toThrow("is not a JSON object");
   });
@@ -120,5 +131,6 @@ describe("loadAccounts and requireAccounts", () => {
     writeFileSync(path, '{"accounts": "none"}');
     expect(() => loadAccounts(path, home)).toThrow(Stop);
     expect(() => loadAccounts(path, home)).toThrow("is not valid");
+    expect(causeOf(() => loadAccounts(path, home))).toBeInstanceOf(Error);
   });
 });

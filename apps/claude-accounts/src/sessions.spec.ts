@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -41,8 +41,26 @@ describe("lastLines", () => {
     expect(lastLines(path)).toEqual(["last", ""]);
   });
 
-  test("gives no lines for a missing file", () => {
-    expect(lastLines(join(folder, "missing.jsonl"))).toEqual([]);
+  test("gives no lines for a missing file, without a warning", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect(lastLines(join(folder, "missing.jsonl"))).toEqual([]);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  test("warns on a file that cannot be opened, and gives no lines", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      writeFileSync(join(folder, "file"), "");
+      expect(lastLines(join(folder, "file", "below.jsonl"))).toEqual([]);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain("usage limit");
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
 

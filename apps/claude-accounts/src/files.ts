@@ -63,9 +63,10 @@ export function readJsonObject(path: string): Record<string, unknown> | null {
   let body: unknown;
   try {
     body = JSON.parse(text);
-  } catch {
-    // biome-ignore lint/style/useErrorCause: moved unchanged; the next commit adds the cause
-    throw new Stop(`${path} is not JSON. Fix it by hand, then run again.`);
+  } catch (error) {
+    throw new Stop(`${path} is not JSON. Fix it by hand, then run again.`, {
+      cause: error,
+    });
   }
   if (!body || typeof body !== "object" || Array.isArray(body))
     throw new Stop(`${path} is not a JSON object`);
@@ -82,9 +83,9 @@ export function loadAccounts(
   try {
     return readAccountsFile(text, home);
   } catch (error) {
-    // biome-ignore lint/style/useErrorCause: moved unchanged; the next commit adds the cause
     throw new Stop(
       `The accounts file ${path} is not valid (${(error as Error).message}). Fix it by hand, then run again.`,
+      { cause: error },
     );
   }
 }

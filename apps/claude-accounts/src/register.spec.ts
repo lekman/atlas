@@ -66,6 +66,20 @@ describe("add", () => {
     );
   });
 
+  test("stops, keeping the cause, when another account uses the folder", () => {
+    add("ultra-a", "you@example.com", undefined, accountsPath, home);
+    const folder = join(home, ".claude-ultra-a");
+    let stop: unknown;
+    try {
+      add("ultra-b", "other@example.com", folder, accountsPath, home);
+    } catch (error) {
+      stop = error;
+    }
+    expect(stop).toBeInstanceOf(Stop);
+    expect((stop as Stop).message).toContain("ultra-a already uses");
+    expect((stop as Stop).cause).toBeInstanceOf(Error);
+  });
+
   test("signs the account in and writes the accounts file", () => {
     add("ultra-a", "you@example.com", undefined, accountsPath, home);
     expect(printed()).toContain("ultra-a: logged in as you@example.com");

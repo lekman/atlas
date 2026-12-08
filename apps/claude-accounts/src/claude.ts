@@ -4,7 +4,7 @@
  * never printed, and a folder's `.claude.json` is read for its account
  * only.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -13,6 +13,7 @@ import {
   type AuthStatus,
   type Identity,
 } from "./accounts";
+import { readIfPresent } from "./files";
 import { Stop } from "./stop";
 
 function folderEnvironment(folder: string) {
@@ -57,13 +58,19 @@ export function interactive(folder: string, args: string[]): number {
   }
 }
 
-/** The text of a folder's `.claude.json`, or null when it cannot be read. */
+/**
+ * The text of a folder's `.claude.json`, or null when there is none. A file
+ * that is there but cannot be read is reported on stderr and read as none,
+ * so one damaged folder does not stop `doctor` for every account.
+ */
 export function folderFile(folder: string): string | null {
   const path = join(folder, ".claude.json");
   try {
-    return readFileSync(path, "utf8");
-    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: moved unchanged; the next commit reports the error
-  } catch {
+    return readIfPresent(path);
+  } catch (error) {
+    console.warn(
+      `claude-accounts: cannot read ${path} (${(error as Error).message}), so its account id and address are not known`,
+    );
     return null;
   }
 }

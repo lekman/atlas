@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -56,6 +56,20 @@ describe("folderFile", () => {
     expect(folderFile(folder)).toBeNull();
     writeFileSync(join(folder, ".claude.json"), "{}");
     expect(folderFile(folder)).toBe("{}");
+  });
+
+  test("warns on a file that is there but cannot be read, and gives null", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      mkdirSync(join(folder, ".claude.json"));
+      expect(folderFile(folder)).toBeNull();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain(
+        "account id and address are not known",
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
 
