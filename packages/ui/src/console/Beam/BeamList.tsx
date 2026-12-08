@@ -23,11 +23,9 @@ export function BeamList({
   onSelect,
   answered = () => null,
   query = "",
-  // biome-ignore lint/suspicious/noEmptyBlockStatements: the next commit makes the callback optional
-  onQuery = () => {},
+  onQuery,
   showAnswered = false,
-  // biome-ignore lint/suspicious/noEmptyBlockStatements: the next commit makes the callback optional
-  onShowAnswered = () => {},
+  onShowAnswered,
   now,
 }: BeamListProps) {
   const { inScope, shown, hidden, ...counts } = BeamAsks.visible(rows, {
@@ -54,8 +52,8 @@ export function BeamList({
         query={query}
         answered={counts.answered}
         showAnswered={showAnswered}
-        onQuery={onQuery}
-        onShowAnswered={onShowAnswered}
+        {...(onQuery ? { onQuery } : {})}
+        {...(onShowAnswered ? { onShowAnswered } : {})}
       />
       {hidden > 0 && rows !== null ? (
         <p className="console-hidden-note">

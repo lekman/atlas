@@ -8,11 +8,14 @@ export interface BeamSearchProps {
   answered: number;
   /** Whether asks already answered or dismissed show too. */
   showAnswered: boolean;
-  onQuery(query: string): void;
-  onShowAnswered(show: boolean): void;
+  onQuery?(query: string): void;
+  onShowAnswered?(show: boolean): void;
 }
 
-/** The Beam search box, and the filter menu that shows answered asks. */
+/**
+ * The Beam search box, and the filter menu that shows answered asks.
+ * Without `onQuery` or `onShowAnswered`, typing or picking does nothing.
+ */
 export function BeamSearch({
   query,
   answered,
@@ -28,7 +31,7 @@ export function BeamSearch({
         aria-label="Search asks"
         placeholder="Search asks"
         value={query}
-        onChange={(event) => onQuery(event.target.value)}
+        onChange={(event) => onQuery?.(event.target.value)}
       />
       <ConsoleMenu
         label="Filter"
@@ -38,7 +41,7 @@ export function BeamSearch({
             label: `Show answered (${answered})`,
             checked: showAnswered,
             hint: "Asks you answered or dismissed, until Commander closes them",
-            onSelect: () => onShowAnswered(!showAnswered),
+            onSelect: () => onShowAnswered?.(!showAnswered),
           },
         ]}
       />
