@@ -1,21 +1,15 @@
 import { sampleDataset } from "@atlas/fixtures";
 import { beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
 import {
   createApi,
-  createRosterSource,
   openDatabase,
   readDataset,
-  rosterId,
   seedDataset,
-  syncRoster,
   type AtlasDatabase,
-  type Roster,
-  type RosterMachines,
-} from "../src";
+} from "./index";
+import type { Roster, RosterMachines } from "./roster-file";
+import { syncRoster } from "./roster-sync";
 
 const roster: Roster = {
   commander: "Lead",
@@ -108,58 +102,38 @@ describe("syncRoster", () => {
     expect(agent(docked.id)?.host).toBe("Mac mini");
   });
 
+  test("keeps the first of two agents with the same id, and applies the rest", () => {
+    const result = syncRoster(
+      database,
+      {
+        ...roster,
+        agents: [
+          ...roster.agents,
+          { name: "ops desk", client: "Halcyon Labs", machine: "macbook" },
+        ],
+      },
+      machines,
+      "raw-host.local",
+    );
+    expect(result.added).toEqual(["lead", "ops-desk", "field-laptop"]);
+    expect(result.duplicates).toEqual(["ops desk"]);
+    expect(agent("ops-desk")?.host).toBe("Mac mini");
+  });
+
+  test("a roster agent on the raw host name takes its own machine's name", () => {
+    syncRoster(database, roster, machines, "raw-host.local");
+    database.$client.run(
+      "UPDATE agents SET host = 'raw-host.local' WHERE id = 'field-laptop'",
+    );
+    const result = syncRoster(database, roster, machines, "raw-host.local");
+    expect(result.updated).toEqual(["field-laptop"]);
+    expect(agent("field-laptop")?.host).toBe("MacBook");
+  });
+
   test("without a machines file, a host is the machine's own name", () => {
     syncRoster(database, roster, {}, "raw-host.local");
     expect(agent("ops-desk")?.host).toBe("server");
     expect(agent("ops-desk")?.reach).toBe("none");
-  });
-
-  test("ids follow the seed's slugs", () => {
-    expect(rosterId("Ops Portal")).toBe("ops-portal");
-    expect(rosterId("DevSecOps")).toBe("devsecops");
-    expect(rosterId("AI Productivity")).toBe("ai-productivity");
-    expect(rosterId("--Ops  Portal!!")).toBe("ops-portal");
-    // A long run of other characters stays quick: it collapses to one "-" first.
-    expect(rosterId(`a${"-".repeat(50_000)}b`)).toBe("a-b");
-  });
-});
-
-describe("createRosterSource", () => {
-  test("reads the file, tells listeners once, and skips an unchanged file", () => {
-    const database = openDatabase(":memory:");
-    seedDataset(database, sampleDataset);
-    const dir = mkdtempSync(join(tmpdir(), "roster-"));
-    const path = join(dir, "commander.json");
-    writeFileSync(path, JSON.stringify(roster));
-    const source = createRosterSource({
-      path,
-      machines,
-      database,
-      log: () => undefined,
-    });
-    let changes = 0;
-    source.subscribe(() => changes++);
-    source.poll();
-    source.poll();
-    expect(changes).toBe(1);
-    expect(source.health().ok).toBe(true);
-    expect(source.hostName()).toBe("Mac mini");
-  });
-
-  test("says so when the file is not a roster", () => {
-    const database = openDatabase(":memory:");
-    seedDataset(database, sampleDataset);
-    const dir = mkdtempSync(join(tmpdir(), "roster-"));
-    const path = join(dir, "commander.json");
-    writeFileSync(path, '{"agents": 3}');
-    const source = createRosterSource({
-      path,
-      machines,
-      database,
-      log: () => undefined,
-    });
-    source.poll();
-    expect(source.health().ok).toBe(false);
   });
 });
 
