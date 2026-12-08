@@ -56,15 +56,15 @@ export function createStreams(
   function open(request: Request): Response {
     const after = lastSeen(request);
     const encoder = new TextEncoder();
-    // biome-ignore lint/suspicious/noEmptyBlockStatements: the next commit removes this empty placeholder
-    let finish = () => {};
+    // Set once the stream starts. A write that fails before then ends nothing.
+    let finish: (() => void) | undefined;
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
         const write = (text: string) => {
           try {
             controller.enqueue(encoder.encode(text));
           } catch {
-            finish();
+            finish?.();
           }
         };
         // A browser that reconnects names the last event it saw; send what
@@ -79,22 +79,23 @@ export function createStreams(
           () => write(": keep-alive\n\n"),
           keepAliveMilliseconds,
         );
-        finish = () => {
+        const end = () => {
           clearInterval(timer);
           writers.delete(write);
-          closers.delete(finish);
+          closers.delete(end);
           try {
             controller.close();
           } catch {
             // Already closed by the client.
           }
         };
+        finish = end;
         writers.add(write);
-        closers.add(finish);
-        request.signal.addEventListener("abort", () => finish());
+        closers.add(end);
+        request.signal.addEventListener("abort", end);
       },
       cancel() {
-        finish();
+        finish?.();
       },
     });
     return new Response(body, {

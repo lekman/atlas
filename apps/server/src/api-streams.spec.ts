@@ -79,4 +79,12 @@ describe("createStreams", () => {
     streams.closeAll();
     expect(streams.count()).toBe(0);
   });
+
+  test("a reader that cancels ends its stream", async () => {
+    const streams = createStreams(database);
+    const response = streams.open(new Request("http://atlas.test/api/stream"));
+    expect(streams.count()).toBe(1);
+    await response.body!.cancel();
+    expect(streams.count()).toBe(0);
+  });
 });
