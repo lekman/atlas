@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -101,5 +101,22 @@ describe("createLimitReader", () => {
     expect(limitOf(projects, live)).toBeNull();
     expect(limitOf(projects, live)).toBeNull();
     expect(logged).toEqual(["sessions: a transcript cannot be read (EISDIR)"]);
+  });
+
+  test("reads a transcript again after a read that failed", () => {
+    const projects = withTranscript(
+      limitLine("2026-10-24T08:55:00Z", "2026-10-25T18:00:00Z"),
+    );
+    const path = transcriptPath(projects, cwd, sessionId);
+    const logged: string[] = [];
+    const limitOf = createLimitReader((line) => logged.push(line));
+    chmodSync(path, 0o000);
+    try {
+      expect(limitOf(projects, live)).toBeNull();
+    } finally {
+      chmodSync(path, 0o644);
+    }
+    expect(logged).toEqual(["sessions: a transcript cannot be read (EACCES)"]);
+    expect(limitOf(projects, live)).toMatchObject({ kind: "weekly" });
   });
 });

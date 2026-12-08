@@ -99,8 +99,9 @@ export function createLimitReader(log: (line: string) => void): LimitReader {
       try {
         limit = readTail(lastLines(path, size)).usageLimit;
       } catch (error) {
+        // Not cached, so the next poll reads it again.
         readFailed(path, error);
-        limit = null;
+        return null;
       }
       cache.set(path, { size, changed, limit });
     }
