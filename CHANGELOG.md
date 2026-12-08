@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.34.1](https://github.com/lekman/atlas/compare/v0.34.0...v0.34.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **dashboard-host:** find mise where Homebrew puts it, and keep Graph attendees ([#289](https://github.com/lekman/atlas/issues/289)) ([6878658](https://github.com/lekman/atlas/commit/6878658b65e8a4f909cef8e719317bfbc1577c87))
+* **lint:** give every no-op callback a body so no block is empty ([#290](https://github.com/lekman/atlas/issues/290)) ([158b3b7](https://github.com/lekman/atlas/commit/158b3b7bd1cab730581f527b07edd1e90fb4432b))
+* **lint:** keep the cause on a rethrown error, and mark the deliberate plain throws ([#291](https://github.com/lekman/atlas/issues/291)) ([fdb827b](https://github.com/lekman/atlas/commit/fdb827b3a996c83b930785150334eb60a734ffbb))
+* report failures that catch handlers turned into empty values ([#292](https://github.com/lekman/atlas/issues/292)) ([7453fa1](https://github.com/lekman/atlas/commit/7453fa1aec2294cc07f2c2eeb9d9ba0ec1f57053))
+* **server:** keep the hosts' network reports at a path of their own ([#286](https://github.com/lekman/atlas/issues/286)) ([9eacaa7](https://github.com/lekman/atlas/commit/9eacaa7a95a5753c77a70be950d240c82b6dd4ae))
+
 ## [0.34.0](https://github.com/lekman/atlas/compare/v0.33.1...v0.34.0) (2026-12-08)
 
 
