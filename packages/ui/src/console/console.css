@@ -3953,3 +3953,606 @@ button.console-chat-ask-option:hover:not(:disabled) {
   border-color: var(--hud-stroke);
   color: var(--text);
 }
+
+/* Radar as the day dashboard (design, behind stories only)
+ *
+ * Areas behind tabs, cards on the panel colour, and columns that stack
+ * below 720 px of their own width. Status hues keep their console roles:
+ * mint done, blue in progress, coral blocked, amber what needs the reader.
+ * Charts and finance use no status hue; logged hours are gold, the same
+ * non-status yellow as XP and ore on the Map.
+ */
+
+.console-radar-dashboard {
+  --radar-hour: 48px;
+  box-sizing: border-box;
+  align-content: start;
+  container-type: inline-size;
+  display: grid;
+  gap: 12px;
+}
+
+/* The wide pane has no padding and no scroll, for the Map; Radar adds both. */
+.console-pane-wide > .console-radar-dashboard {
+  height: 100%;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+}
+
+.console-radar-tabs {
+  display: flex;
+  min-height: calc(var(--target) + 2px);
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.console-radar-tabs > button {
+  min-height: var(--target);
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--secondary);
+  font: 500 13px/1 var(--face-heading);
+  letter-spacing: 0.04em;
+}
+
+.console-radar-tabs > button[aria-selected="true"] {
+  border-bottom-color: var(--amber);
+  color: var(--amber);
+}
+
+.console-radar-panel,
+.console-radar-day,
+.console-radar-finance {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.console-radar-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@container (min-width: 720px) {
+  .console-radar-columns {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.console-radar-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.console-radar-card h2,
+.console-radar-lane h2,
+.console-radar-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font: 600 14px/1.3 var(--face-heading);
+  letter-spacing: 0.04em;
+}
+
+.console-radar-card h3 {
+  margin: 4px 0 0;
+  color: var(--label);
+  font: 500 12px/1.3 var(--face-label);
+  text-transform: uppercase;
+}
+
+.console-radar-quiet {
+  color: var(--label);
+  font-size: 12px;
+}
+
+.console-radar-figure {
+  font: 600 20px/1.2 var(--face-heading);
+}
+
+.console-radar-title {
+  color: var(--text);
+}
+
+.console-radar-time,
+.console-radar-amount,
+.console-radar-table td {
+  font-family: var(--face-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.console-radar-progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.console-radar-progress-head p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  text-align: right;
+}
+
+.console-radar-progress-head p span {
+  color: var(--label);
+  font-size: 12px;
+}
+
+.console-radar-bar {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.console-radar-bar > [data-standing="done"],
+.console-radar-legend [data-standing="done"]::before {
+  background: var(--mint);
+}
+
+.console-radar-bar > [data-standing="doing"],
+.console-radar-legend [data-standing="doing"]::before {
+  background: var(--blue);
+}
+
+.console-radar-bar > [data-standing="moved"],
+.console-radar-legend [data-standing="moved"]::before {
+  background: var(--line-faint);
+}
+
+.console-radar-bar > [data-standing="dropped"],
+.console-radar-legend [data-standing="dropped"]::before {
+  background: var(--line-strong);
+}
+
+.console-radar-bar > [data-standing="open"],
+.console-radar-legend [data-standing="open"]::before {
+  background: var(--line);
+}
+
+.console-radar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+.console-radar-legend li::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.console-radar-legend .console-radar-live {
+  margin-left: auto;
+  color: var(--label);
+}
+
+.console-radar-legend .console-radar-live::before {
+  display: none;
+}
+
+.console-radar-order,
+.console-radar-agenda,
+.console-radar-list,
+.console-radar-forecast,
+.console-radar-tiles,
+.console-radar-lane ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-radar-order li,
+.console-radar-agenda li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.console-radar-agenda li {
+  grid-template-columns: 7.5em minmax(0, 1fr);
+}
+
+.console-radar-order [data-standing="done"] .console-radar-title,
+.console-radar-order [data-standing="dropped"] .console-radar-title {
+  color: var(--label);
+  text-decoration: line-through;
+}
+
+.console-radar-agenda [data-ended] .console-radar-title {
+  color: var(--secondary);
+}
+
+.console-radar-agenda [aria-current="time"] .console-radar-title {
+  color: var(--amber);
+}
+
+.console-radar-position {
+  width: 1.6em;
+  color: var(--label);
+  font-family: var(--face-label);
+  text-align: right;
+}
+
+.console-radar-task {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.console-radar-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.console-radar-facts dt {
+  color: var(--label);
+  font: 500 12px/1.3 var(--face-label);
+}
+
+.console-radar-facts dd {
+  margin: 2px 0 0;
+}
+
+.console-radar-list [data-standing="done"]::marker {
+  color: var(--mint);
+}
+
+.console-radar-list {
+  padding-left: 18px;
+  list-style: disc;
+}
+
+/* The calendar grid */
+
+.console-radar-grid {
+  display: grid;
+  gap: 0 4px;
+  overflow-x: auto;
+}
+
+.console-radar-grid h3 {
+  margin: 0;
+  padding: 6px 4px;
+  color: var(--secondary);
+  font: 500 12px/1.3 var(--face-heading);
+  text-align: center;
+}
+
+.console-radar-grid h3[aria-current="date"] {
+  color: var(--amber);
+}
+
+.console-radar-hour,
+.console-radar-hours li {
+  color: var(--label);
+  font: 400 11px/1 var(--face-label);
+}
+
+.console-radar-all-day {
+  display: grid;
+  gap: 2px;
+  min-height: 24px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.console-radar-all-day button {
+  width: 100%;
+  min-height: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.console-radar-all-day button[aria-pressed="true"] {
+  border-color: var(--amber);
+}
+
+.console-radar-calendar-toolbar {
+  align-items: center;
+}
+
+.console-radar-calendar-toolbar [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.console-radar-calendar-toolbar p {
+  margin: 0;
+}
+
+/* A short meeting's block holds one line, cut with an ellipsis; the button's name keeps the whole title.
+   Its half hour is 24px, so the button takes all of it and stays a 24px target. */
+.console-radar-day-column > li[data-short] {
+  padding-block: 0;
+}
+
+.console-radar-day-column > li[data-short] button {
+  padding: 1px 6px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.console-radar-hours {
+  display: grid;
+  grid-auto-rows: var(--radar-hour);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-radar-day-column {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0 1px,
+    transparent 1px var(--radar-hour)
+  );
+}
+
+.console-radar-day-column > li {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 1px 2px;
+}
+
+.console-radar-day-column button {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--secondary);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--text);
+  font: 400 12px/1.25 var(--face-body);
+  text-align: left;
+}
+
+.console-radar-day-column button[data-ended] {
+  border-style: dashed;
+  border-left-style: solid;
+  border-left-color: var(--line-faint);
+  color: var(--secondary);
+}
+
+.console-radar-day-column button[aria-pressed="true"] {
+  border-color: var(--amber);
+}
+
+.console-radar-day-column .console-radar-now {
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 0;
+  padding: 0;
+  border-top: 2px solid var(--amber);
+}
+
+/* Tickets */
+
+.console-radar-board,
+.console-radar-calendar {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.console-radar-lanes {
+  display: grid;
+  gap: 12px;
+}
+
+@container (min-width: 720px) {
+  .console-radar-lanes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.console-radar-lane {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.console-radar-ticket {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.console-radar-ticket-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.console-radar-ticket-foot .console-chip {
+  margin-left: auto;
+}
+
+/* Finance */
+
+.console-radar-warning {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  color: var(--amber);
+}
+
+.console-radar-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.console-radar-forecast li {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.console-radar-hours-bar {
+  display: flex;
+  height: 14px;
+}
+
+.console-radar-hours-bar [data-part="logged"] {
+  background: var(--gold);
+}
+
+.console-radar-hours-bar [data-part="estimated"] {
+  box-sizing: border-box;
+  border: 1px solid var(--gold);
+}
+
+.console-radar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.console-radar-table caption {
+  padding-bottom: 4px;
+  text-align: left;
+}
+
+.console-radar-table th,
+.console-radar-table td {
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+}
+
+.console-radar-table td {
+  text-align: right;
+}
+
+.console-radar-bars {
+  position: relative;
+  display: flex;
+  height: 140px;
+}
+
+.console-radar-zero {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--line-faint);
+}
+
+.console-radar-bar-slot {
+  position: relative;
+  flex: 1;
+}
+
+.console-radar-month-bar {
+  position: absolute;
+  right: 18%;
+  left: 18%;
+  border-radius: 2px;
+  background: var(--hud-stroke);
+}
+
+.console-radar-month-bar[data-below] {
+  box-sizing: border-box;
+  border: 1px dashed var(--hud-stroke);
+  background: transparent;
+}
+
+.console-radar-bar-labels {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 11px/1.3 var(--face-label);
+  text-align: center;
+}
+
+.console-radar-bar-labels li {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Twelve amounts do not fit under the bars on a phone; Amounts by month opens them as a table there. */
+@container (max-width: 719px) {
+  .console-radar-bar-labels li > span:first-child {
+    display: none;
+  }
+}
+
+@container (min-width: 720px) {
+  .console-radar-bar-values {
+    display: none;
+  }
+}
+
+.console-radar-bar-values summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.console-radar-scroll {
+  overflow-x: auto;
+}
+
+.console-radar-board details summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font: 600 14px/1.3 var(--face-heading);
+  letter-spacing: 0.04em;
+}

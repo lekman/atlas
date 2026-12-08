@@ -50,8 +50,6 @@ export function useMapFeed(
     ),
     /** The stats cards' figures, or null when the host sent none it could read. */
     stats: feed.data?.stats ?? null,
-    /** Today in Commander's day report, or null when there is none. */
-    day: feed.data?.day ?? null,
     /** The system an Atlas client belongs to, or null. */
     systemOf: (clientId: string) => feed.data?.systems?.[clientId] ?? null,
   };

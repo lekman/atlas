@@ -22,7 +22,7 @@ import urllib.request
 import uuid
 import threading
 import time
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 sys.dont_write_bytecode = True  # keep the vault free of __pycache__ folders
@@ -923,8 +923,6 @@ def atlas_map(args: dict) -> dict:
     """The map's data from the Atlas server: clients, groups, agents and workstreams as served, and only the
     open work items, without their history or summary, since the map draws neither done work nor summaries."""
     seen: dict = {}
-    # The day is fetched beside the map and given at most its deadline, so a slow day never holds the map back.
-    day = _DAY_POOL.submit(_atlas_day)
     dataset = _atlas_get("/api/dataset", seen)
     if not isinstance(dataset, dict) or not isinstance(dataset.get("items"), list):
         raise RuntimeError("Atlas's dataset had no items")
@@ -938,7 +936,6 @@ def atlas_map(args: dict) -> dict:
     return {"dataset": dataset, "systems": dict(conf.get("clients") or {}),
             "sequence": int(sequence) if sequence.isdigit() else None,
             "stats": _atlas_stats(),
-            "day": _day_within(day),
             "fetchedAt": datetime.now(timezone.utc).isoformat()}
 
 
@@ -952,27 +949,31 @@ def _atlas_stats() -> dict | None:
 
 
 DAY_DEADLINE_SECONDS = 3
-_DAY_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="atlas-day")
 
 
-def _day_within(future: Future) -> dict | None:
-    """The day the future gives, or None when it is not ready within the day's deadline."""
-    try:
-        return future.result(timeout=DAY_DEADLINE_SECONDS)
-    except Exception:  # noqa: BLE001 - a late or failed day leaves the cards out, never the map
-        return None
-
-
-def _atlas_day() -> dict | None:
-    """Today in Commander's day report from Atlas's /api/day, without money, or None when there is none or it
-    can't be read, so the map still draws."""
-    try:
-        # A short deadline, so a slow day never holds back the map it rides along with.
-        answer = _atlas_get_within("/api/day", DAY_DEADLINE_SECONDS)
-    except Exception:  # noqa: BLE001 - any failure leaves the day out, never the map
-        return None
+def atlas_day(args: dict) -> dict:
+    """Today in Commander's day report from Atlas's /api/day, without money, for Radar's Day area. The day is
+    None when Atlas has none; a failure to read it is an error, so Radar can say why it shows no day."""
+    answer = _atlas_get_within("/api/day", DAY_DEADLINE_SECONDS)
     day = answer.get("day") if isinstance(answer, dict) else None
-    return day if isinstance(day, dict) and isinstance(day.get("date"), str) else None
+    import tasks_source
+    conf = tasks_source.config() or {"clients": {}}
+    # The page's client key for each task database client, so Radar names a task's client.
+    return {"day": day if isinstance(day, dict) and isinstance(day.get("date"), str) else None,
+            "systems": dict(conf.get("clients") or {}),
+            "fetchedAt": datetime.now(timezone.utc).isoformat()}
+
+
+def _today():
+    """Today on this machine, which picks the finance pack."""
+    return datetime.now().date()
+
+
+def admin_pack_tool(args: dict) -> dict:
+    """Admin's newest finance pack on this machine, trimmed to what Radar draws, or a null pack. Real money:
+    it is read on each call and never stored, sent to the Atlas server or logged."""
+    import admin_pack
+    return admin_pack.read(_today())
 
 
 def agent_feed(args: dict) -> dict:
@@ -1296,14 +1297,36 @@ TOOLS = [{
     "name": "atlas_map",
     "title": "Atlas map",
     "description": "The star map's data from the Atlas server: {dataset: {clients, accounts, groups, agents, requirements, "
-                   "workstreams, items, questions, decisions}, systems: {clientId: the page's system key}, stats, day, fetchedAt}. Items are the open ones only, with history "
+                   "workstreams, items, questions, decisions}, systems: {clientId: the page's system key}, stats, fetchedAt}. Items are the open ones only, with history "
                    "and summary left out. stats is Atlas's /api/stats for the map's cards: {asOf, pilot: {level, xp, levelFloor, levelCeiling, "
                    "today, week, streak, lastDay, yield, focus, estimatedBefore}, systems: [{clientId, today, week, streak}]}, where today and "
-                   "week are {done, xp, ore}; it is null when Atlas can't give it. day is today in Commander's day report from Atlas's "
-                   "/api/day, without money: {version, date, brief?: {generatedAt, load, planned}, standup?, wrap?: {generatedAt, done, "
-                   "moved, held, promiseKept, tomorrow}}; it is null when there is none. Changes nothing.",
+                   "week are {done, xp, ore}; it is null when Atlas can't give it. Changes nothing.",
     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "atlas_day",
+    "title": "Today in the day report",
+    "description": "Today in Commander's day report from Atlas's /api/day, without money, for Radar's Day area: "
+                   "{day: {version, date, brief?: {generatedAt, load, planned}, standup?, wrap?: {generatedAt, done, moved, "
+                   "held, promiseKept, tomorrow}} or null when there is none, systems: {clientId: the page's client key}, "
+                   "fetchedAt}. Fails when Atlas can't be read "
+                   "within three seconds. Changes nothing.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
+    "name": "admin_pack",
+    "title": "Finance pack",
+    "description": "Admin's newest finance pack of the last two weeks, from the file the day report's configuration "
+                   "(~/.claude/commander/day.json, adminPack) names on this machine, for Radar's Finance area: {pack, "
+                   "fetchedFor, newerUnreadable}. pack keeps only {date, readAt, profitUnit, tiles: [{k, v, s}], movements: [{date, what, "
+                   "amount}], movementsNote, forecast: {title, note, rows: [{client, loggedHours, estimateHours, amount}]}, "
+                   "bank: {total, accounts: [{name, amount}]}, equity: {checkPassed, cashAfterTax, nextTaxDue}, "
+                   "profitByMonth, bankByMonth, hoursByMonth}; it is null when there is none. newerUnreadable says a newer "
+                   "day's file was there but could not be read, so the pack is older than the newest. Amounts are as Admin wrote "
+                   "them. Real money: read on each call, never stored or logged, and not offered through the Atlas "
+                   "server. Changes nothing.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": False},
 }, {
     "name": "atlas_events",
     "title": "Atlas events for the map",
@@ -1444,12 +1467,12 @@ def handle(msg: dict):
                 return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
         if name in ("commander_send", "commander_requests", "commander_plan", "details_read", "task_prs", "host_stats",
                     "host_network", "waiting_on_you", "commander_answer", "agents", "agent_message", "agent_feed",
-                    "commander_triage", "atlas_map"):
+                    "commander_triage", "atlas_map", "atlas_day"):
             try:
                 fn = {"commander_send": commander_send, "commander_requests": commander_requests,
                       "commander_plan": commander_plan, "details_read": details_read, "task_prs": task_prs,
                       "host_stats": host_stats, "host_network": host_network, "waiting_on_you": waiting_on_you, "commander_answer": commander_answer,
-                      "commander_triage": commander_triage, "atlas_map": atlas_map,
+                      "commander_triage": commander_triage, "atlas_map": atlas_map, "atlas_day": atlas_day,
                       "agents": agents, "agent_message": agent_message,
                       "agent_feed": agent_feed}[name]
                 result = fn(params.get("arguments") or {})
@@ -1457,6 +1480,15 @@ def handle(msg: dict):
             except Exception as ex:
                 log(name, "failed:", ex)
                 return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
+        if name == "admin_pack":
+            try:
+                result = admin_pack_tool(params.get("arguments") or {})
+                found = "a pack" if result.get("pack") else "no pack"
+                return {"content": [{"type": "text", "text": json.dumps({"found": found})}],
+                        "structuredContent": result, "isError": False}
+            except Exception as ex:  # noqa: BLE001 - logged by kind only, so no money reaches the log
+                log(name, "failed:", type(ex).__name__)
+                return {"content": [{"type": "text", "text": "the finance pack couldn't be read"}], "isError": True}
         if name == "atlas_events":
             try:
                 import atlas_events

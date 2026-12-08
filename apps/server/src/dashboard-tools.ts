@@ -1,11 +1,15 @@
 /**
  * The tools the sidebar calls on `host:dashboard`, from `apps/sidebar/src`.
  * Any other name is refused before it reaches the dashboard server.
+ * `admin_pack` is left out on purpose: it carries real money, so the
+ * console reads it from the host on its own machine and never through
+ * this server.
  */
 export const dashboardTools = [
   "agent_feed",
   "agent_message",
   "agents",
+  "atlas_day",
   "atlas_map",
   "commander_answer",
   "commander_plan",

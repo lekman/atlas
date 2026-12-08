@@ -162,6 +162,53 @@ const terminals = [
   },
 ];
 
+/** Today's brief: three tasks of the worklist, one moved to tomorrow. */
+const storyDay = {
+  version: 1,
+  date: "2026-10-19",
+  brief: {
+    generatedAt: "2026-10-19T07:00:00Z",
+    load: {
+      verdict: "full",
+      planned: 8,
+      capacity: 8,
+      reason: "A full day with a sync at eleven.",
+    },
+    planned: [
+      {
+        id: "1",
+        title: "Move the depot alerts to the new queue",
+        clientId: "kestrel-co",
+        value: 30,
+        effortSize: 3,
+        position: 1,
+        moveTo: null,
+        why: "The old queue closes on Friday.",
+      },
+      {
+        id: "3",
+        title: "Draft the lab rota",
+        clientId: "halcyon",
+        value: 20,
+        effortSize: 2,
+        position: 2,
+        moveTo: null,
+        why: "The rota starts next week.",
+      },
+      {
+        id: "2",
+        title: "Renew the yard lease",
+        clientId: "kestrel-co",
+        value: 10,
+        effortSize: 3,
+        position: 3,
+        moveTo: "2026-10-20",
+        why: "It waits on the landlord's answer.",
+      },
+    ],
+  },
+};
+
 /** The dashboard host's tools, answered as the local server answers them. */
 const tools: Record<string, ToolHandler> = {
   "host:dashboard/worklist": () => ({ structuredContent: worklist }),
@@ -329,6 +376,13 @@ const tools: Record<string, ToolHandler> = {
       dataset: sampleDataset,
       fetchedAt: ago(0),
       systems: { kestrel: "kestrel", halcyon: "halcyon", meridian: "meridian" },
+    },
+  }),
+  "host:dashboard/atlas_day": () => ({
+    structuredContent: {
+      day: storyDay,
+      systems: { "kestrel-co": "kestrel" },
+      fetchedAt: ago(0),
     },
   }),
   "host:dashboard/host_stats": () => ({

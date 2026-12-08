@@ -34,14 +34,9 @@ def atlas(stats):
 
 
 class AtlasMapTest(unittest.TestCase):
-    def run_map(self, stats, day=None):
-        def within(path, seconds):
-            assert path == "/api/day" and seconds == dashboard_mcp.DAY_DEADLINE_SECONDS
-            if isinstance(day, Exception):
-                raise day
-            return day
+    def run_map(self, stats):
         with mock.patch.object(dashboard_mcp, "_atlas_get", atlas(stats)), \
-                mock.patch.object(dashboard_mcp, "_atlas_get_within", within), \
+                mock.patch.object(dashboard_mcp, "_atlas_get_within", lambda *a: self.fail("the map reads no day")), \
                 mock.patch.object(tasks_source, "config", lambda: {"clients": {"kestrel": "k"}}):
             return dashboard_mcp.atlas_map({})
 
@@ -50,6 +45,7 @@ class AtlasMapTest(unittest.TestCase):
         self.assertEqual(got["stats"], STATS)
         self.assertEqual(got["sequence"], 42)
         self.assertEqual([i["id"] for i in got["dataset"]["items"]], ["open-one"])
+        self.assertNotIn("day", got, "the day is Radar's, through atlas_day")
 
     def test_gives_null_stats_when_atlas_cannot_answer_them(self):
         for failure in (RuntimeError("Atlas answered HTTP 503"), ValueError("not JSON"), ["a list"], {"error": "no pilot"}):
@@ -57,38 +53,39 @@ class AtlasMapTest(unittest.TestCase):
             self.assertIsNone(got["stats"])
             self.assertEqual(got["systems"], {"kestrel": "k"})
 
-    def test_adds_today_from_the_day_report(self):
-        got = self.run_map(STATS, {"date": "2026-12-07", "day": DAY})
-        self.assertEqual(got["day"], DAY)
-
-    def test_gives_null_day_when_there_is_none_or_atlas_cannot_answer(self):
-        for answer in (None, {"date": "2026-12-07", "day": None}, RuntimeError("Atlas answered HTTP 503"),
-                       ["a list"], {"day": {"no": "date"}}):
-            got = self.run_map(STATS, answer)
-            self.assertIsNone(got["day"])
-            self.assertEqual(got["stats"], STATS)
-
-    def test_leaves_out_a_day_that_takes_longer_than_its_deadline(self):
-        import time
-
-        def within(path, seconds):
-            time.sleep(0.3)
-            return {"date": "2026-12-07", "day": DAY}
-        with mock.patch.object(dashboard_mcp, "_atlas_get", atlas(STATS)), \
-                mock.patch.object(dashboard_mcp, "_atlas_get_within", within), \
-                mock.patch.object(dashboard_mcp, "DAY_DEADLINE_SECONDS", 0.05), \
-                mock.patch.object(tasks_source, "config", lambda: {"clients": {}}):
-            started = time.monotonic()
-            got = dashboard_mcp.atlas_map({})
-        self.assertIsNone(got["day"])
-        self.assertEqual(got["stats"], STATS)
-        self.assertLess(time.monotonic() - started, 0.25)
-
     def test_describes_the_stats_in_the_tool_list(self):
         tool = next(t for t in dashboard_mcp.TOOLS if t["name"] == "atlas_map")
         self.assertIn("stats", tool["description"])
         self.assertIn("estimatedBefore", tool["description"])
-        self.assertIn("day report", tool["description"])
+
+
+class AtlasDayTest(unittest.TestCase):
+    def run_day(self, answer):
+        def within(path, seconds):
+            assert path == "/api/day" and seconds == dashboard_mcp.DAY_DEADLINE_SECONDS
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        with mock.patch.object(dashboard_mcp, "_atlas_get_within", within), \
+                mock.patch.object(tasks_source, "config", lambda: {"clients": {"kestrel": "k"}}):
+            return dashboard_mcp.atlas_day({})
+
+    def test_gives_today_from_the_day_report(self):
+        got = self.run_day({"date": "2026-12-07", "day": DAY})
+        self.assertEqual(got["day"], DAY)
+        self.assertEqual(got["systems"], {"kestrel": "k"})
+
+    def test_gives_null_when_there_is_no_day(self):
+        for answer in (None, {"date": "2026-12-07", "day": None}, ["a list"], {"day": {"no": "date"}}):
+            self.assertIsNone(self.run_day(answer)["day"])
+
+    def test_fails_when_atlas_cannot_answer(self):
+        with self.assertRaises(RuntimeError):
+            self.run_day(RuntimeError("Atlas didn't answer in time"))
+
+    def test_is_in_the_tool_list(self):
+        tool = next(t for t in dashboard_mcp.TOOLS if t["name"] == "atlas_day")
+        self.assertIn("without money", tool["description"])
 
 
 class DribbleHandler(http.server.BaseHTTPRequestHandler):

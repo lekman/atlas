@@ -45,7 +45,7 @@ export const sectionNames: Record<Section, string> = {
 /** What each section holds, for its heading and for screen readers. */
 export const sectionPurposes: Record<Section, string> = {
   map: "Systems, missions and agents on the star map",
-  radar: "Alerts, tickets and meetings that are not yet your work",
+  radar: "The day report, meetings, tickets and finance",
   missions: "Your tasks, grouped into missions",
   agents: "Every agent, by the host it runs on",
   beam: "Approvals and questions from agents",
