@@ -43,6 +43,83 @@ const configuration: StorybookConfig = {
     "../../../packages/*/views/**/*.stories.@(ts|tsx)",
     "../../sidebar/src/**/*.stories.@(ts|tsx)",
   ],
+  // Sidebar order, set rather than left alphabetical.
+  //
+  // Pages first, because the question anybody opening this asks is what
+  // Atlas looks like on the screen they use. Then the sidebar's design
+  // system: its foundations, then its parts. Then the worlds, in release
+  // order: the first release, then the rest in the order they were
+  // designed. The building blocks come last: they matter when building a
+  // view, not when judging one.
+  //
+  // A name not listed here falls to the bottom alphabetically, so a new
+  // section appears rather than hides.
+  //
+  // Storybook 11 reads the order from here. It ignores the preview's
+  // `options.storySort`: a build with the order there listed Components
+  // before Pages.
+  storySorts: [
+    {
+      order: [
+        "Introduction",
+        "Pages",
+        ["Atlas", "Console", "Day Plan", "Sidebar"],
+        "Sidebar",
+        [
+          "Foundations",
+          ["Colours", "Icons"],
+          "Frame",
+          [
+            "Header",
+            "Next Up",
+            "Client Pill",
+            "Tabs",
+            "Panel",
+            "Note",
+            "Action Menu",
+          ],
+          "Worklist",
+          ["Worklist", "Waiting On You"],
+          "Details",
+          ["Details View", "Pull Requests"],
+          "Commander",
+          ["Item Actions", "Request Line"],
+          "Planning",
+          ["Triage", "Assess Form"],
+          "Calendar",
+          ["Agenda"],
+          "Trackers",
+          ["Release Status", "Monday List", "Jira List", "GitHub List"],
+          "Hosts",
+          ["Hosts Panel", "Host Card"],
+        ],
+        "Worlds",
+        ["Astronomer", "Mariner", "Woodsman", "Gardener", "Samurai", "Doctor"],
+        "Components",
+        [
+          "Console",
+          [
+            "Top Bar",
+            "Section Rail",
+            "Missions List",
+            "Task Row",
+            "Move Sheet",
+            "Task Summary",
+          ],
+          "Atlas Shell",
+          "World Canvas",
+          "Needs You List",
+          "Inspector",
+          "Log Panel",
+          "HUD Readout",
+          "Day List",
+          "Details Reader",
+          "Effort and Value Picker",
+          "Import Report",
+        ],
+      ],
+    },
+  ],
   viteFinal: (viteConfig, { configType }) => {
     // Relative asset URLs in the production build, so the static site works
     // when GitHub Pages serves it under the repository's subpath.
