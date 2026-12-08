@@ -19,6 +19,9 @@ export function transcriptPath(
   return join(projects, cwd.replace(/[/.]/g, "-"), `${sessionId}.jsonl`);
 }
 
+/** A session id that is one file name: letters, digits, `-` and `_`. */
+const sessionIdShape = /^[\w-]+$/;
+
 /** The bytes read from the end of a transcript: enough for its last turns. */
 const TAIL_BYTES = 256 * 1024;
 
@@ -80,6 +83,8 @@ export function createLimitReader(log: (line: string) => void): LimitReader {
   };
   return (projects, session) => {
     if (!projects || !session.cwd || !session.sessionId) return null;
+    // A session id is a UUID; anything else could name a file outside `projects`.
+    if (!sessionIdShape.test(session.sessionId)) return null;
     const path = transcriptPath(projects, session.cwd, session.sessionId);
     let size: number;
     let changed: number;

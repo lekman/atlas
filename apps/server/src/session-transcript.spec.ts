@@ -119,4 +119,16 @@ describe("createLimitReader", () => {
     expect(logged).toEqual(["sessions: a transcript cannot be read (EACCES)"]);
     expect(limitOf(projects, live)).toMatchObject({ kind: "weekly" });
   });
+
+  test("reads no transcript for a session id that is not one file name", () => {
+    const projects = mkdtempSync(join(tmpdir(), "atlas-projects-"));
+    writeFileSync(
+      join(projects, "escape.jsonl"),
+      limitLine("2026-10-24T08:55:00Z", "2026-10-25T18:00:00Z"),
+    );
+    mkdirSync(dirname(transcriptPath(projects, cwd, "x")), { recursive: true });
+    expect(
+      createLimitReader(noLog)(projects, { ...live, sessionId: "../escape" }),
+    ).toBeNull();
+  });
 });
