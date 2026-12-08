@@ -28,6 +28,8 @@ describe("docked agents", () => {
 
   test("a session name becomes a lower-case slug", () => {
     expect(sessionSlug("  Café Night-Shift ")).toBe("cafe-night-shift");
+    expect(sessionSlug("--a--b--")).toBe("a-b");
+    expect(sessionSlug("-".repeat(50_000))).toBe("");
   });
 
   test("docks a session at home, then forgets it and its vessels", () => {

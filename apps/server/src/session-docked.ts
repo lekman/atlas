@@ -18,8 +18,9 @@ export function sessionSlug(name: string): string {
   return name
     .normalize("NFKD")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .split(/[^a-z0-9]+/)
+    .filter((part) => part !== "")
+    .join("-");
 }
 
 /** An id for a docked agent that no record in `taken` uses: `session-<slug>`, then -2, -3. */
