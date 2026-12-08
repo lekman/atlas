@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -32,6 +32,16 @@ describe("readMachines", () => {
     expect(readMachines(undefined)).toEqual({});
     expect(readMachines(fileWith("[1, 2]"))).toEqual({});
   });
+
+  test("logs a file that is not JSON, and reads it as none", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    const path = fileWith("{ not json");
+    expect(readMachines(path)).toEqual({});
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain(path);
+    expect(warn.mock.calls[0]?.[1]).toBeInstanceOf(SyntaxError);
+    warn.mockRestore();
+  });
 });
 
 describe("readRoster", () => {
@@ -52,6 +62,17 @@ describe("readRoster", () => {
 
   test("is null when the file is not a roster", () => {
     expect(readRoster(fileWith('{"agents": 3}'))).toBeNull();
+    expect(readRoster(fileWith("null"))).toBeNull();
+  });
+
+  test("throws when the file is not JSON, with the parse error as cause", () => {
+    const read = () => readRoster(fileWith("{ not json"));
+    expect(read).toThrow("the roster is not valid JSON");
+    try {
+      read();
+    } catch (error) {
+      expect((error as Error).cause).toBeInstanceOf(SyntaxError);
+    }
   });
 });
 

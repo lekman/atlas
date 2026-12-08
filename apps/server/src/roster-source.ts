@@ -84,7 +84,11 @@ export function createRosterSource({
       if (seen === mtime) return;
       const roster = readRoster(path);
       if (!roster) {
-        state = { ...state, ok: false, error: "the roster is not valid JSON" };
+        state = {
+          ...state,
+          ok: false,
+          error: "the roster has no commander, machine or agents list",
+        };
         return;
       }
       seen = mtime;
@@ -107,11 +111,11 @@ export function createRosterSource({
       if (result.skipped.length)
         log(`roster: no client in Atlas for ${result.skipped.join(", ")}`);
     } catch (error) {
-      state = {
-        ...state,
-        ok: false,
-        error: `the roster could not be read: ${String(error).slice(0, 120)}`,
-      };
+      const message = `the roster could not be read: ${String(error).slice(0, 120)}`;
+      // Once per new failure: poll runs every minute, and health keeps it.
+      if (state.error !== message)
+        log(`roster: ${path} could not be read`, error);
+      state = { ...state, ok: false, error: message };
     }
   }
 

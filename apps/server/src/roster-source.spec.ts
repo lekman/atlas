@@ -65,4 +65,29 @@ describe("createRosterSource", () => {
     source.poll();
     expect(source.health().ok).toBe(false);
   });
+
+  test("logs a file that is not JSON once, and keeps the reason in health", () => {
+    const database = openDatabase(":memory:");
+    seedDataset(database, sampleDataset);
+    const dir = mkdtempSync(join(tmpdir(), "roster-"));
+    const path = join(dir, "commander.json");
+    writeFileSync(path, "{ not json");
+    const lines: unknown[][] = [];
+    const source = createRosterSource({
+      path,
+      machines,
+      database,
+      log: (...parts) => lines.push(parts),
+    });
+    source.poll();
+    source.poll();
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.[0]).toBe(`roster: ${path} could not be read`);
+    expect((lines[0]?.[1] as Error).cause).toBeInstanceOf(SyntaxError);
+    expect(source.health()).toMatchObject({
+      ok: false,
+      error:
+        "the roster could not be read: Error: the roster is not valid JSON",
+    });
+  });
 });

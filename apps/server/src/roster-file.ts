@@ -42,7 +42,11 @@ export const hostName = (
   machine: string | undefined,
 ): string => (machine && machines[machine]?.host) || machine || "unknown";
 
-/** The machines file, or none when it is missing or not an object. */
+/**
+ * The machines file, or none when no path is set or the file is not an
+ * object. A file that cannot be read or is not JSON is logged and read as
+ * none, so the server still starts and hosts show the machines' own names.
+ */
 export function readMachines(path: string | undefined): RosterMachines {
   if (!path) return {};
   try {
@@ -50,8 +54,11 @@ export function readMachines(path: string | undefined): RosterMachines {
     return value && typeof value === "object" && !Array.isArray(value)
       ? (value as RosterMachines)
       : {};
-    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: moved as it was; the next commit logs the error
-  } catch {
+  } catch (error) {
+    console.warn(
+      `roster: the machines file ${path} could not be read; hosts show the machines' own names`,
+      error,
+    );
     return {};
   }
 }
@@ -63,26 +70,31 @@ export const rosterId = (name: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** The roster file, or null when it is missing or not a roster. */
+/**
+ * The roster file, or null when it is not a roster. Throws when the file
+ * cannot be read, and when it is not JSON, with the parse error as `cause`.
+ */
 export function readRoster(path: string): Roster | null {
+  const text = readFileSync(path, "utf8");
+  let value: Partial<Roster>;
   try {
-    const value = JSON.parse(readFileSync(path, "utf8")) as Partial<Roster>;
-    if (
-      typeof value.commander !== "string" ||
-      typeof value.machine !== "string" ||
-      !Array.isArray(value.agents)
-    )
-      return null;
-    return {
-      commander: value.commander,
-      machine: value.machine,
-      agents: value.agents.filter(
-        (a): a is RosterAgent =>
-          !!a && typeof a.name === "string" && typeof a.client === "string",
-      ),
-    };
-    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: moved as it was; the next commit keeps the error
-  } catch {
-    return null;
+    value = JSON.parse(text) as Partial<Roster>;
+  } catch (error) {
+    throw new Error("the roster is not valid JSON", { cause: error });
   }
+  if (
+    !value ||
+    typeof value.commander !== "string" ||
+    typeof value.machine !== "string" ||
+    !Array.isArray(value.agents)
+  )
+    return null;
+  return {
+    commander: value.commander,
+    machine: value.machine,
+    agents: value.agents.filter(
+      (a): a is RosterAgent =>
+        !!a && typeof a.name === "string" && typeof a.client === "string",
+    ),
+  };
 }
