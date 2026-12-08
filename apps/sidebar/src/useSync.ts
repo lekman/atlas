@@ -66,7 +66,11 @@ export function useSync(
           onData: (data) =>
             setOutcome(
               SyncAnswers.apply(data, latest.current, Date.now(), (name, doc) =>
-                runtime.write(`board/${name}`, doc).catch(() => undefined),
+                runtime
+                  .write(`board/${name}`, doc)
+                  .catch((error: unknown) =>
+                    console.warn(`sync: board/${name} was not stored`, error),
+                  ),
               ),
             ),
           // The Mac asleep, or another device: the stored copies stay.

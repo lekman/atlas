@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
+import type { Runtime } from "@atlas/runtime";
 import type { WorklistDoc } from "@atlas/ui/sidebar";
 
 import {
@@ -28,5 +29,20 @@ describe("useWorklist", () => {
     probe(() => useWorklist(runtime, now)).apply(doc);
     await settle();
     expect(fake.docs.get("board/tasks")).toEqual(doc);
+  });
+
+  it("logs a worklist it could not store, and still shows it", async () => {
+    const { runtime } = fakeRuntime();
+    const refusing = Object.assign(Object.create(runtime) as Runtime, {
+      write: () => Promise.reject(new Error("store refused")),
+    });
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      probe(() => useWorklist(refusing, now)).apply({ items: [] });
+      await settle();
+      expect(String(warn.mock.calls[0]?.[0])).toContain("board/tasks");
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

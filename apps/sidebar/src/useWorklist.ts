@@ -54,7 +54,11 @@ export function useWorklist(runtime: Runtime, now: Date): Worklist {
   const apply = useCallback(
     (doc: WorklistDoc) => {
       setApplied({ doc: deduplicated(doc), at: Date.now() });
-      runtime.write("board/tasks", doc).catch(() => undefined);
+      runtime
+        .write("board/tasks", doc)
+        .catch((error: unknown) =>
+          console.warn("worklist: board/tasks was not stored", error),
+        );
     },
     [runtime],
   );

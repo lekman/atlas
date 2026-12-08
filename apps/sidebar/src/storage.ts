@@ -38,6 +38,7 @@ export function load(
   try {
     const value = localStorage.getItem(key);
     return value !== null && valid(value) ? value : null;
+    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: refused storage (a private window, a sandbox) reads as nothing kept, as save keeps nothing
   } catch {
     return null;
   }
