@@ -1,4 +1,5 @@
 import { ConsoleIcon } from "../ConsoleIcon";
+import { RailHidden } from "../rail-hidden";
 import { RailOrder } from "../rail-order";
 import { sectionNames, type Section } from "../sections";
 
@@ -8,6 +9,10 @@ export interface MenuOrderProps {
   order: readonly Section[];
   /** Called with the new order after a move or a reset. */
   onChange(order: Section[]): void;
+  /** The sections hidden from the menu. Leave out, with its callback, to show no switches. */
+  hidden?: readonly Section[];
+  /** Called with the hidden sections after one is shown or hidden. */
+  onHidden?(hidden: Section[]): void;
 }
 
 /**
@@ -16,8 +21,16 @@ export interface MenuOrderProps {
  * touch, mouse or keyboard alike. A button that cannot move its section
  * further stays focusable and does nothing, so focus is not lost at the
  * top or the bottom of the list. Reset puts back the menu's own order.
+ * Each section's Show switch takes it out of the menu or puts it back;
+ * the last section shown cannot be hidden, so the menu is never empty.
  */
-export function MenuOrder({ order, onChange }: MenuOrderProps) {
+export function MenuOrder({
+  order,
+  onChange,
+  hidden,
+  onHidden,
+}: MenuOrderProps) {
+  const shown = hidden ? RailHidden.visible(order, hidden).length : 0;
   const move = (section: Section, by: -1 | 1) => {
     const next = RailOrder.move(order, section, by);
     if (next.some((s, i) => s !== order[i])) onChange(next);
@@ -26,11 +39,28 @@ export function MenuOrder({ order, onChange }: MenuOrderProps) {
     <div className="console-menu-order">
       <ol className="console-menu-order-list" aria-label="Menu order">
         {order.map((section, i) => (
-          <li key={section} className="console-menu-order-row">
+          <li
+            key={section}
+            className="console-menu-order-row"
+            data-hidden={hidden?.includes(section) || undefined}
+          >
             <ConsoleIcon name={section} />
             <span className="console-menu-order-name">
               {sectionNames[section]}
             </span>
+            {hidden && onHidden ? (
+              <input
+                type="checkbox"
+                role="switch"
+                className="console-toggle"
+                aria-label={`Show ${sectionNames[section]}`}
+                checked={!hidden.includes(section)}
+                disabled={!hidden.includes(section) && shown === 1}
+                onChange={(e) =>
+                  onHidden(RailHidden.set(hidden, section, e.target.checked))
+                }
+              />
+            ) : null}
             <button
               type="button"
               className="console-secondary"

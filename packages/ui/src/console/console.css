@@ -1564,13 +1564,23 @@
 
 .console-menu-order-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
   align-items: center;
   gap: 8px;
 }
 
 .console-menu-order-row .console-secondary {
   padding: 0 12px;
+}
+
+/* Without switches the row has one column fewer. */
+.console-menu-order-row:not(:has(.console-toggle)) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+/* A hidden section keeps its row, in the label colour, so it can be shown again. */
+.console-menu-order-row[data-hidden] .console-menu-order-name {
+  color: var(--label);
 }
 
 .console-menu-order [aria-disabled="true"] {

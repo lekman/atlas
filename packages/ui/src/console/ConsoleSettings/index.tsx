@@ -22,6 +22,9 @@ export interface ConsoleSettingsProps {
   /** The menu's sections in order, and a change to it. Leave out to show no order list. */
   railOrder?: readonly Section[];
   onRailOrder?(order: Section[]): void;
+  /** The sections hidden from the menu, and a change to them. Leave out to show no switches. */
+  railHidden?: readonly Section[];
+  onRailHidden?(hidden: Section[]): void;
   /** When the focus outline shows, and a change to it. Leave out to show no choice. */
   focusRing?: FocusRing;
   onFocusRing?(ring: FocusRing): void;
@@ -43,6 +46,8 @@ export function ConsoleSettings({
   onRailSide,
   railOrder,
   onRailOrder,
+  railHidden,
+  onRailHidden,
   focusRing,
   onFocusRing,
 }: ConsoleSettingsProps) {
@@ -65,6 +70,8 @@ export function ConsoleSettings({
           onFocusRing={onFocusRing}
           order={railOrder}
           onOrder={onRailOrder}
+          hidden={railHidden}
+          onHidden={onRailHidden}
         />
       ) : null}
 

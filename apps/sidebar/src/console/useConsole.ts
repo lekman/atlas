@@ -1,5 +1,6 @@
 import type { Runtime } from "@atlas/runtime";
 import type { Section } from "@atlas/ui/console";
+import { RailHidden } from "@atlas/ui/console/rail-hidden";
 import { SectionMemory } from "@atlas/ui/console/section-memory";
 import { useEffect, useMemo, useState } from "react";
 
@@ -42,12 +43,12 @@ export function useConsole(
   const triage = useConsoleTriage(runtime, worklist, commander);
   const shields = useShields(runtime, worklist, relay, now);
   const log = useLogFeed(runtime);
+  const frame = useFrameSettings();
   const [section, setSection] = useState<Section>(
-    () => opening ?? SectionMemory.read(),
+    () => opening ?? RailHidden.opening(SectionMemory.read(), frame.railShown),
   );
   const radar = useRadar(runtime, config, items, now, section === "radar");
   useEffect(() => SectionMemory.write(section), [section]);
-  const frame = useFrameSettings();
   const herdr = useHerdrChanges(runtime);
   const agents = useAgents(
     runtime,

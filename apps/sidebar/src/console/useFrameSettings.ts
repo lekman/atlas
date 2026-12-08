@@ -7,6 +7,7 @@ import {
   type RailSide,
   type Section,
 } from "@atlas/ui/console";
+import { RailHidden } from "@atlas/ui/console/rail-hidden";
 import { RailOrder } from "@atlas/ui/console/rail-order";
 import { useState } from "react";
 
@@ -18,6 +19,7 @@ import { useState } from "react";
 export function useFrameSettings() {
   const [railSide, setRailSide] = useState(rememberedRailSide);
   const [railOrder, setRailOrder] = useState(() => RailOrder.remembered());
+  const [railHidden, setRailHidden] = useState(() => RailHidden.remembered());
   const [focusRing, setFocusRing] = useState(rememberedFocusRing);
   const [settingsOpen, setSettingsOpen] = useState(false);
   return {
@@ -32,6 +34,14 @@ export function useFrameSettings() {
     chooseRailOrder: (order: Section[]) => {
       setRailOrder(order);
       RailOrder.remember(order);
+    },
+    railHidden,
+    /** The rail's sections in order, without the hidden ones. */
+    railShown: RailHidden.visible(railOrder, railHidden),
+    /** Hides or shows rail sections and keeps the choice. */
+    chooseRailHidden: (hidden: Section[]) => {
+      setRailHidden(hidden);
+      RailHidden.remember(hidden);
     },
     focusRing,
     /** Changes how focus shows and keeps the choice. */
