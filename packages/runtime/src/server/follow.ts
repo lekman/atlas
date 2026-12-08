@@ -4,7 +4,12 @@
  * polls.
  */
 import { ServerDocs } from "./docs";
-import type { DocListener, FollowOptions, ServerStream } from "./types";
+import type {
+  DocListener,
+  FollowOptions,
+  ServerStream,
+  StoredAnswer,
+} from "./types";
 
 /** The followers of stored documents, and the version last seen of each. */
 export class DocFollowers {
@@ -49,14 +54,34 @@ export class DocFollowers {
       follower(ServerDocs.snapshot(path, exists, data));
   }
 
-  /** Reads a followed document and tells its followers when it changed. */
+  /**
+   * Delivers a new follower's first read. A read newer than the version seen
+   * goes to every follower, one that matches it goes to the new follower
+   * alone, and an older one goes to no one: the follower was already told
+   * of the newer write.
+   */
+  first(path: string, onNext: DocListener, answer: StoredAnswer): void {
+    if (!this.has(path, onNext)) return;
+    const seen = this.#versions.get(path);
+    if (seen !== undefined && answer.version < seen) return;
+    if (seen !== undefined && answer.version > seen) {
+      this.saw(path, answer.version);
+      this.tell(path, answer.exists, answer.data);
+      return;
+    }
+    this.saw(path, answer.version);
+    onNext(ServerDocs.snapshot(path, answer.exists, answer.data));
+  }
+
+  /** Reads a followed document and tells its followers when it is newer than the version seen. */
   async refresh(path: string, newer?: number): Promise<void> {
     if (!this.#followers.get(path)?.size) return;
     const seen = this.#versions.get(path);
     if (newer !== undefined && seen !== undefined && newer <= seen) return;
     try {
       const answer = await this.#options.read(path);
-      if (this.#versions.get(path) === answer.version) return;
+      const now = this.#versions.get(path);
+      if (now !== undefined && answer.version <= now) return;
       this.#versions.set(path, answer.version);
       this.tell(path, answer.exists, answer.data);
     } catch {

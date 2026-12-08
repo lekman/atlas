@@ -24,6 +24,13 @@ describe("ServerRequests.responseError", () => {
     expect(await status(503)).toBe("server_unavailable");
     expect(await status(500)).toBe("upstream_error");
   });
+
+  it("reads the status when the body is JSON null", async () => {
+    const response = new Response("null", { status: 404 });
+    expect(await ServerRequests.responseError(response)).toEqual({
+      code: "not_in_manifest",
+    });
+  });
 });
 
 describe("ServerRequests.create", () => {

@@ -92,4 +92,42 @@ describe("DocFollowers", () => {
     await followers.refresh("p");
     expect(reads).toBe(0);
   });
+
+  it("ignores a refresh read older than the version seen", async () => {
+    const followers = new DocFollowers({
+      base: "https://a",
+      read: async () => ({ exists: true, data: "old", version: 2 }),
+      openStream: () => null,
+      pollMilliseconds: 60_000,
+    });
+    const seen: unknown[] = [];
+    const onNext = (snapshot: DocSnapshot) => seen.push(snapshot.data());
+    followers.add("p", onNext);
+    followers.saw("p", 3);
+    await followers.refresh("p");
+    followers.remove("p", onNext);
+    expect(seen).toEqual([]);
+  });
+
+  it("sends a first read to no one, the new follower or everyone by its version", () => {
+    const followers = new DocFollowers({
+      base: "https://a",
+      read: async () => ({ exists: false, data: null, version: 0 }),
+      openStream: () => null,
+      pollMilliseconds: 60_000,
+    });
+    const told: string[] = [];
+    const old = (s: DocSnapshot) => told.push(`old ${s.data()}`);
+    const fresh = (s: DocSnapshot) => told.push(`new ${s.data()}`);
+    followers.add("p", old);
+    followers.add("p", fresh);
+    followers.saw("p", 2);
+    followers.first("p", fresh, { exists: true, data: "v1", version: 1 });
+    followers.first("p", fresh, { exists: true, data: "v2", version: 2 });
+    followers.first("p", fresh, { exists: true, data: "v3", version: 3 });
+    followers.remove("p", old);
+    followers.first("p", old, { exists: true, data: "v4", version: 4 });
+    followers.remove("p", fresh);
+    expect(told).toEqual(["new v2", "old v3", "new v3"]);
+  });
 });

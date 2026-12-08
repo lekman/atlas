@@ -11,7 +11,9 @@ export class ServerRequests {
   static async responseError(response: Response): Promise<RuntimeError> {
     let body: { code?: unknown; error?: unknown } = {};
     try {
-      body = (await response.json()) as typeof body;
+      const parsed: unknown = await response.json();
+      if (typeof parsed === "object" && parsed !== null)
+        body = parsed as typeof body;
     } catch {
       // A body that is not JSON says nothing more than the status.
     }

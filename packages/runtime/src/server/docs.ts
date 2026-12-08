@@ -42,13 +42,18 @@ export class ServerDocs {
             return ServerDocs.snapshot(path, answer.exists, answer.data);
           },
           async set(data) {
+            const exists = data !== undefined && data !== null;
+            // Followers see the value as sent, whatever the caller changes later.
+            const sent = exists
+              ? (JSON.parse(JSON.stringify(data)) as unknown)
+              : null;
             const { version } = (await request(
               "PUT",
               ServerDocs.route(path),
               data,
             )) as { version: number };
             followers.saw(path, version);
-            followers.tell(path, data !== undefined && data !== null, data);
+            followers.tell(path, exists, sent);
             return null;
           },
           async delete() {
@@ -63,11 +68,7 @@ export class ServerDocs {
           onSnapshot(onNext, onError) {
             followers.add(path, onNext);
             ServerDocs.read(request, path).then(
-              (answer) => {
-                if (!followers.has(path, onNext)) return;
-                followers.saw(path, answer.version);
-                onNext(ServerDocs.snapshot(path, answer.exists, answer.data));
-              },
+              (answer) => followers.first(path, onNext, answer),
               (error: unknown) => {
                 if (followers.has(path, onNext)) onError?.(error);
               },

@@ -86,4 +86,18 @@ describe("ServerDocs", () => {
     stop();
     expect(errors).toEqual([{ code: "server_unavailable" }]);
   });
+
+  it("tells followers the value as sent, even when the caller changes it during the write", async () => {
+    const { request } = store();
+    const db = ServerDocs.create(request, followersFor(request));
+    const seen: unknown[] = [];
+    const stop = db.doc("p").onSnapshot((s) => seen.push(s.data()));
+    await tick();
+    const data = { n: 1 };
+    const writing = db.doc("p").set(data);
+    data.n = 2;
+    await writing;
+    stop();
+    expect(seen).toEqual([null, { n: 1 }]);
+  });
 });
