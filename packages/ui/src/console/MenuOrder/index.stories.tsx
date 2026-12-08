@@ -103,6 +103,7 @@ export const HideASection: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("switch", { name: "Show Shields" }));
     await expect(args.onHidden).toHaveBeenCalledWith(["shields"]);
+    await expect(canvas.queryByText(/shows no count/)).not.toBeInTheDocument();
   },
 };
 
@@ -121,5 +122,6 @@ export const LastSectionShown: Story = {
     await expect(
       canvas.getByRole("switch", { name: "Show Map" }),
     ).not.toBeChecked();
+    await expect(canvas.getByText(/shows no count/)).toBeVisible();
   },
 };

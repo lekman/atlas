@@ -82,6 +82,12 @@ export function MenuOrder({
           </li>
         ))}
       </ol>
+      {hidden?.length ? (
+        <p className="console-menu-order-note">
+          A hidden section shows no count in the menu, such as the asks waiting
+          in Beam.
+        </p>
+      ) : null}
       <button
         type="button"
         className="console-secondary console-menu-order-reset"

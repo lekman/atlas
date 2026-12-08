@@ -49,6 +49,11 @@ export function useConsole(
   );
   const radar = useRadar(runtime, config, items, now, section === "radar");
   useEffect(() => SectionMemory.write(section), [section]);
+  // Hiding the open section in Settings moves the console to the first section the menu still shows.
+  useEffect(
+    () => setSection((open) => RailHidden.opening(open, frame.railShown)),
+    [frame.railHidden],
+  );
   const herdr = useHerdrChanges(runtime);
   const agents = useAgents(
     runtime,
