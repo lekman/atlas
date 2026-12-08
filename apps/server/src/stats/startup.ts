@@ -87,13 +87,17 @@ export class StatsStartup {
     };
   }
 
-  /** A file's text, or undefined when there is no such file. Any other failure throws. */
+  /**
+   * A file's text, or undefined when it cannot be read. A file that is there
+   * but cannot be read logs why, and the stats show without it.
+   */
   static readText(path: string): string | undefined {
     try {
       return readFileSync(path, "utf8");
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
-      throw error;
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT")
+        console.warn(`stats: cannot read the capacity file ${path}`, error);
+      return undefined;
     }
   }
 }

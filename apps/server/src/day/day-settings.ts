@@ -62,7 +62,11 @@ export class DaySettingsReader {
     return 0;
   }
 
-  /** The folders directly inside a folder, or none when it does not exist. Any other failure throws. */
+  /**
+   * The folders directly inside a folder, or none when it cannot be read.
+   * A folder that is there but cannot be read logs why, and the server
+   * still starts, without the day export.
+   */
   static folders(path: string): string[] {
     try {
       return readdirSync(path, { withFileTypes: true })
@@ -70,8 +74,9 @@ export class DaySettingsReader {
         .map((entry) => entry.name);
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if (code === "ENOENT" || code === "ENOTDIR") return [];
-      throw error;
+      if (code !== "ENOENT" && code !== "ENOTDIR")
+        console.warn(`day export: cannot read ${path}`, error);
+      return [];
     }
   }
 }
