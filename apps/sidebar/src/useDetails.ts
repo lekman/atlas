@@ -46,6 +46,7 @@ export function useDetails(
     let gone = false;
     setState({ state: "loading" });
     (async () => {
+      // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: devices without the local server fail here, and the stored copy answers instead
       const live = await DetailsStore.read(runtime, path).catch(() => null);
       if (live) {
         if (!gone) setState({ state: "ready", page: live });
@@ -54,12 +55,20 @@ export function useDetails(
           live,
           { ...latest.current },
           new Date(),
-        ).catch(() => undefined);
+        ).catch((error: unknown) =>
+          console.warn(`details: ${path} was not stored`, error),
+        );
         return;
       }
       const copy = await runtime
         .read<DetailsCopy>(`details/${detailsKey(path)}`)
-        .catch(() => undefined);
+        .catch((error: unknown) => {
+          console.warn(
+            `details: the stored copy of ${path} could not be read`,
+            error,
+          );
+          return undefined;
+        });
       if (gone) return;
       setState(
         copy && isDetailsPage(copy)
@@ -105,7 +114,10 @@ export function useDetailsCopies(
       try {
         for (const i of todo) {
           const page = await DetailsStore.read(runtime, i.details!).catch(
-            () => null,
+            (error: unknown) => {
+              console.warn(`details: ${i.details} could not be read`, error);
+              return null;
+            },
           );
           if (!page) break;
           await DetailsStore.store(runtime, page, known, new Date());
@@ -113,7 +125,9 @@ export function useDetailsCopies(
       } finally {
         busy.current = false;
       }
-    })().catch(() => undefined);
+    })().catch((error: unknown) =>
+      console.warn("details: copying pages stopped", error),
+    );
     // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per live read.
   }, [runtime, liveAt]);
 }

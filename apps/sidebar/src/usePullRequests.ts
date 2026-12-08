@@ -36,7 +36,9 @@ export function usePullRequests(runtime: Runtime, item: WorkItem | null) {
   }, [runtime, ref, linked]);
 
   useEffect(() => {
-    load().catch(() => undefined);
+    load().catch((error: unknown) =>
+      console.warn("pull requests: the search failed", error),
+    );
   }, [load]);
 
   const mine = found && found.ref === ref ? found : null;
@@ -93,7 +95,9 @@ export function usePullsRefresh(
       } finally {
         busy.current = false;
       }
-    })().catch(() => undefined);
+    })().catch((error: unknown) =>
+      console.warn("pull requests: the refresh stopped", error),
+    );
     // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per live read.
   }, [runtime, liveAt]);
 }

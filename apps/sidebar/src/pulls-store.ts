@@ -33,6 +33,7 @@ export class PullsStore {
     t: WorkItem,
   ): Promise<{ doc: PullsDoc; copy: boolean } | null> {
     if (!PullsStore.searchable(t) || !t.ref) return null;
+    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: devices without the local server fail here, and the stored copy answers instead
     const live = await runtime
       .call(
         "host:dashboard",
@@ -54,13 +55,24 @@ export class PullsStore {
           fetchedAt: live.fetchedAt,
           linked: live.linked,
         })
-        .catch(() => undefined);
+        .catch((error: unknown) =>
+          console.warn(
+            `pull requests: ${PullsStore.key(t)} was not stored`,
+            error,
+          ),
+        );
       return { doc: live, copy: false };
     }
     const copy = await runtime
       .read(PullsStore.key(t))
       .then(readPulls)
-      .catch(() => null);
+      .catch((error: unknown) => {
+        console.warn(
+          `pull requests: ${PullsStore.key(t)} could not be read`,
+          error,
+        );
+        return null;
+      });
     return copy ? { doc: copy, copy: true } : null;
   }
 }
