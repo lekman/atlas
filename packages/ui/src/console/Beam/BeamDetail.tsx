@@ -10,8 +10,9 @@ import type { BeamDetailProps } from "./types";
 /**
  * One ask in full, and its answer form: the asker's options (the
  * recommended one marked), or Other in your own words, with an optional
- * note. Send, Dismiss and Copy reference sit in one row, as the task
- * detail's actions do. Sending or dismissing changes nothing on screen but
+ * note. Send, Done, Dismiss and Copy reference sit in one row, as the
+ * task detail's actions do. Done shows for an ask that is a task, and
+ * completes the task today. Sending or dismissing changes nothing on screen but
  * the buttons, which wait until Commander has the answer; the list then
  * comes back. The answer goes to whoever asked; it approves nothing by
  * itself.
@@ -23,6 +24,7 @@ export function BeamDetail({
   pending = false,
   failed = null,
   onSend,
+  onDone,
   onDismiss,
   onCopy,
   onOpenTask,
@@ -75,6 +77,7 @@ export function BeamDetail({
           pending={pending}
           failed={failed}
           onSend={onSend}
+          {...(onDone ? { onDone } : {})}
           {...(onDismiss ? { onDismiss } : {})}
           {...(onCopy ? { onCopy } : {})}
         />

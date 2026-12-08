@@ -6,19 +6,30 @@ import { useEffect, useMemo, useState } from "react";
 import { askClient, type SidebarConfig } from "../config";
 import type { Commander } from "../useCommander";
 import { useWaiting } from "../useWaiting";
+import { AskDone } from "./ask-done";
 import { BeamRows } from "./beam-rows";
 import { DraftSweep } from "./draft-sweep";
 import { useBeamAnswer } from "./useBeamAnswer";
 
+const NONE: ReadonlySet<string> = new Set();
+
+/** What Beam reads from the console's shared state. */
+export interface BeamCore {
+  runtime: Runtime;
+  config: SidebarConfig;
+  commander: Commander;
+  /** The asks marked done here, by task ref; absent when nothing marks them. */
+  askDone?: { finished: ReadonlySet<string> };
+}
+
 /**
  * Beam's state: every ask that waits on the operator, the Herdr terminals
  * that wait on the reader among them, the ask open, the list's search and
- * filter, and answering.
+ * filter, and answering. An ask whose task was marked done here leaves
+ * the list at once.
  */
 export function useBeam(
-  runtime: Runtime,
-  config: SidebarConfig,
-  commander: Commander,
+  { runtime, config, commander, askDone }: BeamCore,
   agents: readonly AgentRecord[] | null,
   herdrChanged: () => void,
   herdrLive: HerdrDoc | null = null,
@@ -27,9 +38,12 @@ export function useBeam(
   const herdrAsks = useMemo(() => BeamRows.herdr(agents), [agents]);
   // An answer from any view shows in a live read: a draft goes once its terminal no longer waits.
   useEffect(() => DraftSweep.run(herdrLive), [herdrLive]);
-  const rows = BeamRows.all(
-    BeamRows.waiting(waiting, (item) => askClient(item, config)),
-    herdrAsks,
+  const rows = AskDone.open(
+    BeamRows.all(
+      BeamRows.waiting(waiting, (item) => askClient(item, config)),
+      herdrAsks,
+    ),
+    askDone?.finished ?? NONE,
   );
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");

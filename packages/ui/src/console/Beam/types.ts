@@ -43,6 +43,8 @@ export interface BeamDetailProps {
   /** Why the last answer could not be sent, in words. */
   failed?: string | null;
   onSend(answer: AskAnswer): void;
+  /** Completes the ask's task today, for an ask that is a task. */
+  onDone?(): void;
   onDismiss?(): void;
   onCopy?(): void;
   /** Opens the task the ask is about, for a task's ask. */

@@ -8,7 +8,13 @@ const meta = {
   title: "Components/Console/Beam/Actions",
   tags: ["autodocs"],
   component: BeamActions,
-  args: { ready: true, pending: false, onDismiss: fn(), onCopy: fn() },
+  args: {
+    ready: true,
+    pending: false,
+    onDone: fn(),
+    onDismiss: fn(),
+    onCopy: fn(),
+  },
   render: (args) => (
     <ConsoleComponentFrame>
       <form onSubmit={(e) => e.preventDefault()}>
@@ -21,27 +27,36 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Send, Dismiss and Copy reference, all on. */
+/** Send, Done, Dismiss and Copy reference, all on, as for an ask that is a task. */
 export const Ready: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
+    await expect(args.onDone).toHaveBeenCalled();
     await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
     await expect(args.onDismiss).toHaveBeenCalled();
   },
 };
 
-/** An answer on its way: Dismiss waits. */
+/** An answer on its way: Done and Dismiss wait. */
 export const Pending: Story = {
   args: { pending: true },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
+    await expect(args.onDone).not.toHaveBeenCalled();
     await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
     await expect(args.onDismiss).not.toHaveBeenCalled();
   },
 };
 
-/** No answer yet, and no Dismiss or Copy reference given. */
+/** No answer yet, and no Done, Dismiss or Copy reference given, as for a question. */
 export const NotReady: Story = {
   name: "Not Ready",
-  args: { ready: false, onDismiss: undefined, onCopy: undefined },
+  args: {
+    ready: false,
+    onDone: undefined,
+    onDismiss: undefined,
+    onCopy: undefined,
+  },
 };

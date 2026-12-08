@@ -8,6 +8,7 @@ import {
   type RadarTicket,
 } from "@atlas/ui/console";
 
+import { AskDone } from "./ask-done";
 import { RadarInputs } from "./radar-inputs";
 import type { ConsoleState } from "./useConsole";
 
@@ -20,13 +21,15 @@ export interface RadarSectionProps {
 /** The key Commander keeps a tracker item's requests under. */
 const ticketRef = (t: RadarTicket) => `${t.system}:${t.key}`;
 
-/** What failed while reading Radar's sources, one line each. */
-function Notes({ notes }: { notes: readonly string[] }) {
-  return notes.map((n) => (
-    <p key={n} className="console-request" role="status">
-      {n}
-    </p>
-  ));
+/** What failed while reading Radar's sources or marking an ask done, one line each. */
+function Notes({ notes }: { notes: readonly (string | null)[] }) {
+  return notes
+    .filter((n) => n !== null)
+    .map((n) => (
+      <p key={n} className="console-request" role="status">
+        {n}
+      </p>
+    ));
 }
 
 /**
@@ -34,9 +37,11 @@ function Notes({ notes }: { notes: readonly string[] }) {
  * calendar, the trackers' tickets as a board, and Admin's finance pack
  * when this machine has one. A ticket without a task can go to Commander
  * to plan; one with a task opens it in Missions, as does a task of the day.
+ * A task of the day that is an ask waiting on the operator has Done, which
+ * completes it today, as Done on the ask in Beam does.
  */
 export function RadarSection({ state }: RadarSectionProps) {
-  const { radar, scope, commander } = state;
+  const { radar, scope, commander, beam, askDone } = state;
   const inScope = (client: string) => !scope.scope || client === scope.scope;
   const meetings = radar.meetings.filter((m) => inScope(m.client));
   // A meeting picked before the scope changed stays picked only while it is in scope.
@@ -55,7 +60,7 @@ export function RadarSection({ state }: RadarSectionProps) {
       onScope={() => scope.setPicking(true)}
       day={
         <>
-          {radar.dayError ? <Notes notes={[radar.dayError]} /> : null}
+          <Notes notes={[radar.dayError, askDone.error]} />
           <RadarDayPanel
             day={day}
             states={radar.states}
@@ -65,6 +70,7 @@ export function RadarSection({ state }: RadarSectionProps) {
             clientName={(id) => state.systemName(radar.dayClient(id))}
             onOpenTask={(id) => state.go.openTask(`db:${id}`)}
             onOpenCalendar={() => radar.setArea("meetings")}
+            {...AskDone.radar(beam.rows, askDone)}
           />
         </>
       }

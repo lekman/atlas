@@ -4182,6 +4182,11 @@ button.console-chat-ask-option:hover:not(:disabled) {
   grid-template-columns: 7.5em minmax(0, 1fr);
 }
 
+.console-radar-actions {
+  display: flex;
+  gap: 6px;
+}
+
 .console-radar-order [data-standing="done"] .console-radar-title,
 .console-radar-order [data-standing="dropped"] .console-radar-title {
   color: var(--label);
