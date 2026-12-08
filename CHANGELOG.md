@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.1](https://github.com/lekman/atlas/compare/v0.35.0...v0.35.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **console:** Done on every ask, in Beam's list and in Radar ([#328](https://github.com/lekman/atlas/issues/328)) ([0155074](https://github.com/lekman/atlas/commit/0155074f12cf9226df3c6b3608a130a42ced3302))
+
 ## [0.35.0](https://github.com/lekman/atlas/compare/v0.34.4...v0.35.0) (2026-12-08)
 
 
