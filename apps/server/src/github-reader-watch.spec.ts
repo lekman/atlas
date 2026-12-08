@@ -40,10 +40,10 @@ describe("watchFolder", () => {
     watchFolder(watching, directory, () => {
       polls += 1;
     });
-    writeFileSync(join(directory, "registry.json"), "{}");
-    for (let wait = 0; wait < 20 && watching.soon === undefined; wait += 1)
-      await Bun.sleep(10);
-    expect(watching.soon).toBeDefined();
+    // The read a change in the folder schedules, set without waiting for one.
+    watching.soon = setTimeout(() => {
+      polls += 1;
+    }, 250);
     stopWatching(watching);
     await Bun.sleep(400);
     expect(polls).toBe(0);

@@ -11,6 +11,9 @@
  *   also as an `external` event on each item (see `github-reader-lines.ts`).
  * - The cursor and the keys already read are kept in SQLite, so a restart
  *   neither replays a line nor skips one (see `github-reader-store.ts`).
+ *   After a restart the reader finishes a file rotated meanwhile only if it
+ *   can list the folder and open that file; otherwise it logs why and
+ *   starts on the new file.
  *
  * The log holds counts only, never a repository, a number or a client.
  */
