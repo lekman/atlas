@@ -77,18 +77,17 @@ export const DoneOnTasks: Story = {
   },
 };
 
-/** An ask being marked done: its Done waits, so a second press sends nothing. */
+/** An ask being marked done: every Done waits, so another press sends nothing. */
 export const Completing: Story = {
   args: {
     onDone: fn(),
-    canDone: (item: WaitingItem) => item.kind === "task",
+    canDone: (item: WaitingItem) => item.kind !== "herdr",
     completing: BeamAsks.key(waitingItems[0]!),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getAllByRole("button", { name: /^Done: / })[0]!,
-    );
+    for (const done of canvas.getAllByRole("button", { name: /^Done: / }))
+      await userEvent.click(done);
     await expect(args.onDone).not.toHaveBeenCalled();
   },
 };

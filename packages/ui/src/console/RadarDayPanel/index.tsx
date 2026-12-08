@@ -28,6 +28,8 @@ export interface RadarDayPanelProps {
   asks?: ReadonlySet<string>;
   /** Every ask that waits on the reader and is a task; those not in the order list on their own. */
   waiting?: readonly RadarAsk[];
+  /** A waiting ask's client name, by its page key; the day's own clientName takes database ids. */
+  askClientName?(client: string): string;
   /** Called with an ask's task id when the reader marks it done. */
   onDoneTask?(taskId: string): void;
   /** The id of the task being marked done now, or null. */
@@ -58,6 +60,7 @@ export function RadarDayPanel({
   onOpenCalendar,
   asks,
   waiting = [],
+  askClientName,
   onDoneTask,
   completing = null,
 }: RadarDayPanelProps) {
@@ -88,7 +91,7 @@ export function RadarDayPanel({
       {onDoneTask ? (
         <RadarWaiting
           asks={outside}
-          clientName={clientName}
+          clientName={askClientName ?? clientName}
           now={now}
           onDone={onDoneTask}
           onOpen={onOpenTask}

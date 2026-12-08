@@ -92,10 +92,10 @@ export function RadarTodayOrder({
                     <button
                       type="button"
                       className="console-chip"
-                      aria-disabled={completing === task.id || undefined}
+                      aria-disabled={completing !== null || undefined}
                       aria-label={`Done: ${task.title}`}
                       title="I have done this: complete the task today"
-                      onClick={() => completing !== task.id && onDone(task.id)}
+                      onClick={() => completing === null && onDone(task.id)}
                     >
                       Done
                     </button>

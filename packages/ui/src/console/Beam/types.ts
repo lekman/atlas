@@ -27,7 +27,7 @@ export interface BeamListProps {
   onDone?(item: WaitingItem): void;
   /** Whether an ask can be marked done: an ask that is a task in the task database. */
   canDone?(item: WaitingItem): boolean;
-  /** The key of the ask being marked done now, or null; its Done waits. */
+  /** The key of the ask being marked done now, or null; every Done waits while one runs. */
   completing?: string | null;
   /** The words in the search box. */
   query?: string;

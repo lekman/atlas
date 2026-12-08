@@ -18,7 +18,7 @@ export interface BeamGroupProps {
   onDone?(item: WaitingItem): void;
   /** Whether an ask can be marked done: an ask that is a task in the task database. */
   canDone?(item: WaitingItem): boolean;
-  /** The key of the ask being marked done now, or null; its Done waits. */
+  /** The key of the ask being marked done now, or null; every Done waits while one runs. */
   completing?: string | null;
   now: Date;
 }
@@ -94,10 +94,10 @@ export function BeamGroup({
                   <button
                     type="button"
                     className="console-chip"
-                    aria-disabled={completing === key || undefined}
+                    aria-disabled={completing !== null || undefined}
                     aria-label={`Done: ${askText(r.item, operator).ask}`}
                     title="I have done this: complete the task today"
-                    onClick={() => completing !== key && onDone(r.item)}
+                    onClick={() => completing === null && onDone(r.item)}
                   >
                     Done
                   </button>

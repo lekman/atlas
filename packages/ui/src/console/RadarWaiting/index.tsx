@@ -21,7 +21,7 @@ export interface RadarWaitingProps {
   onDone(taskId: string): void;
   /** Called with an ask's task id when the reader opens it. */
   onOpen(taskId: string): void;
-  /** The id of the task being marked done now, or null. */
+  /** The id of the task being marked done now, or null; every Done waits while one runs. */
   completing?: string | null;
 }
 
@@ -48,7 +48,7 @@ export function RadarWaiting({
             <span className="console-radar-task">
               <span className="console-radar-title">{ask.title}</span>
               <span className="console-radar-quiet">
-                {clientName(ask.client)}
+                {clientName(ask.client) || "Other"}
                 {ask.since
                   ? ` · waiting ${formatAgo(new Date(ask.since), now)}`
                   : ""}
@@ -58,10 +58,10 @@ export function RadarWaiting({
               <button
                 type="button"
                 className="console-chip"
-                aria-disabled={completing === ask.id || undefined}
+                aria-disabled={completing !== null || undefined}
                 aria-label={`Done: ${ask.title}`}
                 title="I have done this: complete the task today"
-                onClick={() => completing !== ask.id && onDone(ask.id)}
+                onClick={() => completing === null && onDone(ask.id)}
               >
                 Done
               </button>

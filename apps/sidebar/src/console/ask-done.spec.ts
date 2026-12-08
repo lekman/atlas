@@ -53,6 +53,30 @@ describe("AskDone", () => {
     expect(radar.waiting.map((a) => a.id)).toEqual(["01aa"]);
   });
 
+  it("keeps an ask with no client unless Radar is narrowed to one client", () => {
+    const loose: BeamRow = {
+      item: { ...taskAsk, customer: undefined },
+      client: null,
+    };
+    const state = { done: async () => {}, pending: null };
+    const scope = (picked: string | null) => (client: string) =>
+      !picked || client === picked;
+    expect([...AskDone.radar([loose], state, scope(null)).asks]).toEqual([
+      "01aa",
+    ]);
+    expect(AskDone.radar([loose], state, scope("kestrel")).asks.size).toBe(0);
+  });
+
+  it("names a waiting ask's client by its page key, as given", () => {
+    const radar = AskDone.radar(
+      [row(taskAsk)],
+      { done: async () => {}, pending: null },
+      () => true,
+      (client) => `Name of ${client}`,
+    );
+    expect(radar.askClientName("kestrel")).toBe("Name of kestrel");
+  });
+
   it("lists the asks that are tasks for Radar, with their client and since", () => {
     expect(
       AskDone.waiting([

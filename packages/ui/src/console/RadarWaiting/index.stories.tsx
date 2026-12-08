@@ -54,13 +54,16 @@ export const TwoAsks: Story = {
   },
 };
 
-/** An ask being marked done: its Done waits, so a second press sends nothing. */
+/** An ask being marked done: every Done waits, so another press sends nothing. */
 export const Completing: Story = {
   args: { completing: "invites" },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
       canvas.getByRole("button", { name: "Done: Send the depot invites" }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Done: Sign off the cut-over risk" }),
     );
     await expect(args.onDone).not.toHaveBeenCalled();
   },
