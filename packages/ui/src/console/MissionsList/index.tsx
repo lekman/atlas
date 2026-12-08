@@ -43,12 +43,9 @@ export function MissionsList({
   onTriage,
   triage = "send",
   onSelect,
-  // biome-ignore lint/suspicious/noEmptyBlockStatements: the next commit makes this callback optional
-  onQuery = () => {},
-  // biome-ignore lint/suspicious/noEmptyBlockStatements: the next commit makes this callback optional
-  onFilter = () => {},
-  // biome-ignore lint/suspicious/noEmptyBlockStatements: the next commit makes this callback optional
-  onFold = () => {},
+  onQuery,
+  onFilter,
+  onFold,
 }: MissionsListProps) {
   const inScope = scope ? items.filter((t) => t.customer === scope) : items;
   const inRange = tasksIn(inScope, range, today, tomorrow);

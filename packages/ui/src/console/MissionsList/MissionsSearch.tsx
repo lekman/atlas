@@ -13,10 +13,10 @@ export interface MissionsSearchProps {
   view: MissionsView;
   /** The systems shown in the list, for "Collapse to systems". */
   systems: readonly string[];
-  onQuery(query: string): void;
-  onFilter(filter: MissionsFilter): void;
+  onQuery?(query: string): void;
+  onFilter?(filter: MissionsFilter): void;
   /** Called with the systems to fold: all of them, or none to expand all. */
-  onFold(folded: ReadonlySet<string>): void;
+  onFold?(folded: ReadonlySet<string>): void;
 }
 
 /** The Missions search box and its filter menu: done, waiting, fold and expand. */
@@ -34,25 +34,25 @@ export function MissionsSearch({
     {
       label: `Show done (${counts.done})`,
       checked: filter.done,
-      onSelect: () => onFilter({ ...filter, done: !filter.done }),
+      onSelect: () => onFilter?.({ ...filter, done: !filter.done }),
     },
     {
       label: `Show approved and merged (${counts.waiting})`,
       checked: filter.waiting,
       hint: "Pull requests waiting for a merge or a release",
-      onSelect: () => onFilter({ ...filter, waiting: !filter.waiting }),
+      onSelect: () => onFilter?.({ ...filter, waiting: !filter.waiting }),
     },
     {
       label: "Collapse to systems",
       divider: true,
       disabled: view === "grid",
       hint: view === "grid" ? "The grid has no system groups" : undefined,
-      onSelect: () => onFold(new Set(systems)),
+      onSelect: () => onFold?.(new Set(systems)),
     },
     {
       label: "Expand all",
       disabled: view === "grid",
-      onSelect: () => onFold(new Set()),
+      onSelect: () => onFold?.(new Set()),
     },
   ];
   return (
@@ -63,7 +63,7 @@ export function MissionsSearch({
         aria-label="Search tasks"
         placeholder="Search tasks"
         value={query}
-        onChange={(event) => onQuery(event.target.value)}
+        onChange={(event) => onQuery?.(event.target.value)}
       />
       <ConsoleMenu label="Filter" name="the task list" items={filterItems} />
     </div>

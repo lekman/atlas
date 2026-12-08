@@ -26,7 +26,7 @@ export interface MissionsTasksProps {
   /** Draws one task's row. */
   row(task: WorkItem): ReactNode;
   /** Called with the folded systems after one group folds or opens. */
-  onFold(folded: ReadonlySet<string>): void;
+  onFold?(folded: ReadonlySet<string>): void;
 }
 
 /**

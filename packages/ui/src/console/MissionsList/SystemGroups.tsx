@@ -13,7 +13,7 @@ export interface SystemGroupsProps {
   /** Draws one task's row. */
   row(task: WorkItem): ReactNode;
   /** Called with the folded systems after one group folds or opens. */
-  onFold(folded: ReadonlySet<string>): void;
+  onFold?(folded: ReadonlySet<string>): void;
 }
 
 /** The Missions list view: a group per system, each with a heading that folds it. */
@@ -38,7 +38,7 @@ export function SystemGroups({
             className="console-group-toggle"
             aria-expanded={!isFolded}
             onClick={() =>
-              onFold(MissionsListRules.toggleFold(folded, group.system))
+              onFold?.(MissionsListRules.toggleFold(folded, group.system))
             }
           >
             <span className="console-group-chevron" aria-hidden="true">
