@@ -1,14 +1,12 @@
-import type { Check } from "../console-harness/page";
+import { type Check, shows } from "../console-harness/page";
 
 /** The sidebar renders: its heading, the next-up card, the merged calendar and today's task. */
 export async function checkRender({ tab, at, problems }: Check): Promise<void> {
-  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit replaces it
-  const heading = await tab
-    .locator("h1")
-    .first()
-    .textContent({ timeout: 5000 })
-    .catch(() => null);
-  if (!heading?.startsWith("Atlas")) {
+  const heading = tab.locator("h1").first();
+  if (
+    !(await shows(heading)) ||
+    !(await heading.textContent())?.startsWith("Atlas")
+  ) {
     problems.push(`${at}: the sidebar did not render`);
   }
   // The next-up card and the calendar, from Google and Outlook merged.

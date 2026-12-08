@@ -1,3 +1,4 @@
+import { shows } from "../console-harness/page";
 import type { Open } from "./host-editor";
 
 /**
@@ -18,13 +19,7 @@ export async function checkHostDetails(
     level: 1,
     name: "Harness task for today",
   });
-  if (
-    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit replaces it
-    !(await heading
-      .waitFor({ timeout: 5000 })
-      .then(() => true)
-      .catch(() => false))
-  ) {
+  if (!(await shows(heading))) {
     problems.push(`${at}: the task is not the page`);
   }
   if (

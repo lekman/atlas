@@ -21,22 +21,18 @@ export async function checkWrites({ tab, at, problems }: Check): Promise<void> {
     .getByRole("button", { name: "Harness task for today", exact: true })
     .click();
   await tab.getByRole("button", { name: "Done", exact: true }).click();
-  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit replaces it
   await tab
     .getByRole("dialog")
     .waitFor({ state: "detached", timeout: 5000 })
-    .catch(() => undefined);
+    .catch(() => {
+      problems.push(`${at}: Done does not close the details`);
+    });
   const tasks = await docOf<{
     items?: Array<{ ref?: string; done?: boolean }>;
   }>(tab, "board/tasks");
   const doneTask = tasks?.items?.find((t) => t.ref === "db:1");
-  if (
-    (await tab.getByRole("dialog").count()) !== 0 ||
-    doneTask?.done !== true
-  ) {
-    problems.push(
-      `${at}: Done does not close the details and store the task as done`,
-    );
+  if (doneTask?.done !== true) {
+    problems.push(`${at}: Done does not store the task as done`);
   }
   await tab.getByRole("button", { name: "Actions for the worklist" }).click();
   await tab.getByRole("menuitem", { name: /^Triage 1 ungraded/ }).click();

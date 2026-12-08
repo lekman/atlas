@@ -1,5 +1,7 @@
 import type { Page } from "playwright";
 
+import { shows } from "../console-harness/page";
+
 /** Opens the page with `before` run ahead of the stand-in. */
 export type Open = (before: string) => Promise<{ tab: Page; errors: string[] }>;
 
@@ -20,7 +22,7 @@ export async function checkHostEditor(
     exact: true,
   });
   await task.click({ timeout: 5000 });
-  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit replaces it
+  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: a page that opens no editor tab is reported by the check below, which compares what opened
   await tab
     .waitForFunction(
       () => (window as unknown as { __opened?: string[] }).__opened?.length,
@@ -45,16 +47,9 @@ export async function checkHostEditor(
   await tab.evaluate(() => {
     (window as unknown as { __hostRefuses: boolean }).__hostRefuses = true;
   });
-  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit replaces it
-  await task.click({ timeout: 5000 }).catch(() => undefined);
+  await task.click({ timeout: 5000 });
   const dialog = tab.getByRole("dialog", { name: "Harness task for today" });
-  if (
-    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit replaces it
-    !(await dialog
-      .waitFor({ timeout: 5000 })
-      .then(() => true)
-      .catch(() => false))
-  ) {
+  if (!(await shows(dialog))) {
     problems.push(
       `${at}: a refused editor tab does not open the details in the sidebar`,
     );
