@@ -4,7 +4,7 @@ import {
   type WorkItem,
 } from "@atlas/ui/sidebar";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, spyOn, userEvent, within } from "storybook/test";
 
 import {
   STORY_NOW,
@@ -115,6 +115,38 @@ export const Assess: Story = {
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(assessing.assessed).toContain('db:1 {"effort":"L"}');
+  },
+};
+
+const failing: Planning = {
+  ...stubPlanning(),
+  assess: async () => {
+    throw Object.assign(new Error("db:1 was not saved"), {
+      code: "server_unavailable",
+    });
+  },
+};
+
+/** An assessment that fails where planning does not catch it is logged by its code. */
+export const AssessFails: Story = {
+  name: "Assess Fails",
+  args: { planning: failing },
+  play: async ({ canvasElement }) => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTitle("Change value, effort and due date"),
+    );
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: "Effort" }),
+      "L",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(warn).toHaveBeenCalledWith(
+      "assess: the change was not saved",
+      "server_unavailable",
+    );
+    warn.mockRestore();
   },
 };
 

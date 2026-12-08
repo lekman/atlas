@@ -12,6 +12,7 @@ import { useState } from "react";
 import { CommanderAnswer } from "./CommanderAnswer";
 import type { SidebarConfig } from "./config";
 import { dayKey } from "./day";
+import { Failure } from "./failure";
 import { TaskDetailActions } from "./TaskDetailActions";
 import type { Commander } from "./useCommander";
 import { useDetails } from "./useDetails";
@@ -42,6 +43,9 @@ export interface TaskDetailsProps {
   /** Copies a line to the clipboard and says so. */
   onCopy?: (text: string) => Promise<boolean>;
 }
+
+const warnAssess = (error: unknown) =>
+  console.warn("assess: the change was not saved", Failure.code(error));
 
 /**
  * One task's details with everything the sidebar does in them: the
@@ -107,8 +111,7 @@ export function TaskDetails({
             onCancel={() => setAssessOpen(false)}
             onSave={(change) => {
               setAssessOpen(false);
-              // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: kept as it was until the next commit logs the error
-              planning.assess(item, change).catch(() => undefined);
+              planning.assess(item, change).catch(warnAssess);
             }}
           />
         ) : planning.assessNote?.ref === item.ref ? (
