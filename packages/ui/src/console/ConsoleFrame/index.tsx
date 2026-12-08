@@ -26,6 +26,8 @@ export interface ConsoleFrameProps extends Omit<TopBarProps, "compact"> {
   settingsOpen?: boolean;
   /** The menu's edge, as chosen in Settings; the remembered one, or the bottom, when left out. */
   railSide?: RailSide;
+  /** The menu's sections in the reader's order. Leave out for the menu's own. */
+  railOrder?: readonly Section[];
   /** When the focus outline shows, as chosen in Settings; the remembered choice when left out. */
   focusRing?: FocusRing;
   /** The section's list. */
@@ -68,6 +70,7 @@ export function ConsoleFrame({
   counts,
   settingsOpen = false,
   railSide,
+  railOrder,
   focusRing,
   list,
   wide = false,
@@ -103,6 +106,7 @@ export function ConsoleFrame({
         <SectionRail
           current={section}
           side={side}
+          order={railOrder}
           {...(counts ? { counts } : {})}
           settingsOpen={settingsOpen}
           onSelect={onSelectSection}

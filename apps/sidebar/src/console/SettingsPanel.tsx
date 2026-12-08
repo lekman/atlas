@@ -12,7 +12,7 @@ export interface SettingsPanelProps {
 }
 
 /**
- * The console's settings: the rail's side, how focus shows, sound with a
+ * The console's settings: the rail's side and order, how focus shows, sound with a
  * preview, and when the worklist last synced. Below them, the Map's: the
  * same view, detail, pace and fleet options the Map's own panels change,
  * read from and kept in the same place on this device.
@@ -25,6 +25,8 @@ export function SettingsPanel({ state }: SettingsPanelProps) {
       <ConsoleSettings
         railSide={frame.railSide}
         onRailSide={frame.chooseRailSide}
+        railOrder={frame.railOrder}
+        onRailOrder={frame.chooseRailOrder}
         focusRing={frame.focusRing}
         onFocusRing={frame.chooseFocusRing}
         sound={prefs.sound}

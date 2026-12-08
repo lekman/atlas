@@ -19,6 +19,7 @@
     "./console": "./src/console/index.ts",
     "./console/fonts": "./src/console/fonts.ts",
     "./console/section-memory": "./src/console/section-memory.ts",
+    "./console/rail-order": "./src/console/rail-order.ts",
     "./console/map-herdr": "./src/console/map-herdr.ts",
     "./console/map-settings": "./src/console/MapSettings/index.tsx"
   },
