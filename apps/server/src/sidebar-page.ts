@@ -32,8 +32,10 @@ export function sidebarPageFile(path: string): () => string | undefined {
     let descriptor: number;
     try {
       descriptor = openSync(path, "r");
-    } catch {
-      return undefined;
+    } catch (error) {
+      // Not built yet. Any other failure, such as no permission, throws.
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+      throw error;
     }
     try {
       const modified = fstatSync(descriptor).mtimeMs;

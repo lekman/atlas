@@ -36,7 +36,12 @@ loadSnapshot()
   .then(async ({ dataset, sequence }) => {
     // The log starts with what happened before the page opened. Without
     // them the page still works, with a log that fills as events arrive.
-    const pastEvents = await loadRecentEvents(sequence).catch(() => []);
+    const pastEvents = await loadRecentEvents(sequence).catch(
+      (error: unknown) => {
+        console.warn("the earlier events did not load", error);
+        return [];
+      },
+    );
     if (dataset.clients.length === 0) {
       message("Atlas has no records yet.");
       return;

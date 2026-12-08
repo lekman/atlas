@@ -60,7 +60,10 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
       box.current ?? undefined,
       () => live,
     )
-      .catch(() => null)
+      .catch((error: unknown) => {
+        console.warn("The diagram did not draw, so it shows as text", error);
+        return null;
+      })
       .then((diagram) => {
         // Mermaid leaves what it measured with in the box when a draw fails.
         box.current?.replaceChildren();

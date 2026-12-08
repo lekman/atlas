@@ -52,6 +52,7 @@ export class MermaidRenderer {
         ? MermaidRenderer.drawNow(text, id, settings, load, container)
         : null,
     );
+    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: the queue only waits for the draw to settle; the caller gets the rejection from the draw itself
     MermaidRenderer.queue = drawn.catch(() => undefined);
     return drawn;
   }
@@ -74,7 +75,8 @@ export class MermaidRenderer {
         container,
       );
       return { svg, type: diagramType ?? "diagram" };
-    } catch {
+    } catch (error) {
+      console.warn("Mermaid could not draw a diagram it parsed", error);
       return null;
     }
   }

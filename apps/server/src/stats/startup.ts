@@ -87,12 +87,13 @@ export class StatsStartup {
     };
   }
 
-  /** A file's text, or undefined when it cannot be read. */
+  /** A file's text, or undefined when there is no such file. Any other failure throws. */
   static readText(path: string): string | undefined {
     try {
       return readFileSync(path, "utf8");
-    } catch {
-      return undefined;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+      throw error;
     }
   }
 }

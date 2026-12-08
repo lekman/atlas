@@ -100,6 +100,7 @@ export function createDashboardHost(
       } catch {
         // A failed call may mean the process is gone; start it next time.
         connection = null;
+        // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: the call already failed and the answer says so; closing a server that is gone can fail too
         await open.close().catch(() => undefined);
         return {
           ok: false,
@@ -111,6 +112,7 @@ export function createDashboardHost(
     async close() {
       const open = connection;
       connection = null;
+      // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: a connection that never opened has nothing to close, and the call that opened it reported the failure
       if (open) await (await open.catch(() => null))?.close();
     },
   };

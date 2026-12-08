@@ -88,6 +88,7 @@ export class AskQuestions {
     let data: unknown;
     try {
       data = JSON.parse(input);
+      // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: the host cuts a long input short, and the chat then shows it as any other tool call
     } catch {
       return null;
     }

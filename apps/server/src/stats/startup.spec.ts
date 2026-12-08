@@ -62,6 +62,11 @@ describe("StatsStartup", () => {
     expect(StatsStartup.readText("/no/such/capacity.jsonl")).toBeUndefined();
   });
 
+  test("throws when the file is there but cannot be read", () => {
+    const folder = mkdtempSync(join(tmpdir(), "atlas-capacity-"));
+    expect(() => StatsStartup.readText(folder)).toThrow();
+  });
+
   test("opens no connection to the task database until the first read", () => {
     const read = StatsStartup.postgres({
       hostname: "tasks.invalid",

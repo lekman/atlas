@@ -28,7 +28,8 @@ if (root) {
       return new ThreeScene(
         (world, camera) => new WebGlPipeline(canvas, world, camera),
       );
-    } catch {
+    } catch (error) {
+      console.warn("The Map cannot draw on this canvas", error);
       return null;
     }
   };

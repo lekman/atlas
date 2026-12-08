@@ -62,14 +62,16 @@ export class DaySettingsReader {
     return 0;
   }
 
-  /** The folders directly inside a folder, or none when it cannot be read. */
+  /** The folders directly inside a folder, or none when it does not exist. Any other failure throws. */
   static folders(path: string): string[] {
     try {
       return readdirSync(path, { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
         .map((entry) => entry.name);
-    } catch {
-      return [];
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "ENOENT" || code === "ENOTDIR") return [];
+      throw error;
     }
   }
 }

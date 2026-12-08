@@ -17,6 +17,7 @@ export async function checkTaskStatus({
   });
   const statusPick = tab.getByRole("combobox", { name: "Status" });
   await statusPick.selectOption("review");
+  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: an element that is missing or slow reads as not shown, and the check reports that as a problem
   const refused = await tab
     .getByRole("alert")
     .filter({ hasText: "isn't switched on" })

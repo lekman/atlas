@@ -36,6 +36,7 @@ export const callArrives = async (
 
 /** Whether a locator shows within `timeout` milliseconds. */
 export const shows = (target: Locator, timeout = 5000): Promise<boolean> =>
+  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: an element that is missing or slow reads as not shown, and the check reports that as a problem
   target
     .waitFor({ timeout })
     .then(() => true)
@@ -44,6 +45,7 @@ export const shows = (target: Locator, timeout = 5000): Promise<boolean> =>
 /** Clicks the back button a single pane shows, when there is one. */
 export const backIfSingle = async (tab: Page): Promise<void> => {
   const back = tab.locator(".console-back");
+  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: an element that is missing or slow reads as not shown, and the check reports that as a problem
   if (await back.isVisible().catch(() => false)) await back.click();
 };
 

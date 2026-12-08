@@ -44,6 +44,7 @@ export class DayReaders {
         const text = await run([settings.exportScript!, "--date", date]);
         return CommanderDay.parse(JSON.parse(text));
       });
+      // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: the queue only waits for the run to settle; the caller gets the rejection from the run itself
       queue = next.catch(() => undefined);
       running.set(key, next);
       // The first reaction to settle forgets the run, so a retry after a

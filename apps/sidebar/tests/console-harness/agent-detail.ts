@@ -34,6 +34,7 @@ export async function checkAgentDetail(
     problems.push(`${at}: the messages show more than five at once`);
   await tab.getByRole("button", { name: "Older", exact: true }).click();
   if (
+    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: an element that is missing or slow reads as not shown, and the check reports that as a problem
     !(await tab
       .getByText("Older report 4", { exact: true })
       .isVisible()
@@ -43,6 +44,7 @@ export async function checkAgentDetail(
   await tab.getByRole("button", { name: "Newer", exact: true }).click();
   await tab.getByText(/Done: the depot alerts/).click();
   if (
+    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: an element that is missing or slow reads as not shown, and the check reports that as a problem
     !(await tab
       .getByText(/checked each fired once/)
       .isVisible()
