@@ -25,7 +25,7 @@ export interface AskDoneState {
  */
 export function useAskDone(
   actions: TaskActions,
-  commander: Pick<Commander, "latest">,
+  commander: Pick<Commander, "records">,
 ): AskDoneState {
   const [sent, setSent] = useState<ReadonlyMap<string, string>>(
     () => new Map(),
@@ -53,7 +53,7 @@ export function useAskDone(
     },
     [actions],
   );
-  const settled = AskDone.settled(sent, (ref) => commander.latest(ref));
+  const settled = AskDone.settled(sent, Object.values(commander.records));
   return {
     finished: settled.hidden,
     pending,

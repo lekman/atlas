@@ -75,27 +75,32 @@ export class AskDone {
 
   /**
    * Which asks marked done here stay hidden, from when each Done went out
-   * (by task ref) and Commander's latest request for its ref. From the
-   * phone, Done is queued for the Mac mini; a queue write that failed
-   * shows the ask again, with the reason. A request older than the Done
-   * says nothing about it.
+   * (by task ref) and Commander's requests. From the phone, Done is queued
+   * for the Mac mini; a Done request for the ref that failed after the
+   * press shows the ask again, with the reason. Requests of other kinds,
+   * and requests older than the press, say nothing about it.
    */
   static settled(
     sent: ReadonlyMap<string, string>,
-    latest: (ref: string) => CommanderRequest | null,
+    requests: Iterable<CommanderRequest>,
   ): { hidden: ReadonlySet<string>; failure: string | null } {
-    const hidden = new Set<string>();
-    let failure: string | null = null;
-    for (const [ref, at] of sent) {
-      const request = latest(ref);
-      const failed =
-        request?.action === "done" &&
-        request.state === "failed" &&
-        request.requestedAt >= at;
-      if (failed) failure = request.summary ?? "Done was not sent.";
-      else hidden.add(ref);
+    const failed = new Map<string, CommanderRequest>();
+    for (const r of requests) {
+      const at = sent.get(r.ref);
+      if (
+        at &&
+        r.action === "done" &&
+        r.state === "failed" &&
+        r.requestedAt >= at
+      )
+        failed.set(r.ref, r);
     }
-    return { hidden, failure };
+    const hidden = new Set([...sent.keys()].filter((ref) => !failed.has(ref)));
+    const last = [...failed.values()].at(-1);
+    return {
+      hidden,
+      failure: last ? (last.summary ?? "Done was not sent.") : null,
+    };
   }
 
   /**

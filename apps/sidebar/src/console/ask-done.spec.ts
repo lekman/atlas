@@ -63,38 +63,44 @@ describe("AskDone", () => {
     expect(idle.completing).toBeNull();
   });
 
+  const request = (
+    ref: string,
+    action: "done" | "answer",
+    requestedAt: string,
+  ) => ({
+    id: `${action}-${ref}`,
+    ref,
+    action,
+    state: "failed" as const,
+    requestedAt,
+    summary: `Not sent: ${action}.`,
+  });
+  const pressed = "2026-10-19T08:00:00.000Z";
+  const after = "2026-10-19T08:00:01.000Z";
+
   it("shows an ask again when its Done failed to queue, with the reason", () => {
     const sent = new Map([
-      ["db:01aa", "2026-10-19T08:00:00.000Z"],
-      ["db:02bb", "2026-10-19T08:00:00.000Z"],
+      ["db:01aa", pressed],
+      ["db:02bb", pressed],
     ]);
-    const failed = {
-      id: "r1",
-      ref: "db:01aa",
-      action: "done" as const,
-      state: "failed" as const,
-      requestedAt: "2026-10-19T08:00:01.000Z",
-      summary:
-        "Not sent: allow the Cloudflare connector for this page, then try again.",
-    };
-    const settled = AskDone.settled(sent, (ref) =>
-      ref === "db:01aa" ? failed : null,
-    );
+    const settled = AskDone.settled(sent, [request("db:01aa", "done", after)]);
     expect([...settled.hidden]).toEqual(["db:02bb"]);
-    expect(settled.failure).toBe(failed.summary);
+    expect(settled.failure).toBe("Not sent: done.");
   });
 
-  it("keeps an ask hidden when its ref's failed request is older than the Done", () => {
-    const settled = AskDone.settled(
-      new Map([["db:01aa", "2026-10-19T08:00:00.000Z"]]),
-      () => ({
-        id: "r0",
-        ref: "db:01aa",
-        action: "done",
-        state: "failed",
-        requestedAt: "2026-10-18T08:00:00.000Z",
-      }),
-    );
+  it("keeps a failed Done showing when a later answer to the same ask fails too", () => {
+    const settled = AskDone.settled(new Map([["db:01aa", pressed]]), [
+      request("db:01aa", "done", after),
+      request("db:01aa", "answer", "2026-10-19T08:05:00.000Z"),
+    ]);
+    expect(settled.hidden.size).toBe(0);
+    expect(settled.failure).toBe("Not sent: done.");
+  });
+
+  it("keeps an ask hidden when the only failed Done is older than the press", () => {
+    const settled = AskDone.settled(new Map([["db:01aa", pressed]]), [
+      request("db:01aa", "done", "2026-10-18T08:00:00.000Z"),
+    ]);
     expect([...settled.hidden]).toEqual(["db:01aa"]);
     expect(settled.failure).toBeNull();
   });

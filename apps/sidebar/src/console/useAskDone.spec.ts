@@ -6,7 +6,7 @@ import { stubActions } from "./tests/stubs";
 defineSidebarConfig();
 const { useAskDone } = await import("./useAskDone");
 
-const NO_REQUESTS = { latest: () => null };
+const NO_REQUESTS = { records: {} };
 
 describe("useAskDone", () => {
   it("starts with nothing done, pending or failed", () => {
