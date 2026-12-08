@@ -13,7 +13,7 @@ export class FakeMcp {
       async callTool(server, tool, args = null) {
         calls.push({ server, tool, args: args ?? null });
         const handler = tools.get(`${server}/${tool}`);
-        // biome-ignore lint/style/useThrowOnlyError: moved unchanged; the next commit settles this finding
+        // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts) that callers read as data, and this fake copies it
         if (!handler) throw { code: "not_in_manifest" };
         return handler(args ?? null);
       },

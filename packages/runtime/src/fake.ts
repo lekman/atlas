@@ -41,7 +41,7 @@ export class FakeRuntimes {
           ? Promise.resolve(db)
           : name === "host" && host
             ? Promise.resolve(host)
-            : // biome-ignore lint/nursery/usePromiseRejectErrors: moved unchanged; the next commit settles this finding
+            : // biome-ignore lint/nursery/usePromiseRejectErrors: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts) that callers read as data, and this fake copies it
               Promise.reject({ code: "not_granted" })) as ClaudeRuntime["use"];
 
     return {

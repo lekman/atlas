@@ -14,7 +14,7 @@ export class FakeHost {
       ...(options.mode ? { mode: { ...options.mode } } : {}),
       async openDetails(ref) {
         opened.push(ref);
-        // biome-ignore lint/style/useThrowOnlyError: moved unchanged; the next commit settles this finding
+        // biome-ignore lint/style/useThrowOnlyError: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts) that callers read as data, and this fake copies it
         if (options.refuse) throw { code: options.refuse };
         return null;
       },
