@@ -18,6 +18,8 @@ export interface RosterSyncResult {
   updated: string[];
   /** Roster agents left out: their client is not in Atlas. */
   skipped: string[];
+  /** Roster agents left out: an earlier agent has the same id. */
+  duplicates: string[];
   /** Docked agents renamed from the raw host name to the roster's. */
   rehosted: number;
 }
@@ -25,17 +27,20 @@ export interface RosterSyncResult {
 type Transaction = Parameters<Parameters<AtlasDatabase["transaction"]>[0]>[0];
 type AgentRow = typeof schema.agents.$inferSelect;
 
-/** Adds one wanted agent, or sets its mapping when it differs; records which. */
+/**
+ * Adds one wanted agent, or sets its mapping when it differs; records which.
+ * False when the agent is skipped.
+ */
 function applyWanted(
   transaction: Transaction,
   want: WantedAgent,
   current: AgentRow | undefined,
   machines: RosterMachines,
   result: RosterSyncResult,
-): void {
+): boolean {
   if (!want.group || !want.id) {
     result.skipped.push(want.name);
-    return;
+    return false;
   }
   const fields = {
     classification: want.group.classification,
@@ -60,18 +65,19 @@ function applyWanted(
       })
       .run();
     result.added.push(want.id);
-    return;
+    return true;
   }
   const differs = (Object.keys(fields) as Array<keyof typeof fields>).some(
     (key) => current[key] !== fields[key],
   );
-  if (!differs) return;
+  if (!differs) return true;
   transaction
     .update(schema.agents)
     .set(fields)
     .where(eq(schema.agents.id, want.id))
     .run();
   result.updated.push(want.id);
+  return true;
 }
 
 /**
@@ -96,16 +102,25 @@ export function syncRoster(
     added: [],
     updated: [],
     skipped: [],
+    duplicates: [],
     rehosted: 0,
   };
   const thisHost = hostName(machines, roster.machine);
   database.transaction((transaction) => {
-    for (const want of wanted)
-      applyWanted(transaction, want, existing.get(want.id), machines, result);
+    // The roster agents set in this pass, by id: a second agent with the
+    // same id would break the insert, and their hosts come from the roster.
+    const mapped = new Set<string>();
+    for (const want of wanted) {
+      if (mapped.has(want.id)) result.duplicates.push(want.name);
+      else if (
+        applyWanted(transaction, want, existing.get(want.id), machines, result)
+      )
+        mapped.add(want.id);
+    }
     // Agents docked for this machine's sessions carry the raw host name.
     if (rawHost && rawHost !== thisHost) {
       for (const agent of existing.values()) {
-        if (agent.host !== rawHost) continue;
+        if (agent.host !== rawHost || mapped.has(agent.id)) continue;
         transaction
           .update(schema.agents)
           .set({ host: thisHost })

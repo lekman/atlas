@@ -110,6 +110,10 @@ export function createRosterSource({
       }
       if (result.skipped.length)
         log(`roster: no client in Atlas for ${result.skipped.join(", ")}`);
+      if (result.duplicates.length)
+        log(
+          `roster: left out ${result.duplicates.join(", ")}, as an earlier agent has the same id`,
+        );
     } catch (error) {
       const message = `the roster could not be read: ${String(error).slice(0, 120)}`;
       // Once per new failure: poll runs every minute, and health keeps it.

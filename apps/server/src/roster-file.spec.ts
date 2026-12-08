@@ -60,6 +60,23 @@ describe("readRoster", () => {
     });
   });
 
+  test("leaves out agents whose owns or note is of the wrong type", () => {
+    const path = fileWith(
+      JSON.stringify({
+        commander: "Lead",
+        machine: "server",
+        agents: [
+          { name: "A", client: "C", owns: "the ops desk" },
+          { name: "B", client: "C", owns: [1] },
+          { name: "D", client: "C", note: 3 },
+          { name: "E", client: "C", owns: ["x"], note: "y" },
+          { name: "F", client: "C", owns: null, note: null },
+        ],
+      }),
+    );
+    expect(readRoster(path)?.agents.map((a) => a.name)).toEqual(["E", "F"]);
+  });
+
   test("is null when the file is not a roster", () => {
     expect(readRoster(fileWith('{"agents": 3}'))).toBeNull();
     expect(readRoster(fileWith("null"))).toBeNull();

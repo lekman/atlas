@@ -102,6 +102,34 @@ describe("syncRoster", () => {
     expect(agent(docked.id)?.host).toBe("Mac mini");
   });
 
+  test("keeps the first of two agents with the same id, and applies the rest", () => {
+    const result = syncRoster(
+      database,
+      {
+        ...roster,
+        agents: [
+          ...roster.agents,
+          { name: "ops desk", client: "Halcyon Labs", machine: "macbook" },
+        ],
+      },
+      machines,
+      "raw-host.local",
+    );
+    expect(result.added).toEqual(["lead", "ops-desk", "field-laptop"]);
+    expect(result.duplicates).toEqual(["ops desk"]);
+    expect(agent("ops-desk")?.host).toBe("Mac mini");
+  });
+
+  test("a roster agent on the raw host name takes its own machine's name", () => {
+    syncRoster(database, roster, machines, "raw-host.local");
+    database.$client.run(
+      "UPDATE agents SET host = 'raw-host.local' WHERE id = 'field-laptop'",
+    );
+    const result = syncRoster(database, roster, machines, "raw-host.local");
+    expect(result.updated).toEqual(["field-laptop"]);
+    expect(agent("field-laptop")?.host).toBe("MacBook");
+  });
+
   test("without a machines file, a host is the machine's own name", () => {
     syncRoster(database, roster, {}, "raw-host.local");
     expect(agent("ops-desk")?.host).toBe("server");

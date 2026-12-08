@@ -92,9 +92,18 @@ export function readRoster(path: string): Roster | null {
   return {
     commander: value.commander,
     machine: value.machine,
-    agents: value.agents.filter(
-      (a): a is RosterAgent =>
-        !!a && typeof a.name === "string" && typeof a.client === "string",
-    ),
+    agents: value.agents.filter(isRosterAgent),
   };
+}
+
+/** An agent with a name and client, and owns and note of the right types. */
+function isRosterAgent(a: Partial<RosterAgent> | null): a is RosterAgent {
+  return (
+    !!a &&
+    typeof a.name === "string" &&
+    typeof a.client === "string" &&
+    (a.owns == null ||
+      (Array.isArray(a.owns) && a.owns.every((o) => typeof o === "string"))) &&
+    (a.note == null || typeof a.note === "string")
+  );
 }
