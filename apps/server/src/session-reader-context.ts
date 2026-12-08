@@ -93,17 +93,18 @@ function foldersOf(options: SessionReaderOptions): readonly SessionFolder[] {
 export function createReaderContext(
   options: SessionReaderOptions,
 ): SessionReaderContext {
+  const log = options.log ?? console.log;
   return {
     database: options.database,
     folders: foldersOf(options),
     forgetHours: options.forgetHours ?? 24,
     isAlive: options.isAlive ?? processIsAlive,
     host: options.host ?? hostname(),
-    log: options.log ?? console.log,
+    log,
     now: options.now ?? (() => new Date()),
     timeZone: options.timeZone,
     onUsageLimit: options.onUsageLimit,
-    limitOf: createLimitReader(),
+    limitOf: createLimitReader(log),
     listeners: new Set(),
     connection: undefined,
     health: notReadYet,

@@ -43,15 +43,37 @@ export type LimitReader = (
   session: Session,
 ) => UsageLimit | null;
 
+/** Why a transcript could not be read: its error code, else the error's name. */
+function reasonOf(error: unknown): string {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (typeof code === "string") return code;
+  return error instanceof Error ? error.name : "unknown error";
+}
+
+/** A missing transcript, or a missing folder on its path: the session has written none yet. */
+function isMissing(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return code === "ENOENT" || code === "ENOTDIR";
+}
+
 /**
  * The usage limit a session's transcript ends in, hit after its process
  * started, or null. Reads are cached by the file's size and change time.
+ * A transcript that exists but cannot be read is logged through `log` once
+ * per file and reason, without its path, and read as no limit.
  */
-export function createLimitReader(): LimitReader {
+export function createLimitReader(log: (line: string) => void): LimitReader {
   const cache = new Map<
     string,
     { size: number; changed: number; limit: UsageLimit | null }
   >();
+  const failed = new Set<string>();
+  const readFailed = (path: string, error: unknown) => {
+    const reason = reasonOf(error);
+    if (failed.has(`${path}\n${reason}`)) return;
+    failed.add(`${path}\n${reason}`);
+    log(`sessions: a transcript cannot be read (${reason})`);
+  };
   return (projects, session) => {
     if (!projects || !session.cwd || !session.sessionId) return null;
     const path = transcriptPath(projects, session.cwd, session.sessionId);
@@ -61,8 +83,8 @@ export function createLimitReader(): LimitReader {
       const stat = statSync(path);
       size = stat.size;
       changed = stat.mtimeMs;
-      // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: removed in the next commit
-    } catch {
+    } catch (error) {
+      if (!isMissing(error)) readFailed(path, error);
       return null;
     }
     const cached = cache.get(path);
@@ -72,7 +94,8 @@ export function createLimitReader(): LimitReader {
     else {
       try {
         limit = readTail(lastLines(path, size)).usageLimit;
-      } catch {
+      } catch (error) {
+        readFailed(path, error);
         limit = null;
       }
       cache.set(path, { size, changed, limit });

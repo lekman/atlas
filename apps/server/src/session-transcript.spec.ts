@@ -11,6 +11,9 @@ import {
 import { limitLine, session } from "./tests/session-fixtures";
 
 const cwd = "/Users/example/work/sample-app";
+const noLog = () => {
+  throw new Error("nothing should be logged");
+};
 const sessionId = "11111111-2222-3333-4444-555555555555";
 
 function withTranscript(text: string): string {
@@ -49,7 +52,7 @@ describe("createLimitReader", () => {
   });
 
   test("reads none without a projects folder, a cwd or a session id", () => {
-    const limitOf = createLimitReader();
+    const limitOf = createLimitReader(noLog);
     expect(limitOf(null, live)).toBeNull();
     expect(limitOf("/p", session({ sessionId }))).toBeNull();
     expect(limitOf("/p", session({ cwd }))).toBeNull();
@@ -57,14 +60,14 @@ describe("createLimitReader", () => {
 
   test("finds none when the transcript does not exist", () => {
     const projects = mkdtempSync(join(tmpdir(), "atlas-projects-"));
-    expect(createLimitReader()(projects, live)).toBeNull();
+    expect(createLimitReader(noLog)(projects, live)).toBeNull();
   });
 
   test("gives the limit a transcript ends in, hit after the process started", () => {
     const projects = withTranscript(
       limitLine("2026-10-24T08:55:00Z", "2026-10-25T18:00:00Z"),
     );
-    expect(createLimitReader()(projects, live)).toMatchObject({
+    expect(createLimitReader(noLog)(projects, live)).toMatchObject({
       kind: "weekly",
       at: "2026-10-24T08:55:00Z",
     });
@@ -72,6 +75,16 @@ describe("createLimitReader", () => {
       ...live,
       startedAt: Date.parse("2026-10-24T09:00:00Z"),
     };
-    expect(createLimitReader()(projects, restarted)).toBeNull();
+    expect(createLimitReader(noLog)(projects, restarted)).toBeNull();
+  });
+
+  test("logs a transcript that exists but cannot be read, once, without its path", () => {
+    const projects = mkdtempSync(join(tmpdir(), "atlas-projects-"));
+    mkdirSync(transcriptPath(projects, cwd, sessionId), { recursive: true });
+    const logged: string[] = [];
+    const limitOf = createLimitReader((line) => logged.push(line));
+    expect(limitOf(projects, live)).toBeNull();
+    expect(limitOf(projects, live)).toBeNull();
+    expect(logged).toEqual(["sessions: a transcript cannot be read (EISDIR)"]);
   });
 });

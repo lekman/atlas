@@ -82,7 +82,7 @@ export function parseSessionFile(
   let value: unknown;
   try {
     value = JSON.parse(text);
-    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: removed in the next commit
+    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: a half-written file is normal while Claude Code writes it; readSessionDirectory counts it as skipped in health, and a log line per poll would flood the log
   } catch {
     return undefined;
   }
