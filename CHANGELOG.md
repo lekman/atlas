@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.4](https://github.com/lekman/atlas/compare/v0.34.3...v0.34.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **dependabot:** Bump the storybook group across 1 directory with 5 updates ([#236](https://github.com/lekman/atlas/issues/236)) ([351631b](https://github.com/lekman/atlas/commit/351631b2c740aa370457b5b0d00806e28e35ea65))
+
 ## [0.34.3](https://github.com/lekman/atlas/compare/v0.34.2...v0.34.3) (2026-12-08)
 
 
