@@ -29,7 +29,7 @@ const repository = (over: Partial<Repository>): Repository => {
         devDependencies: [],
       },
     ],
-    settings: { adopted: ["packages/a/**"], known: {} },
+    settings: { adopted: ["packages/a/**"], known: {}, warnings: {} },
     changed: null,
     ...over,
   };
@@ -61,7 +61,7 @@ describe("ArchitectureCheck", () => {
     const found = ArchitectureCheck.run(
       repository({
         changed: ["packages/b/src/old.ts"],
-        settings: { adopted: [], known },
+        settings: { adopted: [], known, warnings: {} },
       }),
     );
     expect(found).toEqual([]);

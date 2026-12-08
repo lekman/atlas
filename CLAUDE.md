@@ -79,6 +79,13 @@ Every workspace declares a role, and any file a pull request touches follows
 [Architecture: Roles, Small Files, Logic Apart From Views](.claude/rules/architecture.md).
 `bun run architecture --changed` checks it, as do the hooks and CI.
 
+Some rules are warnings until the files that break them are refactored:
+`logic-static-classes`, `barrel-only-reexports`, `noFloatingPromises` and
+`noMisusedPromises`. `warnings` in `architecture.json` lists each file that
+still breaks one and how many times. A listed file keeps that many as
+warnings, a file that is not listed fails on its first, and a count may only
+fall. When you fix one, lower its count or remove the file.
+
 ## Designing a World
 
 Read [Rules Every World Keeps](.claude/rules/worlds.md). Status colours,

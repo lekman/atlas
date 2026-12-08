@@ -57,6 +57,8 @@ export interface Settings {
   adopted: string[];
   /** Findings that exist today, as counts by rule and path, which may only fall. */
   known: Record<string, Record<string, number>>;
+  /** Findings that stay warnings until the file is refactored, as counts by rule and path, which may only fall. */
+  warnings: Record<string, Record<string, number>>;
 }
 
 /** A logic or view file has fewer lines than this. */
