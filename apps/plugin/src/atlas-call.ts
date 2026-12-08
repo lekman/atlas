@@ -7,13 +7,21 @@
 /** Why a call failed, as a fixed word: the log never holds what a server or a session wrote. */
 export type Failure = "http" | "refused" | "unreachable" | "unreadable";
 
-/** A failed Atlas call, with a fixed reason and, for HTTP, the status code. */
+/**
+ * A failed Atlas call, with a fixed reason and, for HTTP, the status code.
+ * The error underneath, when there is one, is kept as `cause` for a
+ * debugger; the log reads only the reason and the status.
+ */
 export class AtlasFailure extends Error {
+  /** The HTTP status code, or null for a failure that is not HTTP. */
+  readonly status: number | null;
+
   constructor(
     readonly reason: Failure,
-    readonly status: number | null = null,
+    options: { status?: number; cause?: unknown } = {},
   ) {
-    super(reason);
+    super(reason, { cause: options.cause });
+    this.status = options.status ?? null;
   }
 }
 
@@ -62,10 +70,10 @@ export async function callTool(
       params: { name: tool, arguments: args },
     }),
     signal: AbortSignal.timeout(10_000),
-  }).catch(() => {
-    throw new AtlasFailure("unreachable");
+  }).catch((error: unknown) => {
+    throw new AtlasFailure("unreachable", { cause: error });
   });
-  if (!response.ok) throw new AtlasFailure("http", response.status);
+  if (!response.ok) throw new AtlasFailure("http", { status: response.status });
   const raw = await response.text();
   const data =
     raw
@@ -79,8 +87,8 @@ export async function callTool(
   };
   try {
     message = JSON.parse(data);
-  } catch {
-    throw new AtlasFailure("unreadable");
+  } catch (error) {
+    throw new AtlasFailure("unreadable", { cause: error });
   }
   if (message.error || message.result?.isError)
     throw new AtlasFailure("refused");

@@ -73,6 +73,7 @@ describe("callTool", () => {
   it("fails as unreadable for a body that is not JSON", async () => {
     const error = await failure(callTool(at("/garbled"), "", "x", {}));
     expect(error.reason).toBe("unreadable");
+    expect(error.cause).toBeInstanceOf(SyntaxError);
   });
 
   it("fails as refused for a JSON-RPC error or a tool error", async () => {
@@ -89,17 +90,27 @@ describe("callTool", () => {
       callTool("http://127.0.0.1:1/mcp", "", "x", {}),
     );
     expect(error.reason).toBe("unreachable");
+    expect(error.cause).toBeInstanceOf(Error);
   });
 });
 
 describe("reasonOf", () => {
   it("gives the fixed reason, with the status for HTTP", () => {
-    expect(reasonOf(new AtlasFailure("http", 401))).toBe("http 401");
+    expect(reasonOf(new AtlasFailure("http", { status: 401 }))).toBe(
+      "http 401",
+    );
     expect(reasonOf(new AtlasFailure("refused"))).toBe("refused");
   });
 
   it("never gives an unknown error's own text", () => {
     expect(reasonOf(new Error("text a server wrote"))).toBe("unexpected");
+  });
+
+  it("never gives the text of a failure's cause", () => {
+    const cause = new SyntaxError("text a server wrote");
+    expect(reasonOf(new AtlasFailure("unreadable", { cause }))).toBe(
+      "unreadable",
+    );
   });
 });
 
