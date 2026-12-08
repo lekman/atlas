@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { defaultSoundSettings } from "@atlas/worlds";
 
 import { ShellPreferences } from "./preferences";
@@ -51,8 +51,17 @@ describe("ShellPreferences", () => {
     expect(ShellPreferences.read(store(null).get)).toEqual({});
   });
 
-  test("reads nothing when the stored text is not JSON", () => {
-    expect(ShellPreferences.read(store("{not json").get)).toEqual({});
+  test("reads nothing when the stored text is not JSON, and says why", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect(ShellPreferences.read(store("{not json").get)).toEqual({});
+      expect(warn).toHaveBeenCalledWith(
+        "Atlas could not read the saved preferences",
+        expect.any(SyntaxError),
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   test("keeps only the sound fields it knows", () => {

@@ -38,7 +38,10 @@ export interface ShellSettingsState {
 export class ShellSettings {
   /** The settings, starting from the props, then what this browser remembered. */
   static use(props: AtlasShellProps): ShellSettingsState {
-    const remembered = props.remember ? ShellPreferences.read() : {};
+    // Read once, so a storage that cannot be read warns once.
+    const [remembered] = useState(() =>
+      props.remember ? ShellPreferences.read() : {},
+    );
     const offered = props.worlds ?? worldIds;
     const isOffered = (id: unknown): id is WorldId =>
       isWorldId(id) && offered.includes(id);

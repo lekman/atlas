@@ -37,8 +37,9 @@ export class ShellPreferences {
       const remembered = ShellPreferences.sound(sound);
       if (remembered) preferences.sound = remembered;
       return preferences;
-      // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: moved unchanged; the next commit logs the error
-    } catch {
+    } catch (error) {
+      // Blocked storage or an edited value: the view starts from the defaults.
+      console.warn("Atlas could not read the saved preferences", error);
       return {};
     }
   }

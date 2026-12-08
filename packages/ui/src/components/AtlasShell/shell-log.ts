@@ -63,8 +63,8 @@ export class ShellLog {
 
   /**
    * A backlog item's log from the task database, read when the item is
-   * selected and again when the dataset is replaced. A failed read keeps
-   * what was shown for the same item.
+   * selected and again when the dataset is replaced. A failed read is
+   * logged, and keeps what was shown for the same item.
    */
   static useItemLog(
     itemId: string | null,
@@ -82,7 +82,8 @@ export class ShellLog {
         .then((entries) => {
           if (current) setItemLog({ id: itemId, entries });
         })
-        .catch(() => {
+        .catch((error: unknown) => {
+          console.warn(`Atlas could not read the log of ${itemId}`, error);
           if (current)
             setItemLog((shown) =>
               shown?.id === itemId ? shown : { id: itemId, entries: [] },

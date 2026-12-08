@@ -35,8 +35,9 @@ export class ShellSavedView {
           };
       }
       return saved;
-      // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: moved unchanged; the next commit logs the error
-    } catch {
+    } catch (error) {
+      // Blocked storage or an edited value: the view starts fresh.
+      console.warn("Atlas could not read the saved view", error);
       return {};
     }
   }
