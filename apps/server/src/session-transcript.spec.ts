@@ -44,6 +44,21 @@ describe("lastLines", () => {
   });
 });
 
+describe("lastLines at a line boundary", () => {
+  test("keeps the first line when the window starts a line", () => {
+    const window = 256 * 1024;
+    const kept = `keep${"z".repeat(window - 10)}`;
+    const text = `cut\n${kept}\nlast\n`;
+    const projects = withTranscript(text);
+    const path = transcriptPath(projects, cwd, sessionId);
+    expect(lastLines(path, Buffer.byteLength(text))).toEqual([
+      kept,
+      "last",
+      "",
+    ]);
+  });
+});
+
 describe("createLimitReader", () => {
   const live = session({
     cwd,

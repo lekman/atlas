@@ -25,16 +25,20 @@ const TAIL_BYTES = 256 * 1024;
 /** The last whole lines of a file of `size` bytes. Throws when it cannot be read. */
 export function lastLines(path: string, size: number): string[] {
   const length = Math.min(size, TAIL_BYTES);
-  const buffer = Buffer.alloc(length);
+  const start = size - length;
+  // Inside the file, one byte more: the byte before the window says whether
+  // the window starts a line.
+  const extra = start > 0 ? 1 : 0;
+  const buffer = Buffer.alloc(length + extra);
   const file = openSync(path, "r");
   try {
-    readSync(file, buffer, 0, length, size - length);
+    readSync(file, buffer, 0, length + extra, start - extra);
   } finally {
     closeSync(file);
   }
   const lines = buffer.toString("utf8").split("\n");
-  // The first line is cut when the read starts inside the file.
-  return size > length ? lines.slice(1) : lines;
+  // Inside the file, the first piece is a cut line, or empty when the window starts a line.
+  return extra ? lines.slice(1) : lines;
 }
 
 /** The usage limit a session's transcript under `projects` ends in, or null. */
