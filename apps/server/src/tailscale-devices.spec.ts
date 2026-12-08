@@ -1,12 +1,25 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 
 import {
   devicesFromStatus,
   serveUrlsFromStatus,
   shortName,
+  tailscaleDevices,
 } from "./tailscale-devices";
 
 describe("tailscale devices", () => {
+  it("logs a command that does not print JSON, and finds no devices", async () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect(await tailscaleDevices("echo")()).toEqual([]);
+      expect(warn.mock.calls.map((call) => String(call[0]))).toContain(
+        "echo status --json did not print JSON",
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it("names a device by the first label of its MagicDNS name", () => {
     expect(shortName("depot.example.ts.net.")).toBe("depot");
   });
