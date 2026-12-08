@@ -2,7 +2,7 @@ import type { PlanetColours } from "@atlas/starmap";
 
 import { type Surface, SurfaceKit } from "./kit";
 import { Noise } from "./noise";
-import { waters } from "./waters";
+import { Waters } from "./waters";
 
 export type { Surface, Texel } from "./kit";
 
@@ -79,15 +79,15 @@ const lands = ({
   };
 };
 
-/**
- * How each sphere design paints a point on its unit sphere, as the first
- * sketch drew them: dune seas, red dust, canopy, a settled world with lit
- * coasts, pack ice, one sea with islands, and a banded giant, in the
- * colours the galaxy carries.
- */
-export const surfaces = (
-  colours: PlanetColours,
-): Readonly<Record<SphereDesign, Surface>> => ({
-  ...lands(colours),
-  ...waters(colours),
-});
+/** The painters for each sphere design. */
+export class Surfaces {
+  /**
+   * How each sphere design paints a point on its unit sphere, as the first
+   * sketch drew them: dune seas, red dust, canopy, a settled world with lit
+   * coasts, pack ice, one sea with islands, and a banded giant, in the
+   * colours the galaxy carries.
+   */
+  static of(colours: PlanetColours): Readonly<Record<SphereDesign, Surface>> {
+    return { ...lands(colours), ...Waters.of(colours) };
+  }
+}

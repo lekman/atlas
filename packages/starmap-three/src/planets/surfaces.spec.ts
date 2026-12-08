@@ -3,12 +3,12 @@ import { describe, expect, it } from "bun:test";
 import { PLANET_COLOURS } from "@atlas/starmap";
 
 import { Noise } from "./noise";
-import { surfaces } from "./surfaces";
+import { Surfaces } from "./surfaces";
 
-describe("surfaces", () => {
+describe("Surfaces", () => {
   it("paints every sphere design in valid colours, with lights only where it has them", () => {
     const N = Noise.field(4);
-    const all = surfaces(PLANET_COLOURS);
+    const all = Surfaces.of(PLANET_COLOURS);
     expect(Object.keys(all).sort()).toEqual([
       "desert",
       "dust",
