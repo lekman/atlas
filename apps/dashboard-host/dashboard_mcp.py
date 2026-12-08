@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -290,9 +291,25 @@ def move_many(args: dict) -> dict:
 # ---------- Sync now (the page's Refresh button) ----------
 # Runs the same scripts as the scheduled sync and hands the documents to the page, which writes them
 # to its own store. Nothing here is tied to a claude.ai account, so it survives an account switch.
-MISE = os.path.expanduser("~/.local/bin/mise")
-UV_EXEC = [MISE, "exec", "uv@0.11.28", "--", "uv", "run", "--no-project",
-           "--with", "icalendar", "--with", "recurring-ical-events", "python"]
+# mise sits in ~/.local/bin with its own installer and in /opt/homebrew/bin with Homebrew. A host
+# started by an app gets no login PATH, so the known places come after the PATH lookup.
+MISE_PLACES = (os.path.expanduser("~/.local/bin/mise"), "/opt/homebrew/bin/mise", "/usr/local/bin/mise")
+
+
+def mise_path(which=shutil.which, exists=os.path.exists) -> str:
+    """Where mise is on this machine, as an absolute path: on PATH, else the first known place that holds it."""
+    found = which("mise") or next((p for p in MISE_PLACES if exists(p)), None)
+    if not found:
+        raise RuntimeError("mise not found; install it, or put it in ~/.local/bin")
+    # The sync runs in a temporary folder, so a relative PATH entry must not stay relative.
+    return os.path.abspath(found)
+
+
+def uv_exec() -> list:
+    """The command that runs a sync script with uv and the calendar packages, through mise."""
+    return [mise_path(), "exec", "uv@0.11.28", "--", "uv", "run", "--no-project",
+            "--with", "icalendar", "--with", "recurring-ical-events", "python"]
+
 _sync_lock = threading.Lock()
 
 
@@ -325,10 +342,17 @@ def sync_now() -> dict:
                 res["tasks"] = {"ok": True, "doc": tasks_doc(host_config.DASHBOARD)}
             except Exception as ex:
                 res["tasks"] = {"ok": False, "error": str(ex)[:160]}
+            try:
+                events_command = uv_exec()
+            except RuntimeError as ex:
+                events_command = None
+                res["events"] = {"ok": False, "error": str(ex)[:160]}
             with ThreadPoolExecutor(max_workers=2) as pool:
-                ev = pool.submit(run_script, UV_EXEC + [os.path.join(HERE, "sync_events.py"), str(host_config.config_file("feeds.json"))], "events.json", tmp)
+                ev = events_command and pool.submit(run_script, events_command + [os.path.join(HERE, "sync_events.py"), str(host_config.config_file("feeds.json"))], "events.json", tmp)
                 jr = pool.submit(run_script, [sys.executable, os.path.join(HERE, "sync_jira.py"), str(host_config.config_file("jira.json"))], "jira.json", tmp)
-                res["events"], res["jira"] = ev.result(), jr.result()
+                if ev:
+                    res["events"] = ev.result()
+                res["jira"] = jr.result()
         return res
     finally:
         _sync_lock.release()
