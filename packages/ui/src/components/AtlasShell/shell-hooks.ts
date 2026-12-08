@@ -6,7 +6,7 @@ import {
 } from "@atlas/worlds";
 import { useEffect, useRef, useState } from "react";
 
-import { type AtlasMap, useAtlasMap } from "../../useAtlasMap";
+import { type AtlasMap, type LogEntry, useAtlasMap } from "../../useAtlasMap";
 import type { AtlasMode, AtlasShellProps, Popover } from "./types";
 
 /** What Escape can close, and how to close each. */
@@ -96,8 +96,8 @@ export class ShellHooks {
   }
 
   /**
-   * Connects the map to a live source of events, and reports each new event
-   * in its log once, newest first.
+   * Connects the map to a live source of events, and reports each event its
+   * log gains once, oldest first.
    */
   static useEvents(
     map: Pick<AtlasMap, "log" | "fire">,
@@ -108,11 +108,20 @@ export class ShellHooks {
     useEffect(() => subscribe?.(fire), [subscribe, fire]);
     const reported = useRef(0);
     useEffect(() => {
-      const latest = log[0];
-      if (!latest || latest.id === reported.current) return;
-      reported.current = latest.id;
-      onEvent?.(latest.event);
+      const fresh = ShellHooks.unreported(log, reported.current);
+      const newest = fresh.at(-1);
+      if (!newest) return;
+      reported.current = newest.id;
+      for (const entry of fresh) onEvent?.(entry.event);
     }, [log, onEvent]);
+  }
+
+  /**
+   * The entries of a newest-first log after the one last reported, oldest
+   * first. Two events applied in one render both count.
+   */
+  static unreported(log: readonly LogEntry[], reported: number): LogEntry[] {
+    return log.filter((entry) => entry.id > reported).reverse();
   }
 
   /**

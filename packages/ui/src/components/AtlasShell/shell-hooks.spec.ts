@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 import { defaultSoundSettings } from "@atlas/worlds";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -49,5 +50,18 @@ describe("ShellHooks", () => {
     });
     expect(subscribe).not.toHaveBeenCalled();
     expect(onEvent).not.toHaveBeenCalled();
+  });
+
+  test("every entry after the one last reported counts, oldest first", () => {
+    const entry = (id: number) => ({
+      id,
+      time: new Date(0),
+      event: { type: "reset" } as never,
+      before: sampleDataset,
+    });
+    const log = [entry(5), entry(4), entry(3)];
+    expect(ShellHooks.unreported(log, 3).map(({ id }) => id)).toEqual([4, 5]);
+    expect(ShellHooks.unreported(log, 5)).toEqual([]);
+    expect(ShellHooks.unreported([], 0)).toEqual([]);
   });
 });
