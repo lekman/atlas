@@ -42,18 +42,11 @@ export interface HostReports {
 }
 
 const Entry = z.object({ reportedAt: z.string(), report: NetworkReport });
-const Listed = z.object({
-  host: z.string().min(1),
-  reportedAt: z.string().nullable(),
-  report: NetworkReport.nullable(),
-});
-
-/** Reads the stored reports, whatever shape the document has. */
+/** Reads the stored reports. */
 export class HostReports {
   /**
-   * The reports in a stored document: a map by host name, or the console's
-   * list of hosts, from which it keeps the hosts that carry a report.
-   * Anything else, and any entry that does not parse, is left out, so a list
+   * The reports in a stored document, a map by host name. Anything else, such
+   * as a list, and any entry that does not parse, is left out, so a list
    * position never becomes a host's name.
    */
   static parse(text: string | null | undefined): HostReports {
@@ -65,16 +58,7 @@ export class HostReports {
       return out;
     }
     const hosts = (data as { hosts?: unknown } | null)?.hosts;
-    if (Array.isArray(hosts)) {
-      for (const item of hosts) {
-        const listed = Listed.safeParse(item);
-        if (listed.success && listed.data.report && listed.data.reportedAt)
-          out.hosts[listed.data.host] = {
-            reportedAt: listed.data.reportedAt,
-            report: listed.data.report,
-          };
-      }
-    } else if (hosts && typeof hosts === "object") {
+    if (hosts && typeof hosts === "object" && !Array.isArray(hosts)) {
       for (const [host, value] of Object.entries(hosts)) {
         const entry = Entry.safeParse(value);
         if (entry.success) out.hosts[host] = entry.data;

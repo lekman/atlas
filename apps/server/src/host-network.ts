@@ -47,9 +47,6 @@ export interface HostNetwork {
  */
 const PATH = "server/host-network";
 
-/** Where the reports were kept before, which the console's copy overwrote. */
-const OLD_PATH = "board/network";
-
 type Stored = HostReports;
 
 /** Keeps each host's latest report and lists the hosts. */
@@ -74,10 +71,9 @@ export function createHostNetwork({
       .from(sidebarDocuments)
       .where(eq(sidebarDocuments.path, path))
       .get()?.data;
-  // Before its own path, the reports sat where the console's copy now sits,
-  // so the first read takes what it can from there.
-  const read = (): Stored =>
-    HostReports.parse(document(PATH) ?? document(OLD_PATH));
+  // Only the server writes this path, and only with reports each host sent
+  // about itself. The old path is not read: any console can write there.
+  const read = (): Stored => HostReports.parse(document(PATH));
 
   return {
     record(host, report, now = new Date()) {

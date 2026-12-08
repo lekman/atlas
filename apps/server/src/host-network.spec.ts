@@ -115,7 +115,7 @@ describe("host network store", () => {
     expect(hosts[1]).toMatchObject({ report: null, tailscale: { self: true } });
   });
 
-  test("keeps its reports when the console's list copy sits at board/network", async () => {
+  test("keeps only what hosts report, whatever the console's copy at board/network holds", async () => {
     const database = openDatabase(":memory:");
     // The console's copy of the host_network answer: hosts as a list.
     const copy = JSON.stringify({
@@ -139,17 +139,15 @@ describe("host network store", () => {
       })
       .run();
     const store = createHostNetwork({ database, devices: async () => [] });
-    expect((await store.list()).map((h) => h.host)).toEqual(["macbook"]);
+    // The console's copy is not trusted: only what hosts report counts.
+    expect(await store.list()).toEqual([]);
     store.record("server", report, new Date("2026-11-18T14:05:05Z"));
     database
       .update(sidebarDocuments)
       .set({ data: copy })
       .where(eq(sidebarDocuments.path, "board/network"))
       .run();
-    expect((await store.list()).map((h) => h.host)).toEqual([
-      "macbook",
-      "server",
-    ]);
+    expect((await store.list()).map((h) => h.host)).toEqual(["server"]);
   });
 });
 

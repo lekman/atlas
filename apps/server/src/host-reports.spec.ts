@@ -20,21 +20,11 @@ describe("HostReports.parse", () => {
     expect(Object.keys(HostReports.parse(text).hosts)).toEqual(["depot"]);
   });
 
-  it("takes the reports from the console's list, never a list position as a name", () => {
+  it("reads no hosts from a list, so a list position never becomes a name", () => {
     const text = JSON.stringify({
-      hosts: [
-        {
-          host: "depot",
-          reportedAt: "2026-03-12T09:01:00Z",
-          report,
-          tailscale: null,
-        },
-        { host: "phone", reportedAt: null, report: null, tailscale: null },
-      ],
+      hosts: [{ host: "depot", reportedAt: "2026-03-12T09:01:00Z", report }],
     });
-    expect(HostReports.parse(text).hosts).toEqual({
-      depot: { reportedAt: "2026-03-12T09:01:00Z", report },
-    });
+    expect(HostReports.parse(text).hosts).toEqual({});
   });
 
   it("gives no hosts for nothing, broken text or entries that do not parse", () => {
