@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.3](https://github.com/lekman/atlas/compare/v0.34.2...v0.34.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **server:** log why the Tailscale devices are missing from the host list ([#296](https://github.com/lekman/atlas/issues/296)) ([1dc2a3e](https://github.com/lekman/atlas/commit/1dc2a3ead4b3c1e3c7311af664a8a449d0f8abdb))
+
 ## [0.34.2](https://github.com/lekman/atlas/compare/v0.34.1...v0.34.2) (2026-12-08)
 
 
