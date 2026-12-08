@@ -19,7 +19,8 @@ export interface RequestSubject {
 export class CommanderSend {
   /**
    * Sends one request: to the local server where the page has one, else to
-   * the phone inbox. Its record is kept from the moment it is sent.
+   * the phone inbox. Its record is kept from the moment it is sent, under
+   * the id this resolves to.
    */
   static async request(
     deps: CommanderDeps,
@@ -27,7 +28,7 @@ export class CommanderSend {
     action: RequestAction,
     tool: string,
     buildArgs: (id: string) => Record<string, unknown>,
-  ): Promise<void> {
+  ): Promise<string> {
     const id = CommanderArgs.id();
     const now = new Date().toISOString();
     const { ref, title } = subject;
@@ -61,7 +62,7 @@ export class CommanderSend {
       );
     if (!deps.runtime.present) {
       await viaInbox();
-      return;
+      return id;
     }
     try {
       const answer = (await deps.runtime.call("host:dashboard", tool, args, {
@@ -79,12 +80,12 @@ export class CommanderSend {
       const refusal = CommanderFailures.refused(err, action);
       if (refusal.kind === "inbox") {
         await viaInbox();
-        return;
+        return id;
       }
       if (refusal.kind === "error") {
         deps.update(({ [id]: _gone, ...rest }) => rest, false);
         deps.setError(refusal.message);
-        return;
+        return id;
       }
       deps.patch(id, {
         state: "failed",
@@ -92,5 +93,6 @@ export class CommanderSend {
         summary: refusal.summary,
       });
     }
+    return id;
   }
 }

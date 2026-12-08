@@ -4,7 +4,7 @@ import type { WaitingItem } from "@atlas/ui/sidebar";
 
 import { CommanderActions } from "./commander-actions";
 import { fakeRuntime } from "./console/tests/probe";
-import { commanderDeps } from "./tests/commander-deps";
+import { commanderDeps, record } from "./tests/commander-deps";
 
 const task = { ref: "tasks/42", title: "Depot alerts", customer: "halcyon" };
 const ask: WaitingItem = { kind: "task", ref: "tasks/42", ask: "Ship it?" };
@@ -77,5 +77,19 @@ describe("CommanderActions", () => {
     expect(await actions.answer({ kind: "question" }, { text: "No" })).toBe(
       false,
     );
+  });
+
+  it("reports its own answer's outcome, not a newer request's for the same ask", async () => {
+    const { runtime } = fakeRuntime();
+    const newer = record({
+      id: "dash-newer",
+      action: "answer",
+      state: "received",
+      requestedAt: "2999-01-01T00:00:00Z",
+    });
+    const { deps } = commanderDeps(runtime, undefined, { "dash-newer": newer });
+    expect(
+      await CommanderActions.of(deps).answer(ask, { choice: "Yes, once" }),
+    ).toBe(false);
   });
 });

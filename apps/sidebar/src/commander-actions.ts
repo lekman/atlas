@@ -1,4 +1,4 @@
-import { askKey, latestRequest } from "@atlas/ui/sidebar";
+import { askKey } from "@atlas/ui/sidebar";
 
 import { CommanderArgs } from "./commander-args";
 import type { CommanderDeps } from "./commander-inbox";
@@ -66,15 +66,16 @@ export class CommanderActions {
       answer: async (item, answer) => {
         const ref = askKey(item);
         if (!ref) return false;
-        await CommanderSend.request(
+        const own = await CommanderSend.request(
           deps,
           { ref, title: item.ask ?? item.title ?? "", answer },
           "answer",
           "commander_answer",
           (id) => CommanderArgs.answer(item, ref, answer, id),
         );
-        // The record the request just wrote, read from the live copy.
-        const sent = latestRequest(deps.held(), ref);
+        // This request's own record, read from the live copy: a newer
+        // request for the same ask must not answer for it.
+        const sent = deps.held()[own];
         return sent?.action === "answer" && sent.state !== "failed";
       },
     };
