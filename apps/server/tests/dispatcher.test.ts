@@ -115,7 +115,7 @@ describe("the dispatcher", () => {
       tasks: tasks.api,
       waker,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     dispatcher.handle(
       failed,
@@ -154,7 +154,7 @@ describe("the dispatcher", () => {
       settings: defaultDispatcherSettings,
       tasks: tasks.api,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     const context = { pullRequest: failingPullRequest, reviewRequested: false };
     dispatcher.handle(failed, context, connection);
@@ -166,7 +166,7 @@ describe("the dispatcher", () => {
       settings: defaultDispatcherSettings,
       tasks: tasks.api,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     again.handle(failed, context, connection);
     await again.settled();
@@ -181,7 +181,7 @@ describe("the dispatcher", () => {
       settings: defaultDispatcherSettings,
       tasks: tasks.api,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     const context = { pullRequest: failingPullRequest, reviewRequested: false };
     const nextCommit = {
@@ -221,7 +221,7 @@ describe("the dispatcher", () => {
       settings: defaultDispatcherSettings,
       merger,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     dispatcher.handle(
       { ...failed, key: `${repository}#12:approved:${sha}`, event: "approved" },
@@ -264,7 +264,7 @@ describe("the dispatcher", () => {
         },
       },
       now,
-      log: () => {},
+      log: () => undefined,
     });
     dispatcher.handle(
       {
@@ -298,7 +298,7 @@ describe("the dispatcher", () => {
         isOpen: async () => false,
       },
       now,
-      log: () => {},
+      log: () => undefined,
     });
     dispatcher.handle(
       failed,
@@ -317,7 +317,7 @@ describe("the dispatcher", () => {
       database,
       settings: defaultDispatcherSettings,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     dispatcher.handle(
       failed,
@@ -341,7 +341,7 @@ describe("the dispatcher", () => {
         },
       },
       now,
-      log: () => {},
+      log: () => undefined,
     });
     dispatcher.handle(
       failed,
@@ -361,7 +361,7 @@ describe("the dispatcher", () => {
       database,
       settings: defaultDispatcherSettings,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     dispatcher.handle(
       {

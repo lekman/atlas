@@ -131,7 +131,7 @@ describe("usage limits in the session reader", () => {
       host: "test-host",
       timeZone: "UTC",
       now: () => clock,
-      log: () => {},
+      log: () => undefined,
       onUsageLimit: (session) => limited.push(session),
     });
     api = createApi({ database, version: "0.0.0-test", sessions: reader });

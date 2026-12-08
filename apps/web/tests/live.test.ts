@@ -157,7 +157,7 @@ describe("the live link", () => {
     const { environment, streams } = harness();
     let reloads = 0;
     const link = createLiveLink(0, environment, undefined, () => reloads++);
-    const disconnect = link.subscribe(() => {});
+    const disconnect = link.subscribe(() => undefined);
     streams[0]?.dispatchEvent(
       new MessageEvent("refresh", { data: '{"lastRefresh":null}' }),
     );
@@ -170,7 +170,7 @@ describe("the live link", () => {
   test("lays the events received after a reloaded snapshot over it", () => {
     const { environment, streams } = harness();
     const link = createLiveLink(0, environment);
-    link.subscribe(() => {});
+    link.subscribe(() => undefined);
     const waiting = { ...statusChange, to: "waiting", text: "Waits" } as const;
     streams[0]?.send(1, waiting);
     streams[0]?.send(2, statusChange);
@@ -198,11 +198,11 @@ describe("a new build", () => {
     const link = createLiveLink(
       0,
       environment,
-      () => {},
-      () => {},
+      () => undefined,
+      () => undefined,
       () => reloads++,
     );
-    link.subscribe(() => {});
+    link.subscribe(() => undefined);
     announce(streams[0], "0.8.0-a");
     announce(streams[0], "0.8.0-a");
     expect(reloads).toBe(0);
@@ -216,11 +216,11 @@ describe("a new build", () => {
     const link = createLiveLink(
       0,
       environment,
-      () => {},
-      () => {},
+      () => undefined,
+      () => undefined,
       () => reloads++,
     );
-    link.subscribe(() => {});
+    link.subscribe(() => undefined);
     streams[0]?.dispatchEvent(new MessageEvent("build", { data: "not json" }));
     announce(streams[0], "0.8.0-a");
     expect(reloads).toBe(0);
@@ -231,7 +231,7 @@ describe("a stream the browser gives up on", () => {
   test("is reopened from the last event, and stays closed after unsubscribing", async () => {
     const { environment, streams } = harness();
     const link = createLiveLink(4, environment);
-    const unsubscribe = link.subscribe(() => {});
+    const unsubscribe = link.subscribe(() => undefined);
     streams[0]?.send(5, statusChange);
     // A proxy answered the reconnect with an error, so the browser closed it.
     streams[0]!.readyState = 2;
@@ -246,7 +246,7 @@ describe("a stream the browser gives up on", () => {
 
   test("is left to the browser while it is still reconnecting", () => {
     const { environment, streams } = harness();
-    createLiveLink(0, environment).subscribe(() => {});
+    createLiveLink(0, environment).subscribe(() => undefined);
     streams[0]?.dispatchEvent(new Event("error"));
     expect(streams[0]?.closed).toBe(false);
     expect(streams).toHaveLength(1);

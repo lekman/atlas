@@ -89,8 +89,8 @@ describe("useBeamAnswer", () => {
       useBeamAnswer(
         runtime,
         stubCommander(),
-        () => {},
-        () => {},
+        () => undefined,
+        () => undefined,
       ),
     );
     QuestionDrafts.put(draft, [asked], picked);
@@ -108,7 +108,7 @@ describe("useBeamAnswer", () => {
     const commander = stubCommander();
     const open = selection(beamKey(question));
     const answering = probe(() =>
-      useBeamAnswer(runtime, commander, open.set, () => {}),
+      useBeamAnswer(runtime, commander, open.set, () => undefined),
     );
     answering.answer(question, { choice: "Yes" });
     await settle();

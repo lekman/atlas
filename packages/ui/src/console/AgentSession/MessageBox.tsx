@@ -37,7 +37,7 @@ export function MessageBox({
   onText,
   onSlash,
   onEnter,
-  onFiles = () => {},
+  onFiles = () => undefined,
   caret = 0,
 }: MessageBoxProps) {
   const box = useRef<HTMLTextAreaElement>(null);

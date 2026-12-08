@@ -636,7 +636,7 @@ describe("the task cache", () => {
     const cache = createTaskCache({
       source: fake.source,
       pollSeconds: 0.01,
-      log: () => {},
+      log: () => undefined,
     });
     cache.start();
     await Bun.sleep(50);
@@ -667,7 +667,7 @@ describe("the API with a task source", () => {
     const tasks = createTaskCache({
       source: source.source,
       pollSeconds: 30,
-      log: () => {},
+      log: () => undefined,
       now: () => new Date("2026-10-24T12:00:00Z"),
     });
     await tasks.refresh();

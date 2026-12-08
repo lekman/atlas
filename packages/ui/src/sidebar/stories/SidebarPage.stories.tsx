@@ -121,9 +121,9 @@ function SidebarPage({
           asks={repeatedAsks}
           rules={rules}
           guards={guards}
-          onAdopt={() => {}}
-          onKeepAsking={() => {}}
-          onRuleMode={() => {}}
+          onAdopt={() => undefined}
+          onKeepAsking={() => undefined}
+          onRuleMode={() => undefined}
           now={STORY_NOW}
           onClose={() => setTeachOpen(false)}
         />
@@ -137,7 +137,7 @@ function SidebarPage({
           deviceIsDark={theme === "dark"}
           sound={sound}
           onSound={setSound}
-          onPreview={() => {}}
+          onPreview={() => undefined}
           sync={{ text: "Live", title: "Read live from the Mac" }}
           onClose={() => setSettingsOpen(false)}
         />

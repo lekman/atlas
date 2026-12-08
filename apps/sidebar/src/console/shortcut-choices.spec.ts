@@ -22,7 +22,7 @@ describe("ShortcutChoices.of", () => {
   });
 
   it("falls back to the default list, and says so, for a list that is not one", () => {
-    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
     for (const shortcuts of [
       "commit",
       [{ label: "Commit" }],

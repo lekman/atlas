@@ -196,7 +196,7 @@ export function ConsoleStoryFrame({
         }}
         onViewChange={setView}
         onScope={() => setPicking(true)}
-        onTriage={() => {}}
+        onTriage={() => undefined}
         onSelect={(candidate) => setSelected(taskKey(candidate))}
       />
     ) : (
@@ -204,7 +204,7 @@ export function ConsoleStoryFrame({
         <SectionHeading
           title={sectionNames[section]}
           scope={null}
-          onScope={() => {}}
+          onScope={() => undefined}
         />
         <p className="console-empty">
           {sectionPurposes[section]}. Built in a later step.
@@ -237,7 +237,11 @@ export function ConsoleStoryFrame({
         settingsOpen={settingsOpen}
         settings={
           <>
-            <SectionHeading title="Settings" scope={null} onScope={() => {}} />
+            <SectionHeading
+              title="Settings"
+              scope={null}
+              onScope={() => undefined}
+            />
             <p className="console-empty">
               The existing settings screen opens here.
             </p>

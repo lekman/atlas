@@ -71,7 +71,11 @@ describe("TaskCaches", () => {
 
   test("serves an item's log only for an item the last read held", async () => {
     const { source } = memorySource(empty);
-    const cache = createTaskCache({ source, pollSeconds: 30, log: () => {} });
+    const cache = createTaskCache({
+      source,
+      pollSeconds: 30,
+      log: () => undefined,
+    });
     await cache.refresh();
     expect(await cache.readItemLog("webhooks")).toEqual([]);
     expect(TaskCaches.health(undefined, null, false)).toMatchObject({

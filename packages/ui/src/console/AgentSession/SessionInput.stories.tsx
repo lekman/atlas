@@ -96,7 +96,7 @@ export const SendButton: Story = {
 
 /** While the message is on its way the line under the box says Sending…, and Send waits. */
 export const Sending: Story = {
-  args: { onSend: fn(() => new Promise<boolean>(() => {})) },
+  args: { onSend: fn(() => new Promise<boolean>(() => undefined)) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(boxOf(canvasElement), "Go ahead{Enter}");

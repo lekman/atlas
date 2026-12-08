@@ -36,7 +36,7 @@ export function AgentGroup({
   selectedId,
   onSelect,
   folded = new Set(),
-  onFold = () => {},
+  onFold = () => undefined,
   onMessage,
   onNudge,
   openTask = () => null,

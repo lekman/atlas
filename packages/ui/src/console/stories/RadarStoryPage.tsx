@@ -61,7 +61,7 @@ export function RadarStoryPage({
     <RadarDashboard
       area={shown}
       onArea={setShown}
-      onScope={() => {}}
+      onScope={() => undefined}
       day={
         <RadarDayPanel
           day={day}
@@ -70,7 +70,7 @@ export function RadarStoryPage({
           statesAt={STORY_NOW}
           meetings={storyMeetings}
           clientName={storyClientName}
-          onOpenTask={() => {}}
+          onOpenTask={() => undefined}
           onOpenCalendar={() => setShown("meetings")}
         />
       }
@@ -96,8 +96,8 @@ export function RadarStoryPage({
         <RadarTicketBoard
           tickets={storyTickets}
           clientName={storyClientName}
-          onPlan={() => {}}
-          onOpenTask={() => {}}
+          onPlan={() => undefined}
+          onOpenTask={() => undefined}
         />
       }
       finance={
@@ -126,9 +126,9 @@ export function RadarStoryPage({
         list={list}
         wide
         detail={null}
-        onSelectSection={() => {}}
-        onBack={() => {}}
-        onSettings={() => {}}
+        onSelectSection={() => undefined}
+        onBack={() => undefined}
+        onSettings={() => undefined}
       />
     </div>
   );

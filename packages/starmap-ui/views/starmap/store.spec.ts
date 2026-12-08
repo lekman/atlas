@@ -30,7 +30,7 @@ describe("BrowserSettingsStore", () => {
     expect(new BrowserSettingsStore(() => undefined).load()).toBeNull();
     const rubbish = new BrowserSettingsStore(() => ({
       getItem: () => "{not json",
-      setItem: () => {},
+      setItem: () => undefined,
     }));
     expect(rubbish.load()).toBeNull();
   });

@@ -54,15 +54,15 @@ function recordingContext(calls: { count: number }): CanvasRenderingContext2D {
 // Woodsman batches its trees into paths; Bun has no Path2D.
 const scope = globalThis as { Path2D?: unknown };
 scope.Path2D ??= class {
-  moveTo() {}
-  lineTo() {}
-  arc() {}
-  ellipse() {}
-  rect() {}
-  closePath() {}
-  bezierCurveTo() {}
-  quadraticCurveTo() {}
-  addPath() {}
+  moveTo = () => undefined;
+  lineTo = () => undefined;
+  arc = () => undefined;
+  ellipse = () => undefined;
+  rect = () => undefined;
+  closePath = () => undefined;
+  bezierCurveTo = () => undefined;
+  quadraticCurveTo = () => undefined;
+  addPath = () => undefined;
 };
 
 const events = sampleScript.filter((step) => step.type !== "reset");

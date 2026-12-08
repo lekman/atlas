@@ -11,13 +11,13 @@ describe("CanvasFit", () => {
   it("reports each new size, and stops when asked", () => {
     let report: (
       entries: Array<{ contentRect: { width: number; height: number } }>,
-    ) => void = () => {};
+    ) => void = () => undefined;
     let stopped = false;
     globalThis.ResizeObserver = class {
       constructor(callback: typeof report) {
         report = callback;
       }
-      observe() {}
+      observe = () => undefined;
       disconnect() {
         stopped = true;
       }

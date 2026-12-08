@@ -15,7 +15,7 @@ const meta = {
     corner: "top-right",
     collapsed: false,
     still: true,
-    onToggle: () => {},
+    onToggle: () => undefined,
     children: "What each mark means.",
   },
   render: (args) => {

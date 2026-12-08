@@ -23,7 +23,7 @@ describe("useBeam", () => {
         config,
         stubCommander(),
         [agent("ops-desk", { herdr: [blocked] })],
-        () => {},
+        () => undefined,
       ),
     );
     expect(beam.rows?.map((r) => r.item.herdr?.address)).toEqual(["server/t2"]);
@@ -38,7 +38,7 @@ describe("useBeam", () => {
   it("has nothing to show while nothing has answered", () => {
     const { runtime } = fakeRuntime();
     const beam = probe(() =>
-      useBeam(runtime, config, stubCommander(), null, () => {}),
+      useBeam(runtime, config, stubCommander(), null, () => undefined),
     );
     expect(beam.rows).toBeNull();
     expect(beam.unanswered).toBe(0);
@@ -63,7 +63,7 @@ describe("useBeam", () => {
           config,
           stubCommander({ "ask:question:q1": answer(state, choice) }),
           null,
-          () => {},
+          () => undefined,
         ),
       ).isAnswered(item);
     expect(asked("received", "Thursday")).toBe("Answered");

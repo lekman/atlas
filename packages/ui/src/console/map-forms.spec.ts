@@ -66,7 +66,11 @@ describe("MapForms.feed", () => {
 
   it("draws nothing for an ask with no form, or a key no ask has", () => {
     const withForms = MapForms.feed(feed, source, formOf);
-    expect(withForms.renderForm?.(beamKey(holding), () => {})).toBeNull();
-    expect(withForms.renderForm?.("ask:herdr:gone", () => {})).toBeNull();
+    expect(
+      withForms.renderForm?.(beamKey(holding), () => undefined),
+    ).toBeNull();
+    expect(
+      withForms.renderForm?.("ask:herdr:gone", () => undefined),
+    ).toBeNull();
   });
 });

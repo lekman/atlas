@@ -25,8 +25,8 @@ const meta = {
     statesAt: STORY_NOW,
     meetings: storyMeetings,
     clientName: storyClientName,
-    onOpenTask: () => {},
-    onOpenCalendar: () => {},
+    onOpenTask: () => undefined,
+    onOpenCalendar: () => undefined,
   },
   render: (args) => (
     <ConsoleComponentFrame width={1100}>

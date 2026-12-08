@@ -26,7 +26,10 @@ export interface TerminalResult {
  * mention, so Claude Code reads it. Files that could not go stop the
  * message, which stays in the box with them.
  */
-export function useTerminalSend(runtime: Runtime, sent: () => void = () => {}) {
+export function useTerminalSend(
+  runtime: Runtime,
+  sent: () => void = () => undefined,
+) {
   const [pending, setPending] = useState<string | null>(null);
   const [result, setResult] = useState<TerminalResult | null>(null);
   /** Writes the files beside the agent; their paths, or null once the reason is shown. */

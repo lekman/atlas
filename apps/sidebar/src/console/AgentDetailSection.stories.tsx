@@ -319,7 +319,7 @@ export const TerminalPermission: Story = {
 export const TerminalWaiting: Story = {
   name: "Terminal, Waiting",
   render: openOn("field", {
-    "host:dashboard/herdr_thread": () => new Promise(() => {}),
+    "host:dashboard/herdr_thread": () => new Promise(() => undefined),
   }),
   play: async ({ canvasElement }) => {
     const [first] = await within(canvasElement).findAllByText(

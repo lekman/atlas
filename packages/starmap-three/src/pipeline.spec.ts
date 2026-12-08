@@ -7,7 +7,7 @@ describe("WebGlPipeline", () => {
   it("needs a real WebGL canvas, which only a browser has", () => {
     const canvas = {
       getContext: () => null,
-      addEventListener: () => {},
+      addEventListener: () => undefined,
     } as unknown as HTMLCanvasElement;
     expect(
       () => new WebGlPipeline(canvas, new Scene(), new PerspectiveCamera()),
