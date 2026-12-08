@@ -43,7 +43,9 @@ describe("readFolders", () => {
     expect(read.files).toBe(4);
     expect(read.parsed).toBe(4);
     expect(read.error).toBeNull();
-    expect(read.live.map((each) => [each.pid, each.account])).toEqual([
+    // A folder lists its files in the file system's order, which differs between machines.
+    const byPid = [...read.live].sort((x, y) => x.pid - y.pid);
+    expect(byPid.map((each) => [each.pid, each.account])).toEqual([
       [11, "first"],
       [12, "first"],
       [13, "second"],
