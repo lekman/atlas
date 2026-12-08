@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.0](https://github.com/lekman/atlas/compare/v0.33.1...v0.34.0) (2026-12-08)
+
+
+### Features
+
+* **console:** the configuration names a client's orchestrator, and a terminal joins by its tab ([#281](https://github.com/lekman/atlas/issues/281)) ([00d95e1](https://github.com/lekman/atlas/commit/00d95e1a7bcf4d9536673097bf683f2a1c8cf72f))
+
 ## [0.33.1](https://github.com/lekman/atlas/compare/v0.33.0...v0.33.1) (2026-12-08)
 
 
