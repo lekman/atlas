@@ -69,6 +69,24 @@ describe("callTool", () => {
     ).rejects.toThrow("the tasks API's answer to task_get was not JSON");
   });
 
+  test("keeps the parse error as the cause", async () => {
+    const failure = await callTool(answering("not json"), "task_get", {}).then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).cause).toBeInstanceOf(SyntaxError);
+    const inner = await callTool(
+      answering(result("not json")),
+      "task_get",
+      {},
+    ).then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+    expect((inner as Error).cause).toBeInstanceOf(SyntaxError);
+  });
+
   test("names a JSON-RPC error and keeps a tool refusal's message", async () => {
     const error = JSON.stringify({ jsonrpc: "2.0", id: 1, error: {} });
     await expect(callTool(answering(error), "task_get", {})).rejects.toThrow(

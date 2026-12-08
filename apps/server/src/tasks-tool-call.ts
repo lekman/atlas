@@ -56,9 +56,10 @@ export async function callTool(
   };
   try {
     message = JSON.parse(data ?? raw);
-  } catch {
-    // biome-ignore lint/style/useErrorCause: moved as it was; the next commit keeps the cause
-    throw new Error(`the tasks API's answer to ${tool} was not JSON`);
+  } catch (error) {
+    throw new Error(`the tasks API's answer to ${tool} was not JSON`, {
+      cause: error,
+    });
   }
   if (message.error) throw new Error(`the tasks API refused ${tool}`);
   const text = message.result?.content?.[0]?.text ?? "";
@@ -67,8 +68,9 @@ export async function callTool(
     throw new Error(`${tool}: ${text.slice(0, 120)}`);
   try {
     return JSON.parse(text) as unknown;
-  } catch {
-    // biome-ignore lint/style/useErrorCause: moved as it was; the next commit keeps the cause
-    throw new Error(`the tasks API's answer to ${tool} was not JSON`);
+  } catch (error) {
+    throw new Error(`the tasks API's answer to ${tool} was not JSON`, {
+      cause: error,
+    });
   }
 }
