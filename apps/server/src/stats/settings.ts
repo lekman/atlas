@@ -29,9 +29,10 @@ export class StatsSettingsReader {
     const timeZone = environment.ATLAS_TIME_ZONE?.trim() || defaultTimeZone;
     try {
       new Intl.DateTimeFormat("en-CA", { timeZone });
-    } catch {
+    } catch (error) {
       throw new Error(
         "ATLAS_TIME_ZONE must be a time zone such as Europe/Stockholm",
+        { cause: error },
       );
     }
     const backfillUntil =
