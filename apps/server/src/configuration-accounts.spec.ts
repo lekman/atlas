@@ -51,4 +51,19 @@ describe("the accounts file", () => {
       "ATLAS_CLAUDE_ACCOUNTS_FILE is not JSON",
     );
   });
+
+  test("keeps the parse error as the cause when the text is not JSON", () => {
+    const failure = (() => {
+      try {
+        parseAccountsFile("{", "/Users/example");
+      } catch (error) {
+        return error;
+      }
+    })();
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toBe(
+      "ATLAS_CLAUDE_ACCOUNTS_FILE is not JSON",
+    );
+    expect((failure as Error).cause).toBeInstanceOf(SyntaxError);
+  });
 });

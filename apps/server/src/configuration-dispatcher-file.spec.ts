@@ -47,4 +47,19 @@ describe("the dispatcher file", () => {
     );
     expect(() => parseDispatcherFile("{")).toThrow("not JSON");
   });
+
+  test("keeps the parse error as the cause when the text is not JSON", () => {
+    const failure = (() => {
+      try {
+        parseDispatcherFile("{");
+      } catch (error) {
+        return error;
+      }
+    })();
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toBe(
+      "ATLAS_DISPATCHER_FILE is not JSON",
+    );
+    expect((failure as Error).cause).toBeInstanceOf(SyntaxError);
+  });
 });

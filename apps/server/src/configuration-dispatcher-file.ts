@@ -58,9 +58,8 @@ export function parseDispatcherFile(text: string): DispatcherFileSettings {
   let body: unknown;
   try {
     body = JSON.parse(text);
-  } catch {
-    // biome-ignore lint/style/useErrorCause: fixed in the next commit
-    throw new Error("ATLAS_DISPATCHER_FILE is not JSON");
+  } catch (error) {
+    throw new Error("ATLAS_DISPATCHER_FILE is not JSON", { cause: error });
   }
   const read = DispatcherFile.safeParse(body);
   if (!read.success)

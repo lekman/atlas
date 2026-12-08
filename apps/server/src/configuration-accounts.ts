@@ -57,9 +57,8 @@ export function parseAccountsFile(
   let body: unknown;
   try {
     body = JSON.parse(text);
-  } catch {
-    // biome-ignore lint/style/useErrorCause: fixed in the next commit
-    throw new Error("ATLAS_CLAUDE_ACCOUNTS_FILE is not JSON");
+  } catch (error) {
+    throw new Error("ATLAS_CLAUDE_ACCOUNTS_FILE is not JSON", { cause: error });
   }
   const read = AccountsFile.safeParse(body);
   if (!read.success)
