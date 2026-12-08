@@ -9,6 +9,7 @@ import {
   mkdirSync,
   readFileSync,
   readlinkSync,
+  realpathSync,
   statSync,
   symlinkSync,
 } from "node:fs";
@@ -62,9 +63,14 @@ export function wanted(item: SharedItem, shared: string): boolean {
   return item.kind === "directory" || existsSync(join(shared, item.name));
 }
 
+/** A path with every link in it followed, so an alias of a folder compares equal to it. */
+function canonical(path: string): string {
+  return existsSync(path) ? realpathSync(path) : resolve(path);
+}
+
 function checkFolder(folder: string, home: string) {
-  const shared = sharedFolder(home);
-  if (resolve(folder) === resolve(shared) || resolve(folder) === resolve(home))
+  const own = canonical(folder);
+  if (own === canonical(sharedFolder(home)) || own === canonical(home))
     throw new Stop(
       `${folder} is the shared folder or the home folder. Give the account its own folder.`,
     );
@@ -93,9 +99,10 @@ export function makeLinks(folder: string, home: string): string {
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   let made = 0;
   for (const plan of plans) {
-    if (plan.action !== "create") continue;
+    // A shared folder is made again when it is gone, so a kept link does not point at nothing.
     if (plan.item.kind === "directory")
       mkdirSync(plan.target, { recursive: true, mode: 0o700 });
+    if (plan.action !== "create") continue;
     symlinkSync(plan.target, plan.path);
     made++;
   }

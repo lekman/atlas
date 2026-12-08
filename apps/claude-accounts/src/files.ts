@@ -10,6 +10,7 @@ import {
   renameSync,
   writeFileSync,
 } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 
 import { expandFolder, readAccountsFile } from "./accounts";
@@ -37,11 +38,15 @@ export function accountsFilePath(
   );
 }
 
-/** Writes a file through a temporary file and a rename, readable by its owner only. */
+/**
+ * Writes a file through a temporary file and a rename, readable by its owner
+ * only. The temporary file has a random name and is made new, so a file or
+ * link already at that path is never written through.
+ */
 export function writeAtomically(path: string, text: string) {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  const temporary = `${path}.${process.pid}.temporary`;
-  writeFileSync(temporary, text, { mode: 0o600 });
+  const temporary = `${path}.${process.pid}.${randomUUID()}.temporary`;
+  writeFileSync(temporary, text, { mode: 0o600, flag: "wx" });
   chmodSync(temporary, 0o600);
   renameSync(temporary, path);
 }

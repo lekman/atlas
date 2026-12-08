@@ -98,6 +98,26 @@ describe("makeLinks", () => {
     );
   });
 
+  test("makes a shared folder again when it is gone and its link is kept", () => {
+    const folder = join(home, ".claude-ultra-a");
+    makeLinks(folder, home);
+    rmSync(join(shared, "projects"), { recursive: true });
+    makeLinks(folder, home);
+    expect(existsSync(join(folder, "projects"))).toBe(true);
+  });
+
+  test("refuses a link to the home folder or the shared folder", () => {
+    symlinkSync(home, join(home, "alias-home"));
+    symlinkSync(shared, join(home, "alias-shared"));
+    expect(() => makeLinks(join(home, "alias-home"), home)).toThrow(
+      "Give the account its own",
+    );
+    expect(() => makeLinks(join(home, "alias-shared"), home)).toThrow(
+      "Give the account its own",
+    );
+    expect(existsSync(join(home, "projects"))).toBe(false);
+  });
+
   test("refuses a real folder where a link belongs, before it makes any link", () => {
     const folder = join(home, ".claude-ultra-a");
     mkdirSync(join(folder, "projects"), { recursive: true });

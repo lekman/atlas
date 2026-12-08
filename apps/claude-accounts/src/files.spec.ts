@@ -7,6 +7,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -64,6 +65,17 @@ describe("writeAtomically", () => {
     expect(readFileSync(path, "utf8")).toBe("{}\n");
     expect(statSync(path).mode & 0o777).toBe(0o600);
     expect(readdirSync(join(home, "deep", "folder"))).toEqual(["file.json"]);
+  });
+
+  test("replaces a file that is there, and never writes through a link beside it", () => {
+    const path = join(home, "file.json");
+    const target = join(home, "target");
+    writeFileSync(target, "kept");
+    writeFileSync(path, "old");
+    symlinkSync(target, `${path}.${process.pid}.temporary`);
+    writeAtomically(path, "new");
+    expect(readFileSync(path, "utf8")).toBe("new");
+    expect(readFileSync(target, "utf8")).toBe("kept");
   });
 });
 

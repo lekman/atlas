@@ -54,7 +54,10 @@ export function signIn(
   const check = checkIdentity(status, own, expectedEmail, identities);
   if (!check.ok) {
     if (signedIn && status.loggedIn) {
-      interactive(folder, ["auth", "logout"]);
+      if (interactive(folder, ["auth", "logout"]) !== 0)
+        throw new Stop(
+          `${check.message}. The logout failed, so the folder is still signed in. Run CLAUDE_CONFIG_DIR=${folder} claude auth logout.`,
+        );
       throw new Stop(`${check.message}. The login was undone.`);
     }
     throw new Stop(`${check.message}.`);

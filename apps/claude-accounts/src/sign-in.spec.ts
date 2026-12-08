@@ -26,6 +26,7 @@ afterEach(() => {
   restore();
   delete process.env.FAKE_CLAUDE_LOGIN_EMAIL;
   delete process.env.FAKE_CLAUDE_LOGIN_EXIT;
+  delete process.env.FAKE_CLAUDE_LOGOUT_EXIT;
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -54,6 +55,16 @@ describe("signIn", () => {
       signIn("ultra-a", folder, "you@example.com", [], false),
     ).toThrow("The login was undone.");
     expect(authStatus(folder)?.loggedIn).toBe(false);
+  });
+
+  test("says so when the logout that undoes a login fails", () => {
+    const folder = folderOf("ultra-a");
+    process.env.FAKE_CLAUDE_LOGIN_EMAIL = "other@example.com";
+    process.env.FAKE_CLAUDE_LOGOUT_EXIT = "1";
+    expect(() =>
+      signIn("ultra-a", folder, "you@example.com", [], false),
+    ).toThrow("The logout failed, so the folder is still signed in.");
+    expect(authStatus(folder)?.loggedIn).toBe(true);
   });
 
   test("undoes a login that lands on another folder's account", () => {
