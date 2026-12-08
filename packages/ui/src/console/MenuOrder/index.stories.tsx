@@ -94,3 +94,34 @@ export const KeyboardMoves: Story = {
     ).toHaveFocus();
   },
 };
+
+/** Switching a section off reports it hidden; its row stays, so it can be shown again. */
+export const HideASection: Story = {
+  name: "Hide a Section",
+  args: { hidden: [], onHidden: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("switch", { name: "Show Shields" }));
+    await expect(args.onHidden).toHaveBeenCalledWith(["shields"]);
+    await expect(canvas.queryByText(/shows no count/)).not.toBeInTheDocument();
+  },
+};
+
+/** With one section left shown, its switch cannot be turned off, so the menu is never empty. */
+export const LastSectionShown: Story = {
+  name: "Last Section Shown",
+  args: {
+    hidden: railSections.filter((section) => section !== "missions"),
+    onHidden: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("switch", { name: "Show Missions" }),
+    ).toBeDisabled();
+    await expect(
+      canvas.getByRole("switch", { name: "Show Map" }),
+    ).not.toBeChecked();
+    await expect(canvas.getByText(/shows no count/)).toBeVisible();
+  },
+};

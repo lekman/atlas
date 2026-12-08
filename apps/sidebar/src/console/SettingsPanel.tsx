@@ -27,6 +27,8 @@ export function SettingsPanel({ state }: SettingsPanelProps) {
         onRailSide={frame.chooseRailSide}
         railOrder={frame.railOrder}
         onRailOrder={frame.chooseRailOrder}
+        railHidden={frame.railHidden}
+        onRailHidden={frame.chooseRailHidden}
         focusRing={frame.focusRing}
         onFocusRing={frame.chooseFocusRing}
         sound={prefs.sound}

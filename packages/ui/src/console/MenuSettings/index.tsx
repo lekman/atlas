@@ -22,6 +22,10 @@ export interface MenuSettingsProps {
   order?: readonly Section[];
   /** Called with the new order. */
   onOrder?(order: Section[]): void;
+  /** The sections hidden from the menu. Leave out, with its callback, to show no switches. */
+  hidden?: readonly Section[];
+  /** Called with the hidden sections. */
+  onHidden?(hidden: Section[]): void;
 }
 
 const focusRingNames: Record<FocusRing, string> = {
@@ -37,7 +41,7 @@ const railSideNames: Record<RailSide, string> = {
 
 /**
  * The console's menu settings: the edge the menu sits on, when the focus
- * outline shows, and the order of the menu's sections.
+ * outline shows, and the order of the menu's sections and which it shows.
  */
 export function MenuSettings({
   side,
@@ -46,6 +50,8 @@ export function MenuSettings({
   onFocusRing,
   order,
   onOrder,
+  hidden,
+  onHidden,
 }: MenuSettingsProps) {
   return (
     <div className="console-settings-group">
@@ -81,7 +87,12 @@ export function MenuSettings({
       {order && onOrder ? (
         <div className="console-settings-row console-settings-stack">
           <span>Menu order</span>
-          <MenuOrder order={order} onChange={onOrder} />
+          <MenuOrder
+            order={order}
+            onChange={onOrder}
+            hidden={hidden}
+            onHidden={onHidden}
+          />
         </div>
       ) : null}
     </div>
