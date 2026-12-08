@@ -24,6 +24,12 @@ async function recordReport(
   hostNetwork: HostNetworkStore,
   lookupNodeName: NodeNameLookup,
 ): Promise<Response> {
+  // A JSON content type makes a cross-site form or script send a preflight,
+  // which this server never answers, so another site cannot write a report
+  // through a browser on the tailnet.
+  const type = request.headers.get("content-type") ?? "";
+  if (!type.toLowerCase().startsWith("application/json"))
+    return problem(415, "send the report as application/json");
   const text = await request.text();
   if (text.length > maximumReportBytes)
     return problem(413, "the report is too large");

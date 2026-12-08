@@ -29,8 +29,12 @@ const empty = JSON.stringify({
   ports: [],
 });
 
-const report = (body: string) =>
-  new Request("http://atlas.test/api/hosts/network", { method: "POST", body });
+const report = (body: string, type = "application/json") =>
+  new Request("http://atlas.test/api/hosts/network", {
+    method: "POST",
+    headers: { "content-type": type },
+    body,
+  });
 
 describe("hostNetworkRoute", () => {
   test("answers 404 when network reports are off", async () => {
@@ -85,6 +89,17 @@ describe("hostNetworkRoute", () => {
       options,
     );
     expect(unknown.status).toBe(400);
+    expect(recorded).toEqual([]);
+  });
+
+  test("refuses a report that is not sent as JSON, so another site cannot post one", async () => {
+    const { store, recorded } = memoryStore();
+    const response = await hostNetworkRoute(
+      report(empty, "text/plain"),
+      "100.64.0.1",
+      { hostNetwork: store, lookupNodeName },
+    );
+    expect(response.status).toBe(415);
     expect(recorded).toEqual([]);
   });
 });
