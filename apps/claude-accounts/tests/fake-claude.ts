@@ -8,6 +8,8 @@
  *   owner picked another account in the browser. Default: `--email`.
  * - `FAKE_CLAUDE_ACCOUNT_ID`: the account id it writes. Default: from the address.
  * - `FAKE_CLAUDE_LOGIN_EXIT`: the login's exit code. Default 0.
+ * - `FAKE_CLAUDE_LOGOUT_EXIT`: the logout's exit code. Not 0 leaves the
+ *   login in place. Default 0.
  *
  * Its status output carries a field named like a secret, so the tests can
  * show that the command under test never repeats it.
@@ -88,6 +90,8 @@ if (command === "login") {
 }
 
 if (command === "logout") {
+  const code = Number(process.env.FAKE_CLAUDE_LOGOUT_EXIT ?? 0);
+  if (code !== 0) process.exit(code);
   rmSync(marker, { force: true });
   const { oauthAccount: _removed, ...rest } = settings();
   writeFileSync(settingsPath, JSON.stringify(rest));
