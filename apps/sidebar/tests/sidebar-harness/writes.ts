@@ -1,4 +1,4 @@
-import type { Check } from "../console-harness/page";
+import { type Check, shows } from "../console-harness/page";
 import { argsOf, docOf } from "./docs";
 
 /**
@@ -14,7 +14,7 @@ export async function checkWrites({ tab, at, problems }: Check): Promise<void> {
     .getByRole("button", { name: "Actions for Harness task for today" })
     .click();
   await tab.getByRole("menuitem", { name: "Status" }).click();
-  if (!(await tab.getByText("status · received").isVisible())) {
+  if (!(await shows(tab.getByText("status · received")))) {
     problems.push(`${at}: a status request does not show under the task`);
   }
   await tab

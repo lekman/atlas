@@ -1,4 +1,4 @@
-import type { Check } from "../console-harness/page";
+import { type Check, shows } from "../console-harness/page";
 import { argsOf } from "./docs";
 
 /**
@@ -9,15 +9,13 @@ import { argsOf } from "./docs";
 export async function checkMonday({ tab, at, problems }: Check): Promise<void> {
   await tab.getByRole("tab", { name: "Kestrel Freight" }).click();
   await tab.getByRole("button", { name: "Plan KF-9 with Commander" }).click();
+  // The receipt shows once the call has returned, so wait for it before reading the call.
+  const received = await shows(tab.getByText("plan · received"));
   const planned = await argsOf<{ system?: string; key?: string }>(
     tab,
     "commander_plan",
   );
-  if (
-    planned?.system !== "monday" ||
-    planned?.key !== "KF-9" ||
-    !(await tab.getByText("plan · received").isVisible())
-  ) {
+  if (planned?.system !== "monday" || planned?.key !== "KF-9" || !received) {
     problems.push(
       `${at}: a Monday row without a task is not planned with Commander`,
     );
@@ -44,6 +42,7 @@ export async function checkMonday({ tab, at, problems }: Check): Promise<void> {
     .getByRole("button", { name: "Actions for Harness second task" })
     .click();
   await tab.getByRole("menuitem", { name: "Move to Tomorrow" }).click();
+  const queued = await shows(tab.getByText("move · queued"));
   const inserted = await tab.evaluate(() =>
     (
       (
@@ -61,10 +60,7 @@ export async function checkMonday({ tab, at, problems }: Check): Promise<void> {
       )
       .map((c) => c.args?.params?.[1]),
   );
-  if (
-    !inserted.includes("task_move") ||
-    !(await tab.getByText("move · queued").isVisible())
-  ) {
+  if (!inserted.includes("task_move") || !queued) {
     problems.push(`${at}: a move from the phone does not go through the inbox`);
   }
 }
