@@ -1,0 +1,52 @@
+import type { AtlasEvent } from "@atlas/core";
+import { describe, expect, test } from "bun:test";
+
+import { readDataset } from "./index";
+import { applyRead } from "./session-assign";
+import {
+  liveSession,
+  seededDatabase,
+  testContext,
+} from "./tests/session-fixtures";
+
+const at = new Date("2026-10-24T09:00:00Z");
+
+describe("applyRead", () => {
+  test("throws when the reader is not connected", () => {
+    const context = testContext(seededDatabase());
+    context.connection = undefined;
+    expect(() => applyRead(context, [], at)).toThrow("not connected");
+  });
+
+  test("moves roster agents, docks unknown sessions, and tells listeners", () => {
+    const database = seededDatabase();
+    const recorded: AtlasEvent[] = [];
+    const context = testContext(database, recorded);
+    let told = 0;
+    context.listeners.add(() => told++);
+    const counts = applyRead(
+      context,
+      [
+        liveSession({ pid: 1, name: "test-runner-1", status: "busy" }),
+        liveSession({ pid: 2, name: "Beacon", status: "waiting" }),
+      ],
+      at,
+    );
+    expect(counts).toEqual({
+      matched: 1,
+      unknownDocked: 1,
+      ambiguous: 0,
+      error: null,
+    });
+    expect(told).toBe(1);
+    expect(
+      readDataset(database).agents.find((each) => each.id === "test-runner")
+        ?.status,
+    ).toBe("idle");
+    expect(recorded).toContainEqual(
+      expect.objectContaining({ agentId: "test-runner", to: "running" }),
+    );
+    expect(context.agentStates?.get("test-runner")?.state).toBe("busy");
+    expect(context.agentStates?.get("session-beacon")?.state).toBe("waiting");
+  });
+});

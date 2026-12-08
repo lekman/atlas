@@ -1,0 +1,77 @@
+import { describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+import {
+  createLimitReader,
+  lastLines,
+  transcriptPath,
+} from "./session-transcript";
+import { limitLine, session } from "./tests/session-fixtures";
+
+const cwd = "/Users/example/work/sample-app";
+const sessionId = "11111111-2222-3333-4444-555555555555";
+
+function withTranscript(text: string): string {
+  const projects = mkdtempSync(join(tmpdir(), "atlas-projects-"));
+  const path = transcriptPath(projects, cwd, sessionId);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+  return projects;
+}
+
+describe("transcriptPath", () => {
+  test("names the folder after the cwd with / and . as -", () => {
+    expect(transcriptPath("/p", "/a/b.c", "id")).toBe("/p/-a-b-c/id.jsonl");
+  });
+});
+
+describe("lastLines", () => {
+  test("gives every line of a short file", () => {
+    const projects = withTranscript("one\ntwo\n");
+    const path = transcriptPath(projects, cwd, sessionId);
+    expect(lastLines(path, 8)).toEqual(["one", "two", ""]);
+  });
+
+  test("drops the cut first line of a long file", () => {
+    const projects = withTranscript(`${"x".repeat(300 * 1024)}\nlast\n`);
+    const path = transcriptPath(projects, cwd, sessionId);
+    expect(lastLines(path, 300 * 1024 + 6)).toEqual(["last", ""]);
+  });
+});
+
+describe("createLimitReader", () => {
+  const live = session({
+    cwd,
+    sessionId,
+    startedAt: Date.parse("2026-10-24T08:00:00Z"),
+  });
+
+  test("reads none without a projects folder, a cwd or a session id", () => {
+    const limitOf = createLimitReader();
+    expect(limitOf(null, live)).toBeNull();
+    expect(limitOf("/p", session({ sessionId }))).toBeNull();
+    expect(limitOf("/p", session({ cwd }))).toBeNull();
+  });
+
+  test("finds none when the transcript does not exist", () => {
+    const projects = mkdtempSync(join(tmpdir(), "atlas-projects-"));
+    expect(createLimitReader()(projects, live)).toBeNull();
+  });
+
+  test("gives the limit a transcript ends in, hit after the process started", () => {
+    const projects = withTranscript(
+      limitLine("2026-10-24T08:55:00Z", "2026-10-25T18:00:00Z"),
+    );
+    expect(createLimitReader()(projects, live)).toMatchObject({
+      kind: "weekly",
+      at: "2026-10-24T08:55:00Z",
+    });
+    const restarted = {
+      ...live,
+      startedAt: Date.parse("2026-10-24T09:00:00Z"),
+    };
+    expect(createLimitReader()(projects, restarted)).toBeNull();
+  });
+});
