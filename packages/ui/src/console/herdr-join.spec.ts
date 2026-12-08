@@ -74,3 +74,47 @@ describe("isOrchestrator", () => {
     expect(isOrchestrator(agent(), "Kestrel Freight")).toBe(false);
   });
 });
+
+describe("withHerdr by tab", () => {
+  it("joins a terminal to the agent named after its tab when no agent has the space's name", () => {
+    const admin = agent({ id: "admin", name: "Admin" });
+    const [joined, extra] = withHerdr(
+      [admin],
+      [
+        terminal({ space: "Halcyon Labs", tab: "Admin" }),
+        terminal({ address: "t2", space: "Halcyon Labs", tab: "Website" }),
+      ],
+    );
+    expect(joined?.herdr?.map((t) => t.tab)).toEqual(["Admin"]);
+    expect(extra?.herdr?.map((t) => t.tab)).toEqual(["Website"]);
+  });
+});
+
+describe("withHerdr by tab on another machine", () => {
+  it("leaves a terminal under Herdr when the agent named after its tab runs elsewhere", () => {
+    const admin = agent({ id: "admin", name: "Admin", host: "Laptop" });
+    const [joined, extra] = withHerdr(
+      [admin],
+      [terminal({ space: "Halcyon Labs", tab: "Admin", machine: "mac-mini" })],
+    );
+    expect(joined?.herdr).toBeUndefined();
+    expect(extra?.customer).toBe(HERDR_SYSTEM);
+  });
+});
+
+describe("isOrchestrator with a mark", () => {
+  it("follows the console's mark over the name rule", () => {
+    expect(
+      isOrchestrator(
+        { ...agent({ name: "Kestrel" }), orchestrator: false },
+        "Kestrel Freight",
+      ),
+    ).toBe(false);
+    expect(
+      isOrchestrator(
+        { ...agent({ name: "Admin" }), orchestrator: true },
+        "Kestrel Freight",
+      ),
+    ).toBe(true);
+  });
+});
