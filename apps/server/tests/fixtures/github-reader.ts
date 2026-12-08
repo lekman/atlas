@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { GithubReaderOptions } from "../../src/github-reader";
+import { closeFile } from "../../src/github-reader-files";
 import {
   createReaderState,
   type ReaderState,
@@ -23,6 +24,7 @@ export interface ReaderHarness {
   logged: string[];
   /** Writes a file into the reader's folder. */
   write(name: string, text: string): void;
+  /** Closes the open events file and removes the temporary folder. */
   remove(): void;
 }
 
@@ -50,8 +52,11 @@ export function readerHarness(
     state,
     recorded,
     logged,
-    write: (name, text) => writeFileSync(join(directory, name), text),
-    remove: () => rmSync(directory, { recursive: true, force: true }),
+    write: (name, text) => writeFileSync(join(state.directory, name), text),
+    remove: () => {
+      closeFile(state);
+      rmSync(directory, { recursive: true, force: true });
+    },
   };
 }
 

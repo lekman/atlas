@@ -34,11 +34,19 @@ describe("watchFolder", () => {
     expect(watching.watcher).toBeUndefined();
   });
 
-  test("stops the watcher and any read it scheduled", () => {
+  test("stops the watcher and any read it scheduled", async () => {
     directory = mkdtempSync(join(tmpdir(), "atlas-github-watch-"));
-    watchFolder(watching, directory, () => undefined);
-    expect(watching.watcher).toBeDefined();
+    let polls = 0;
+    watchFolder(watching, directory, () => {
+      polls += 1;
+    });
+    writeFileSync(join(directory, "registry.json"), "{}");
+    for (let wait = 0; wait < 20 && watching.soon === undefined; wait += 1)
+      await Bun.sleep(10);
+    expect(watching.soon).toBeDefined();
     stopWatching(watching);
+    await Bun.sleep(400);
+    expect(polls).toBe(0);
     expect(watching).toEqual({ watcher: undefined, soon: undefined });
   });
 });
