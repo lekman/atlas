@@ -88,6 +88,7 @@ describe("Feed.start", () => {
     drive.store(3);
     drive.store(undefined);
     drive.answer(3);
+    await tick();
     drive.store("text");
     drive.answer(3);
     await tick();
@@ -97,23 +98,26 @@ describe("Feed.start", () => {
     ]);
   });
 
-  it("writes one answer at a time, in order", async () => {
+  it("compares with a write in flight, not the copy it replaces", async () => {
     const drive = driven();
-    const order: string[] = [];
     let release: () => void = () => undefined;
-    drive.source.write = async (_path, data) => {
-      order.push(`start ${data}`);
-      if (data === 1) await new Promise<void>((done) => (release = done));
-      order.push(`end ${data}`);
+    drive.source.write = async (path, data) => {
+      drive.writes.push([path, data]);
+      if (data === 2) await new Promise<void>((done) => (release = done));
     };
     start(drive, "board/n");
     drive.answer(1);
-    drive.answer(2);
     await tick();
-    expect(order).toEqual(["start 1"]);
+    drive.answer(2);
+    drive.store(1);
+    drive.answer(1);
     release();
     await tick();
-    expect(order).toEqual(["start 1", "end 1", "start 2", "end 2"]);
+    expect(drive.writes).toEqual([
+      ["board/n", 1],
+      ["board/n", 2],
+      ["board/n", 1],
+    ]);
   });
 
   it("logs a stored copy that was not written, and writes it again", async () => {

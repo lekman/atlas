@@ -5,11 +5,11 @@ import type { FeedOptions, FeedSource, FeedState } from "./types";
 
 /**
  * One feed: it follows the stored copy and watches the tool, stores each
- * live answer whose signature differs from the stored copy's, one write at
- * a time, and tells `onState` what it knows after each change. A write
- * that fails is logged, and the next answer writes again. An error that
- * means the connector is unusable here drops the live data; any other
- * error keeps it as last known.
+ * live answer whose signature differs from the stored copy's, and tells
+ * `onState` what it knows after each change. A write that fails is logged,
+ * and the next answer writes again. An error that means the connector is
+ * unusable here drops the live data; any other error keeps it as last
+ * known.
  */
 export class Feed<T> {
   readonly #source: FeedSource;
@@ -25,8 +25,8 @@ export class Feed<T> {
   };
   /** The signature of the stored copy, as last written or read; null when there is none. */
   #written: string | null = null;
-  /** The writes in order: each starts when the one before it has settled. */
-  #writes: Promise<void> = Promise.resolve();
+  /** How many writes of the stored copy have not settled yet. */
+  #writing = 0;
 
   /** A feed that reads through `source`; `Feed.start` builds and starts one. */
   constructor(
@@ -85,8 +85,13 @@ export class Feed<T> {
   #stored(doc: unknown): void {
     const state = this.#state;
     state.stored = doc === undefined ? null : this.#options.accept(doc);
-    this.#written =
-      state.stored === null ? null : this.#signature(state.stored);
+    // A copy read while a write is in flight is about to be replaced, so
+    // only a copy read with no write in flight sets what the next answer
+    // is compared with.
+    if (this.#writing === 0) {
+      this.#written =
+        state.stored === null ? null : this.#signature(state.stored);
+    }
     this.#emit();
   }
 
@@ -115,7 +120,8 @@ export class Feed<T> {
     if (sig === this.#written) return;
     this.#written = sig;
     const doc = toStored ? toStored(data, this.#now()) : data;
-    this.#writes = this.#writes.then(() => this.#write(path, doc, sig));
+    this.#writing += 1;
+    void this.#write(path, doc, sig);
   }
 
   async #write(path: string, doc: unknown, sig: string): Promise<void> {
@@ -124,6 +130,8 @@ export class Feed<T> {
     } catch (error) {
       console.warn(`runtime: the stored copy ${path} was not written`, error);
       if (this.#written === sig) this.#written = null;
+    } finally {
+      this.#writing -= 1;
     }
   }
 

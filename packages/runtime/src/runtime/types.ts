@@ -19,7 +19,11 @@ export interface FeedOptions<T> {
   path?: string;
   /** Checks a tool result's data or a stored copy; null when it is not one. */
   accept: (data: unknown) => T | null;
-  /** The copy is rewritten only when this changes. Default: the JSON. */
+  /**
+   * Compared with the stored copy's: an answer is written when they
+   * differ, so a missing copy or a failed write is written again. Default:
+   * the JSON.
+   */
   signature?: (data: T) => string;
   /** The document to store; default the data itself. */
   toStored?: (data: T, now: Date) => unknown;
