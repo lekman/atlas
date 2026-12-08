@@ -44,7 +44,6 @@
       "packages/runtime/src/errors.ts": 1,
       "packages/runtime/src/host.ts": 3,
       "packages/runtime/src/runtime.ts": 3,
-      "packages/runtime/src/server.ts": 2,
       "packages/ui/src/console/agent-state.ts": 7,
       "packages/ui/src/console/end-follow.ts": 1,
       "packages/ui/src/console/herdr-asks.ts": 2,
