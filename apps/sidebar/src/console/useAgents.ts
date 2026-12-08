@@ -7,8 +7,10 @@ import {
 } from "@atlas/ui/console";
 import { useMemo } from "react";
 
+import type { SidebarClient } from "../config";
 import { useFeed } from "../useFeed";
 import { FailureWords } from "./failure-words";
+import { Orchestrators } from "./orchestrators";
 import { useLate } from "./useLate";
 
 /** No terminals yet, one array for every render, so a memo keyed on it holds. */
@@ -27,8 +29,14 @@ const pace = (fast: boolean, fastStale: number, slowStale: number) => ({
  * Every agent from Atlas through the dashboard host, stored for the phone,
  * joined by space name to Herdr's terminals on every machine. `fast` is
  * true while Agents is open; `herdrTick` reads the terminals again.
+ * `clients` may name the agent that speaks for a client.
  */
-export function useAgents(runtime: Runtime, fast: boolean, herdrTick: number) {
+export function useAgents(
+  runtime: Runtime,
+  fast: boolean,
+  herdrTick: number,
+  clients: readonly SidebarClient[] = [],
+) {
   const feed = useFeed(
     runtime,
     {
@@ -56,9 +64,12 @@ export function useAgents(runtime: Runtime, fast: boolean, herdrTick: number) {
   const all = useMemo(
     () =>
       feed.data || herdr.data
-        ? withHerdr(feed.data?.agents ?? [], herdr.data?.terminals ?? [])
+        ? withHerdr(
+            Orchestrators.mark(feed.data?.agents ?? [], clients),
+            herdr.data?.terminals ?? [],
+          )
         : null,
-    [feed.data, herdr.data],
+    [feed.data, herdr.data, clients],
   );
   const late = useLate(feed);
   const notes = [

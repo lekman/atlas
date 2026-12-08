@@ -17,7 +17,9 @@ export const HERDR_SYSTEM = "Herdr";
  * for each Herdr space no Atlas agent is named after.
  *
  * A Herdr space is named after its session, so a terminal joins the Atlas
- * agent of the same name, ignoring case and spacing. A space can hold more
+ * agent of the same name, ignoring case and spacing. A space that holds
+ * several sessions names each in a tab, so when no agent has the space's
+ * name, a terminal joins the agent named after its tab. A space can hold more
  * than one terminal, and each one stays apart by its address. When two Atlas
  * agents share the name, each terminal joins the one on its machine, else
  * the one that is not offline, else the first. Plain shells, which
@@ -36,32 +38,42 @@ export function withHerdr(
   }
   const joined = new Map<string, HerdrTerminal[]>();
   const extra: AgentRecord[] = [];
+  // Each terminal picks its own agent, so terminals of one space on two
+  // machines can join two agents of that name.
+  const join = (t: HerdrTerminal, named: readonly AgentRecord[]) => {
+    const pick =
+      named.find((a) => sameMachine(a.host, t.machine)) ??
+      named.find((a) => agentState(a) !== "offline") ??
+      named[0]!;
+    joined.set(pick.id, [...(joined.get(pick.id) ?? []), t]);
+  };
+  const namedAs = (name: string | null) =>
+    name ? agents.filter((a) => normal(a.name) === normal(name)) : [];
   for (const [key, list] of spaces) {
-    const named = agents.filter((a) => normal(a.name) === key);
-    if (!named.length) {
-      const first = list[0]!;
-      extra.push({
-        // The space's name, so the row keeps its id when one of its terminals closes.
-        id: `herdr:${key}`,
-        name: first.space ?? first.folder ?? first.address,
-        clientId: null,
-        customer: HERDR_SYSTEM,
-        host: first.machine ?? "",
-        status: "idle",
-        note: "",
-        herdr: list,
-      });
+    const named = namedAs(key);
+    if (named.length) {
+      for (const t of list) join(t, named);
       continue;
     }
-    // Each terminal picks its own agent, so terminals of one space on two
-    // machines can join two agents of that name.
-    for (const t of list) {
-      const pick =
-        named.find((a) => sameMachine(a.host, t.machine)) ??
-        named.find((a) => agentState(a) !== "offline") ??
-        named[0]!;
-      joined.set(pick.id, [...(joined.get(pick.id) ?? []), t]);
-    }
+    // A space can hold several sessions, each in a tab named after it.
+    const left = list.filter((t) => {
+      const byTab = namedAs(t.tab);
+      if (byTab.length) join(t, byTab);
+      return !byTab.length;
+    });
+    const first = left[0];
+    if (!first) continue;
+    extra.push({
+      // The space's name, so the row keeps its id when one of its terminals closes.
+      id: `herdr:${key}`,
+      name: first.space ?? first.folder ?? first.address,
+      clientId: null,
+      customer: HERDR_SYSTEM,
+      host: first.machine ?? "",
+      status: "idle",
+      note: "",
+      herdr: left,
+    });
   }
   return [
     ...agents.map((a) => {
@@ -72,11 +84,20 @@ export function withHerdr(
   ];
 }
 
+/** An agent, and whether the console marked it as its client's orchestrator from the configuration. */
+export type OrchestratorMark = AgentRecord & { orchestrator?: boolean };
+
 /**
- * Whether an agent speaks for its group: it carries the group's own name,
- * by key or as the page names the group, like Halcyon Labs in Halcyon Labs.
+ * Whether an agent speaks for its group: the console marked it so from the
+ * configuration, such as an Admin session, or, with no mark, it carries the
+ * group's own name, by key or as the page names the group, like Halcyon
+ * Labs in Halcyon Labs.
  */
-export function isOrchestrator(agent: AgentRecord, groupName: string): boolean {
+export function isOrchestrator(
+  agent: OrchestratorMark,
+  groupName: string,
+): boolean {
+  if (agent.orchestrator !== undefined) return agent.orchestrator;
   const name = normal(agent.name);
   return name === normal(agent.customer) || name === normal(groupName);
 }

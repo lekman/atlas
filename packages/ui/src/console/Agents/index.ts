@@ -105,6 +105,7 @@ export {
   herdrWaits,
   agentWord,
   isOrchestrator,
+  type OrchestratorMark,
   HERDR_SYSTEM,
   herdrLive,
   herdrReason,

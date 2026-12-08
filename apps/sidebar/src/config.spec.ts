@@ -4,8 +4,7 @@ import { describe, expect, it } from "bun:test";
   clients: [],
   trackers: [],
 };
-const { askClient, clientColour, withoutConnectors } =
-  await import("../src/config");
+const { askClient, clientColour, withoutConnectors } = await import("./config");
 
 const config = {
   clients: [

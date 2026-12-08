@@ -20,4 +20,9 @@ export {
   herdrWaitLine,
   herdrWaits,
 } from "./herdr-waits";
-export { HERDR_SYSTEM, isOrchestrator, withHerdr } from "./herdr-join";
+export {
+  HERDR_SYSTEM,
+  isOrchestrator,
+  type OrchestratorMark,
+  withHerdr,
+} from "./herdr-join";

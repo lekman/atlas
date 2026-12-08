@@ -49,7 +49,12 @@ export function useConsole(
   useEffect(() => SectionMemory.write(section), [section]);
   const frame = useFrameSettings();
   const herdr = useHerdrChanges(runtime);
-  const agents = useAgents(runtime, section === "agents", herdr.tick);
+  const agents = useAgents(
+    runtime,
+    section === "agents",
+    herdr.tick,
+    config.clients,
+  );
   const map = useMapFeed(runtime, section === "map", agents.terminals);
   const mapEvents = useAtlasEvents(runtime, section === "map", map.sequence);
   const beam = useBeam(
