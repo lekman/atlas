@@ -65,7 +65,10 @@ export function usePlanning(
       setBusy(true);
       setNote(`Moving ${refs.length} to ${to}…`);
       try {
-        if (!runtime.present) throw { code: "server_not_connected" };
+        if (!runtime.present) {
+          setNote(await PlanningSteps.queueMoves(commander, items, refs, to));
+          return;
+        }
         const answer = await call("task_move_many", { refs, to });
         setNote(
           `Moved ${(answer.moved ?? []).length} to ${to}${skippedText(answer.skipped ?? [])}.`,
