@@ -205,7 +205,11 @@ const eventsPath = () => join(directory, "events.jsonl");
 
 /** A reader and the API it is wired into, as `main.ts` does; a second call is a restart. */
 function start(fakeDevelopment = false) {
-  const reader = createGithubReader({ directory, database, log: () => {} });
+  const reader = createGithubReader({
+    directory,
+    database,
+    log: () => undefined,
+  });
   const api = createApi({
     database,
     version: "0.0.0-test",
@@ -559,10 +563,13 @@ describe("tailing events.jsonl", () => {
       directory,
       database,
       keptKeys: 2,
-      log: () => {},
+      log: () => undefined,
     });
     readers.push(reader);
-    reader.connect({ dataset: () => readDataset(database), record: () => {} });
+    reader.connect({
+      dataset: () => readDataset(database),
+      record: () => undefined,
+    });
     appendFileSync(
       eventsPath(),
       [1, 2, 3, 4].map((number) => line("approved", number)).join(""),
@@ -684,7 +691,7 @@ describe("signals", () => {
       directory,
       database,
       sweepOpenAlerts: true,
-      log: () => {},
+      log: () => undefined,
     });
     readers.push(reader);
     const recordedHere: AtlasEvent[] = [];
@@ -749,13 +756,13 @@ describe("signals", () => {
     const dispatcher = createDispatcher({
       database,
       settings: defaultDispatcherSettings,
-      log: () => {},
+      log: () => undefined,
     });
     const reader = createGithubReader({
       directory,
       database,
       dispatcher,
-      log: () => {},
+      log: () => undefined,
     });
     readers.push(reader);
     const api = createApi({
@@ -792,18 +799,18 @@ describe("signals", () => {
     const dispatcher = createDispatcher({
       database,
       settings: defaultDispatcherSettings,
-      log: () => {},
+      log: () => undefined,
     });
     const reader = createGithubReader({
       directory,
       database,
       dispatcher,
-      log: () => {},
+      log: () => undefined,
     });
     readers.push(reader);
     reader.connect({
       dataset: () => readDataset(database),
-      record: () => {},
+      record: () => undefined,
     });
     const decided: AtlasEvent[] = [];
     reader.connect({

@@ -6,7 +6,7 @@ describe("InTurn", () => {
   it("starts a call only once the one before it has settled, even when it failed", async () => {
     const turns = new InTurn();
     const log: string[] = [];
-    let finishFirst: () => void = () => {};
+    let finishFirst: () => void = () => undefined;
     const first = turns.run(
       () =>
         new Promise<string>((_, reject) => {
@@ -28,7 +28,7 @@ describe("InTurn", () => {
 
   it("never starts a call whose signal was aborted while it waited its turn", async () => {
     const turns = new InTurn();
-    let finishFirst: () => void = () => {};
+    let finishFirst: () => void = () => undefined;
     const first = turns.run(
       () => new Promise<string>((done) => (finishFirst = () => done("first"))),
     );

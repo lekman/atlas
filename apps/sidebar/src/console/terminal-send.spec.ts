@@ -42,8 +42,8 @@ describe("TerminalSend", () => {
 
   it("gives the answer that comes in time, and a timeout for one that never comes", async () => {
     expect(await TerminalSend.within(Promise.resolve("went"), 50)).toBe("went");
-    await expect(TerminalSend.within(new Promise(() => {}), 5)).rejects.toBe(
-      SEND_TIMED_OUT,
-    );
+    await expect(
+      TerminalSend.within(new Promise(() => undefined), 5),
+    ).rejects.toBe(SEND_TIMED_OUT);
   });
 });

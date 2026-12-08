@@ -34,7 +34,7 @@ export function SessionInput({
   working = false,
   commands = null,
   commandsNote = null,
-  onCommands = () => {},
+  onCommands = () => undefined,
   draft = null,
 }: SessionInputProps) {
   const id = useId();

@@ -69,7 +69,7 @@ const emptyWords = (inScope: number, hideIdle: boolean, idle: number) =>
 export function AgentsList(props: AgentsListProps) {
   const { agents, notes = [], systemName, scope, onScope } = props;
   const { showOffline, onShowOffline, hideIdle = false } = props;
-  const { onHideIdle = () => {}, clientOrder = [] } = props;
+  const { onHideIdle = () => undefined, clientOrder = [] } = props;
   const inScope = (agents ?? []).filter((a) => !scope || a.customer === scope);
   const offline = inScope.filter((a) => agentState(a) === "offline").length;
   const idle = inScope.filter((a) => agentState(a) === "idle").length;

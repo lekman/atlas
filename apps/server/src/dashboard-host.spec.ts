@@ -14,7 +14,7 @@ const fakeServer = (
       close: async () => {
         counts.closes += 1;
       },
-      onClose: () => {},
+      onClose: () => undefined,
     };
   };
   return { counts, connect };

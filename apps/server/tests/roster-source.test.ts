@@ -135,7 +135,7 @@ describe("createRosterSource", () => {
       path,
       machines,
       database,
-      log: () => {},
+      log: () => undefined,
     });
     let changes = 0;
     source.subscribe(() => changes++);
@@ -156,7 +156,7 @@ describe("createRosterSource", () => {
       path,
       machines,
       database,
-      log: () => {},
+      log: () => undefined,
     });
     source.poll();
     expect(source.health().ok).toBe(false);

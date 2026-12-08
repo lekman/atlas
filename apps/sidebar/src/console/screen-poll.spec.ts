@@ -111,7 +111,7 @@ describe("ScreenPoller", () => {
     const hand = handTimers();
     const poller = new ScreenPoller(
       () => answers.shift()!(),
-      () => {},
+      () => undefined,
       hand.timers,
     );
     poller.start();
@@ -125,7 +125,7 @@ describe("ScreenPoller", () => {
   });
 
   it("reports nothing after stop, even for a read still out", async () => {
-    let answer: (value: unknown) => void = () => {};
+    let answer: (value: unknown) => void = () => undefined;
     const seen: ScreenResult[] = [];
     const hand = handTimers();
     const poller = new ScreenPoller(
@@ -149,7 +149,7 @@ describe("ScreenPoller", () => {
         reads++;
         return Promise.resolve(screen("x"));
       },
-      () => {},
+      () => undefined,
       hand.timers,
     );
     poller.start();
@@ -170,7 +170,7 @@ describe("ScreenPoller", () => {
     const hand = handTimers();
     const poller = new ScreenPoller(
       () => Promise.resolve(screen("x")),
-      () => {},
+      () => undefined,
       hand.timers,
     );
     poller.start();
@@ -188,7 +188,7 @@ describe("ScreenPoller", () => {
   it("starts no read after stop, even one already waiting its turn", async () => {
     const turns = new InTurn();
     let hostReads = 0;
-    let answerFirst: (value: unknown) => void = () => {};
+    let answerFirst: (value: unknown) => void = () => undefined;
     const hostRead = () => {
       hostReads++;
       return hostReads === 1
@@ -196,7 +196,7 @@ describe("ScreenPoller", () => {
         : Promise.resolve(screen("x"));
     };
     const read = (signal: AbortSignal) => turns.run(hostRead, signal);
-    const first = new ScreenPoller(read, () => {}, handTimers().timers);
+    const first = new ScreenPoller(read, () => undefined, handTimers().timers);
     first.start();
     await settle();
     expect(hostReads).toBe(1);

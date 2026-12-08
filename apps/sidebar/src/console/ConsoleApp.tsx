@@ -54,7 +54,7 @@ export function ConsoleApp({ runtime, config, now, section }: ConsoleAppProps) {
       list={<ConsoleList state={state} />}
       detail={state.detail ? <ConsoleDetail state={state} /> : null}
       overlay={state.scope.picking ? <ScopePanel state={state} /> : null}
-      onFleetChange={() => {}}
+      onFleetChange={() => undefined}
       onSelectSection={go.selectSection}
       onBack={go.back}
       onSettings={frame.toggleSettings}

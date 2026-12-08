@@ -78,7 +78,7 @@ beforeEach(() => {
     messages,
     now: () => clock,
     newId: () => `q-${++next}`,
-    log: () => {},
+    log: () => undefined,
   });
 });
 

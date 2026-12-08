@@ -34,7 +34,7 @@ export function stubCommander(
     queue: async () => false,
     triage: async (count) => void sent.push(`triage ${count}`),
     error: null,
-    clearError: () => {},
+    clearError: () => undefined,
     ...more,
   };
 }
@@ -54,7 +54,7 @@ export function stubActions(): TaskActions & { did: string[] } {
     },
     busyRef: null,
     error: null,
-    clearError: () => {},
+    clearError: () => undefined,
   };
 }
 

@@ -14,7 +14,7 @@ const meta = {
   component: RadarDashboard,
   args: {
     area: "day",
-    onArea: () => {},
+    onArea: () => undefined,
     day: panel("The Day area."),
     meetings: panel("The Meetings area."),
     tickets: panel("The Tickets area."),

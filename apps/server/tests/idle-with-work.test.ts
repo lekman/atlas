@@ -329,7 +329,7 @@ describe("the idle watcher", () => {
       mode,
       ...(withWaker ? { waker } : {}),
       now: () => clock,
-      log: () => {},
+      log: () => undefined,
     });
     made.connect({
       dataset: () => dataset,
@@ -547,7 +547,7 @@ describe("the idle watcher", () => {
         },
       },
       now: () => clock,
-      log: () => {},
+      log: () => undefined,
     });
     failing.connect({
       dataset: () => dataset,

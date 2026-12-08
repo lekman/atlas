@@ -189,7 +189,7 @@ describe("the account switcher", () => {
       settings: settings("on"),
       launcher,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     switcher.handle(limited, connection);
     switcher.handle(limited, connection);
@@ -224,7 +224,7 @@ describe("the account switcher", () => {
       settings: settings("dry"),
       launcher,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     switcher.handle(limited, connection);
     await switcher.settled();
@@ -242,7 +242,7 @@ describe("the account switcher", () => {
       settings: settings("on"),
       launcher,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     switcher.handle(limited, connection);
     // Later the moved session hits a limit on ultra-b too.
@@ -274,7 +274,7 @@ describe("the account switcher", () => {
       settings: settings("off"),
       launcher,
       now,
-      log: () => {},
+      log: () => undefined,
     });
     switcher.handle(limited, connection);
     await switcher.settled();
@@ -294,7 +294,7 @@ describe("the account switcher", () => {
         },
       },
       now,
-      log: () => {},
+      log: () => undefined,
     });
     switcher.handle(limited, connection);
     await switcher.settled();
@@ -310,7 +310,7 @@ describe("the account switcher", () => {
       database,
       settings: settings("on"),
       now,
-      log: () => {},
+      log: () => undefined,
     });
     switcher.handle(limited, connection);
     await switcher.settled();
