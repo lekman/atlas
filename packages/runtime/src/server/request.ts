@@ -42,7 +42,7 @@ export class ServerRequests {
           credentials: "same-origin",
         });
       } catch {
-        // biome-ignore lint/style/useErrorCause: moved as is; the next commit fixes it
+        // biome-ignore lint/style/useErrorCause: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts) that callers read as data, and a cause would add a field they do not expect
         throw {
           code: "server_unavailable",
           message: "the Atlas server did not answer",

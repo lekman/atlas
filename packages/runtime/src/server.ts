@@ -46,7 +46,7 @@ export class ServerRuntimes {
         ? Promise.resolve(mcp)
         : name === "db"
           ? Promise.resolve(db)
-          : // biome-ignore lint/nursery/usePromiseRejectErrors: moved as is; the next commit fixes it
+          : // biome-ignore lint/nursery/usePromiseRejectErrors: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts) that callers read as data, and an Error would add a message that toRuntimeError copies
             Promise.reject({ code: "not_granted" })) as ClaudeRuntime["use"];
 
     return { use };
