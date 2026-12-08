@@ -6,6 +6,7 @@ import {
 } from "@atlas/ui/sidebar";
 
 import type { SidebarTracker } from "./config";
+import { Failure } from "./failure";
 import type { SidebarState } from "./useSidebar";
 
 /**
@@ -47,7 +48,6 @@ function MondayAction({
       }
       disabled={pending}
       onClick={() => {
-        // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit fixes it
         s.commander
           .planTracker({
             system: "monday",
@@ -58,7 +58,12 @@ function MondayAction({
             status: item.status,
             priority: item.priority,
           })
-          .catch(() => undefined);
+          .catch((error: unknown) =>
+            console.warn(
+              "commander: the plan request was not sent",
+              Failure.code(error),
+            ),
+          );
       }}
     />
   );

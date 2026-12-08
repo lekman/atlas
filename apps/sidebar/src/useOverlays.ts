@@ -2,6 +2,8 @@ import { openTaskDetails, type Host } from "@atlas/runtime";
 import type { WaitingItem, WorkItem } from "@atlas/ui/sidebar";
 import { useState } from "react";
 
+import { Failure } from "./failure";
+
 /** What opens over the sidebar: a task's details, an ask, the settings or Triage. */
 export interface Overlays {
   /** The task whose details are open: the worklist's current copy of it when it has one. */
@@ -44,8 +46,21 @@ export function useOverlays(
       ? (items?.find((t) => t.ref && t.ref === opened.ref) ?? opened)
       : null,
     openDetails: (t) => {
-      // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit fixes it
-      openTaskDetails(host, t.ref, () => setOpened(t)).catch(() => undefined);
+      // A host that refuses still opens the details here; the warning says why the tab did not open.
+      openTaskDetails(host, t.ref, () => setOpened(t))
+        .then((opened) => {
+          if (opened.where === "here" && opened.error)
+            console.warn(
+              "details: the editor tab did not open, so the details open here",
+              Failure.code(opened.error),
+            );
+        })
+        .catch((error: unknown) =>
+          console.warn(
+            "details: the details did not open",
+            Failure.code(error),
+          ),
+        );
     },
     closeDetails: () => setOpened(null),
     asking,

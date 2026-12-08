@@ -8,6 +8,7 @@ import {
 
 import { CommanderAnswer } from "./CommanderAnswer";
 import { dayKey } from "./day";
+import { Failure } from "./failure";
 import { TaskDetails } from "./TaskDetails";
 import type { SidebarState } from "./useSidebar";
 import { waitingRows } from "./waiting";
@@ -56,8 +57,15 @@ function TriageOverlay({ s }: { s: SidebarState }) {
       clientOrder={s.clientKeys}
       today={dayKey(s.now)}
       onSave={(grades) => {
-        // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit fixes it
-        planning.grade(grades).catch(() => undefined);
+        // Grading says what failed in Triage's note; this logs what escapes it.
+        planning
+          .grade(grades)
+          .catch((error: unknown) =>
+            console.warn(
+              "triage: the grades were not saved",
+              Failure.code(error),
+            ),
+          );
       }}
       busy={planning.busy}
       note={planning.triageNote}

@@ -1,5 +1,6 @@
 import { ActionMenu, type MenuAction, type WorkItem } from "@atlas/ui/sidebar";
 
+import { Failure } from "./failure";
 import { otherBands, PENDING_NOTE } from "./moves";
 import type { SidebarState } from "./useSidebar";
 
@@ -17,8 +18,12 @@ export function RowMenu({ s, t }: { s: SidebarState; t: WorkItem }) {
       icon: "clip",
       hint: undefined,
       onSelect: () => {
-        // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit fixes it
-        s.copyReference(t).catch(() => undefined);
+        s.copyReference(t).catch((error: unknown) =>
+          console.warn(
+            "copy: the reference was not copied",
+            Failure.code(error),
+          ),
+        );
       },
     },
     {

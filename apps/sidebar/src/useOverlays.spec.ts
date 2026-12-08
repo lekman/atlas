@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import type { Host } from "@atlas/runtime";
 import type { WorkItem } from "@atlas/ui/sidebar";
 
@@ -38,5 +38,32 @@ describe("useOverlays", () => {
     probe(() => useOverlays(host, [task])).openDetails(task);
     await settle();
     expect(host.opened).toEqual(["db:1"]);
+  });
+
+  it("logs a host that refuses, and opens the details here", async () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const host = recordingHost(true);
+      probe(() => useOverlays(host, [task])).openDetails(task);
+      await settle();
+      expect(host.opened).toEqual(["db:1"]);
+      expect(warn).toHaveBeenCalledWith(
+        "details: the editor tab did not open, so the details open here",
+        expect.any(String),
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("logs nothing when the host opens the tab", async () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      probe(() => useOverlays(recordingHost(), [task])).openDetails(task);
+      await settle();
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

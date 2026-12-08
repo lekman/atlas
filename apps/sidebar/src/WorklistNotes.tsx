@@ -7,6 +7,7 @@ import {
   WaitingOnYou,
 } from "@atlas/ui/sidebar";
 
+import { Failure } from "./failure";
 import type { SidebarState } from "./useSidebar";
 import { waitingRows } from "./waiting";
 
@@ -33,10 +34,14 @@ function askRows(s: SidebarState) {
       onCopy: () => s.copyLine(askReference(row.item, operator)),
       onDismiss: askKey(row.item)
         ? () => {
-            // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit fixes it
             commander
               .answer(row.item, { choice: DISMISS_CHOICE })
-              .catch(() => undefined);
+              .catch((error: unknown) =>
+                console.warn(
+                  "commander: the dismiss was not sent",
+                  Failure.code(error),
+                ),
+              );
           }
         : undefined,
     }))

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, spyOn, userEvent, within } from "storybook/test";
 
 import { stubCommander } from "./console/tests/stubs";
 import { MondayTab } from "./MondayTab";
@@ -10,6 +10,17 @@ import {
 } from "./stories/SidebarStory";
 
 const commander = stubCommander();
+
+const refusing = stubCommander(
+  {},
+  {
+    planTracker: async () => {
+      throw Object.assign(new Error("not sent"), {
+        code: "server_unavailable",
+      });
+    },
+  },
+);
 
 const meta = {
   title: "Sidebar/App/Monday Tab",
@@ -51,5 +62,36 @@ export const Default: Story = {
       canvas.getByRole("button", { name: "Plan KF-301 with Commander" }),
     );
     await expect(commander.sent).toContain("plan monday:KF-301");
+  },
+};
+
+/** A plan request that fails outside Commander's own error line is logged by its code. */
+export const PlanFails: Story = {
+  name: "Plan Fails",
+  render: (_args, { globals }) => (
+    <SidebarStory config={trackerConfig} night={globals.lighting === "night"}>
+      {(s) => (
+        <MondayTab
+          s={{
+            ...s,
+            commander: refusing,
+            monday: { ...s.monday, data: mondayExample },
+          }}
+          tracker={trackerConfig.trackers[0]!}
+        />
+      )}
+    </SidebarStory>
+  ),
+  play: async ({ canvasElement }) => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Plan KF-301 with Commander" }),
+    );
+    await expect(warn).toHaveBeenCalledWith(
+      "commander: the plan request was not sent",
+      "server_unavailable",
+    );
+    warn.mockRestore();
   },
 };
