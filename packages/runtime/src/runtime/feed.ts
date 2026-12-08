@@ -5,9 +5,11 @@ import type { FeedOptions, FeedSource, FeedState } from "./types";
 
 /**
  * One feed: it follows the stored copy and watches the tool, stores each
- * new live answer when its signature changed, and tells `onState` what it
- * knows after each change. An error that means the connector is unusable
- * here drops the live data; any other error keeps it as last known.
+ * live answer whose signature differs from the stored copy's, one write at
+ * a time, and tells `onState` what it knows after each change. A write
+ * that fails is logged, and the next answer writes again. An error that
+ * means the connector is unusable here drops the live data; any other
+ * error keeps it as last known.
  */
 export class Feed<T> {
   readonly #source: FeedSource;
@@ -21,7 +23,10 @@ export class Feed<T> {
     stored: null,
     error: null,
   };
+  /** The signature of the stored copy, as last written or read; null when there is none. */
   #written: string | null = null;
+  /** The writes in order: each starts when the one before it has settled. */
+  #writes: Promise<void> = Promise.resolve();
 
   /** A feed that reads through `source`; `Feed.start` builds and starts one. */
   constructor(
@@ -80,7 +85,8 @@ export class Feed<T> {
   #stored(doc: unknown): void {
     const state = this.#state;
     state.stored = doc === undefined ? null : this.#options.accept(doc);
-    if (state.stored !== null) this.#written ??= this.#signature(state.stored);
+    this.#written =
+      state.stored === null ? null : this.#signature(state.stored);
     this.#emit();
   }
 
@@ -109,9 +115,16 @@ export class Feed<T> {
     if (sig === this.#written) return;
     this.#written = sig;
     const doc = toStored ? toStored(data, this.#now()) : data;
-    this.#source.write(path, doc).catch((error: unknown) => {
+    this.#writes = this.#writes.then(() => this.#write(path, doc, sig));
+  }
+
+  async #write(path: string, doc: unknown, sig: string): Promise<void> {
+    try {
+      await this.#source.write(path, doc);
+    } catch (error) {
       console.warn(`runtime: the stored copy ${path} was not written`, error);
-    });
+      if (this.#written === sig) this.#written = null;
+    }
   }
 
   #failed(error: RuntimeError): void {

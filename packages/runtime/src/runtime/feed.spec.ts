@@ -5,6 +5,7 @@ import { Feed } from "./feed";
 import type { FeedSource, FeedState, WatchHandlers } from "./types";
 
 const NOW = new Date("2026-11-01T10:00:00Z");
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** A source the test drives: it sends stored copies and tool answers by hand. */
 const driven = () => {
@@ -53,12 +54,13 @@ const start = (drive: ReturnType<typeof driven>, path?: string) => {
 };
 
 describe("Feed.start", () => {
-  it("shows live data and stores it once per signature", () => {
+  it("shows live data and stores it once per signature", async () => {
     const drive = driven();
     const { states } = start(drive, "board/n");
     drive.answer(1, 5);
     drive.answer(1, 6);
     drive.answer(2, 7);
+    await tick();
     expect(states.at(-1)).toEqual({
       live: 2,
       liveAt: 7,
@@ -71,15 +73,50 @@ describe("Feed.start", () => {
     ]);
   });
 
-  it("does not rewrite the stored copy it already holds", () => {
+  it("does not rewrite the stored copy it already holds", async () => {
     const drive = driven();
     start(drive, "board/n");
     drive.store(3);
     drive.answer(3);
+    await tick();
     expect(drive.writes).toEqual([]);
   });
 
-  it("logs a stored copy that was not written", async () => {
+  it("writes again when the stored copy is gone or not one", async () => {
+    const drive = driven();
+    start(drive, "board/n");
+    drive.store(3);
+    drive.store(undefined);
+    drive.answer(3);
+    drive.store("text");
+    drive.answer(3);
+    await tick();
+    expect(drive.writes).toEqual([
+      ["board/n", 3],
+      ["board/n", 3],
+    ]);
+  });
+
+  it("writes one answer at a time, in order", async () => {
+    const drive = driven();
+    const order: string[] = [];
+    let release: () => void = () => undefined;
+    drive.source.write = async (_path, data) => {
+      order.push(`start ${data}`);
+      if (data === 1) await new Promise<void>((done) => (release = done));
+      order.push(`end ${data}`);
+    };
+    start(drive, "board/n");
+    drive.answer(1);
+    drive.answer(2);
+    await tick();
+    expect(order).toEqual(["start 1"]);
+    release();
+    await tick();
+    expect(order).toEqual(["start 1", "end 1", "start 2", "end 2"]);
+  });
+
+  it("logs a stored copy that was not written, and writes it again", async () => {
     const drive = driven();
     // biome-ignore lint/nursery/usePromiseRejectErrors: a runtime rejects with a plain RuntimeError object (packages/runtime/src/types.ts), and this test copies it
     drive.source.write = () => Promise.reject({ code: "not_granted" });
@@ -87,12 +124,19 @@ describe("Feed.start", () => {
     try {
       const { states } = start(drive, "board/n");
       drive.answer(1);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await tick();
       expect(warn).toHaveBeenCalledWith(
         "runtime: the stored copy board/n was not written",
         { code: "not_granted" },
       );
       expect(states.at(-1)?.live).toBe(1);
+      const writes: unknown[] = [];
+      drive.source.write = async (_path, data) => {
+        writes.push(data);
+      };
+      drive.answer(1);
+      await tick();
+      expect(writes).toEqual([1]);
     } finally {
       warn.mockRestore();
     }
