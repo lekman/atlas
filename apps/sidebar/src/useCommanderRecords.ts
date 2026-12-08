@@ -3,6 +3,7 @@ import { mergeStored, toStore, type CommanderRequest } from "@atlas/ui/sidebar";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { CommanderDeps } from "./commander-inbox";
+import { Failure } from "./failure";
 
 /** This device's Commander records, and the ways to change them. */
 export interface CommanderRecords {
@@ -27,8 +28,14 @@ export function useCommanderRecords(runtime: Runtime): CommanderRecords {
       current.current = next;
       setRecords(next);
       if (store)
-        // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit logs the failure
-        runtime.write("board/commander", toStore(next)).catch(() => undefined);
+        runtime
+          .write("board/commander", toStore(next))
+          .catch((error: unknown) =>
+            console.warn(
+              "commander: board/commander was not stored",
+              Failure.code(error),
+            ),
+          );
     },
     [runtime],
   );

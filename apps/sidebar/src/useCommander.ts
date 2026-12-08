@@ -104,13 +104,8 @@ export function useCommander(
   const openIds = CommanderPoll.openIds(records);
   useEffect(() => {
     if (!openIds) return;
-    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit logs the failure
-    CommanderPoll.tick(deps).catch(() => undefined);
-    const timer = setInterval(
-      // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: moved unchanged; the next commit logs the failure
-      () => CommanderPoll.tick(deps).catch(() => undefined),
-      60000,
-    );
+    CommanderPoll.follow(deps);
+    const timer = setInterval(() => CommanderPoll.follow(deps), 60000);
     return () => clearInterval(timer);
   }, [openIds, deps]);
 

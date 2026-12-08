@@ -1,7 +1,7 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 
 import { CommanderPoll } from "./commander-poll";
-import { fakeRuntime } from "./console/tests/probe";
+import { fakeRuntime, settle } from "./console/tests/probe";
 import { coded, commanderDeps, INBOX, record } from "./tests/commander-deps";
 
 describe("CommanderPoll.openIds", () => {
@@ -79,5 +79,26 @@ describe("CommanderPoll.tick", () => {
     });
     await CommanderPoll.tick(deps);
     expect(stored).toEqual([]);
+  });
+});
+
+describe("CommanderPoll.follow", () => {
+  it("logs a failure that escapes a tick, with its code only", async () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    const { runtime } = fakeRuntime();
+    const { deps } = commanderDeps(runtime);
+    deps.held = () => {
+      throw coded("upstream_error", "tasks/42 is private");
+    };
+    try {
+      CommanderPoll.follow(deps);
+      await settle();
+      expect(warn).toHaveBeenCalledWith(
+        "commander: checking open requests failed",
+        "upstream_error",
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

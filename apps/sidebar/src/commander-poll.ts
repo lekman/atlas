@@ -5,6 +5,7 @@ import {
 } from "@atlas/ui/sidebar";
 
 import { type CommanderDeps, CommanderInbox } from "./commander-inbox";
+import { Failure } from "./failure";
 
 /**
  * Follows open Commander requests: the inbox for the ones it carries, the
@@ -35,6 +36,19 @@ export class CommanderPoll {
     await CommanderPoll.fromHost(
       deps,
       open.filter((r) => r.via !== "inbox"),
+    );
+  }
+
+  /**
+   * Asks once, as `tick` does, without waiting. A failure that escapes
+   * `tick` is logged, and the next minute asks again.
+   */
+  static follow(deps: CommanderDeps): void {
+    CommanderPoll.tick(deps).catch((error: unknown) =>
+      console.warn(
+        "commander: checking open requests failed",
+        Failure.code(error),
+      ),
     );
   }
 
