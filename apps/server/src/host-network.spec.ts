@@ -10,7 +10,9 @@ import {
   serveUrlsFromStatus,
   type NetworkReport,
   type TailscaleDevice,
-} from "../src";
+} from "./index";
+import { sidebarDocuments } from "./schema";
+import { eq } from "drizzle-orm";
 
 const report: NetworkReport = {
   collectedAt: "2026-11-18T14:00:00Z",
@@ -111,6 +113,41 @@ describe("host network store", () => {
       tailscale: { id: "n2" },
     });
     expect(hosts[1]).toMatchObject({ report: null, tailscale: { self: true } });
+  });
+
+  test("keeps only what hosts report, whatever the console's copy at board/network holds", async () => {
+    const database = openDatabase(":memory:");
+    // The console's copy of the host_network answer: hosts as a list.
+    const copy = JSON.stringify({
+      hosts: [
+        {
+          host: "macbook",
+          reportedAt: "2026-11-18T14:00:05.000Z",
+          report,
+          tailscale: null,
+        },
+        { host: "phone", reportedAt: null, report: null, tailscale: null },
+      ],
+    });
+    database
+      .insert(sidebarDocuments)
+      .values({
+        path: "board/network",
+        data: copy,
+        version: 1,
+        updatedAt: "2026-11-18T14:00:06Z",
+      })
+      .run();
+    const store = createHostNetwork({ database, devices: async () => [] });
+    // The console's copy is not trusted: only what hosts report counts.
+    expect(await store.list()).toEqual([]);
+    store.record("server", report, new Date("2026-11-18T14:05:05Z"));
+    database
+      .update(sidebarDocuments)
+      .set({ data: copy })
+      .where(eq(sidebarDocuments.path, "board/network"))
+      .run();
+    expect((await store.list()).map((h) => h.host)).toEqual(["server"]);
   });
 });
 
