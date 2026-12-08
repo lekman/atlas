@@ -2,11 +2,8 @@ import type { Runtime } from "@atlas/runtime";
 import {
   AssessForm,
   DetailsView,
-  ItemActions,
   pullCounts,
   PullRequests,
-  RequestLine,
-  type ItemAction,
   type WaitingItem,
   type WorkItem,
 } from "@atlas/ui/sidebar";
@@ -15,13 +12,15 @@ import { useState } from "react";
 import { CommanderAnswer } from "./CommanderAnswer";
 import type { SidebarConfig } from "./config";
 import { dayKey } from "./day";
-import { MOVES, otherBands, PENDING_NOTE } from "./moves";
+import { Failure } from "./failure";
+import { TaskDetailActions } from "./TaskDetailActions";
 import type { Commander } from "./useCommander";
 import { useDetails } from "./useDetails";
 import type { Planning } from "./usePlanning";
 import { searchable, usePullRequests } from "./usePullRequests";
 import type { TaskActions } from "./useTaskActions";
 
+/** What one task's details need from the sidebar. */
 export interface TaskDetailsProps {
   runtime: Runtime;
   config: SidebarConfig;
@@ -44,6 +43,9 @@ export interface TaskDetailsProps {
   /** Copies a line to the clipboard and says so. */
   onCopy?: (text: string) => Promise<boolean>;
 }
+
+const warnAssess = (error: unknown) =>
+  console.warn("assess: the change was not saved", Failure.code(error));
 
 /**
  * One task's details with everything the sidebar does in them: the
@@ -74,77 +76,6 @@ export function TaskDetails({
     (w) => w.kind === "task" && w.ref && w.ref === item.ref,
   );
 
-  const detailActions = () => {
-    if (item.done) {
-      return (
-        <div className="dacts">
-          <span className="st done">done</span>
-        </div>
-      );
-    }
-    const open = Boolean(commander.open(item.ref));
-    const busy = actions.busyRef === item.ref;
-    const why = PENDING_NOTE.toLowerCase();
-    const commanderGroup: ItemAction[] = [
-      ...(item.details
-        ? []
-        : [
-            {
-              icon: "send" as const,
-              label:
-                "Plan with Commander: a details page with a test plan, or a refusal with the reason",
-              primary: true,
-              disabled: open || busy,
-              why,
-              onSelect: () => commander.plan(item),
-            },
-          ]),
-      {
-        icon: "play",
-        label: "Execute: dispatch to the owner",
-        primary: Boolean(item.details),
-        disabled: open || busy,
-        why,
-        onSelect: () => commander.send(item, "execute"),
-      },
-      {
-        icon: "pulse",
-        label: "Status: ask the owner where this stands",
-        disabled: open || busy,
-        why,
-        onSelect: () => commander.send(item, "status"),
-      },
-    ];
-    const taskGroup: ItemAction[] = [
-      {
-        icon: "check",
-        label: "Done",
-        disabled: busy,
-        onSelect: async () => {
-          const fresh = await actions.act(item, "task_done");
-          if (fresh && !fresh.items.some((x) => x.ref === item.ref && !x.done))
-            onDone?.();
-        },
-      },
-      ...otherBands(item).map((b) => ({
-        icon: MOVES[b].icon,
-        label: MOVES[b].label,
-        disabled: busy,
-        onSelect: () => actions.act(item, "task_move", { to: b }),
-      })),
-    ];
-    return (
-      <>
-        <ItemActions groups={[commanderGroup, taskGroup]} />
-        {commander.latest(item.ref) && (
-          <div className="dstatus">
-            <RequestLine request={commander.latest(item.ref)} now={now} />
-          </div>
-        )}
-      </>
-    );
-  };
-
   return (
     <DetailsView
       item={item}
@@ -157,7 +88,15 @@ export function TaskDetails({
       openPullRequests={pullCounts(pulls.doc).open}
       draftPullRequests={pullCounts(pulls.doc).draft}
       onClose={onClose}
-      actions={detailActions()}
+      actions={
+        <TaskDetailActions
+          item={item}
+          now={now}
+          commander={commander}
+          actions={actions}
+          onDone={onDone}
+        />
+      }
       onAssess={
         item.ref?.startsWith("db:")
           ? () => setAssessOpen(!assessOpen)
@@ -172,7 +111,7 @@ export function TaskDetails({
             onCancel={() => setAssessOpen(false)}
             onSave={(change) => {
               setAssessOpen(false);
-              planning.assess(item, change).catch(() => undefined);
+              planning.assess(item, change).catch(warnAssess);
             }}
           />
         ) : planning.assessNote?.ref === item.ref ? (
