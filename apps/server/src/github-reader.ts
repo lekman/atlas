@@ -72,6 +72,17 @@ function readAll(state: ReaderState): boolean {
   return changed;
 }
 
+/** Calls each listener, so one that throws neither stops the rest nor escapes `poll`. */
+function notify(state: ReaderState, listeners: ReadonlySet<() => void>): void {
+  for (const listener of listeners) {
+    try {
+      listener();
+    } catch (error) {
+      state.log(`GitHub reader: a listener failed (${failureName(error)})`);
+    }
+  }
+}
+
 /** A reader of the gh-events folder in `options.directory`; call `start` to poll it. */
 export function createGithubReader(options: GithubReaderOptions): GithubReader {
   const state = createReaderState(options);
@@ -81,7 +92,7 @@ export function createGithubReader(options: GithubReaderOptions): GithubReader {
   const watching: Watching = {};
 
   function poll() {
-    if (readAll(state)) for (const listener of listeners) listener();
+    if (readAll(state)) notify(state, listeners);
   }
 
   return {

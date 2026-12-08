@@ -56,6 +56,23 @@ describe("createGithubReader", () => {
     expect(calls).toBe(1);
   });
 
+  test("calls every listener when one throws, and logs it", () => {
+    let calls = 0;
+    reader.subscribe(() => {
+      throw new TypeError("listener");
+    });
+    reader.subscribe(() => {
+      calls += 1;
+    });
+    writeFileSync(
+      join(directory, "registry.json"),
+      registryText([registryItem()]),
+    );
+    expect(() => reader.poll()).not.toThrow();
+    expect(calls).toBe(1);
+    expect(logged).toContain("GitHub reader: a listener failed (TypeError)");
+  });
+
   test("overlays real tracking on a matched item", () => {
     writeFileSync(
       join(directory, "registry.json"),
