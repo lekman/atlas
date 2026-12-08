@@ -10,6 +10,7 @@ import {
 
 import type { Commander } from "./useCommander";
 
+/** What the answer form for an ask needs: the ask, Commander, and what to do after. */
 export interface CommanderAnswerProps {
   /** The ask that waits on the operator. */
   item: WaitingItem;
@@ -78,7 +79,9 @@ export function CommanderAnswer({
             if (sent && onAnswered)
               setTimeout(onAnswered, BACK_AFTER_ANSWER_MS);
           })
-          .catch(() => undefined);
+          .catch((error: unknown) =>
+            console.warn("commander: the answer was not sent", error),
+          );
       }}
       onSend={(answer) => {
         commander
@@ -87,7 +90,9 @@ export function CommanderAnswer({
             if (sent && onAnswered)
               setTimeout(onAnswered, BACK_AFTER_ANSWER_MS);
           })
-          .catch(() => undefined);
+          .catch((error: unknown) =>
+            console.warn("commander: the answer was not sent", error),
+          );
       }}
     />
   );
