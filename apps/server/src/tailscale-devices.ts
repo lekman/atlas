@@ -87,7 +87,8 @@ async function runJson(command: string[]): Promise<unknown> {
   if ((await child.exited) !== 0) return null;
   try {
     return JSON.parse(text);
-  } catch {
+  } catch (error) {
+    console.warn(`${command.join(" ")} did not print JSON`, error);
     return null;
   }
 }
