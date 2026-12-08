@@ -22,7 +22,9 @@ ICS_TIMEOUT = 60
 GRAPH_TIMEOUT = 45
 MIN_SECONDS = 5  # a feed with less time left than this is skipped as timed out
 # launchd gives a background process only the system path, so look in the usual places too.
-ATTENDEES_MAX = 50
+# Two weeks of meetings must fit the 2 MiB stored document: 20 names of 80 characters is 1.6 KB a meeting.
+ATTENDEES_MAX = 20
+ATTENDEE_NAME_MAX = 80
 BUN_PLACES = ("/opt/homebrew/bin/bun", "/usr/local/bin/bun", os.path.expanduser("~/.bun/bin/bun"))
 
 
@@ -91,10 +93,10 @@ def graph_items(customer, events):
 
 
 def attendee_names(raw):
-    """The invited people's names, as events.ts gives them: text only, each cut to 120 characters, at most 50."""
+    """The invited people's names, as events.ts gives them: text only, each cut to 80 characters, at most 20."""
     if not isinstance(raw, list):
         return []
-    names = [str(a).strip()[:120] for a in raw if isinstance(a, str) and a.strip()]
+    names = [a.strip()[:ATTENDEE_NAME_MAX] for a in raw if isinstance(a, str) and a.strip()]
     return names[:ATTENDEES_MAX]
 
 

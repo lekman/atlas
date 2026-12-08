@@ -34,10 +34,10 @@ class GraphFeedTest(unittest.TestCase):
             {"customer": "halcyon", "title": "(no title)", "start": "2026-12-10T08:00:00+00:00", "end": "2026-12-10T08:30:00+00:00", "allDay": False, "location": None, "attendees": []},
         ])
 
-    def test_keeps_at_most_fifty_names_each_cut_to_120_characters(self):
+    def test_keeps_at_most_twenty_names_each_cut_to_80_characters(self):
         names = sync_events.attendee_names(["x" * 200] + ["Name %d" % i for i in range(60)])
-        self.assertEqual(len(names), 50)
-        self.assertEqual(len(names[0]), 120)
+        self.assertEqual(len(names), 20)
+        self.assertEqual(len(names[0]), 80)
         self.assertEqual(sync_events.attendee_names(None), [])
 
     def test_runs_events_ts_beside_the_configured_cli_for_the_account(self):

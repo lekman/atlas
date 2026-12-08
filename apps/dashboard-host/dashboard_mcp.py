@@ -297,11 +297,12 @@ MISE_PLACES = (os.path.expanduser("~/.local/bin/mise"), "/opt/homebrew/bin/mise"
 
 
 def mise_path(which=shutil.which, exists=os.path.exists) -> str:
-    """Where mise is on this machine: on PATH, else the first known place that holds it."""
+    """Where mise is on this machine, as an absolute path: on PATH, else the first known place that holds it."""
     found = which("mise") or next((p for p in MISE_PLACES if exists(p)), None)
     if not found:
         raise RuntimeError("mise not found; install it, or put it in ~/.local/bin")
-    return found
+    # The sync runs in a temporary folder, so a relative PATH entry must not stay relative.
+    return os.path.abspath(found)
 
 
 def uv_exec() -> list:

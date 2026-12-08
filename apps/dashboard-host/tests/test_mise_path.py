@@ -22,6 +22,11 @@ class MisePathTest(unittest.TestCase):
         found = dashboard_mcp.mise_path(which=lambda _: None, exists=lambda _: True)
         self.assertEqual(found, own)
 
+    def test_a_relative_path_entry_becomes_absolute(self):
+        # The sync runs in a temporary folder, where bin/mise would not resolve.
+        found = dashboard_mcp.mise_path(which=lambda _: "bin/mise", exists=lambda _: True)
+        self.assertEqual(found, os.path.abspath("bin/mise"))
+
     def test_missing_says_so(self):
         with self.assertRaisesRegex(RuntimeError, "mise not found"):
             dashboard_mcp.mise_path(which=lambda _: None, exists=lambda _: False)
