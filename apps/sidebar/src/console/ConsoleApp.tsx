@@ -39,7 +39,7 @@ export function ConsoleApp({ runtime, config, now, section }: ConsoleAppProps) {
     <ConsoleFrame
       railSide={frame.railSide}
       focusRing={frame.focusRing}
-      wide={state.section === "map"}
+      wide={state.section === "map" || state.section === "radar"}
       fleets={[]}
       fleetId=""
       score={null}

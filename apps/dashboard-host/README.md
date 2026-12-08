@@ -27,6 +27,7 @@ path.
 | `dashboard_edit.py` | Ticks or moves one `Dashboard.md` item                                    |
 | `sync_events.py`    | Reads the calendar feeds for the Refresh button                           |
 | `sync_jira.py`      | Reads the Jira tickets for the Refresh button                             |
+| `admin_pack.py`     | Reads Admin's finance pack on this machine for Radar's Finance area       |
 
 ## Configuration
 
@@ -68,6 +69,14 @@ first. Keys that start with `_` are notes and are skipped.
 
 `host_config.py` describes the shape of `clients.json`. A missing file turns
 off the feature that reads it rather than stopping the server.
+
+Radar's Finance area reads Admin's finance pack through the `admin_pack`
+tool. The tool finds the pack from `adminPack` in
+`~/.claude/commander/day.json`, a path with `{date}` in it, and reads the
+newest pack of the last two weeks, as JSON or as a note with a JSON block.
+The pack holds real money, so the tool reads it on each call, stores
+nothing, logs no part of it, and the Atlas server refuses to pass it on.
+`COMMANDER_DAY_CONFIG` names another configuration file, for tests.
 
 ## Registering It
 

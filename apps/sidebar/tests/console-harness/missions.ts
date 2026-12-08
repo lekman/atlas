@@ -8,7 +8,8 @@ export type Layout = "single" | "split" | "wide";
 /**
  * Missions as it opens: the layout, today's task and a Live relay; then
  * Move on the second task, and the first task's detail with its details
- * page (cut at its start until Read more), its pull request, and no Done
+ * page (cut at its start until Read more, except whole on a full page), its
+ * pull request, and no Done
  * or Plan button.
  */
 export async function checkMissions(
@@ -41,9 +42,13 @@ export async function checkMissions(
   const detail = tab.getByRole("group", { name: "Task actions" });
   if (!(await shows(tab.getByRole("region", { name: "Details" }))))
     problems.push(`${at}: the task detail has no details page section`);
-  // The page opens at its start; Read more shows the rest.
+  // On a phone and in the sidebar the page opens at its start and Read more
+  // shows the rest; a full page shows it whole, with no Read more.
   const readMore = tab.getByRole("button", { name: "Read more" });
-  if (!(await shows(readMore)))
+  if (size.layout === "wide") {
+    if (await readMore.isVisible())
+      problems.push(`${at}: a full page still offers Read more`);
+  } else if (!(await shows(readMore)))
     problems.push(`${at}: a long details page has no Read more`);
   else if (await tab.getByText("Harness heading").isVisible())
     problems.push(
@@ -52,6 +57,10 @@ export async function checkMissions(
   else await readMore.click();
   if (!(await shows(tab.getByText("Harness heading"))))
     problems.push(`${at}: the details page body is not shown`);
+  if (process.env.SHOTS)
+    await tab.screenshot({
+      path: join(process.env.SHOTS, `task-${size.width}.png`),
+    });
   if (!(await shows(tab.getByText("Harness pull request"))))
     problems.push(`${at}: the task's pull request is not shown`);
   if (

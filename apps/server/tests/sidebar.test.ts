@@ -106,6 +106,7 @@ describe("the dashboard tool route", () => {
       "agent_feed",
       "agent_message",
       "agents",
+      "atlas_day",
       "atlas_map",
       "commander_answer",
       "commander_plan",
@@ -136,6 +137,16 @@ describe("the dashboard tool route", () => {
       "waiting_on_you",
       "worklist",
     ]);
+  });
+
+  test("refuses the finance pack, which never passes through the server", async () => {
+    const api = apiWith();
+    const response = await send(api, "/api/host/dashboard/admin_pack", {
+      method: "POST",
+      json: {},
+    });
+    expect(response?.status).toBe(404);
+    expect(await response?.json()).toMatchObject({ code: "not_in_manifest" });
   });
 
   test("answers server_not_connected when no dashboard server is set up", async () => {

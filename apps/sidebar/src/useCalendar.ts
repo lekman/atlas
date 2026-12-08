@@ -1,6 +1,5 @@
-import { describeError, type Runtime, type RuntimeError } from "@atlas/runtime";
+import type { Runtime } from "@atlas/runtime";
 import {
-  feedEvents,
   googleEvents,
   mergeEvents,
   outlookEvents,
@@ -8,11 +7,13 @@ import {
 } from "@atlas/ui/sidebar";
 import { useMemo } from "react";
 
+import { CalendarReads } from "./calendar-reads";
 import { classify, type SidebarConfig } from "./config";
 import { useFeed } from "./useFeed";
 
+/** The calendar as Radar and the agenda read it: the events, what failed, and whether some are placeholders. */
 export interface Calendar {
-  /** Every event of the week, merged; null until a calendar has answered. */
+  /** Every event of the week, merged; null until a calendar set up has answered, at once with none set up. */
   events: CalendarEvent[] | null;
   /** What failed, in words, with the calendar it belongs to. */
   errors: Array<{ text: string; tone: "warn" | "err" }>;
@@ -20,36 +21,12 @@ export interface Calendar {
   usingSamples: boolean;
 }
 
-const startOfDay = (d: Date) => {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-};
-
-const dayKey = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-function errorOf(
-  failure: RuntimeError | null,
-  label: string,
-  connector: string,
-) {
-  return failure
-    ? {
-        text: `${label}: ${describeError(failure, connector)}`,
-        tone:
-          failure.code === "server_unavailable"
-            ? ("warn" as const)
-            : ("err" as const),
-      }
-    : null;
-}
-
 /**
  * The week's calendar: Google and Outlook through their connectors every
  * five minutes, the client feeds the Mac's sync stores, and placeholders
- * for a client without a calendar. The watches restart each day, so the
- * week moves on.
+ * for a client without a calendar. The connectors are asked for the next
+ * seven days, or for `range` when given, as Radar does for the week it
+ * shows. The watches restart each day, and when the range moves.
  */
 export function useCalendar(
   runtime: Runtime,
@@ -58,18 +35,13 @@ export function useCalendar(
   now: Date,
   /** Meetings from other sources, as the worklist's. */
   more: readonly CalendarEvent[] = [],
+  /** The days to ask the connectors for, from midnight to midnight; the next seven days when left out. */
+  range?: { from: Date; to: Date },
 ): Calendar {
   const calendar = config.calendar;
-  const today = dayKey(now);
-  const t0 = startOfDay(now);
-  const t7 = new Date(t0);
-  t7.setDate(t7.getDate() + 7);
+  const { today, googleArgs, outlookArgs } = CalendarReads.readFor(now, range);
   const cls = (title: string, fallback: string) =>
     classify(title, fallback, config) ?? fallback;
-  const watch = {
-    refetchInterval: 5 * 60000,
-    cache: { staleTime: 60000, gcTime: 6 * 3600000 },
-  };
 
   const google = useFeed<CalendarEvent[]>(
     runtime,
@@ -77,19 +49,14 @@ export function useCalendar(
       ? {
           server: "Google Calendar",
           tool: "list_events",
-          args: {
-            startTime: t0.toISOString(),
-            endTime: t7.toISOString(),
-            orderBy: "startTime",
-            pageSize: 100,
-          },
+          args: googleArgs,
           accept: (d) =>
             googleEvents(d, {
               ...calendar.google!,
               via: calendar.google!.label,
               classify: cls,
             }),
-          watch,
+          watch: CalendarReads.watch,
         }
       : null,
     "Google Calendar",
@@ -101,13 +68,7 @@ export function useCalendar(
       ? {
           server: "Microsoft 365",
           tool: "outlook_calendar_search",
-          args: {
-            query: "*",
-            afterDateTime: dayKey(t0),
-            beforeDateTime: dayKey(t7),
-            order: "oldest",
-            limit: 25,
-          },
+          args: outlookArgs,
           raw: true,
           accept: (d) =>
             outlookEvents(d, {
@@ -116,36 +77,21 @@ export function useCalendar(
               classify: cls,
               home: calendar.timeZone,
             }),
-          watch,
+          watch: CalendarReads.watch,
         }
       : null,
     "Microsoft 365",
     today,
   );
 
-  const known = (key: string) => config.clients.some((c) => c.key === key);
-  const nameOf = (key: string) =>
-    config.clients.find((c) => c.key === key)?.name ?? "Other";
-  const feedList = (feeds as { items?: unknown } | null)?.items;
-  const fromFeeds = useMemo(
-    () =>
-      feedEvents(feedList, {
-        known,
-        nameOf,
-        mixed: calendar?.mixedFeeds ?? [],
-        classify: cls,
-      }),
-    // biome-ignore lint/correctness/useExhaustiveDependencies: the config is fixed for the page's life.
-    [feedList],
-  );
+  const fromFeeds = CalendarReads.useFeedEvents(config, feeds, cls);
 
-  // A calendar has answered when it gave events or failed; none configured counts as answered.
-  const answered = (f: { data: unknown; failure: unknown }, on: boolean) =>
-    !on || f.data !== null || f.failure !== null;
   const ready =
     !runtime.present ||
-    answered(google, Boolean(calendar?.google)) ||
-    answered(outlook, Boolean(calendar?.outlook));
+    CalendarReads.ready([
+      { feed: google, on: Boolean(calendar?.google) },
+      { feed: outlook, on: Boolean(calendar?.outlook) },
+    ]);
 
   const events = useMemo(
     () =>
@@ -163,9 +109,17 @@ export function useCalendar(
   return {
     events,
     errors: [
-      errorOf(google.failure, calendar?.google?.label ?? "", "Google Calendar"),
-      errorOf(outlook.failure, calendar?.outlook?.label ?? "", "Microsoft 365"),
-    ].filter((e): e is { text: string; tone: "warn" | "err" } => e !== null),
+      ...CalendarReads.errors(
+        google.failure,
+        calendar?.google?.label,
+        "Google Calendar",
+      ),
+      ...CalendarReads.errors(
+        outlook.failure,
+        calendar?.outlook?.label,
+        "Microsoft 365",
+      ),
+    ],
     usingSamples: Boolean(events?.some((e) => e.sample)),
   };
 }

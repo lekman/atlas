@@ -1,52 +1,46 @@
 import { callArrives, type Check, openSection, shows } from "./page";
 
 /**
- * Radar: a long meeting place never makes the list wider than the pane;
- * Tickets lists a ticket that is not yet a task, Plan with Commander
- * reaches `commander_plan`, and the filter shows tickets that are tasks.
+ * Radar: it opens on the day; on Meetings a meeting with a long place,
+ * picked, never makes the dashboard wider than its pane; Tickets shows a
+ * ticket that is not yet a task and one that is, and Plan reaches
+ * `commander_plan`.
  */
 export async function checkRadar({ tab, at, problems }: Check): Promise<void> {
   await openSection(tab, "Radar");
-  // A long meeting location never makes the list wider than the pane.
-  await tab
-    .getByText("Harness long-place meeting")
-    .waitFor({ timeout: 5000 })
-    .catch(() => undefined);
+  if (!(await shows(tab.getByRole("tab", { name: "Day", selected: true }))))
+    problems.push(`${at}: Radar does not open on the day`);
+  await tab.getByRole("tab", { name: "Meetings" }).click();
+  const meeting = tab.getByRole("button", {
+    name: /Harness long-place meeting/,
+  });
+  if (await shows(meeting)) await meeting.first().click();
+  else problems.push(`${at}: Radar's calendar shows no meeting`);
   const wide = await tab.evaluate(() =>
-    [...document.querySelectorAll(".console-pane, .console-radar")].some(
-      (el) => el.scrollWidth > el.clientWidth + 1,
-    ),
+    [
+      ...document.querySelectorAll(".console-pane, .console-radar-dashboard"),
+    ].some((el) => el.scrollWidth > el.clientWidth + 1),
   );
   if (wide) problems.push(`${at}: a Radar meeting is wider than the pane`);
-  // Radar opens on Meetings; tickets are the second view.
-  await tab.getByRole("button", { name: "Tickets", exact: true }).click();
+  await tab.getByRole("tab", { name: "Tickets" }).click();
   if (!(await shows(tab.getByText("Harness board item", { exact: true })))) {
     problems.push(`${at}: Radar shows no ticket`);
     return;
   }
-  await tab
-    .getByRole("button", { name: /^Actions for KF-9/ })
-    .first()
-    .click();
-  await tab.getByRole("menuitem", { name: "Plan with Commander" }).click();
-  const planned = await callArrives(
-    tab,
-    (c) => c.tool === "commander_plan" && /KF-9/.test(JSON.stringify(c.args)),
-  );
-  if (!planned)
-    problems.push(`${at}: Plan with Commander did not reach commander_plan`);
-  // The filter shows the tickets that are already tasks.
-  await tab
-    .getByRole("button", { name: /^Filter for the ticket list/ })
-    .click();
-  await tab
-    .getByRole("menuitemcheckbox", { name: /Show tickets that are tasks/ })
-    .click();
   if (
     !(await shows(
       tab.getByText("Harness board item with a task", { exact: true }),
       3000,
     ))
   )
-    problems.push(`${at}: the filter does not show tickets that are tasks`);
+    problems.push(`${at}: the board does not show a ticket that is a task`);
+  await tab
+    .getByRole("button", { name: /^Plan KF-9/ })
+    .first()
+    .click();
+  const planned = await callArrives(
+    tab,
+    (c) => c.tool === "commander_plan" && /KF-9/.test(JSON.stringify(c.args)),
+  );
+  if (!planned) problems.push(`${at}: Plan did not reach commander_plan`);
 }

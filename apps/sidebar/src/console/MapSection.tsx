@@ -50,7 +50,6 @@ export function MapSection({ state }: MapSectionProps) {
       }
       events={map.events}
       stats={map.stats}
-      day={map.day}
     />
   );
 }

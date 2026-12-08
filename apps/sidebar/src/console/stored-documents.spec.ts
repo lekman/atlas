@@ -23,7 +23,6 @@ describe("StoredDocuments", () => {
     expect(StoredDocuments.map(doc)).toEqual({
       ...doc,
       stats: null,
-      day: null,
     });
     expect(
       StoredDocuments.map({ dataset: { ...sampleDataset, items: undefined } }),

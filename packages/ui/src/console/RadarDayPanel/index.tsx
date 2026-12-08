@@ -1,0 +1,90 @@
+import type { DayStates, DayView } from "@atlas/starmap-ui";
+
+import { RadarAgenda } from "../RadarAgenda";
+import { type RadarMeeting, RadarProgress } from "../radar-day";
+import { RadarDayProgress } from "../RadarDayProgress";
+import { RadarDaysHaul } from "../RadarDaysHaul";
+import { RadarStandup } from "../RadarStandup";
+import { RadarTodayOrder } from "../RadarTodayOrder";
+
+/** What the RadarDayPanel component draws from, and what it reports. */
+export interface RadarDayPanelProps {
+  /** Today's day report, or null when no brief has run. */
+  day: DayView | null;
+  /** Each task's state now, by task id. */
+  states: DayStates;
+  /** The time now. */
+  now: Date;
+  /** When the task states were last read, or null when no read is recent. */
+  statesAt: Date | null;
+  /** The week's meetings, for today's agenda. */
+  meetings: readonly RadarMeeting[];
+  /** A client's name, by its key. */
+  clientName(client: string): string;
+  /** Called with a task's id when the reader opens it. */
+  onOpenTask(taskId: string): void;
+  /** Called when the reader opens the calendar. */
+  onOpenCalendar(): void;
+}
+
+/**
+ * Radar's Day area, the whole day on one page. Progress on the brief runs
+ * across the top. Below it the order sits beside today's meetings, and the
+ * stand-up beside the day's haul. Once the wrap has run, the haul moves up
+ * beside the order, because in the evening it is what the reader came for.
+ * On a phone the areas stack in the same order. Without a brief, a line
+ * says so in place of the progress and the order, and the stand-up and
+ * the haul still show.
+ */
+export function RadarDayPanel({
+  day,
+  states,
+  now,
+  statesAt,
+  meetings,
+  clientName,
+  onOpenTask,
+  onOpenCalendar,
+}: RadarDayPanelProps) {
+  const agenda = (
+    <RadarAgenda
+      meetings={meetings}
+      now={now}
+      clientName={clientName}
+      onOpenCalendar={onOpenCalendar}
+    />
+  );
+  const haul = (
+    <RadarDaysHaul wrap={day?.wrap ?? null} clientName={clientName} />
+  );
+  const evening = Boolean(day?.wrap);
+  const brief = day?.brief;
+  return (
+    <div className="console-radar-day">
+      {brief ? (
+        <RadarDayProgress
+          load={brief.load}
+          progress={RadarProgress.of(brief, states)}
+          updatedAt={statesAt}
+        />
+      ) : null}
+      <div className="console-radar-columns">
+        {brief ? (
+          <RadarTodayOrder
+            brief={brief}
+            states={states}
+            clientName={clientName}
+            onOpen={onOpenTask}
+          />
+        ) : (
+          <p className="console-empty">The morning brief has not run today.</p>
+        )}
+        {evening ? haul : agenda}
+      </div>
+      <div className="console-radar-columns">
+        {day?.standup ? <RadarStandup standup={day.standup} /> : null}
+        {evening ? agenda : haul}
+      </div>
+    </div>
+  );
+}

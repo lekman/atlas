@@ -41,11 +41,11 @@ export function useConsole(
   const { worklist, commander, items, relay, now } = core;
   const triage = useConsoleTriage(runtime, worklist, commander);
   const shields = useShields(runtime, worklist, relay, now);
-  const radar = useRadar(runtime, config, items, now);
   const log = useLogFeed(runtime);
   const [section, setSection] = useState<Section>(
     () => opening ?? SectionMemory.read(),
   );
+  const radar = useRadar(runtime, config, items, now, section === "radar");
   useEffect(() => SectionMemory.write(section), [section]);
   const frame = useFrameSettings();
   const herdr = useHerdrChanges(runtime);
