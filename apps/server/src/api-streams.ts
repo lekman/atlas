@@ -1,0 +1,119 @@
+/**
+ * The event stream: server-sent events each open page reads. A new event
+ * goes to every open stream, and a change in what views show sends a
+ * `refresh` so pages reload the dataset.
+ */
+import type { AtlasDatabase } from "./database";
+import { listEvents, type StoredEvent } from "./store";
+
+/** How often an idle stream sends a comment, so proxies keep it open. */
+const keepAliveMilliseconds = 25_000;
+
+/** One stored event as a server-sent event, with its sequence as the id. */
+export function streamFrame(stored: StoredEvent): string {
+  return `id: ${stored.sequence}\nevent: atlas\ndata: ${JSON.stringify(stored)}\n\n`;
+}
+
+/**
+ * Tells every open page that the task database changed, so it reloads the
+ * dataset. It carries no id, so a page's place in the event log stays
+ * where it was.
+ */
+export function refreshFrame(lastRefresh: string | null): string {
+  return `event: refresh\ndata: ${JSON.stringify({ lastRefresh })}\n\n`;
+}
+
+/** The open streams, and how to open, reach and end them. */
+export interface ApiStreams {
+  /** Sends one frame to every open stream. */
+  broadcast(frame: string): void;
+  /** Opens a stream for one request: what it missed first, then each new frame. */
+  open(request: Request): Response;
+  /** How many streams are open. */
+  count(): number;
+  /** Ends every open stream, for a clean shutdown. */
+  closeAll(): void;
+}
+
+/** The last event a request says it saw: Last-Event-ID, or `?after=`. */
+function lastSeen(request: Request): number | undefined {
+  // A reconnecting browser names the last event it saw in Last-Event-ID; a
+  // page opening the stream for the first time names it in ?after=.
+  const named =
+    request.headers.get("last-event-id") ??
+    new URL(request.url).searchParams.get("after");
+  return named && /^\d+$/.test(named) ? Number(named) : undefined;
+}
+
+/** The streams of one server. `build` names this run, sent to each new stream. */
+export function createStreams(
+  database: AtlasDatabase,
+  build?: string,
+): ApiStreams {
+  const writers = new Set<(text: string) => void>();
+  const closers = new Set<() => void>();
+
+  function open(request: Request): Response {
+    const after = lastSeen(request);
+    const encoder = new TextEncoder();
+    // biome-ignore lint/suspicious/noEmptyBlockStatements: the next commit removes this empty placeholder
+    let finish = () => {};
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        const write = (text: string) => {
+          try {
+            controller.enqueue(encoder.encode(text));
+          } catch {
+            finish();
+          }
+        };
+        // A browser that reconnects names the last event it saw; send what
+        // it missed before anything new.
+        if (after !== undefined)
+          for (const missed of listEvents(database, after))
+            write(streamFrame(missed));
+        if (build)
+          write(`event: build\ndata: ${JSON.stringify({ build })}\n\n`);
+        write(": connected\n\n");
+        const timer = setInterval(
+          () => write(": keep-alive\n\n"),
+          keepAliveMilliseconds,
+        );
+        finish = () => {
+          clearInterval(timer);
+          writers.delete(write);
+          closers.delete(finish);
+          try {
+            controller.close();
+          } catch {
+            // Already closed by the client.
+          }
+        };
+        writers.add(write);
+        closers.add(finish);
+        request.signal.addEventListener("abort", () => finish());
+      },
+      cancel() {
+        finish();
+      },
+    });
+    return new Response(body, {
+      headers: {
+        "content-type": "text/event-stream; charset=utf-8",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  }
+
+  return {
+    broadcast(frame) {
+      for (const write of writers) write(frame);
+    },
+    open,
+    count: () => writers.size,
+    closeAll() {
+      for (const finish of [...closers]) finish();
+    },
+  };
+}
