@@ -5,6 +5,7 @@ import {
   type PullsDoc,
   type WorkItem,
 } from "@atlas/ui/sidebar";
+import { Failure } from "./failure";
 
 /** A task's pull requests: read live through the local server, or the stored copy. */
 export class PullsStore {
@@ -57,8 +58,8 @@ export class PullsStore {
         })
         .catch((error: unknown) =>
           console.warn(
-            `pull requests: ${PullsStore.key(t)} was not stored`,
-            error,
+            "pull requests: a task's list was not stored",
+            Failure.code(error),
           ),
         );
       return { doc: live, copy: false };
@@ -68,8 +69,8 @@ export class PullsStore {
       .then(readPulls)
       .catch((error: unknown) => {
         console.warn(
-          `pull requests: ${PullsStore.key(t)} could not be read`,
-          error,
+          "pull requests: a stored list could not be read",
+          Failure.code(error),
         );
         return null;
       });

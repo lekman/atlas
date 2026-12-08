@@ -3,6 +3,7 @@ import type { PullsDoc, WorkItem } from "@atlas/ui/sidebar";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PullsStore } from "./pulls-store";
+import { Failure } from "./failure";
 
 const linkedOf = PullsStore.linked;
 
@@ -37,7 +38,7 @@ export function usePullRequests(runtime: Runtime, item: WorkItem | null) {
 
   useEffect(() => {
     load().catch((error: unknown) =>
-      console.warn("pull requests: the search failed", error),
+      console.warn("pull requests: the search failed", Failure.code(error)),
     );
   }, [load]);
 
@@ -96,7 +97,7 @@ export function usePullsRefresh(
         busy.current = false;
       }
     })().catch((error: unknown) =>
-      console.warn("pull requests: the refresh stopped", error),
+      console.warn("pull requests: the refresh stopped", Failure.code(error)),
     );
     // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per live read.
   }, [runtime, liveAt]);

@@ -9,6 +9,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 
 import { DetailsStore } from "./details-store";
+import { Failure } from "./failure";
 
 /** The index of stored copies, `board/details`: each page's key and the change it was copied at. */
 export interface DetailsIndex {
@@ -56,7 +57,7 @@ export function useDetails(
           { ...latest.current },
           new Date(),
         ).catch((error: unknown) =>
-          console.warn(`details: ${path} was not stored`, error),
+          console.warn("details: a page was not stored", Failure.code(error)),
         );
         return;
       }
@@ -64,8 +65,8 @@ export function useDetails(
         .read<DetailsCopy>(`details/${detailsKey(path)}`)
         .catch((error: unknown) => {
           console.warn(
-            `details: the stored copy of ${path} could not be read`,
-            error,
+            "details: a stored page could not be read",
+            Failure.code(error),
           );
           return undefined;
         });
@@ -115,7 +116,10 @@ export function useDetailsCopies(
         for (const i of todo) {
           const page = await DetailsStore.read(runtime, i.details!).catch(
             (error: unknown) => {
-              console.warn(`details: ${i.details} could not be read`, error);
+              console.warn(
+                "details: a page could not be read",
+                Failure.code(error),
+              );
               return null;
             },
           );
@@ -126,7 +130,7 @@ export function useDetailsCopies(
         busy.current = false;
       }
     })().catch((error: unknown) =>
-      console.warn("details: copying pages stopped", error),
+      console.warn("details: copying pages stopped", Failure.code(error)),
     );
     // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per live read.
   }, [runtime, liveAt]);
