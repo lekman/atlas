@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { pollSessions, reportProblem } from "./session-poll";
+import { pollSafely, pollSessions, reportProblem } from "./session-poll";
 import {
   seededDatabase,
   sessionFile,
@@ -73,5 +73,49 @@ describe("pollSessions", () => {
     pollSessions(context);
     expect(context.health).toMatchObject({ ok: true, live: 1, matched: 1 });
     expect(context.agentStates?.get("schema")?.state).toBe("busy");
+  });
+});
+
+describe("pollSafely", () => {
+  test("reports a poll that throws, and knows no agent session then", () => {
+    const directory = mkdtempSync(join(tmpdir(), "atlas-sessions-"));
+    writeFileSync(
+      join(directory, "11.json"),
+      sessionFile(11, "schema", "busy"),
+    );
+    let broken = false;
+    const logged: string[] = [];
+    const context = testContext(seededDatabase(), [], logged, {
+      directory,
+      isAlive: () => true,
+      now: () => {
+        if (broken) throw new Error("the clock failed");
+        return new Date("2026-10-24T09:00:00Z");
+      },
+    });
+    pollSafely(context);
+    expect(context.agentStates?.get("schema")?.state).toBe("busy");
+    broken = true;
+    expect(() => pollSafely(context)).not.toThrow();
+    pollSafely(context);
+    expect(context.health).toMatchObject({
+      ok: false,
+      error: "the sessions could not be read",
+    });
+    expect(context.agentStates).toBeUndefined();
+    expect(logged).toEqual(["sessions: the sessions could not be read"]);
+  });
+
+  test("never throws, even when the log does", () => {
+    const context = testContext(seededDatabase(), [], [], {
+      now: () => {
+        throw new Error("the clock failed");
+      },
+      log: () => {
+        throw new Error("the log failed");
+      },
+    });
+    expect(() => pollSafely(context)).not.toThrow();
+    expect(context.health.ok).toBe(false);
   });
 });

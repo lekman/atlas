@@ -33,7 +33,7 @@
  * an earlier run, such as one under another account, and is ignored.
  */
 import type { SessionHealth } from "./session-health";
-import { pollSessions } from "./session-poll";
+import { pollSafely } from "./session-poll";
 import {
   createReaderContext,
   type SessionConnection,
@@ -89,13 +89,7 @@ export function createSessionReader(
     connect(next) {
       context.connection = next;
     },
-    poll() {
-      try {
-        pollSessions(context);
-      } catch {
-        // `pollSessions` handles its own failures; this keeps a timer alive regardless.
-      }
-    },
+    poll: () => pollSafely(context),
     health: () => context.health,
     agentSessions: () => context.agentStates,
     subscribe(listener) {
@@ -103,13 +97,7 @@ export function createSessionReader(
       return () => context.listeners.delete(listener);
     },
     start() {
-      timer ??= setInterval(() => {
-        try {
-          pollSessions(context);
-        } catch {
-          // Reported through health by `pollSessions`.
-        }
-      }, pollSeconds * 1000);
+      timer ??= setInterval(() => pollSafely(context), pollSeconds * 1000);
     },
     stop() {
       if (timer !== undefined) clearInterval(timer);

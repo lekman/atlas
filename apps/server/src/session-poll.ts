@@ -57,3 +57,24 @@ export function pollSessions(context: SessionReaderContext): void {
     reportProblem(context, error);
   }
 }
+
+/** The problem reported when a poll throws past its own handling. */
+const POLL_FAILED = "the sessions could not be read";
+
+/**
+ * Polls, and when the poll throws, reports failed health and no agent
+ * sessions, since nothing is known then. Never throws: a timer calls it.
+ */
+export function pollSafely(context: SessionReaderContext): void {
+  try {
+    pollSessions(context);
+  } catch {
+    context.agentStates = undefined;
+    context.health = { ...context.health, ok: false, error: POLL_FAILED };
+    try {
+      reportProblem(context, POLL_FAILED);
+    } catch {
+      // The log itself failed; health still says what went wrong.
+    }
+  }
+}
