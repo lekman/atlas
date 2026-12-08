@@ -32,6 +32,7 @@ const scenes = (canvas: HTMLCanvasElement) => {
     return new ThreeScene(
       (world, camera) => new WebGlPipeline(canvas, world, camera),
     );
+    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: a story browser without WebGL shows the console with no Map
   } catch {
     return null;
   }

@@ -26,6 +26,7 @@ export class RowValues {
     if (typeof value === "string") {
       try {
         parsed = JSON.parse(value);
+        // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: a column that is not JSON reads as no tracker, as a value in another shape does
       } catch {
         return undefined;
       }

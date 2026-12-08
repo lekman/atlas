@@ -16,6 +16,7 @@ export class InTurn {
     const start = () =>
       signal?.aborted ? Promise.reject<T>(signal.reason) : call();
     const next = this.#last.then(start, start);
+    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: the queue only waits for the call to settle; the caller gets the rejection from the call itself
     this.#last = next.catch(() => undefined);
     return next;
   }

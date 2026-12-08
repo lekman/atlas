@@ -34,6 +34,7 @@ const parsed = (input: string | undefined): Record<string, unknown> | null => {
     return typeof value === "object" && value !== null && !Array.isArray(value)
       ? (value as Record<string, unknown>)
       : null;
+    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: the host cuts a long input short, and the chat then shows it as any other tool call
   } catch {
     return null;
   }

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -60,6 +60,17 @@ describe("StatsStartup", () => {
 
   test("reads a missing file as nothing", () => {
     expect(StatsStartup.readText("/no/such/capacity.jsonl")).toBeUndefined();
+  });
+
+  test("logs a file that is there but cannot be read, and reads it as nothing", () => {
+    const folder = mkdtempSync(join(tmpdir(), "atlas-capacity-"));
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect(StatsStartup.readText(folder)).toBeUndefined();
+      expect(String(warn.mock.calls[0]?.[0])).toContain(folder);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   test("opens no connection to the task database until the first read", () => {

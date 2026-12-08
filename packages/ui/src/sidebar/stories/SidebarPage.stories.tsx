@@ -203,7 +203,8 @@ function SidebarPage({
               tomorrow={STORY_TOMORROW}
               onOpen={(item) => {
                 openTaskDetails(host, item.ref, () => setOpened(item)).catch(
-                  () => undefined,
+                  (error: unknown) =>
+                    console.warn("the task details did not open", error),
                 );
               }}
               notes={

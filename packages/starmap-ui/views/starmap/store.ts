@@ -21,6 +21,7 @@ export class BrowserSettingsStore implements SettingsStore {
     try {
       const text = this.storage()?.getItem(KEY);
       return text ? JSON.parse(text) : null;
+      // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: blocked storage or an unreadable copy reads as no saved view, and the Map starts from the default
     } catch {
       return null;
     }

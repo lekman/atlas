@@ -52,6 +52,7 @@ export async function checkTriage(
   }
   // A claimed task links to its agent.
   await openSection(tab, "Missions");
+  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: a task that does not open is reported by the next check, which looks for its agent link
   await tab
     .getByRole("button", { name: /Harness second task/ })
     .first()

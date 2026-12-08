@@ -16,6 +16,7 @@ export async function checkMissions(
   { tab, at, problems }: Check,
   size: { width: number; layout: Layout },
 ): Promise<void> {
+  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: an element that is missing or slow reads as not shown, and the check reports that as a problem
   const layout = await tab
     .locator(".atlas-console")
     .getAttribute("data-layout", { timeout: 5000 })
@@ -64,6 +65,7 @@ export async function checkMissions(
   if (!(await shows(tab.getByText("Harness pull request"))))
     problems.push(`${at}: the task's pull request is not shown`);
   if (
+    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: an element that is missing or slow reads as not shown, and the check reports that as a problem
     await detail
       .getByRole("button", { name: "Done", exact: true })
       .isVisible()
@@ -71,6 +73,7 @@ export async function checkMissions(
   )
     problems.push(`${at}: Done is still a button in the task actions`);
   if (
+    // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: an element that is missing or slow reads as not shown, and the check reports that as a problem
     await tab
       .getByRole("button", { name: "Plan", exact: true })
       .isVisible()
