@@ -19,7 +19,7 @@ export const HERDR_SYSTEM = "Herdr";
  * A Herdr space is named after its session, so a terminal joins the Atlas
  * agent of the same name, ignoring case and spacing. A space that holds
  * several sessions names each in a tab, so when no agent has the space's
- * name, a terminal joins the agent named after its tab. A space can hold more
+ * name, a terminal joins the agent on its machine named after its tab. A space can hold more
  * than one terminal, and each one stays apart by its address. When two Atlas
  * agents share the name, each terminal joins the one on its machine, else
  * the one that is not offline, else the first. Plain shells, which
@@ -55,9 +55,13 @@ export function withHerdr(
       for (const t of list) join(t, named);
       continue;
     }
-    // A space can hold several sessions, each in a tab named after it.
+    // A space can hold several sessions, each in a tab named after it. A tab
+    // joins only an agent on its own machine, so a prompt never shows under
+    // another machine's agent and its client.
     const left = list.filter((t) => {
-      const byTab = namedAs(t.tab);
+      const byTab = namedAs(t.tab).filter((a) =>
+        sameMachine(a.host, t.machine),
+      );
       if (byTab.length) join(t, byTab);
       return !byTab.length;
     });

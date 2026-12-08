@@ -90,6 +90,18 @@ describe("withHerdr by tab", () => {
   });
 });
 
+describe("withHerdr by tab on another machine", () => {
+  it("leaves a terminal under Herdr when the agent named after its tab runs elsewhere", () => {
+    const admin = agent({ id: "admin", name: "Admin", host: "Laptop" });
+    const [joined, extra] = withHerdr(
+      [admin],
+      [terminal({ space: "Halcyon Labs", tab: "Admin", machine: "mac-mini" })],
+    );
+    expect(joined?.herdr).toBeUndefined();
+    expect(extra?.customer).toBe(HERDR_SYSTEM);
+  });
+});
+
 describe("isOrchestrator with a mark", () => {
   it("follows the console's mark over the name rule", () => {
     expect(
