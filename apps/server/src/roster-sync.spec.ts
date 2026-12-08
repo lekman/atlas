@@ -1,21 +1,15 @@
 import { sampleDataset } from "@atlas/fixtures";
 import { beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
 import {
   createApi,
-  createRosterSource,
   openDatabase,
   readDataset,
-  rosterId,
   seedDataset,
-  syncRoster,
   type AtlasDatabase,
-  type Roster,
-  type RosterMachines,
-} from "../src";
+} from "./index";
+import type { Roster, RosterMachines } from "./roster-file";
+import { syncRoster } from "./roster-sync";
 
 const roster: Roster = {
   commander: "Lead",
@@ -112,54 +106,6 @@ describe("syncRoster", () => {
     syncRoster(database, roster, {}, "raw-host.local");
     expect(agent("ops-desk")?.host).toBe("server");
     expect(agent("ops-desk")?.reach).toBe("none");
-  });
-
-  test("ids follow the seed's slugs", () => {
-    expect(rosterId("Ops Portal")).toBe("ops-portal");
-    expect(rosterId("DevSecOps")).toBe("devsecops");
-    expect(rosterId("AI Productivity")).toBe("ai-productivity");
-    expect(rosterId("--Ops  Portal!!")).toBe("ops-portal");
-    // A long run of other characters stays quick: it collapses to one "-" first.
-    expect(rosterId(`a${"-".repeat(50_000)}b`)).toBe("a-b");
-  });
-});
-
-describe("createRosterSource", () => {
-  test("reads the file, tells listeners once, and skips an unchanged file", () => {
-    const database = openDatabase(":memory:");
-    seedDataset(database, sampleDataset);
-    const dir = mkdtempSync(join(tmpdir(), "roster-"));
-    const path = join(dir, "commander.json");
-    writeFileSync(path, JSON.stringify(roster));
-    const source = createRosterSource({
-      path,
-      machines,
-      database,
-      log: () => undefined,
-    });
-    let changes = 0;
-    source.subscribe(() => changes++);
-    source.poll();
-    source.poll();
-    expect(changes).toBe(1);
-    expect(source.health().ok).toBe(true);
-    expect(source.hostName()).toBe("Mac mini");
-  });
-
-  test("says so when the file is not a roster", () => {
-    const database = openDatabase(":memory:");
-    seedDataset(database, sampleDataset);
-    const dir = mkdtempSync(join(tmpdir(), "roster-"));
-    const path = join(dir, "commander.json");
-    writeFileSync(path, '{"agents": 3}');
-    const source = createRosterSource({
-      path,
-      machines,
-      database,
-      log: () => undefined,
-    });
-    source.poll();
-    expect(source.health().ok).toBe(false);
   });
 });
 

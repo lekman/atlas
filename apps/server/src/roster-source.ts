@@ -14,233 +14,24 @@
  * host. A docked agent whose name now names a roster agent is forgotten by
  * the session reader on its next read.
  */
-import { readFileSync, statSync } from "node:fs";
-import { hostname as osHostname } from "node:os";
-
-import { eq } from "drizzle-orm";
+import { statSync } from "node:fs";
 
 import type { AtlasDatabase } from "./database";
-import * as schema from "./schema";
+import { hostName, readRoster, type RosterMachines } from "./roster-file";
+import { syncRoster } from "./roster-sync";
 
-/** One worker in the roster, as Commander keeps it. */
-export interface RosterAgent {
-  name: string;
-  client: string;
-  machine?: string;
-  owns?: string[];
-  note?: string;
-}
+export {
+  hostName,
+  readMachines,
+  readRoster,
+  rosterId,
+  type Roster,
+  type RosterAgent,
+  type RosterMachines,
+} from "./roster-file";
+export { syncRoster, type RosterSyncResult } from "./roster-sync";
 
-export interface Roster {
-  /** The commander's own name. */
-  commander: string;
-  /** The machine the commander runs on. */
-  machine: string;
-  agents: RosterAgent[];
-}
-
-/**
- * What each roster machine means in Atlas: the host name views show, the
- * account its sessions run under, and how Commander reaches it. Kept on
- * the machine (`ATLAS_ROSTER_MACHINES`), not in the code, since it names
- * real machines.
- */
-export type RosterMachines = Readonly<
-  Record<string, { host?: string; account?: string; reach?: Reach }>
->;
-
-type Reach = "ssh" | "local" | "none";
-
-/** A machine's host name for views: its mapped name, else the machine's own. */
-export const hostName = (
-  machines: RosterMachines,
-  machine: string | undefined,
-): string => (machine && machines[machine]?.host) || machine || "unknown";
-
-/** The machines file, or none when it is missing or not an object. */
-export function readMachines(path: string | undefined): RosterMachines {
-  if (!path) return {};
-  try {
-    const value = JSON.parse(readFileSync(path, "utf8")) as unknown;
-    return value && typeof value === "object" && !Array.isArray(value)
-      ? (value as RosterMachines)
-      : {};
-  } catch {
-    return {};
-  }
-}
-
-/** The seed's id for a name: lower case, runs of other characters as one "-". */
-export const rosterId = (name: string): string =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-const shorten = (text: string, length: number) =>
-  text.length <= length ? text : `${text.slice(0, length - 1)}…`;
-
-/** The roster file, or null when it is missing or not a roster. */
-export function readRoster(path: string): Roster | null {
-  try {
-    const value = JSON.parse(readFileSync(path, "utf8")) as Partial<Roster>;
-    if (
-      typeof value.commander !== "string" ||
-      typeof value.machine !== "string" ||
-      !Array.isArray(value.agents)
-    )
-      return null;
-    return {
-      commander: value.commander,
-      machine: value.machine,
-      agents: value.agents.filter(
-        (a): a is RosterAgent =>
-          !!a && typeof a.name === "string" && typeof a.client === "string",
-      ),
-    };
-  } catch {
-    return null;
-  }
-}
-
-export interface RosterSyncResult {
-  added: string[];
-  updated: string[];
-  /** Roster agents left out: their client is not in Atlas. */
-  skipped: string[];
-  /** Docked agents renamed from the raw host name to the roster's. */
-  rehosted: number;
-}
-
-/**
- * One pass over the roster: the agents Atlas lacks are added, the rest set
- * to the roster's mapping. Returns what changed.
- */
-export function syncRoster(
-  database: AtlasDatabase,
-  roster: Roster,
-  machines: RosterMachines = {},
-  rawHost: string = osHostname(),
-): RosterSyncResult {
-  const clients = database.select().from(schema.clients).all();
-  const groups = database.select().from(schema.agentGroups).all();
-  const accounts = new Set(
-    database
-      .select()
-      .from(schema.accounts)
-      .all()
-      .map((a) => a.id),
-  );
-  const existing = new Map(
-    database
-      .select()
-      .from(schema.agents)
-      .all()
-      .map((a) => [a.id, a]),
-  );
-  const home = clients.find((c) => c.home === true);
-  const firstAccount = [...accounts][0] ?? "";
-  const accountFor = (machine: string | undefined) => {
-    const wanted = machine ? machines[machine]?.account : undefined;
-    return wanted && accounts.has(wanted) ? wanted : firstAccount;
-  };
-  const reachFor = (machine: string | undefined): Reach =>
-    (machine ? machines[machine]?.reach : undefined) ?? "none";
-  const groupOf = (clientName: string) => {
-    const client =
-      clients.find((c) => c.name.toLowerCase() === clientName.toLowerCase()) ??
-      null;
-    return client ? groups.find((g) => g.clientId === client.id) : undefined;
-  };
-
-  const wanted = [
-    {
-      id: rosterId(roster.commander),
-      name: roster.commander,
-      group: home ? groups.find((g) => g.clientId === home.id) : undefined,
-      machine: roster.machine,
-      note: "Plans the day and hands work to the other sessions",
-      account: accountFor(roster.machine),
-      reach: reachFor(roster.machine),
-    },
-    ...roster.agents.map((agent) => ({
-      id: rosterId(agent.name),
-      name: agent.name,
-      group: groupOf(agent.client),
-      machine: agent.machine,
-      note: shorten((agent.owns ?? []).join("; ") || agent.note || "", 200),
-      account: accountFor(agent.machine),
-      reach: reachFor(agent.machine),
-    })),
-  ];
-
-  const result: RosterSyncResult = {
-    added: [],
-    updated: [],
-    skipped: [],
-    rehosted: 0,
-  };
-  const thisHost = hostName(machines, roster.machine);
-  database.transaction((transaction) => {
-    for (const want of wanted) {
-      if (!want.group || !want.id) {
-        result.skipped.push(want.name);
-        continue;
-      }
-      const fields = {
-        classification: want.group.classification,
-        boundary: want.group.boundary,
-        groupId: want.group.id,
-        name: want.name,
-        accountId: want.account,
-        host: hostName(machines, want.machine),
-        reach: want.reach,
-      };
-      const current = existing.get(want.id);
-      if (!current) {
-        transaction
-          .insert(schema.agents)
-          .values({
-            id: want.id,
-            ...fields,
-            // The roster's note starts a new agent; after that the session
-            // reader keeps the note, so the two never overwrite each other.
-            note: want.note,
-            status: "idle",
-            workingOn: [],
-          })
-          .run();
-        result.added.push(want.id);
-        continue;
-      }
-      const differs = (Object.keys(fields) as Array<keyof typeof fields>).some(
-        (key) => current[key] !== fields[key],
-      );
-      if (differs) {
-        transaction
-          .update(schema.agents)
-          .set(fields)
-          .where(eq(schema.agents.id, want.id))
-          .run();
-        result.updated.push(want.id);
-      }
-    }
-    // Agents docked for this machine's sessions carry the raw host name.
-    if (rawHost && rawHost !== thisHost) {
-      for (const agent of existing.values()) {
-        if (agent.host !== rawHost) continue;
-        transaction
-          .update(schema.agents)
-          .set({ host: thisHost })
-          .where(eq(schema.agents.id, agent.id))
-          .run();
-        result.rehosted++;
-      }
-    }
-  });
-  return result;
-}
-
+/** Commander's roster, read on a timer and kept in step with Atlas's agents. */
 export interface RosterSource {
   /** Reads the roster when it changed and applies it. Never throws. */
   poll(): void;
@@ -259,6 +50,7 @@ export interface RosterSource {
   hostName(): string | undefined;
 }
 
+/** A roster source for the file at `path`; call `start` to poll it. */
 export function createRosterSource({
   path,
   machines = {},
