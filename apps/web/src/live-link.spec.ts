@@ -78,6 +78,20 @@ describe("the live link", () => {
     expect(fired).toEqual([statusChange]);
   });
 
+  test("reports an event that did not reach the server, with the error", async () => {
+    const { environment } = harness();
+    const offline = new TypeError("offline");
+    const problems: unknown[][] = [];
+    const link = createLiveLink(
+      0,
+      { ...environment, fetch: () => Promise.reject(offline) },
+      (...problem) => problems.push(problem),
+    );
+    link.report(statusChange);
+    await Bun.sleep(0);
+    expect(problems).toEqual([["the event did not reach the server", offline]]);
+  });
+
   test("asks for a reload when the server says the tasks changed", () => {
     const { environment, streams } = harness();
     let reloads = 0;
@@ -135,13 +149,14 @@ describe("a new build", () => {
     expect(reloads).toBe(1);
   });
 
-  test("ignores a build message it cannot read", () => {
+  test("skips a build message it cannot read, and reports it", () => {
     const { environment, streams } = harness();
     let reloads = 0;
+    const problems: { text: string; cause: unknown }[] = [];
     const link = createLiveLink(
       0,
       environment,
-      () => undefined,
+      (text, cause) => problems.push({ text, cause }),
       () => undefined,
       () => reloads++,
     );
@@ -149,6 +164,17 @@ describe("a new build", () => {
     streams[0]?.dispatchEvent(new MessageEvent("build", { data: "not json" }));
     announce(streams[0], "0.8.0-a");
     expect(reloads).toBe(0);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]?.text).toBe("skipped a build message that is not JSON");
+    expect(problems[0]?.cause).toBeInstanceOf(SyntaxError);
+  });
+
+  test("needs no listeners for a refresh or a new build", () => {
+    const { environment, streams } = harness();
+    createLiveLink(0, environment).subscribe(() => undefined);
+    announce(streams[0], "0.8.0-a");
+    announce(streams[0], "0.8.0-b");
+    streams[0]?.dispatchEvent(new MessageEvent("refresh", { data: "{}" }));
   });
 });
 

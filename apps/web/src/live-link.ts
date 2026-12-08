@@ -43,12 +43,18 @@ export interface LiveLink {
   catchUp(snapshot: Snapshot): Dataset;
 }
 
+/** The console warning the link gives a problem by default. */
+function warn(message: string, cause?: unknown) {
+  if (cause === undefined) console.warn(message);
+  else console.warn(message, cause);
+}
+
 /** How many received events the link keeps for `catchUp`. */
 const keptEvents = 200;
 
 /**
  * A live link that starts after the event `after`. `onProblem` hears what
- * went wrong without stopping the page.
+ * went wrong, with the error when there is one, without stopping the page.
  */
 export function createLiveLink(
   after: number,
@@ -56,13 +62,11 @@ export function createLiveLink(
     openStream: (url) => new EventSource(url),
     fetch: (url, init) => fetch(url, init),
   },
-  onProblem: (message: string) => void = (message) => console.warn(message),
+  onProblem: (message: string, cause?: unknown) => void = warn,
   /** Called when the server says the task database changed. */
-  // biome-ignore lint/suspicious/noEmptyBlockStatements: fixed in the next commit
-  onRefresh: () => void = () => {},
+  onRefresh?: () => void,
   /** Called when the stream reconnects to a newer build of the server. */
-  // biome-ignore lint/suspicious/noEmptyBlockStatements: fixed in the next commit
-  onNewBuild: () => void = () => {},
+  onNewBuild?: () => void,
 ): LiveLink {
   let build: string | undefined;
   const fromServer = new WeakSet<AtlasEvent>();
@@ -75,8 +79,8 @@ export function createLiveLink(
         let event: AtlasEvent;
         try {
           event = AtlasEvent.parse(JSON.parse(message.data).event);
-        } catch {
-          onProblem("skipped an event the model does not recognise");
+        } catch (error) {
+          onProblem("skipped an event the model does not recognise", error);
           return;
         }
         if (message.lastEventId) {
@@ -98,17 +102,17 @@ export function createLiveLink(
         let next: unknown;
         try {
           next = JSON.parse(message.data).build;
-          // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: fixed in the next commit
-        } catch {
+        } catch (error) {
+          onProblem("skipped a build message that is not JSON", error);
           return;
         }
         if (typeof next !== "string") return;
         if (build === undefined) build = next;
-        else if (next !== build) onNewBuild();
+        else if (next !== build) onNewBuild?.();
       };
       return followStream(
         () => environment.openStream(`/api/stream?after=${after}`),
-        { atlas: receive, refresh: () => onRefresh(), build: announce },
+        { atlas: receive, refresh: () => onRefresh?.(), build: announce },
       );
     },
 
@@ -137,7 +141,9 @@ export function createLiveLink(
           if (index !== -1) sentFromHere.splice(index, 1);
           onProblem(`the server refused the event (${response.status})`);
         })
-        .catch(() => onProblem("the event did not reach the server"));
+        .catch((error: unknown) =>
+          onProblem("the event did not reach the server", error),
+        );
     },
   };
 }
