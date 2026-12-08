@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import { MAX_POLL_SECONDS } from "./configuration-data";
 import {
   type AccountsConfiguration,
   parseAccountsFile,
@@ -35,6 +36,10 @@ export function readSessions(
   const pollSeconds = Number(environment.ATLAS_SESSIONS_POLL_SECONDS ?? 5);
   if (!Number.isFinite(pollSeconds) || pollSeconds < 1)
     throw new Error("ATLAS_SESSIONS_POLL_SECONDS must be 1 or more");
+  if (pollSeconds > MAX_POLL_SECONDS)
+    throw new Error(
+      `ATLAS_SESSIONS_POLL_SECONDS must be at most ${MAX_POLL_SECONDS}`,
+    );
   const forgetHours = Number(environment.ATLAS_SESSIONS_FORGET_HOURS ?? 24);
   if (!Number.isFinite(forgetHours) || forgetHours <= 0)
     throw new Error("ATLAS_SESSIONS_FORGET_HOURS must be more than 0");

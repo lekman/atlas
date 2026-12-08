@@ -33,4 +33,16 @@ describe("readEndpoint", () => {
       read({ EXAMPLE_URL: "ftp://tasks.test", EXAMPLE_TOKEN_COMMAND: "x" }),
     ).toThrow("EXAMPLE_URL must be an http or https address");
   });
+
+  test("reads an upper-case scheme, and refuses an address with no host", () => {
+    expect(
+      read({
+        EXAMPLE_URL: "HTTPS://tasks.test/mcp",
+        EXAMPLE_TOKEN_COMMAND: "printf token",
+      })?.url,
+    ).toBe("HTTPS://tasks.test/mcp");
+    expect(() =>
+      read({ EXAMPLE_URL: "https://", EXAMPLE_TOKEN_COMMAND: "printf token" }),
+    ).toThrow("must be an http or https address");
+  });
 });

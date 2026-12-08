@@ -51,6 +51,9 @@ describe("the task database settings", () => {
     expect(
       readTasks({ ...base, ATLAS_TASKS_POLL_SECONDS: "5" })?.pollSeconds,
     ).toBe(5);
+    expect(() =>
+      readTasks({ ...base, ATLAS_TASKS_POLL_SECONDS: "2592000" }),
+    ).toThrow("ATLAS_TASKS_POLL_SECONDS must be at most 2147483");
   });
 
   test("read the clients to keep, and refuse an id that is not one", () => {

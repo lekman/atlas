@@ -7,7 +7,7 @@ export interface EndpointConfiguration {
 /**
  * Reads an endpoint from two variables, its address and its token command.
  * Both unset is `undefined`; one without the other, or an address that is
- * not http or https, throws.
+ * not a whole http or https URL, throws. The scheme may be in any case.
  */
 export function readEndpoint(
   environment: Record<string, string | undefined>,
@@ -19,7 +19,8 @@ export function readEndpoint(
   if (!url && !tokenCommand) return undefined;
   if (!url || !tokenCommand)
     throw new Error(`${urlName} and ${tokenName} are set together`);
-  if (!/^https?:\/\//.test(url))
+  const protocol = URL.canParse(url) ? new URL(url).protocol : undefined;
+  if (protocol !== "http:" && protocol !== "https:")
     throw new Error(`${urlName} must be an http or https address`);
   return { url, tokenCommand };
 }

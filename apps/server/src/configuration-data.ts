@@ -3,6 +3,9 @@
  * task database the server reads when `ATLAS_TASKS_HOST` is set.
  */
 
+/** The longest poll, in seconds, that a timer can hold. A longer delay fires every millisecond. */
+export const MAX_POLL_SECONDS = 2_147_483;
+
 /** What to write into an empty database: nothing, the invented dataset, or a JSON file. */
 export type Seed =
   { kind: "none" } | { kind: "fixtures" } | { kind: "file"; path: string };
@@ -51,6 +54,10 @@ export function readTasks(
   const pollSeconds = Number(environment.ATLAS_TASKS_POLL_SECONDS ?? 30);
   if (!Number.isFinite(pollSeconds) || pollSeconds < 1)
     throw new Error("ATLAS_TASKS_POLL_SECONDS must be 1 or more");
+  if (pollSeconds > MAX_POLL_SECONDS)
+    throw new Error(
+      `ATLAS_TASKS_POLL_SECONDS must be at most ${MAX_POLL_SECONDS}`,
+    );
   const passwordCommand = environment.ATLAS_TASKS_PASSWORD_COMMAND?.trim();
   const clients = (environment.ATLAS_TASKS_CLIENTS ?? "")
     .split(",")

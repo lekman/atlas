@@ -38,6 +38,12 @@ describe("the sessions configuration", () => {
         ATLAS_SESSIONS_FORGET_HOURS: "never",
       }),
     ).toThrow();
+    expect(() =>
+      readSessions({
+        ATLAS_SESSIONS_DIR: "/tmp/sessions",
+        ATLAS_SESSIONS_POLL_SECONDS: "2592000",
+      }),
+    ).toThrow("ATLAS_SESSIONS_POLL_SECONDS must be at most 2147483");
   });
 
   test("turns the session reader on with one folder per account", () => {
