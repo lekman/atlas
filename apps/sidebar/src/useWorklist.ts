@@ -12,6 +12,7 @@ import { useFeed } from "./useFeed";
 /** A live answer is trusted over the stored copy for this long. */
 const LIVE_FOR = 3 * 60000;
 
+/** The worklist the sidebar shows, where it came from, and how to apply a newer one. */
 export interface Worklist {
   doc: WorklistDoc | null;
   /** When the worklist was last read live, in epoch milliseconds. */
@@ -53,7 +54,11 @@ export function useWorklist(runtime: Runtime, now: Date): Worklist {
   const apply = useCallback(
     (doc: WorklistDoc) => {
       setApplied({ doc: deduplicated(doc), at: Date.now() });
-      runtime.write("board/tasks", doc).catch(() => undefined);
+      runtime
+        .write("board/tasks", doc)
+        .catch((error: unknown) =>
+          console.warn("worklist: board/tasks was not stored", error),
+        );
     },
     [runtime],
   );
