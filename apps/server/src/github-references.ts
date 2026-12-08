@@ -19,17 +19,13 @@ export function referenceKey(repository: string, number: number): string {
 /**
  * The repository and number in a GitHub issue or pull request address,
  * `https://github.com/owner/name/issues/7` or `.../pull/12`. Anything else,
- * including another host, gives nothing.
+ * including another host or text that is not an address, gives nothing.
+ * `URL.parse` answers `null` for text that is not an address, so there is
+ * no error to catch.
  */
 export function parseGithubUrl(url: string): GithubReference | undefined {
-  let address: URL;
-  try {
-    address = new URL(url);
-    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: moved as it was; the next commit removes the catch
-  } catch {
-    return undefined;
-  }
-  if (address.protocol !== "https:") return undefined;
+  const address = URL.parse(url);
+  if (address?.protocol !== "https:") return undefined;
   if (
     address.hostname !== "github.com" &&
     address.hostname !== "www.github.com"
