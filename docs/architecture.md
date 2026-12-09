@@ -166,10 +166,12 @@ every open view.
 
 ### Agents' Questions
 
-A Claude Code session asks the person through `ask_question`, either
-itself or through the hook in the ai-toolkit `commander` plugin that turns
-`AskUserQuestion` into a question and lets the session keep working. A
-question holds the 1 to 4 questions `AskUserQuestion` takes, with their
+A Claude Code session asks the person with `AskUserQuestion`, in a Herdr
+terminal or not. In Herdr, Atlas shows the session as waiting on the
+person, who answers the dialog in the terminal or from Atlas. A session
+that should keep working while it waits asks through `ask_question`
+instead, with the `commander:ask` skill in the ai-toolkit `commander`
+plugin. A question holds the 1 to 4 questions `AskUserQuestion` takes, with their
 options, the asking session's address, account and host, the client and
 the task. It moves through three states:
 
