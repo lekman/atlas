@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.37.0](https://github.com/lekman/atlas/compare/v0.36.1...v0.37.0) (2026-12-09)
+
+
+### Features
+
+* **console:** hide sections from the menu in Settings ([#337](https://github.com/lekman/atlas/issues/337)) ([6102c16](https://github.com/lekman/atlas/commit/6102c1617a63ab2a4b37c1d54b4f6f2a48a30f5e))
+
 ## [0.36.1](https://github.com/lekman/atlas/compare/v0.36.0...v0.36.1) (2026-12-08)
 
 
