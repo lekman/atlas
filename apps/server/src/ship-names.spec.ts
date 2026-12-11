@@ -39,6 +39,10 @@ describe("ShipNames", () => {
     expect(
       ShipNames.takenBy(database, "Payable On Sight", "invoices"),
     ).toBeNull();
+    ShipNames.set(database, "invoices", "Élan Vital", at);
+    expect(ShipNames.takenBy(database, "ÉLAN VITAL", "roll-call")).toBe(
+      "invoices",
+    );
     ShipNames.set(database, "invoices", null);
     expect(
       ShipNames.takenBy(database, "Payable On Sight", "roll-call"),

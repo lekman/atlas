@@ -1,3 +1,7 @@
+import { z } from "zod/v4";
+
+import { Agent, Dataset } from "./model";
+
 /** The longest name a ship may fly under. */
 export const shipNameLimit = 60;
 
@@ -8,6 +12,11 @@ export const shipNameLimit = 60;
  * stays its real name and its message address.
  */
 export type WithShipName<A> = A & { shipName?: string };
+
+/** A dataset as the server serves it: the stored model, and each named ship's name on its agent. */
+export const ServedDataset = Dataset.extend({
+  agents: z.array(Agent.extend({ shipName: z.string().optional() })),
+});
 
 /** Reads the name an agent chose for its ship. */
 export class ShipName {

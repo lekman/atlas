@@ -9,6 +9,7 @@ import { z } from "zod/v4";
 import type { McpContext } from "./mcp-context";
 import { attempt, refuse, reply } from "./mcp-reply";
 import { canSee } from "./machines";
+import { ShipNames } from "./ship-names";
 import { summariseUnknownClaims } from "./task-source";
 
 /** Registers list_agents, report_status and send_message. */
@@ -20,7 +21,7 @@ export function registerAgentTools(server: McpServer, context: McpContext) {
 
 function registerListAgents(
   server: McpServer,
-  { read, machine, unknownClaims }: McpContext,
+  { database, read, machine, unknownClaims }: McpContext,
 ) {
   server.registerTool(
     "list_agents",
@@ -35,12 +36,14 @@ function registerListAgents(
       const clientOf = new Map(
         dataset.groups.map((group) => [group.id, group.clientId]),
       );
+      const ships = ShipNames.all(database);
       return reply({
         agents: dataset.agents
           .filter((agent) => canSee(machine, clientOf.get(agent.groupId) ?? ""))
           .map((agent) => ({
             id: agent.id,
             name: agent.name,
+            ...(ships.has(agent.id) ? { shipName: ships.get(agent.id) } : {}),
             clientId: clientOf.get(agent.groupId),
             host: agent.host,
             status: agent.status,

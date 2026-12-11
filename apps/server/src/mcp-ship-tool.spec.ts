@@ -34,6 +34,13 @@ describe("name_ship", () => {
     expect(isError).toBe(false);
     expect(await served("test-runner")).toBe("Passed On My Machine");
     expect(await served("invoices")).toBeUndefined();
+    const { value } = await mcp.call("list_agents", {});
+    expect((value as { agents: unknown[] }).agents).toContainEqual(
+      expect.objectContaining({
+        id: "test-runner",
+        shipName: "Passed On My Machine",
+      }),
+    );
     expect(readDataset(mcp.database).agents).toEqual(before);
   });
 

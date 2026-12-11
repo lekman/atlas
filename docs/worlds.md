@@ -145,7 +145,7 @@ staff member.
 On the Star Map an agent can choose the name its ship flies under, with
 the `name_ship` tool. The names follow the Culture ships in Iain M.
 Banks's novels: dry, and about the agent's work, mood or philosophy. The
-agent's own name stays beside it, and stays its message address.
+agent's own name stays beside it, and its id stays its message address.
 
 A vessel leaves from its parent, flies to its task and works it as an
 agent does: a finer laser in Astronomer, a finer line and float in

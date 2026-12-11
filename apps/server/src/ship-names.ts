@@ -5,7 +5,7 @@
  * label only: an agent's own name stays its message address.
  */
 import type { Dataset } from "@atlas/core";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import type { AtlasDatabase } from "./database";
@@ -21,23 +21,23 @@ export const shipNames = sqliteTable("ship_names", {
 
 /** Reads and writes the ships' names. */
 export class ShipNames {
+  /** Every ship's name, by agent id. */
+  static all(database: AtlasDatabase): Map<string, string> {
+    const rows = database.select().from(shipNames).all();
+    return new Map(rows.map((row) => [row.agentId, row.name]));
+  }
+
   /** The agent whose ship already has this name, whatever its case, or null. */
   static takenBy(
     database: AtlasDatabase,
     name: string,
     agentId: string,
   ): string | null {
-    const row = database
-      .select({ agentId: shipNames.agentId })
-      .from(shipNames)
-      .where(
-        and(
-          eq(sql`lower(${shipNames.name})`, name.toLowerCase()),
-          ne(shipNames.agentId, agentId),
-        ),
-      )
-      .get();
-    return row?.agentId ?? null;
+    // SQLite's lower() folds ASCII letters only, so the names are folded here.
+    const folded = name.toLowerCase();
+    for (const [holder, held] of ShipNames.all(database))
+      if (holder !== agentId && held.toLowerCase() === folded) return holder;
+    return null;
   }
 
   /** Names an agent's ship, or takes its name away with null. */
@@ -64,9 +64,8 @@ export class ShipNames {
 
   /** The dataset with each named ship's name on its agent. */
   static overlay(database: AtlasDatabase, dataset: Dataset): Dataset {
-    const rows = database.select().from(shipNames).all();
-    if (!rows.length) return dataset;
-    const names = new Map(rows.map((row) => [row.agentId, row.name]));
+    const names = ShipNames.all(database);
+    if (!names.size) return dataset;
     return {
       ...dataset,
       agents: dataset.agents.map((agent) => {
