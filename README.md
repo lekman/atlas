@@ -123,7 +123,7 @@ instead, and Atlas remembers your choice on that device.
 
    ```sh
    ATLAS_CONSOLE_FILE="$PWD/apps/sidebar/dist-console/console.html" \
-   ATLAS_DASHBOARD_MCP_COMMAND="python3 /path/to/dashboard_mcp.py" \
+   ATLAS_DASHBOARD_MCP_COMMAND="bun $PWD/apps/dashboard-host/src/main.ts" \
    bun run --cwd apps/server start
    ```
 
