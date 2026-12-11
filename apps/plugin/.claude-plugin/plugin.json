@@ -1,8 +1,8 @@
 {
   "name": "atlas",
   "displayName": "Atlas",
-  "version": "0.1.0",
-  "description": "Shows each session's subagents on the Atlas map, and marks a session waiting the moment it asks for permission. Sends ids and fixed notes only.",
+  "version": "0.2.0",
+  "description": "Shows each session's subagents on the Atlas map, marks a session waiting the moment it asks for permission, and draws a tight beam when a message arrives through Herdr. Sends ids and fixed notes only.",
   "author": { "name": "Tobias Lekman", "url": "https://github.com/lekman" },
   "homepage": "https://github.com/lekman/atlas",
   "repository": "https://github.com/lekman/atlas",
