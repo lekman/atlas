@@ -20,6 +20,23 @@ Claude Code draws the dialog as below. The keys were learned on a live Claude Co
 - Left and Right move between the tabs, and stop at either end. On the Other row they move the text caret.
 - After the last question a "Review your answers" tab lists every answer; Enter on "Submit answers" ends it.
 
+Claude Code 2.1.340 and later draw it without the boxes in the tab line and without "Chat about this":
+
+    ──────────
+      Ask  Gate ✔   Checks   Submit       tabs; a call with one question reads "Ask · Gate" and has none
+      Which gate opens first?
+      ❯ 1. North gate
+           Faces the yard
+        2. South gate ✔                   a single-select row picked before
+        3. Type something else
+      ↑/↓ to navigate · Esc to cancel     always there; some versions draw "esc" in lower case
+
+The keys work as above. One question alone has no review, even a multi-select one. The review has no
+heading: it lists "Gate:    North gate" for each tab, own words in quotes, "Not answered" for a tab left out.
+These versions write a call to the transcript only once it is answered, so the screen is the only place to
+read it, and it shows one question at a time. Such a call is answered one question at a time, and the last
+answer submits it.
+
 The screen is read again before each group of keys: before each question, after ticking a question's rows,
 and after each Left on the way back to the first tab. A dialog with tabs is checked on its Review screen
 before Submit answers is pressed; a single question without tabs has no review.
@@ -31,7 +48,7 @@ import re
 import time
 
 import herdr
-from herdr_match import same_question, screen_text
+from herdr_match import same_question, screen_text, squash
 
 RULE = re.compile(r"^\s*─{8,}")
 ROW = re.compile(r"^\s*(❯)?\s*(\d+)\.\s+(.*?)\s*$")
@@ -40,7 +57,10 @@ BOX = re.compile(r"^\[(.)\]\s?(.*)$")
 TAB = re.compile(r"[☐☒]")
 HEADER = re.compile(r"^\s*(?:←\s+)?[☐☒]")
 REVIEW = "Review your answers"
-OTHER_EMPTY = re.compile(r"^type something\.?$", re.I)
+ASK = re.compile(r"^\s*Ask(?: · |\s{2,})(\S.*?)\s*$")
+ASK_FOOTER = re.compile(r"·\s+esc to cancel\s*$", re.I)
+UNANSWERED = "Not answered"
+OTHER_EMPTY = re.compile(r"^type something(?: else)?\.?$", re.I)
 PAUSE = 0.3  # seconds for the terminal to draw what a key changed
 TEXT_MAX = 2000
 REVIEW_PREFIX = 60  # characters of each answer the review must show, spaces left out
@@ -50,13 +70,14 @@ class Dialog:
     """One reading of the question dialog on a terminal's screen."""
 
     def __init__(self, kind: str, tabs: int, question: str, rows: list[dict], move_on: dict | None,
-                 lines: list[str]):
+                 lines: list[str], headers: list[str] | None = None):
         self.kind = kind  # "question", "review" or "none"
         self.tabs = tabs  # how many question tabs; 0 when the dialog has no tab line
         self.question = question
         self.rows = rows  # [{index, label, checked, cursor}], the Other row last
         self.move_on = move_on  # {cursor} for the Next or Submit line, or None
         self.lines = lines  # the dialog's lines, for the review's check
+        self.headers = headers  # each question's short name, as 2.1.340 and later draw them, or None
 
     @property
     def multi(self) -> bool:
@@ -92,6 +113,9 @@ def read_dialog(screen: str) -> Dialog:
     """The dialog at the bottom of a terminal's screen, from its last tab or header line."""
     lines = screen.splitlines()
     start = max((i for i, line in enumerate(lines) if HEADER.match(line)), default=-1)
+    ask = max((i for i, line in enumerate(lines) if ASK.match(line) and i and RULE.match(lines[i - 1])), default=-1)
+    if ask > start:
+        return read_ask(lines[ask:])
     if start < 0:
         return Dialog("none", 0, "", [], None, [])
     header = lines[start]
@@ -100,6 +124,26 @@ def read_dialog(screen: str) -> Dialog:
     tabs = len(TAB.findall(header)) if header.strip().startswith("←") else 0
     if next((line.strip() for line in body if line.strip()), "") == REVIEW:
         return Dialog("review", tabs, REVIEW, [], None, body)
+    question, rows, move_on = read_rows(body)
+    return Dialog("question" if rows else "none", tabs, question, rows, move_on, body)
+
+
+def read_ask(lines: list[str]) -> Dialog:
+    """The dialog as Claude Code 2.1.340 and later draw it, from its "Ask" line on."""
+    end = next((i for i, line in enumerate(lines) if ASK_FOOTER.search(line)), -1)
+    if end < 0:
+        return Dialog("none", 0, "", [], None, [])
+    body = lines[1:end]
+    names = re.split(r"\s{2,}", lines[0].strip())[1:]
+    headers = [re.sub(r"\s*✔$", "", name) for name in names[:-1]] if names[-1:] == ["Submit"] else []
+    question, rows, move_on = read_rows(body)
+    if headers and [r["label"] for r in rows] == ["Submit answers", "Cancel"]:
+        return Dialog("review", len(headers), REVIEW, [], None, body, headers)
+    return Dialog("question" if rows else "none", len(headers), question, rows, move_on, body, headers)
+
+
+def read_rows(body: list[str]) -> tuple[str, list[dict], dict | None]:
+    """A dialog's question, its rows, each with the description under it, and its Next or Submit line."""
     first = next((i for i, line in enumerate(body) if ROW.match(line)), len(body))
     question = screen_text(body[:first])
     rows, move_on = [], None
@@ -116,12 +160,14 @@ def read_dialog(screen: str) -> Dialog:
             elif label.endswith(" ✔"):
                 label, checked = label[:-2].rstrip(), True
             rows.append({"index": len(rows), "label": label, "checked": checked, "cursor": bool(found.group(1)),
-                         "box": bool(box)})
+                         "box": bool(box), "description": ""})
             continue
         found = MOVE_ON.match(line)
         if found:
             move_on = {"cursor": bool(found.group(1)), "label": found.group(2)}
-    return Dialog("question" if rows else "none", tabs, question, rows, move_on, body)
+        elif rows and move_on is None:
+            rows[-1]["description"] = (rows[-1]["description"] + " " + line.strip()).strip()
+    return question, rows, move_on
 
 
 def moves(start: int, target: int) -> list[str]:
@@ -163,6 +209,27 @@ def review_answers(lines: list[str]) -> list[str]:
     return found
 
 
+def ask_review(dialog: Dialog) -> list[str]:
+    """Each answer the review lists on 2.1.340 and later, in the order of the tabs, with the lines a long
+    one wraps onto. Own words lose the quotes drawn around them."""
+    found: list[str] = []
+    for line in dialog.lines:
+        text = line.strip()
+        if ROW.match(line):
+            break
+        name = dialog.headers[len(found)] + ":" if len(found) < len(dialog.headers) else None
+        if name and text.startswith(name):
+            found.append(text[len(name):].strip())
+        elif found and text:
+            found[-1] += " " + text
+    return found
+
+
+def unquoted(text: str) -> str:
+    """Text without quotes and backslashes, since the newer review draws own words as a quoted string."""
+    return re.sub(r'["\\]', "", text)
+
+
 def same_words(sent: str, shown: str) -> bool:
     """Whether the review shows the answer sent. Compared without spaces, since the terminal wraps a long
         answer. A long answer may be cut, so the review must show at least its first REVIEW_PREFIX characters,
@@ -193,20 +260,28 @@ class Driver:
     def type_other(self, text: str) -> None:
         herdr.hc("send", "--force", self.address, text, timeout=15)
 
+    def turn(self, dialog: Dialog, key: str) -> Dialog:
+        """The tab one Left or Right away. These keys move the caret on the Other row, so the cursor leaves
+        that row first."""
+        if dialog.kind == "question" and dialog.rows and dialog.cursor == len(dialog.rows) - 1:
+            self.keys("up")
+        self.keys(key)
+        return self.read()
+
     def first_tab(self, dialog: Dialog, count: int) -> Dialog:
-        """The first question's tab, one Left at a time. Left moves the caret on the Other row, so on each
-        tab the cursor leaves that row before the next Left."""
+        """The first question's tab, one Left at a time."""
         for _ in range(count + 1):
-            if dialog.kind == "question" and dialog.rows and dialog.cursor == len(dialog.rows) - 1:
-                self.keys("up")
-            self.keys("left")
-            dialog = self.read()
+            dialog = self.turn(dialog, "left")
         return dialog
 
-    def answer(self, answers: list[dict]) -> None:
+    def answer(self, answers: list[dict], one_by_one: bool = False) -> None:
+        """Answers the call. `one_by_one` lets one answer go to one question of several, see `one_of`."""
         dialog = self.read(wait=False)
         if dialog.kind == "none":
             raise herdr.HerdrError("no question on the screen of %s" % self.address)
+        if one_by_one and dialog.headers and dialog.tabs > 1 and len(answers) == 1:
+            self.one_of(dialog, answers[0])
+            return
         if dialog.tabs and dialog.tabs != len(answers):
             raise herdr.HerdrError("%s asks %d questions at once; answer them all from the question card"
                                    % (self.address, dialog.tabs))
@@ -220,6 +295,50 @@ class Driver:
             self.one(dialog, answer)
         if dialog.tabs:
             self.submit(answers)
+
+    def one_of(self, dialog: Dialog, answer: dict) -> None:
+        """Answers one question of a call with several, on whichever tab asks it. The call is submitted when
+        no question is left; until then the next one left stays on the screen for the next answer."""
+        tabs = dialog.tabs
+        at, dialog = self.tab_of(dialog, str(answer.get("question") or ""))
+        self.one(dialog, answer)
+        dialog = self.read()
+        for _ in range(tabs):
+            if dialog.kind != "question":
+                break
+            dialog = self.turn(dialog, "right")
+        if dialog.kind != "review":
+            raise herdr.HerdrError("%s did not reach the review of the answers; nothing was submitted" % self.address)
+        listed = ask_review(dialog)
+        if len(listed) != tabs:
+            raise herdr.HerdrError("the review in %s lists %d answers; nothing was submitted" % (self.address, len(listed)))
+        if not same_words(unquoted(self.expected[0]), unquoted(listed[at])):
+            raise herdr.HerdrError("the review in %s does not show %r; nothing was submitted"
+                                   % (self.address, self.expected[0]))
+        if UNANSWERED in listed:
+            for _ in range(tabs - listed.index(UNANSWERED)):
+                dialog = self.turn(dialog, "left")
+            return
+        self.press_submit(dialog)
+
+    def tab_of(self, dialog: Dialog, asked: str) -> tuple[int, Dialog]:
+        """Goes to the tab that asks `asked`, and says which it is. The same words win. A question cut short
+        counts only when one tab alone can be it."""
+        tabs, near = dialog.tabs, []
+        dialog = self.first_tab(dialog, tabs)
+        for at in range(tabs):
+            if at:
+                dialog = self.turn(dialog, "right")
+            if dialog.kind == "question" and squash(dialog.question) == squash(asked):
+                return at, dialog
+            if self.shows(dialog, asked):
+                near.append(at)
+        if len(near) != 1:
+            raise herdr.HerdrError("%s: %r %s; nothing was pressed" % (
+                self.address, asked[:80], "could be more than one question" if near else "is another question"))
+        for _ in range(tabs - 1 - near[0]):
+            dialog = self.turn(dialog, "left")
+        return near[0], dialog
 
     def one(self, dialog: Dialog, answer: dict) -> None:
         """Answers the question on the screen, which must be `answer`'s. When it does not look the same, the
@@ -304,12 +423,17 @@ class Driver:
         dialog = self.read()
         if dialog.kind != "review":
             raise herdr.HerdrError("%s did not reach the review of the answers; nothing was submitted" % self.address)
-        listed = review_answers(dialog.lines)
+        newer = dialog.headers is not None
+        listed = ask_review(dialog) if newer else review_answers(dialog.lines)
         if len(listed) != len(self.expected):
             raise herdr.HerdrError("the review in %s lists %d answers; nothing was submitted" % (self.address, len(listed)))
         for words, shown in zip(self.expected, listed):
-            if not same_words(words, shown):
+            if not (same_words(unquoted(words), unquoted(shown)) if newer else same_words(words, shown)):
                 raise herdr.HerdrError("the review in %s does not show %r; nothing was submitted" % (self.address, words))
+        self.press_submit(dialog)
+
+    def press_submit(self, dialog: Dialog) -> None:
+        """Presses Submit answers on the review."""
         rows = [(i, line) for i, line in enumerate(l for l in dialog.lines if ROW.match(l))]
         at = next((i for i, line in rows if ROW.match(line).group(1)), 0)
         target = next((i for i, line in rows if "submit answers" in line.lower()), -1)
@@ -318,9 +442,19 @@ class Driver:
         self.keys(*moves(at, target), "enter")
 
 
-def answer(address: str, answers: list[dict]) -> None:
-    """Answers the question dialog in a terminal: each question in the call's order, then the review."""
-    Driver(address).answer(answers)
+def answer(address: str, answers: list[dict], one_by_one: bool = False) -> None:
+    """Answers the question dialog in a terminal: each question in the call's order, then the review. With
+    `one_by_one`, one answer may go to one question of a call that asks several."""
+    Driver(address).answer(answers, one_by_one)
+
+
+def screen_question(screen: str) -> dict | None:
+    """The question a terminal shows now, in the shape of `waiting_questions`, or None when it shows none."""
+    dialog = read_dialog(screen)
+    if dialog.kind != "question" or dialog.headers is None or not dialog.question:
+        return None
+    return {"question": dialog.question, "header": "", "multiSelect": dialog.multi,
+            "options": [{"label": r["label"], "description": r["description"]} for r in dialog.rows[:-1]]}
 
 
 def waiting_questions(entries: list[dict]) -> list[dict] | None:

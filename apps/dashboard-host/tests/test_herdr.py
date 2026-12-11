@@ -268,7 +268,7 @@ class AnswerCall(unittest.TestCase):
         self.saved = (herdr.hc, herdr_ask.answer)
         self.given = []
         herdr.hc = lambda *args, timeout=20: json.dumps({"status": self.status}) if args[0] == "get" else ""
-        herdr_ask.answer = lambda address, answers: self.given.append((address, answers))
+        herdr_ask.answer = lambda address, answers, **_: self.given.append((address, answers))
 
     def tearDown(self):
         herdr.hc, herdr_ask.answer = self.saved
@@ -588,7 +588,7 @@ class Send(unittest.TestCase):
         self.kind, self.msg = "question", "answer: Which depot opens first? (North · South)"
         given = []
         saved = herdr_ask.answer
-        herdr_ask.answer = lambda address, answers: given.append((address, answers))
+        herdr_ask.answer = lambda address, answers, **_: given.append((address, answers))
         try:
             got = herdr.send({"address": "t3", "text": " Open the west gate first "})
         finally:
@@ -614,7 +614,7 @@ class Send(unittest.TestCase):
         self.kind, self.msg = "question", "answer: Which depot opens first? (North · South)"
         saved = herdr_ask.answer
 
-        def slow(address, answers):
+        def slow(address, answers, **_):
             raise herdr.HerdrTimeout("hc send took longer than 15 seconds")
         herdr_ask.answer = slow
         try:
