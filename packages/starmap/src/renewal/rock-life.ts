@@ -1,5 +1,6 @@
 import type { TaskDraw } from "../engine/types";
 import { GalaxyLayout } from "../layout";
+import { Minerals } from "../looks";
 import type { Galaxy, TaskPlace } from "../types";
 
 /** How long a new rock takes to grow in, and a finished one to break up, in seconds at pace 1. */
@@ -85,6 +86,7 @@ export class RockLife {
         id: task.id,
         position: GalaxyLayout.taskAt(galaxy, task, at),
         size: task.size * this.scale(task.id, now, reducedMotion),
+        ore: Minerals.look(task.id),
       }),
     );
   }

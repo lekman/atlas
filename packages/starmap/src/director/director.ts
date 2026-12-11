@@ -103,7 +103,7 @@ export class CameraDirector {
     return null;
   }
 
-  /** A subject of one kind, taking turns through the cast. */
+  /** A subject of one kind, taking turns through the cast. While any ship works, ship shots show only ships at work. */
   private pick(
     rung: (typeof LADDER)[number],
     cast: Cast,
@@ -119,7 +119,9 @@ export class CameraDirector {
         : rung === "ship"
           ? cast.ships
           : cast.planets;
-    const choices = pool.filter((p) => !scope || p.systemId === scope);
+    const here = pool.filter((p) => !scope || p.systemId === scope);
+    const working = here.filter((p) => "working" in p && p.working);
+    const choices = working.length ? working : here;
     if (!choices.length) return null;
     const turn = this.turns.get(rung) ?? 0;
     this.turns.set(rung, turn + 1);

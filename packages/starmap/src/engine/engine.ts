@@ -13,6 +13,7 @@ import { LiveBeams } from "./beams";
 import { Camerawork } from "./camerawork";
 import { Draw } from "./draw";
 import { Labels } from "./labels";
+import { Mining } from "./mining";
 import { Stages } from "./stage";
 import type { SceneFrame } from "./types";
 
@@ -103,6 +104,7 @@ export class StarMapEngine {
     );
     const planets = Draw.planets(this.galaxy, now, reducedMotion);
     const tasks = this.rocks.draw(this.galaxy, now, reducedMotion);
+    tasks.push(...Mining.loose(ships));
     const named = {
       ...this.galaxy,
       tasks: [...this.galaxy.tasks, ...this.rocks.breaking(now, reducedMotion)],

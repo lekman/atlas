@@ -52,7 +52,7 @@ export class CameraRig {
       const ship = stage.ship(shot.subject);
       if (!ship) return null;
       const target = ship.task
-        ? Vectors.lerp(ship.position, ship.task, 0.4)
+        ? Vectors.lerp(ship.position, ship.task, 0.6)
         : ship.position;
       const distance =
         SHIP_ORBIT[ship.transit ? "transit" : ship.task ? "working" : "alone"];

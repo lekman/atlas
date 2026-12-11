@@ -2,6 +2,7 @@ import { GalaxyLayout } from "../layout";
 import type { AgentStatus } from "@atlas/core";
 
 import { type Galaxy, STAR_RADIUS, type Vector } from "../types";
+import { Vectors } from "../vectors";
 import { PARKING, type Ship, type Target } from "./types";
 
 /** Where ships hold and head: their home planet, their parking slot, and the point a target stands for. */
@@ -58,7 +59,12 @@ export class ShipPlaces {
     const task = target.place ?? galaxy.tasks.find((t) => t.id === target.id);
     if (!task) return ShipPlaces.parking(galaxy, systemId, null, slot, now);
     const [x, y, z] = GalaxyLayout.taskAt(galaxy, task, now);
-    return [x + task.size + 3.6, y + 1.3, z];
+    return Vectors.add([x, y, z], ShipPlaces.standOff(task.size));
+  }
+
+  /** How far a ship at work stands off a rock of this radius. */
+  static standOff(size: number): Vector {
+    return [size + 3.6, 1.3, 0];
   }
 
   /** Where a status sends a ship: its first task when running, its star when watching, else home. */

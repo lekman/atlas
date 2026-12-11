@@ -1,7 +1,9 @@
 import type { Fleet, Ship } from "../fleet";
 import { ShipPlaces } from "../fleet";
 import { GalaxyLayout } from "../layout";
+import { Minerals } from "../looks";
 import { Heading } from "./heading";
+import { Mining } from "./mining";
 import type { Galaxy, Vector } from "../types";
 import {
   BEAM_LIFE,
@@ -12,7 +14,7 @@ import {
 
 /**
  * The draw lists for one moment: every ship where the fleet puts it, with
- * its laser on the rock it works, and every task's rock. Under reduced
+ * its laser on the rock it mines, and every task's rock. Under reduced
  * motion, planets hold still and ships sit at their targets.
  */
 export class Draw {
@@ -29,15 +31,14 @@ export class Draw {
     reducedMotion: boolean,
   ): ShipDraw[] {
     const at = Draw.clock(now, reducedMotion);
-    return [...fleet.ships.values()].map((ship) => {
-      const position = reducedMotion
+    const where = (ship: Ship): Vector =>
+      reducedMotion
         ? Draw.still(fleet, galaxy, ship, at)
         : (fleet.position(ship.id, now) ?? [0, 0, 0]);
-      const task =
-        ship.mode === "working" && ship.target.kind === "task"
-          ? galaxy.tasks.find((t) => t.id === ship.target.id)
-          : undefined;
-      const laser = task ? GalaxyLayout.taskAt(galaxy, task, at) : null;
+    return [...fleet.ships.values()].map((ship) => {
+      const position = where(ship);
+      const rock = Mining.rock(fleet, galaxy, ship, at, where);
+      const laser = rock && Mining.hit(rock, position);
       return {
         id: ship.id,
         name: ship.name,
@@ -48,6 +49,7 @@ export class Draw {
         status: ship.status,
         kind: ship.kind,
         laser,
+        rock,
         ...Heading.of(fleet, ship, position, laser, now, reducedMotion),
       };
     });
@@ -77,6 +79,7 @@ export class Draw {
       id: task.id,
       position: GalaxyLayout.taskAt(galaxy, task, at),
       size: task.size,
+      ore: Minerals.look(task.id),
     }));
   }
 

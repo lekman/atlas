@@ -30,7 +30,7 @@ describe("CameraRig", () => {
       0,
       0,
     )!;
-    expect(pose.target).toEqual([4, 0, 0]);
+    expect(pose.target).toEqual([6, 0, 0]);
     expect(Vectors.distance(pose.position, pose.target)).toBeCloseTo(
       Math.hypot(SHIP_ORBIT.working, SHIP_ORBIT.working * 0.36),
       6,

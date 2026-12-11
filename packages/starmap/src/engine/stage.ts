@@ -49,6 +49,7 @@ export class Stages {
       ships: [...fleet.ships.values()].map((s) => ({
         id: s.id,
         systemId: ShipPlaces.systemOf(fleet.ships, s),
+        working: s.mode === "working",
       })),
       planets: galaxy.planets.map((p) => ({ id: p.id, systemId: p.systemId })),
       systems: galaxy.systems.map((s) => s.id),

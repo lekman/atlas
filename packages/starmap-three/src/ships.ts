@@ -7,13 +7,14 @@ import { HullMaterial } from "./hull/hull-material";
 import { Disposal } from "./disposal";
 import { HullClasses } from "./hull/hull-classes";
 import { type ShipParts, ShipModel } from "./ship-model";
-import { type Laser, ShipLaser } from "./ship-laser";
+import { type Laser, ShipLaser } from "./mining/ship-laser";
 import { type ShipMotion, ShipPose } from "./ship-pose";
 import { SHIP_SCALE, ShipSize, type ShipView } from "./ship-size";
 import { ShipHulls } from "./ship-hulls";
 import { SkyLight } from "./sky-light";
 
-interface Craft extends Laser {
+interface Craft {
+  laser: Laser;
   parts: ShipParts;
   motion: ShipMotion;
   /** The class its hull was built for. */
@@ -22,8 +23,8 @@ interface Craft extends Laser {
 
 /**
  * The ships: a hull of its worker's class for each agent, posed every frame,
- * with a laser in the working colour from its nose to the rock it works
- * and a glow where the laser hits. Ships come and go as the frames name them.
+ * with a laser in the working colour from its nose to the rock it mines.
+ * Ships come and go as the frames name them.
  * Each ship grows with its distance from the camera once its true size
  * would draw under the floor in `ShipSize`. The hulls draw together in
  * `ShipHulls`, at a detail level set by each one's size on screen.
@@ -96,11 +97,12 @@ export class Ships {
       group.scale.setScalar(
         ShipSize.seen(group.position, this.view, HullClasses.factor(ship.kind)),
       );
-      ShipLaser.aim(craft, group, ship, {
+      ShipLaser.aim(craft.laser, group, ship, {
         time,
         still,
         phase: craft.motion.phase,
         colour: Colours.parse(this.palette?.running ?? ""),
+        height: this.view?.size.height ?? 800,
       });
     }
     for (const id of this.craft.keys()) if (!seen.has(id)) this.remove(id);
@@ -115,20 +117,20 @@ export class Ships {
   private remove(id: string): void {
     const craft = this.craft.get(id);
     if (!craft) return;
-    this.group.remove(craft.parts.group, craft.laser, craft.impact);
-    for (const part of [craft.parts.group, craft.laser, craft.impact])
+    for (const part of [craft.parts.group, craft.laser.group]) {
+      this.group.remove(part);
       Disposal.free(part);
+    }
     this.craft.delete(id);
   }
 
   private add(id: string, kind: ShipKind): Craft {
     const parts = ShipModel.build(id, SHIP_SCALE, kind);
     SkyLight.light(parts.group, this.sky);
-    const { laser, impact } = ShipLaser.make();
+    const laser = ShipLaser.make();
     const craft = {
       parts,
       laser,
-      impact,
       kind,
       motion: {
         thrust: 0,
@@ -137,7 +139,7 @@ export class Ships {
       },
     };
     this.craft.set(id, craft);
-    this.group.add(parts.group, laser, impact);
+    this.group.add(parts.group, laser.group);
     return craft;
   }
 }

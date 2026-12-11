@@ -134,6 +134,15 @@ docks at it. Under reduced motion the agent stays at its first item, does
 not hover, and the laser or line is drawn still. The still SVG map draws
 the laser or line as a plain line.
 
+On the Star Map a working ship mines an asteroid with its laser. Sparks
+fly where the laser hits, and chips of ore drift back to the ship. A ship
+with an item mines that item's asteroid. A ship at work on nothing the
+task database knows mines a loose asteroid beside it, which has no name and
+goes when the work stops. Every asteroid holds one of seven minerals, such as
+gold or sapphire. The asteroid's id picks the mineral, which is decoration and
+means nothing. Under reduced motion the laser holds half lit, and nothing
+flies.
+
 ### How Vessels Launch
 
 A foreground agent is a ship. A background agent or subagent it starts is
