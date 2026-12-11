@@ -66,7 +66,7 @@ describe("Labels", () => {
     );
   });
 
-  it("puts the agent's name under a ship that chose its own", () => {
+  it("puts the name a ship chose under its agent's", () => {
     const [first, ...rest] = sampleDataset.agents;
     const fleet = Fleet.fromDataset(
       {
@@ -86,8 +86,8 @@ describe("Labels", () => {
     const labels = Labels.draw(galaxy, { ...parts, ships }, sky, "chart");
     const of = (id: string) => labels.find((l) => l.id === id);
     expect(of(first!.id)).toMatchObject({
-      text: "Measure Twice",
-      detail: `ship · ${first!.name}`,
+      text: first!.name,
+      detail: "Measure Twice",
     });
     expect(of(rest[0]!.id)).toMatchObject({
       text: rest[0]!.name,
