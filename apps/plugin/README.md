@@ -9,6 +9,12 @@ Code's own hook events, so the agent does not have to report it.
 | `SubagentStop`                   | The vessel returns                                              |
 | `SessionEnd`                     | Every vessel the session still has out returns                  |
 | `Notification`, permission asked | The session's agent turns amber: waiting for approval           |
+| `UserPromptSubmit`, from Herdr   | A tight beam from the sending agent to this session's agent     |
+
+A message one session sends another with Herdr's `hc send` arrives as a
+prompt that starts with `<hc from="machine/t7">`. The plugin keeps only
+that address, asks `hc get` which session sent it, and tells Atlas with
+`send_message` and a fixed note. The message's words stay in the session.
 
 The collector clears "Waiting for approval in its session" once the
 session works again, so the plugin only has to set it.

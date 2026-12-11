@@ -4,8 +4,9 @@ export type {
   CameraMode,
   Detail,
   DetailLevel,
+  MessageBeamMinutes,
   Panel,
   StarMapSettings,
   View,
 } from "./types";
-export { BEAM_AGES, DETAIL_LEVELS, PACE } from "./types";
+export { BEAM_AGES, DETAIL_LEVELS, MESSAGE_BEAM_MINUTES, PACE } from "./types";

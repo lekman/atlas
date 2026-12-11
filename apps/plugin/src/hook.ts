@@ -20,6 +20,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { bearerToken, callTool, reasonOf } from "./atlas-call";
+import { HerdrMessage } from "./herdr-message";
+import { HerdrReport } from "./herdr-report";
 import {
   plan,
   readHookInput,
@@ -98,6 +100,15 @@ async function send(input: HookInput): Promise<void> {
 
 if (import.meta.main) {
   const handed = process.env[INPUT_VARIABLE];
+  const message = handed ? JSON.parse(handed) : null;
+  if (message?.hook_event_name === "UserPromptSubmit") {
+    const bearer = bearerToken(ATLAS_URL) ?? "";
+    await HerdrReport.send(
+      message.sender,
+      HerdrReport.reach(ATLAS_URL, bearer, message.session_id),
+    ).catch((error) => log("UserPromptSubmit", "send_message", error));
+    process.exit(0);
+  }
   if (handed) {
     try {
       const input = readHookInput(JSON.parse(handed));
@@ -108,24 +119,28 @@ if (import.meta.main) {
     process.exit(0);
   }
   let input: HookInput | null = null;
+  let prompt: Record<string, string> | null = null;
   try {
-    input = readHookInput(JSON.parse(await Bun.stdin.text()));
+    const json = JSON.parse(await Bun.stdin.text());
+    [input, prompt] = [readHookInput(json), HerdrMessage.handover(json)];
   } catch {
     process.exit(0);
   }
-  if (!input) process.exit(0);
+  if (!input && !prompt) process.exit(0);
   const child = spawn(process.execPath, [import.meta.path], {
     detached: true,
     stdio: "ignore",
     env: {
       ...process.env,
-      [INPUT_VARIABLE]: JSON.stringify({
-        hook_event_name: input.event,
-        session_id: input.sessionId,
-        agent_id: input.agentId,
-        agent_type: input.agentType,
-        notification_type: input.notificationType,
-      }),
+      [INPUT_VARIABLE]: JSON.stringify(
+        prompt ?? {
+          hook_event_name: input?.event,
+          session_id: input?.sessionId,
+          agent_id: input?.agentId,
+          agent_type: input?.agentType,
+          notification_type: input?.notificationType,
+        },
+      ),
     },
   });
   child.unref();

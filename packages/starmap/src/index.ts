@@ -96,6 +96,8 @@ export { Narration } from "./narration";
 export {
   BEAM_AGES,
   type BeamAge,
+  MESSAGE_BEAM_MINUTES,
+  type MessageBeamMinutes,
   type CameraMode,
   DETAIL_LEVELS,
   type Detail,

@@ -49,6 +49,7 @@ const fresh: StarMapSettings = {
   openComms: false,
   showStats: true,
   clearBeamsAfter: 24,
+  messageBeamMinutes: 5,
   clearedBeams: [],
 };
 const store = new MemorySettingsStore(fresh);

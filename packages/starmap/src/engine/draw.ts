@@ -6,6 +6,7 @@ import { Heading } from "./heading";
 import { Mining } from "./mining";
 import type { Galaxy, Vector } from "../types";
 import {
+  type BeamDraw,
   BEAM_LIFE,
   type PlanetDraw,
   type ShipDraw,
@@ -97,24 +98,38 @@ export class Draw {
   }
 
   /**
-   * How a beam of a given age looks: the line fades in and out, and a pulse
-   * crosses in the first 4 seconds. Under reduced motion the line simply
-   * shows for its life, and no pulse moves.
+   * How a beam of a given age and life looks: it fades in and out, and a
+   * pulse crosses in the first 4 seconds. A beam that lives longer settles
+   * to a fainter light after its first 7 seconds, with packets streaming
+   * along it. Under reduced motion it simply shows for its life, and nothing
+   * moves.
    */
   static beam(
     age: number,
     reducedMotion = false,
-  ): { opacity: number; pulse: number; pulseOpacity: number } {
-    if (reducedMotion) return { opacity: 0.9, pulse: 0.5, pulseOpacity: 0 };
+    life: number = BEAM_LIFE,
+  ): Pick<BeamDraw, "opacity" | "pulse" | "pulseOpacity" | "stream" | "still"> {
+    const long = life > BEAM_LIFE;
+    if (reducedMotion)
+      return {
+        opacity: long ? 0.6 : 0.9,
+        pulse: 0.5,
+        pulseOpacity: 0,
+        stream: long ? 0.7 : 0,
+        still: true,
+      };
     const smooth = (t: number) => {
       const c = Math.min(1, Math.max(0, t));
       return c * c * (3 - 2 * c);
     };
+    const shown = smooth(age / 0.8) * (1 - smooth((age - (life - 2)) / 2));
+    const settled = long ? 0.55 + 0.35 * (1 - smooth((age - 5) / 2)) : 0.9;
     return {
-      opacity:
-        0.9 * smooth(age / 0.8) * (1 - smooth((age - (BEAM_LIFE - 2)) / 2)),
+      opacity: shown * settled,
       pulse: smooth(age / 4),
       pulseOpacity: age < 4 ? 1 : 1 - smooth((age - 4) / 1.5),
+      stream: long ? shown : 0,
+      still: false,
     };
   }
 }

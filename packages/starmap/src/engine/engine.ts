@@ -19,9 +19,8 @@ import type { SceneFrame } from "./types";
 
 /**
  * The Star Map as one moving picture: Atlas events in, one frame per moment
- * out. It ties the fleet, the camera director, the captions and the camera
- * rig together. It never reads the clock; the view passes `now`, in
- * seconds already scaled by pace.
+ * out, from the fleet, the director, the captions and the camera rig. It
+ * never reads the clock; the view passes `now`, scaled by pace.
  */
 export class StarMapEngine {
   /** The layout of systems, planets and tasks. */
@@ -30,7 +29,9 @@ export class StarMapEngine {
   readonly fleet: Fleet;
   private readonly director = new CameraDirector();
   private readonly captions = new Captions();
-  private readonly beams = new LiveBeams();
+  private readonly beams = new LiveBeams(
+    () => this.settings.messageBeamMinutes * 60,
+  );
   private readonly camerawork = new Camerawork();
   private readonly rocks = new RockLife();
   /** The designs the galaxy was laid out with; the reader's settings may change later. */
@@ -125,6 +126,7 @@ export class StarMapEngine {
           ships: new Map(ships.map((s) => [s.id, s.position])),
           tasks: new Map(tasks.map((t) => [t.id, t.position])),
           systems: new Map(this.galaxy.systems.map((s) => [s.id, s.position])),
+          shipSystems: new Map(ships.map((s) => [s.id, s.systemId])),
         },
         reducedMotion,
       ),
@@ -137,7 +139,7 @@ export class StarMapEngine {
     const nameOf = (id: string) => this.fleet.ships.get(id)?.name ?? id;
     const agentOf = (id: string) => this.fleet.ships.get(id)?.agentName ?? id;
     for (const h of happened) {
-      this.beams.add(h, now);
+      this.beams.add(h, now, this.fleet);
       const shot = Narration.shot(h);
       if (shot) this.director.ask(shot, now, this.settings.scope);
       const caption = Narration.caption(h, nameOf, agentOf);

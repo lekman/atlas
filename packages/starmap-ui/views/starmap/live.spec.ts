@@ -85,9 +85,10 @@ describe("LiveEngine", () => {
     expect(LiveEngine.feed(null, [message(3)], 2)).toBe(2);
     const live = LiveEngine.next(null, sampleDataset, inputs).live;
     expect(LiveEngine.feed(live, [message(3), message(4)], 2)).toBe(4);
-    expect(live.engine.frame(live.now, 1, false).beams).toHaveLength(2);
+    // Two messages between the same two ships draw one beam.
+    expect(live.engine.frame(live.now, 1, false).beams).toHaveLength(1);
     expect(LiveEngine.feed(live, [message(3), message(4)], 4)).toBe(4);
-    expect(live.engine.frame(live.now, 1, false).beams).toHaveLength(2);
+    expect(live.engine.frame(live.now, 1, false).beams).toHaveLength(1);
   });
 
   it("draws one label for each body, and none without its body, across readings that change in place and that start again", () => {

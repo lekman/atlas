@@ -65,6 +65,10 @@ export interface BeamDraw {
   /** How far the pulse has crossed, 0 to 1, and how bright it is. */
   pulse: number;
   pulseOpacity: number;
+  /** How bright the packets that stream along it are, 0 to 1; 0 for no stream. */
+  stream: number;
+  /** Reduced motion: the packets hold their places. */
+  still: boolean;
 }
 
 /**
@@ -110,7 +114,7 @@ export interface SceneFrame {
   caption: CaptionFrame | null;
 }
 
-/** A beam lives this many seconds; its pulse crosses in the first four. */
+/** An outside beam lives this many seconds; a beam's pulse crosses in the first four. */
 export const BEAM_LIFE = 7;
 
 /**

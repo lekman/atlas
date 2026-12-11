@@ -35,12 +35,34 @@ describe("Draw", () => {
   });
 
   it("fades a beam in, holds it, and fades it out with its pulse across", () => {
-    expect(Draw.beam(0)).toEqual({ opacity: 0, pulse: 0, pulseOpacity: 1 });
+    expect(Draw.beam(0)).toEqual({
+      opacity: 0,
+      pulse: 0,
+      pulseOpacity: 1,
+      stream: 0,
+      still: false,
+    });
     expect(Draw.beam(2).opacity).toBeCloseTo(0.9, 6);
     expect(Draw.beam(4).pulse).toBe(1);
     expect(Draw.beam(7).opacity).toBe(0);
     expect(Draw.beam(1, true)).toEqual(Draw.beam(3, true));
     expect(Draw.beam(1, true).pulseOpacity).toBe(0);
+  });
+
+  it("settles a long-lived beam to a fainter light with packets streaming, until its life ends", () => {
+    const life = 300;
+    expect(Draw.beam(2, false, life).opacity).toBeCloseTo(0.9, 6);
+    expect(Draw.beam(60, false, life).opacity).toBeCloseTo(0.55, 6);
+    expect(Draw.beam(60, false, life).stream).toBe(1);
+    expect(Draw.beam(life, false, life)).toMatchObject({
+      opacity: 0,
+      stream: 0,
+    });
+    expect(Draw.beam(60, true, life)).toMatchObject({
+      still: true,
+      stream: 0.7,
+    });
+    expect(Draw.beam(2).stream).toBe(0);
   });
 
   it("shows a ship in flight as parked at its target under reduced motion", () => {
