@@ -210,6 +210,11 @@ def blocked_detail(address: str) -> dict:
         detail.update(asked)
         detail["kind"] = detail["kind"] or "question"
         detail["questions"] = waiting_questions(address)
+        shown = screen_question(address) if not detail["questions"] else None
+        if shown:
+            # The screen can be past the question Herdr names, which stays the call's first one.
+            detail.update(question=shown["question"], options=[o["label"] for o in shown["options"]],
+                          questions=[shown])
     return detail
 
 
@@ -239,6 +244,16 @@ def waiting_questions(address: str) -> list | None:
     except (HerdrError, OSError, ValueError):
         return None
     return herdr_ask.waiting_questions(read.get("entries") or [])
+
+
+def screen_question(address: str) -> dict | None:
+    """The question a terminal's screen shows, for a call its transcript does not hold yet."""
+    import herdr_ask
+
+    try:
+        return herdr_ask.screen_question(hc("read", address, timeout=10))
+    except HerdrError:
+        return None
 
 
 def agents() -> dict:
@@ -590,9 +605,12 @@ def answer(args: dict) -> dict:
         return answer_permission(address, status, question, choice, text)
     answers = answers_of(args, question)
     asked = parse_question(str(status.get("msg") or ""))
-    if not asked or asked["question"] != question:
+    # The card names each question it answers, and `herdr_ask` presses nothing unless the screen shows it.
+    # Herdr's own words name the call's first question only, so they check an answer that names none.
+    named = isinstance(args.get("answers"), list) and bool(args["answers"])
+    if not asked or (not named and asked["question"] != question):
         raise HerdrError("the question in %s changed; read it again" % address)
-    herdr_ask.answer(address, answers)
+    herdr_ask.answer(address, answers, one_by_one=named)
     return {"address": address, "question": question, "answered": True, "answers": answers,
             **({"choice": answers[0]["picks"][0]} if len(answers) == 1 and len(answers[0]["picks"]) == 1
                and not answers[0]["other"] else {}),
