@@ -85,6 +85,13 @@
       "when": 1796342233087,
       "tag": "0011_stats_backfill",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797003599002,
+      "tag": "0012_ship_names",
+      "breakpoints": true
     }
   ]
 }

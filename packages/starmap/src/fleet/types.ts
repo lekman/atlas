@@ -21,7 +21,10 @@ export interface Target {
 /** One ship: an Atlas agent. */
 export interface Ship {
   id: string;
+  /** The name it flies under: the one its agent chose, or the agent's own. */
   name: string;
+  /** The agent's own name. */
+  agentName: string;
   systemId: string;
   status: AgentStatus;
   mode: ShipMode;

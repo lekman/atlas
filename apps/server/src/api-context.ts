@@ -27,6 +27,7 @@ import {
   type Overlay,
   type StoredEvent,
 } from "./store";
+import { ShipNames } from "./ship-names";
 import type { MergedDataset } from "./task-source";
 
 /** The options with their defaults, and what the routes share. */
@@ -87,7 +88,12 @@ export function createApiContext(options: ApiOptions): ApiContext {
       streams.broadcast(refreshFrame(tasks?.health().lastRefresh ?? null)),
     read: () => readDataset(database, overlay),
     served: (dataset) =>
-      servedDataset(dataset, { github, fakeDevelopment, idle, activity }),
+      servedDataset(ShipNames.overlay(database, dataset), {
+        github,
+        fakeDevelopment,
+        idle,
+        activity,
+      }),
     merged: () => mergedNow(database, tasks),
   };
 }

@@ -58,6 +58,25 @@ describe("Narration", () => {
     ).toBeNull();
   });
 
+  it("names the agent beside a ship that chose its own name", () => {
+    const ship = () => "Measure Twice";
+    const agent = (id: string) => `Agent ${id}`;
+    const caption = (kind: "needs" | "blocked") =>
+      Narration.caption({ kind, ship: "a", systems: ["s"] }, ship, agent);
+    expect(caption("needs")).toEqual({
+      text: "Measure Twice (Agent a) needs you",
+      detail: "Agent Agent a waits on you",
+    });
+    expect(caption("blocked")?.text).toBe("Measure Twice (Agent a) is blocked");
+    expect(
+      Narration.caption(
+        { kind: "beam", from: "a", to: "b", systems: ["s"] },
+        ship,
+        agent,
+      )?.detail,
+    ).toBe("Message from Agent a to Agent b");
+  });
+
   it("covers every kind of happening", () => {
     expect(
       Narration.shot({ kind: "arrived", ship: "a", systems: ["s"] })?.kind,

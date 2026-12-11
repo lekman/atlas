@@ -163,6 +163,7 @@ every open view.
 | `close_question`      | Closes an agent's question as answered elsewhere, or withdrawn         |
 | `launch_vessel`       | Adds a vessel launched from an agent: an `agent-launched` event        |
 | `return_vessel`       | Removes a vessel that has finished: an `agent-returned` event          |
+| `name_ship`           | Names the agent's ship on the Star Map; its address stays the same     |
 
 ### Agents' Questions
 

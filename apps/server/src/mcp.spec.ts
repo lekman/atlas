@@ -27,6 +27,7 @@ describe("createMcpServer", () => {
       "list_agents",
       "list_my_work",
       "list_open_questions",
+      "name_ship",
       "report_activity",
       "report_status",
       "return_vessel",

@@ -66,6 +66,35 @@ describe("Labels", () => {
     );
   });
 
+  it("puts the name a ship chose under its agent's", () => {
+    const [first, ...rest] = sampleDataset.agents;
+    const fleet = Fleet.fromDataset(
+      {
+        ...sampleDataset,
+        agents: sampleDataset.agents.map((a) =>
+          a === first ? { ...a, shipName: "Measure Twice" } : a,
+        ),
+      },
+      galaxy,
+    );
+    const ships = Draw.ships(fleet, galaxy, 0, false);
+    const sky = {
+      position: [0, 5000, 0] as const,
+      target: [0, 0, 0] as const,
+      fov: 32,
+    };
+    const labels = Labels.draw(galaxy, { ...parts, ships }, sky, "chart");
+    const of = (id: string) => labels.find((l) => l.id === id);
+    expect(of(first!.id)).toMatchObject({
+      text: first!.name,
+      detail: "Measure Twice",
+    });
+    expect(of(rest[0]!.id)).toMatchObject({
+      text: rest[0]!.name,
+      detail: "ship · agent",
+    });
+  });
+
   it("shows a task's label only close up, and never in the Chart view", () => {
     expect(Labels.fade(1e9, null)).toBe(0);
     const task = parts.tasks[0]!;

@@ -8,7 +8,13 @@
  * events the page applied after the server read it, so nothing already
  * shown is lost.
  */
-import { AtlasEvent, Dataset, ItemLog, type ItemLogEntry } from "@atlas/core";
+import {
+  AtlasEvent,
+  type Dataset,
+  ItemLog,
+  type ItemLogEntry,
+  ServedDataset,
+} from "@atlas/core";
 
 /** The header the server sets on the dataset: the last event it includes. */
 export const sequenceHeader = "x-atlas-sequence";
@@ -34,7 +40,7 @@ export async function loadSnapshot(
     throw new Error(`the server answered ${response.status} for the dataset`);
   const sequence = Number(response.headers.get(sequenceHeader) ?? 0);
   return {
-    dataset: Dataset.parse(await response.json()),
+    dataset: ServedDataset.parse(await response.json()),
     sequence: Number.isSafeInteger(sequence) ? sequence : 0,
   };
 }

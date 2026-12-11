@@ -1,9 +1,12 @@
-import type { AgentStatus, Dataset } from "@atlas/core";
+import { type AgentStatus, type Dataset, ShipName } from "@atlas/core";
 
 /** One ship in the fleet roster. */
 export interface RosterRow {
   id: string;
+  /** The agent's own name. */
   name: string;
+  /** The name its ship flies under, when the agent chose one. */
+  ship?: string;
   status: AgentStatus;
   /** The world's word for the status, as "underway". */
   word: string;
@@ -43,9 +46,11 @@ export class Roster {
         .filter(
           (a) => !a.parentId && (!scope || clientOf.get(a.groupId) === scope),
         )
-        .map((a) => ({
+        .map((a) => ({ a, ship: ShipName.of(a) }))
+        .map(({ a, ship }) => ({
           id: a.id,
           name: a.name,
+          ...(ship ? { ship } : {}),
           status: a.status,
           word: words[a.status],
           system: nameOf.get(clientOf.get(a.groupId) ?? "") ?? "",

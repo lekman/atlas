@@ -10,6 +10,8 @@ import type { Vector } from "../types";
 export interface ShipDraw {
   id: string;
   name: string;
+  /** The agent's own name, when the ship flies under another. */
+  agentName?: string;
   systemId: string;
   position: Vector;
   mode: ShipMode;

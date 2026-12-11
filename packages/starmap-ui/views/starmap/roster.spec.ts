@@ -30,6 +30,24 @@ describe("Roster", () => {
     ).toBe(true);
   });
 
+  it("carries the name a ship chose beside its agent's own", () => {
+    const agent = sampleDataset.agents.find((a) => !a.parentId)!;
+    const rows = Roster.rows(
+      {
+        ...sampleDataset,
+        agents: sampleDataset.agents.map((a) =>
+          a === agent ? { ...a, shipName: "Measure Twice" } : a,
+        ),
+      },
+      words,
+    );
+    expect(rows.find((r) => r.id === agent.id)).toMatchObject({
+      name: agent.name,
+      ship: "Measure Twice",
+    });
+    expect(rows.filter((r) => r.ship)).toHaveLength(1);
+  });
+
   it("keeps to the system in scope", () => {
     const client = sampleDataset.clients[0]!.id;
     const groups = new Set(

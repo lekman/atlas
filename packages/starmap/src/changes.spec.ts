@@ -49,6 +49,22 @@ describe("DatasetChanges", () => {
     expect(same((d) => ({ ...d, clients: renamed(d.clients, "name") }))).toBe(
       false,
     );
+    expect(
+      same((d) => ({
+        ...d,
+        agents: d.agents.map((a) => ({ ...a, shipName: `Ship ${a.id}` })),
+      })),
+    ).toBe(false);
+  });
+
+  it("tells a colon in a name from the space between two names", () => {
+    const named = (name: string, shipName: string) => ({
+      ...sampleDataset,
+      agents: sampleDataset.agents.map((a) => ({ ...a, name, shipName })),
+    });
+    expect(DatasetChanges.sameShape(named("A:", "B"), named("A", ":B"))).toBe(
+      false,
+    );
   });
 
   it("keeps the scene when only statuses, tasks or the work agents do change", () => {
