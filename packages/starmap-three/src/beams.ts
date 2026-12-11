@@ -23,6 +23,8 @@ interface Drawn {
   rod: Mesh<CylinderGeometry, ShaderMaterial>;
   packets: Points<BufferGeometry, ShaderMaterial>;
   pulse: Sprite;
+  /** How far the packets have run, in shares of the beam, gathered frame by frame so a change of length does not make them jump. */
+  phase: number;
 }
 
 /**
@@ -36,6 +38,7 @@ export class Beams {
   /** The group that holds every beam. */
   readonly group = new Group();
   private readonly pool: Drawn[] = [];
+  private last: number | null = null;
 
   /** `view` keeps a beam a few pixels wide; without one, beams take a fixed width. */
   constructor(private readonly view?: ShipView) {}
@@ -51,17 +54,20 @@ export class Beams {
         rod: LightRod.make(),
         packets: Packets.make(),
         pulse: Textures.glow(Colours.BEAM, 2.4, 1),
+        phase: 0,
       };
       this.pool.push(drawn);
       this.group.add(drawn.rod, drawn.packets, drawn.pulse);
     }
     const eye = new Vector3(...camera);
     const spread = this.spread();
+    const step = this.last === null ? 0 : Math.max(0, time - this.last);
+    this.last = time;
     this.pool.forEach((drawn, i) => {
       const beam = beams[i];
       drawn.rod.visible = drawn.pulse.visible = Boolean(beam);
       drawn.packets.visible = Boolean(beam?.stream);
-      if (beam) Beams.draw(drawn, beam, eye, spread, time);
+      if (beam) Beams.draw(drawn, beam, eye, spread, time, step);
     });
   }
 
@@ -75,12 +81,14 @@ export class Beams {
   }
 
   private static draw(
-    { rod, packets, pulse }: Drawn,
+    drawn: Drawn,
     beam: BeamDraw,
     eye: Vector3,
     spread: number,
     time: number,
+    step: number,
   ): void {
+    const { rod, packets, pulse } = drawn;
     const from = new Vector3(...beam.from);
     const to = new Vector3(...beam.to);
     const colour = Colours.beam(beam.kind);
@@ -96,7 +104,10 @@ export class Beams {
     stream.uColour!.value.setHex(colour);
     stream.uStream!.value = beam.stream;
     stream.uTime!.value = moment;
-    stream.uSpeed!.value = Packets.speed(from.distanceTo(to));
+    if (!beam.still)
+      drawn.phase =
+        (drawn.phase + step * Packets.speed(from.distanceTo(to))) % 1;
+    stream.uPhase!.value = drawn.phase;
     pulse.material.color.setHex(colour);
     pulse.position.lerpVectors(from, to, beam.pulse);
     pulse.scale.setScalar(2.4 + eye.distanceTo(pulse.position) * 0.02);

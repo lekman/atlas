@@ -15,9 +15,17 @@ import { join } from "node:path";
 
 import { safeName } from "./plan";
 
-/** The session's name from its record in `<home>/.claude/sessions`, or null. */
-export function sessionName(home: string, sessionId: string): string | null {
-  const folder = join(home, ".claude", "sessions");
+/**
+ * The session's name from its record in the Claude configuration folder's
+ * `sessions`, or null. The folder is `configuration` when a session runs
+ * under another account's CLAUDE_CONFIG_DIR, and `<home>/.claude` otherwise.
+ */
+export function sessionName(
+  home: string,
+  sessionId: string,
+  configuration?: string,
+): string | null {
+  const folder = join(configuration || join(home, ".claude"), "sessions");
   if (!existsSync(folder)) return null;
   for (const file of readdirSync(folder)) {
     if (!file.endsWith(".json")) continue;

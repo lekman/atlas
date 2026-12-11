@@ -37,6 +37,7 @@ const ATLAS_URL =
   process.env.ATLAS_MCP_URL ?? "https://server.tail051b7.ts.net/mcp";
 const STATE = join(HOME, ".claude", "atlas");
 const INPUT_VARIABLE = "ATLAS_HOOK_INPUT";
+const CONFIGURATION = process.env.CLAUDE_CONFIG_DIR;
 
 /** One line in the plugin's log: the event, the tool and a fixed reason. */
 function log(event: string, tool: string, error: unknown): void {
@@ -63,7 +64,7 @@ async function send(input: HookInput): Promise<void> {
   )
     return;
   if (input.event === "SessionEnd" && vessels.length === 0) return;
-  const name = sessionName(HOME, input.sessionId);
+  const name = sessionName(HOME, input.sessionId, CONFIGURATION);
   if (!name && input.event !== "SessionEnd" && input.event !== "SubagentStop")
     return;
   let agents: AtlasAgent[];

@@ -51,6 +51,12 @@ export class LiveBeams {
       return ship && fleet ? ShipPlaces.systemOf(fleet.ships, ship) : undefined;
     };
     this.expire(now);
+    if (happening.kind === "departed" && happening.interstellar)
+      this.sent = this.sent.filter(
+        (b) =>
+          b.kind !== "message" ||
+          (b.from.id !== happening.ship && b.to.id !== happening.ship),
+      );
     if (happening.kind === "beam") {
       const pair = new Set([happening.from, happening.to]);
       this.sent = this.sent.filter(

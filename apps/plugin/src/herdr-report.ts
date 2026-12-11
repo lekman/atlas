@@ -37,7 +37,7 @@ export class HerdrReport {
     return {
       call: (tool, input) => callTool(url, bearer, tool, input),
       terminal,
-      ownName: sessionName(homedir(), sessionId),
+      ownName: sessionName(homedir(), sessionId, process.env.CLAUDE_CONFIG_DIR),
       ownTerminal: process.env.HC_TERMINAL_ID,
     };
   }

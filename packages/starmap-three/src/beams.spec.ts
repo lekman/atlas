@@ -41,7 +41,6 @@ describe("Beams", () => {
     expect(rod.material.uniforms.uTo!.value.x).toBe(10);
     expect(rod.material.uniforms.uOpacity!.value).toBe(0.9);
     expect(packets.visible).toBe(true);
-    expect(packets.material.uniforms.uTime!.value).toBe(3);
     expect(pulse.position.x).toBe(5);
     beams.update([]);
     expect(beams.group.children.filter((c) => c.visible)).toHaveLength(0);
@@ -53,6 +52,20 @@ describe("Beams", () => {
     expect(parts(beams).packets.visible).toBe(false);
     beams.update([{ ...beam, still: true }], [0, 0, 0], 3);
     expect(parts(beams).packets.material.uniforms.uTime!.value).toBe(0);
+  });
+
+  it("moves the packets by the time since the last frame, so a beam that grows does not make them jump", () => {
+    const beams = new Beams();
+    beams.update([beam], [0, 0, 0], 100);
+    beams.update([beam], [0, 0, 0], 101);
+    const phase = () =>
+      parts(beams).packets.material.uniforms.uPhase!.value as number;
+    const after = phase();
+    expect(after).toBeCloseTo(0.3, 6);
+    beams.update([{ ...beam, to: [1000, 0, 0] }], [0, 0, 0], 101 + 1 / 60);
+    expect(phase() - after).toBeCloseTo(0.12 / 60, 6);
+    beams.update([{ ...beam, still: true }], [0, 0, 0], 200);
+    expect(phase() - after).toBeCloseTo(0.12 / 60, 6);
   });
 
   it("colours a message cyan and an outside event violet, even when a beam is reused", () => {

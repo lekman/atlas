@@ -113,6 +113,23 @@ describe("LiveBeams", () => {
     expect(beams.draw(400, places, false)).toEqual([]);
   });
 
+  it("drops a message when either ship leaves for another client, even if it is back by the next frame", () => {
+    const beams = new LiveBeams(() => 300);
+    beams.add(message("a", "b"), 0);
+    beams.add(
+      { kind: "departed", ship: "b", systems: ["star"], interstellar: false },
+      1,
+    );
+    expect(beams.draw(2, places, false)).toHaveLength(1);
+    beams.add(
+      { kind: "departed", ship: "b", systems: ["star"], interstellar: true },
+      3,
+    );
+    expect(beams.draw(4, places, false)).toEqual([]);
+    beams.add(message("a", "b"), 5);
+    expect(beams.draw(6, places, false)).toHaveLength(1);
+  });
+
   it("drops a message once either ship moves to another client", () => {
     const fleet = {
       ships: new Map([

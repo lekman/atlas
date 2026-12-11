@@ -26,6 +26,17 @@ const record = (file: string, text: string) => {
 };
 
 describe("sessionName", () => {
+  it("reads the record in another account's configuration folder when given one", () => {
+    const folder = mkdtempSync(join(tmpdir(), "atlas-account-"));
+    mkdirSync(join(folder, "sessions"));
+    writeFileSync(
+      join(folder, "sessions", "1.json"),
+      JSON.stringify({ sessionId: "s-account", name: "Roll Call" }),
+    );
+    expect(sessionName("/nowhere", "s-account", folder)).toBe("Roll Call");
+    expect(sessionName("/nowhere", "s-account")).toBeNull();
+  });
+
   it("is null when there are no session records", () => {
     expect(sessionName(home, SESSION)).toBeNull();
   });

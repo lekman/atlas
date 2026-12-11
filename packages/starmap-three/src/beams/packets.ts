@@ -22,11 +22,11 @@ attribute vec2 aSeed;
 uniform vec3 uFrom;
 uniform vec3 uTo;
 uniform float uTime;
-uniform float uSpeed;
+uniform float uPhase;
 uniform float uRatio;
 varying float vLight;
 void main() {
-  float t = fract(aSeed.x + uTime * uSpeed);
+  float t = fract(aSeed.x + uPhase);
   vec4 eye = viewMatrix * vec4(mix(uFrom, uTo, t), 1.0);
   gl_Position = projectionMatrix * eye;
   float ends = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.94, 1.0, t));
@@ -70,7 +70,7 @@ export class Packets {
         uFrom: { value: new Vector3() },
         uTo: { value: new Vector3() },
         uTime: { value: 0 },
-        uSpeed: { value: 0.1 },
+        uPhase: { value: 0 },
         uRatio: { value: 1 },
         uColour: { value: new Color() },
         uStream: { value: 1 },
