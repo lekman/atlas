@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.0](https://github.com/lekman/atlas/compare/v0.38.1...v0.39.0) (2026-12-11)
+
+
+### Features
+
+* **starmap:** ships mine asteroids that hold gold, crystals and more ([#344](https://github.com/lekman/atlas/issues/344)) ([4de5a83](https://github.com/lekman/atlas/commit/4de5a83ca4659700a060558e52cc9f841d3b5b90))
+
 ## [0.38.1](https://github.com/lekman/atlas/compare/v0.38.0...v0.38.1) (2026-12-11)
 
 
