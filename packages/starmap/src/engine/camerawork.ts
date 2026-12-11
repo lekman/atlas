@@ -77,7 +77,7 @@ export class Camerawork {
       shot?.kind !== this.shown.shot?.kind
     ) {
       const next = shot
-        ? CameraRig.shot(shot, stage, 0, phase(shot.subject))
+        ? CameraRig.shot(shot, stage, 0, phase(shot.subject), aspect)
         : null;
       const distance =
         this.last && next
@@ -100,6 +100,7 @@ export class Camerawork {
         stage,
         reducedMotion ? 0 : elapsed,
         phase(own.subject),
+        aspect,
       );
     const pose =
       (this.base && this.offset.apply(this.base)) ??

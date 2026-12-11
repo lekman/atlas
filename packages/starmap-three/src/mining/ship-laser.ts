@@ -33,8 +33,6 @@ export interface LaserMoment {
   still: boolean;
   /** The working colour. */
   colour: number;
-  /** The view's height in pixels, which sizes the sparks. */
-  height: number;
 }
 
 /**
@@ -90,7 +88,7 @@ export class ShipLaser {
     nose: Vector3,
     hit: Vector3,
     ore: TaskDraw["ore"],
-    { time, phase, colour, height }: LaserMoment,
+    { time, phase, colour }: LaserMoment,
   ): void {
     const { uniforms } = sparks.material as ShaderMaterial;
     uniforms.uHit!.value.copy(hit);
@@ -98,6 +96,5 @@ export class ShipLaser {
     uniforms.uLaser!.value.setHex(colour);
     uniforms.uOre!.value.setHex(ore.glint);
     uniforms.uTime!.value = time + phase;
-    uniforms.uHeight!.value = height;
   }
 }

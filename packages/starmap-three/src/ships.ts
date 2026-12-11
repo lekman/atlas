@@ -102,7 +102,6 @@ export class Ships {
         still,
         phase: craft.motion.phase,
         colour: Colours.parse(this.palette?.running ?? ""),
-        height: this.view?.size.height ?? 800,
       });
     }
     for (const id of this.craft.keys()) if (!seen.has(id)) this.remove(id);

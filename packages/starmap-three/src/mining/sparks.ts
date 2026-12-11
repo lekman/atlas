@@ -5,6 +5,7 @@ import {
   Color,
   Points,
   ShaderMaterial,
+  Vector2,
   Vector3,
 } from "three";
 
@@ -87,9 +88,14 @@ export class Sparks {
       depthWrite: false,
       blending: AdditiveBlending,
     });
+    const size = new Vector2();
     const motes = new Points(geometry, material);
     // The shader places the motes, so the box three.js would test is wrong.
     motes.frustumCulled = false;
+    // Points are sized in the canvas's own pixels, of which a sharp screen has more.
+    motes.onBeforeRender = (renderer) => {
+      material.uniforms.uHeight!.value = renderer.getDrawingBufferSize(size).y;
+    };
     return motes;
   }
 }

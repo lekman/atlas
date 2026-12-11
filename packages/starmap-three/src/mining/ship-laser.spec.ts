@@ -27,7 +27,6 @@ const moment = {
   phase: 1,
   still: false,
   colour: 0x5dffa0,
-  height: 600,
 };
 
 const body = () => {
