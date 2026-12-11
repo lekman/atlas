@@ -48,7 +48,7 @@ import re
 import time
 
 import herdr
-from herdr_match import same_question, screen_text
+from herdr_match import same_question, screen_text, squash
 
 RULE = re.compile(r"^\s*─{8,}")
 ROW = re.compile(r"^\s*(❯)?\s*(\d+)\.\s+(.*?)\s*$")
@@ -260,14 +260,18 @@ class Driver:
     def type_other(self, text: str) -> None:
         herdr.hc("send", "--force", self.address, text, timeout=15)
 
+    def turn(self, dialog: Dialog, key: str) -> Dialog:
+        """The tab one Left or Right away. These keys move the caret on the Other row, so the cursor leaves
+        that row first."""
+        if dialog.kind == "question" and dialog.rows and dialog.cursor == len(dialog.rows) - 1:
+            self.keys("up")
+        self.keys(key)
+        return self.read()
+
     def first_tab(self, dialog: Dialog, count: int) -> Dialog:
-        """The first question's tab, one Left at a time. Left moves the caret on the Other row, so on each
-        tab the cursor leaves that row before the next Left."""
+        """The first question's tab, one Left at a time."""
         for _ in range(count + 1):
-            if dialog.kind == "question" and dialog.rows and dialog.cursor == len(dialog.rows) - 1:
-                self.keys("up")
-            self.keys("left")
-            dialog = self.read()
+            dialog = self.turn(dialog, "left")
         return dialog
 
     def answer(self, answers: list[dict], one_by_one: bool = False) -> None:
@@ -294,31 +298,47 @@ class Driver:
 
     def one_of(self, dialog: Dialog, answer: dict) -> None:
         """Answers one question of a call with several, on whichever tab asks it. The call is submitted when
-        that was the last one; until then the next question stays on the screen for the next answer."""
-        asked, tabs = str(answer.get("question") or ""), dialog.tabs
-        if not self.shows(dialog, asked):
-            dialog = self.first_tab(dialog, tabs)
-            for _ in range(tabs - 1):
-                if self.shows(dialog, asked):
-                    break
-                if dialog.kind == "question" and dialog.cursor == len(dialog.rows) - 1:
-                    self.keys("up")
-                self.keys("right")
-                dialog = self.read()
+        no question is left; until then the next one left stays on the screen for the next answer."""
+        tabs = dialog.tabs
+        at, dialog = self.tab_of(dialog, str(answer.get("question") or ""))
         self.one(dialog, answer)
         dialog = self.read()
+        for _ in range(tabs):
+            if dialog.kind != "question":
+                break
+            dialog = self.turn(dialog, "right")
         if dialog.kind != "review":
-            return
+            raise herdr.HerdrError("%s did not reach the review of the answers; nothing was submitted" % self.address)
         listed = ask_review(dialog)
         if len(listed) != tabs:
             raise herdr.HerdrError("the review in %s lists %d answers; nothing was submitted" % (self.address, len(listed)))
-        if UNANSWERED in listed:
-            self.first_tab(dialog, tabs)
-            return
-        if not any(same_words(unquoted(self.expected[0]), unquoted(shown)) for shown in listed):
+        if not same_words(unquoted(self.expected[0]), unquoted(listed[at])):
             raise herdr.HerdrError("the review in %s does not show %r; nothing was submitted"
                                    % (self.address, self.expected[0]))
+        if UNANSWERED in listed:
+            for _ in range(tabs - listed.index(UNANSWERED)):
+                dialog = self.turn(dialog, "left")
+            return
         self.press_submit(dialog)
+
+    def tab_of(self, dialog: Dialog, asked: str) -> tuple[int, Dialog]:
+        """Goes to the tab that asks `asked`, and says which it is. The same words win. A question cut short
+        counts only when one tab alone can be it."""
+        tabs, near = dialog.tabs, []
+        dialog = self.first_tab(dialog, tabs)
+        for at in range(tabs):
+            if at:
+                dialog = self.turn(dialog, "right")
+            if dialog.kind == "question" and squash(dialog.question) == squash(asked):
+                return at, dialog
+            if self.shows(dialog, asked):
+                near.append(at)
+        if len(near) != 1:
+            raise herdr.HerdrError("%s: %r %s; nothing was pressed" % (
+                self.address, asked[:80], "could be more than one question" if near else "is another question"))
+        for _ in range(tabs - 1 - near[0]):
+            dialog = self.turn(dialog, "left")
+        return near[0], dialog
 
     def one(self, dialog: Dialog, answer: dict) -> None:
         """Answers the question on the screen, which must be `answer`'s. When it does not look the same, the

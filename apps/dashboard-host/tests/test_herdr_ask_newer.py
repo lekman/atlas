@@ -212,9 +212,37 @@ class DrivingNewer(unittest.TestCase):
         herdr_ask.answer("t3", [given(GATES, "Gate 2")], one_by_one=True)
         self.assertEqual((d.result, d.tab), (None, 0))
         herdr_ask.answer("t3", [given(DEPOT, "North")], one_by_one=True)
-        self.assertEqual((d.result, d.tab), (None, 1))
-        herdr_ask.answer("t3", [given(GATES, "Gate 2")], one_by_one=True)
         self.assertEqual(d.result, [["North"], ["Gate 2"]])
+
+    def test_questions_that_start_the_same_are_told_apart(self):
+        start = "Should the nightly deployment use the production credentials when deploying to the "
+        east, west = ({**DEPOT, "question": start + end, "options": ["Yes", "No"]} for end in ("east region?", "west region?"))
+        d = self.dialog(east, west)
+        herdr_ask.answer("t3", [given(west, "Yes")], one_by_one=True)
+        self.assertEqual((d.result, d.tab, d.single[1]), (None, 0, 0))
+        self.assertFalse(d.answer(0))
+        d = self.dialog(east, west)
+        with self.assertRaisesRegex(herdr.HerdrError, "more than one"):
+            herdr_ask.answer("t3", [given({"question": start.strip()}, "Yes")], one_by_one=True)
+        self.assertNotIn("enter", d.pressed)
+
+    def test_an_answer_the_review_shows_on_another_row_is_not_submitted(self):
+        one, two = DEPOT, {**DEPOT, "question": "And the second delivery?", "header": "Second"}
+        d = self.dialog(one, two)
+        herdr_ask.answer("t3", [given(one, "North")], one_by_one=True)
+        key, slipped = d.key, []
+
+        def slip(name):
+            # The cursor moves between the read and the first enter.
+            if name == "enter" and not slipped:
+                slipped.append(name)
+                key("down")
+            key(name)
+
+        d.key = slip
+        with self.assertRaisesRegex(herdr.HerdrError, "does not show 'North'"):
+            herdr_ask.answer("t3", [given(two, "North")], one_by_one=True)
+        self.assertIsNone(d.result)
 
     def test_a_question_on_no_tab_picks_nothing(self):
         d = self.dialog(DEPOT, GATES)
