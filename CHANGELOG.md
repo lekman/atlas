@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.38.1](https://github.com/lekman/atlas/compare/v0.38.0...v0.38.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **dashboard:** answer the question dialog Claude Code now draws ([#342](https://github.com/lekman/atlas/issues/342)) ([f6fe779](https://github.com/lekman/atlas/commit/f6fe779cbb133fa98bb5f59b6c6d406847e415d5))
+
 ## [0.38.0](https://github.com/lekman/atlas/compare/v0.37.0...v0.38.0) (2026-12-11)
 
 
