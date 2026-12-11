@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.38.0](https://github.com/lekman/atlas/compare/v0.37.0...v0.38.0) (2026-12-11)
+
+
+### Features
+
+* **starmap:** agents name their own ships ([#341](https://github.com/lekman/atlas/issues/341)) ([143b9dc](https://github.com/lekman/atlas/commit/143b9dc8c7ff4dadc87a98ca59be2fcc1b274380))
+
 ## [0.37.0](https://github.com/lekman/atlas/compare/v0.36.1...v0.37.0) (2026-12-09)
 
 
