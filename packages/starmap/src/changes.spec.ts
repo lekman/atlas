@@ -49,6 +49,12 @@ describe("DatasetChanges", () => {
     expect(same((d) => ({ ...d, clients: renamed(d.clients, "name") }))).toBe(
       false,
     );
+    expect(
+      same((d) => ({
+        ...d,
+        agents: d.agents.map((a) => ({ ...a, shipName: `Ship ${a.id}` })),
+      })),
+    ).toBe(false);
   });
 
   it("keeps the scene when only statuses, tasks or the work agents do change", () => {

@@ -26,7 +26,8 @@ const LABEL_LIFT = STAR_RADIUS + 8;
 
 /**
  * The labels for one moment: every system, planet, task and ship, named
- * with the real term underneath. A label fades out over the last quarter
+ * with the real term underneath: for a ship that chose its name, its
+ * agent's own name. A label fades out over the last quarter
  * of its reach from the camera, which is longer in the Chart view, and is
  * left out once it is gone.
  */
@@ -83,7 +84,11 @@ export class Labels {
       ...parts.tasks.flatMap((t) =>
         label(t.id, "task", names.get(t.id)?.name ?? t.id, t.position),
       ),
-      ...parts.ships.flatMap((s) => label(s.id, "ship", s.name, s.position)),
+      ...parts.ships.flatMap((s) =>
+        label(s.id, "ship", s.name, s.position).map((l) =>
+          s.agentName ? { ...l, detail: `ship · ${s.agentName}` } : l,
+        ),
+      ),
     ];
   }
 }

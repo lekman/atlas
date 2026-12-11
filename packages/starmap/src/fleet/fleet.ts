@@ -1,3 +1,4 @@
+import { ShipName } from "@atlas/core";
 import type { AgentStatus, AtlasEvent, Dataset } from "@atlas/core";
 
 import { Travel } from "../travel";
@@ -5,13 +6,8 @@ import type { Galaxy, Vector } from "../types";
 import { FleetEvents } from "./events";
 import { ShipPlaces } from "./places";
 import { ShipKinds } from "./ship-kind";
-import {
-  HOLD,
-  type Happening,
-  type Ship,
-  type ShipMode,
-  type Target,
-} from "./types";
+import { HOLD } from "./types";
+import type { Happening, Ship, ShipMode, Target } from "./types";
 
 /**
  * The ships and where they are. Events change them through FleetEvents;
@@ -32,14 +28,17 @@ export class Fleet {
   ): Fleet {
     const fleet = new Fleet(galaxy);
     const clientOf = new Map(dataset.groups.map((g) => [g.id, g.clientId]));
-    for (const agent of dataset.agents)
-      fleet.add(
+    for (const agent of dataset.agents) {
+      const ship = fleet.add(
         agent.id,
         agent.name,
         clientOf.get(agent.groupId) ?? "",
         agent.status,
         agent.workingOn,
-      ).kind = ShipKinds.of(agent, dataset.accounts, carriers);
+      );
+      ship.name = ShipName.of(agent) ?? agent.name;
+      ship.kind = ShipKinds.of(agent, dataset.accounts, carriers);
+    }
     return fleet;
   }
 
@@ -57,6 +56,7 @@ export class Fleet {
     const ship: Ship = {
       id,
       name,
+      agentName: name,
       systemId,
       status,
       mode: HOLD[status],

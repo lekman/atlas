@@ -41,6 +41,7 @@ export class Draw {
       return {
         id: ship.id,
         name: ship.name,
+        ...(ship.name === ship.agentName ? {} : { agentName: ship.agentName }),
         systemId: ShipPlaces.systemOf(fleet.ships, ship),
         position,
         mode: reducedMotion && ship.trip ? "parked" : ship.mode,

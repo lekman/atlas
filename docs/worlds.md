@@ -142,6 +142,11 @@ Astronomer a probe launches a launch, in Mariner a ship lowers a tender,
 and the other four worlds send out a smaller scout, bee, retainer or
 staff member.
 
+On the Star Map an agent can choose the name its ship flies under, with
+the `name_ship` tool. The names follow the Culture ships in Iain M.
+Banks's novels: dry, and about the agent's work, mood or philosophy. The
+agent's own name stays beside it, and stays its message address.
+
 A vessel leaves from its parent, flies to its task and works it as an
 agent does: a finer laser in Astronomer, a finer line and float in
 Mariner, parked beside the item in the other worlds. Agents keep their

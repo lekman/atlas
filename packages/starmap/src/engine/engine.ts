@@ -133,11 +133,12 @@ export class StarMapEngine {
   /** Turns happenings into shots, captions and beams. An outside event asks for a beam only. */
   private narrate(happened: readonly Happening[], now: number): void {
     const nameOf = (id: string) => this.fleet.ships.get(id)?.name ?? id;
+    const agentOf = (id: string) => this.fleet.ships.get(id)?.agentName ?? id;
     for (const h of happened) {
       this.beams.add(h, now);
       const shot = Narration.shot(h);
       if (shot) this.director.ask(shot, now, this.settings.scope);
-      const caption = Narration.caption(h, nameOf);
+      const caption = Narration.caption(h, nameOf, agentOf);
       if (caption) this.captions.announce(caption);
     }
   }

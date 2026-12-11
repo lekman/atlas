@@ -40,38 +40,47 @@ export class Narration {
     }
   }
 
-  /** The caption for a happening, by the ships' names, or null for one that needs no words. */
+  /**
+   * The caption for a happening, by the ships' names, or null for one that
+   * needs no words. The detail names the agents. A ship that needs the
+   * reader or is stuck has its agent in the text too, as it says who to help.
+   */
   static caption(
     happening: Happening,
     nameOf: (ship: string) => string,
+    agentOf: (ship: string) => string = nameOf,
   ): Caption | null {
+    const both = (ship: string) =>
+      nameOf(ship) === agentOf(ship)
+        ? nameOf(ship)
+        : `${nameOf(ship)} (${agentOf(ship)})`;
     switch (happening.kind) {
       case "beam":
         return {
           text: `Tight beam: ${nameOf(happening.from)} to ${nameOf(happening.to)}`,
-          detail: `Message from ${nameOf(happening.from)} to ${nameOf(happening.to)}`,
+          detail: `Message from ${agentOf(happening.from)} to ${agentOf(happening.to)}`,
         };
       case "departed":
         return {
           text: happening.interstellar
             ? `${nameOf(happening.ship)} on an interstellar burn`
             : `${nameOf(happening.ship)} under way`,
-          detail: `${nameOf(happening.ship)} moves to new work`,
+          detail: `${agentOf(happening.ship)} moves to new work`,
         };
       case "needs":
         return {
-          text: `${nameOf(happening.ship)} needs you`,
-          detail: `Agent ${nameOf(happening.ship)} waits on you`,
+          text: `${both(happening.ship)} needs you`,
+          detail: `Agent ${agentOf(happening.ship)} waits on you`,
         };
       case "blocked":
         return {
-          text: `${nameOf(happening.ship)} is blocked`,
-          detail: `Agent ${nameOf(happening.ship)} is blocked`,
+          text: `${both(happening.ship)} is blocked`,
+          detail: `Agent ${agentOf(happening.ship)} is blocked`,
         };
       case "launched":
         return {
           text: `${nameOf(happening.ship)} launched`,
-          detail: `Subagent ${nameOf(happening.ship)} started`,
+          detail: `Subagent ${agentOf(happening.ship)} started`,
         };
       default:
         return null;

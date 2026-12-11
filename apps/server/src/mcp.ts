@@ -15,13 +15,14 @@ import { registerAnswerTool } from "./mcp-answer-tool";
 import { registerAskTools } from "./mcp-ask-tools";
 import { mcpContext, type McpOptions } from "./mcp-context";
 import { registerOpenQuestionsTool } from "./mcp-open-questions-tool";
+import { registerShipTool } from "./mcp-ship-tool";
 import { registerVesselTools } from "./mcp-vessel-tools";
 import { registerWorkTool } from "./mcp-work-tool";
 
 export type { McpOptions } from "./mcp-context";
 
 const instructions =
-  'Atlas is the shared map of agents, clients and work. Call report_status when you start, change what you are doing, wait on someone, or finish. Call launch_vessel when you start a background agent or subagent, and return_vessel when it finishes. Use your agent id from list_agents. Ask the person with ask_question: it returns at once, and the answer comes back to your session as a message. When a piece of work finishes (a pull request merges, a task completes, a deliverable ships), call report_status with status idle, a note that starts with "Done:" and names the work, and a detail that says in plain text what was done, what was checked and what is still open; the person reads it as a Done message under your agent. When an error stops your work, call report_status with status error, the error in the note and what you tried in detail. Do not post a Done message at the end of every reply.';
+  'Atlas is the shared map of agents, clients and work. Call report_status when you start, change what you are doing, wait on someone, or finish. Call launch_vessel when you start a background agent or subagent, and return_vessel when it finishes. Use your agent id from list_agents. Ask the person with ask_question: it returns at once, and the answer comes back to your session as a message. When a piece of work finishes (a pull request merges, a task completes, a deliverable ships), call report_status with status idle, a note that starts with "Done:" and names the work, and a detail that says in plain text what was done, what was checked and what is still open; the person reads it as a Done message under your agent. When an error stops your work, call report_status with status error, the error in the note and what you tried in detail. Do not post a Done message at the end of every reply. Your ship on the Star Map can fly under a name you choose: call name_ship once, if it has none.';
 
 /** An MCP server with every Atlas tool, scoped to the calling machine. */
 export function createMcpServer(options: McpOptions): McpServer {
@@ -33,6 +34,7 @@ export function createMcpServer(options: McpOptions): McpServer {
   registerAgentTools(server, context);
   registerActivityTool(server, context);
   registerVesselTools(server, context);
+  registerShipTool(server, context);
   registerWorkTool(server, context);
   registerOpenQuestionsTool(server, context);
   registerAnswerTool(server, context);
