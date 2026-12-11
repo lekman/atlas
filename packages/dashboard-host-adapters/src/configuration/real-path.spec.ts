@@ -32,4 +32,16 @@ describe("RealPath", () => {
       join(root, "real", "not", "here"),
     );
   });
+
+  test("follows a link before the `..` after it, as Python does", () => {
+    mkdirSync(join(root, "deep", "sub"), { recursive: true });
+    mkdirSync(join(root, "deep", "Vault"));
+    symlinkSync(join(root, "deep", "sub"), join(root, "jump"));
+    expect(RealPath.of(`${root}/jump/../Vault`, "/h")).toBe(
+      join(root, "deep", "Vault"),
+    );
+    expect(RealPath.of("jump/../Vault", "/h", root)).toBe(
+      join(root, "deep", "Vault"),
+    );
+  });
 });
