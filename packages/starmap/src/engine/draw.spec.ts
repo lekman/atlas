@@ -21,13 +21,17 @@ describe("Draw", () => {
     );
   });
 
-  it("points a working ship's laser at its rock, and no other ship's", () => {
+  it("points a working ship's laser at the rock it mines, and no other ship's", () => {
     const fleet = Fleet.fromDataset(sampleDataset, galaxy);
-    for (const ship of Draw.ships(fleet, galaxy, 0, false))
-      expect(ship.laser !== null).toBe(
-        ship.mode === "working" &&
-          fleet.ships.get(ship.id)!.target.kind === "task",
-      );
+    const ships = Draw.ships(fleet, galaxy, 0, false);
+    expect(ships.some((s) => s.laser)).toBe(true);
+    for (const ship of ships) {
+      expect(ship.laser !== null).toBe(ship.mode === "working");
+      expect(ship.rock !== null).toBe(ship.mode === "working");
+      const target = fleet.ships.get(ship.id)!.target;
+      if (ship.rock && target.kind === "task")
+        expect(ship.rock.id).toBe(target.id);
+    }
   });
 
   it("fades a beam in, holds it, and fades it out with its pulse across", () => {

@@ -1,6 +1,7 @@
 import { SHIP_ORBIT, type Shot } from "../director";
 import type { Vector } from "../types";
 import { Vectors } from "../vectors";
+import { StarSpread } from "./star-spread";
 import { CHART, FOV, type Pose, type Stage } from "./types";
 
 const ring = (
@@ -14,26 +15,12 @@ const ring = (
   target[2] + Math.sin(angle) * distance,
 ];
 
-/** The middle of all stars, how far apart the farthest two are, and how far the farthest is from the middle. */
-const spread = (
-  stars: readonly Vector[],
-): { centre: Vector; width: number; reach: number } => {
-  if (!stars.length) return { centre: [0, 0, 0], width: 0, reach: 0 };
-  const sum = stars.reduce((a, b) => Vectors.add(a, b), [0, 0, 0] as Vector);
-  const centre = Vectors.scale(sum, 1 / stars.length);
-  const width = Math.max(
-    0,
-    ...stars.flatMap((a) => stars.map((b) => Vectors.distance(a, b))),
-  );
-  const reach = Math.max(0, ...stars.map((s) => Vectors.distance(s, centre)));
-  return { centre, width, reach };
-};
-
 /**
  * Where the camera sits for a shot. A ship shot circles the ship slowly,
  * near enough to hold a rock it works; a beam shot looks across the beam
  * from the side; a planet, system or galaxy shot circles wider. `elapsed`
- * is seconds into the shot, and `phase` its starting angle.
+ * is seconds into the shot, `phase` its starting angle, and `aspect` the
+ * screen's width over its height.
  */
 export class CameraRig {
   /** The pose for a 3D view shot, or null when its subject is gone. */
@@ -42,6 +29,7 @@ export class CameraRig {
     stage: Stage,
     elapsed: number,
     phase: number,
+    aspect = 1,
   ): Pose | null {
     const view = (position: Vector, target: Vector): Pose => ({
       position,
@@ -52,10 +40,14 @@ export class CameraRig {
       const ship = stage.ship(shot.subject);
       if (!ship) return null;
       const target = ship.task
-        ? Vectors.lerp(ship.position, ship.task, 0.4)
+        ? Vectors.lerp(ship.position, ship.task, 0.6)
         : ship.position;
+      // A screen taller than wide shows less to the sides, so the camera
+      // stands back until the ship and its rock both fit.
+      const back = ship.task && !ship.transit ? Math.max(1, 1 / aspect) : 1;
       const distance =
-        SHIP_ORBIT[ship.transit ? "transit" : ship.task ? "working" : "alone"];
+        SHIP_ORBIT[ship.transit ? "transit" : ship.task ? "working" : "alone"] *
+        back;
       return view(
         ring(target, phase + elapsed * SHIP_ORBIT.speed, distance, 0.36),
         target,
@@ -104,7 +96,7 @@ export class CameraRig {
         ? view(ring(star, phase + elapsed * 0.012, 660, 0.5), star)
         : null;
     }
-    const { centre, width } = spread(stage.systems());
+    const { centre, width } = StarSpread.of(stage.systems());
     return view(ring(centre, phase, Math.max(width * 0.85, 900), 0.47), centre);
   }
 
@@ -117,7 +109,7 @@ export class CameraRig {
     aspect: number,
   ): Pose {
     const stars = scope ? [stage.system(scope) ?? [0, 0, 0]] : stage.systems();
-    const { centre, reach } = spread(stars);
+    const { centre, reach } = StarSpread.of(stars);
     const radius = CHART.radius + reach;
     // Fit a sphere around every star inside the narrower half of the view,
     // so no star clips whatever the angle or the aspect.

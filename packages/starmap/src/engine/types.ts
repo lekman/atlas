@@ -3,6 +3,7 @@ import type { AgentStatus } from "@atlas/core";
 import type { Pose } from "../camera";
 import type { CaptionFrame } from "../captions";
 import type { ShipKind, ShipMode } from "../fleet";
+import type { MineralLook } from "../looks";
 import type { View } from "../settings";
 import type { Vector } from "../types";
 
@@ -16,8 +17,10 @@ export interface ShipDraw {
   position: Vector;
   mode: ShipMode;
   status: AgentStatus;
-  /** The point its laser hits while it works, or null. */
+  /** The point on its rock its laser hits while it works, or null. */
   laser: Vector | null;
+  /** The rock it mines while it works, or null. */
+  rock: TaskDraw | null;
   /** Which way it faces, as a unit vector. */
   heading: Vector;
   /** How hard its engine burns, 0 to 1. */
@@ -32,11 +35,13 @@ export interface PlanetDraw {
   position: Vector;
 }
 
-/** A task's rock as the renderer draws it. */
+/** A rock as the renderer draws it: a task's, or a loose one a ship mines. */
 export interface TaskDraw {
   id: string;
   position: Vector;
   size: number;
+  /** How its ore looks. */
+  ore: MineralLook;
 }
 
 /** What a beam carries: a message between ships, or an event from an outside system. */

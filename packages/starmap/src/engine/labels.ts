@@ -81,9 +81,11 @@ export class Labels {
           z,
         ]);
       }),
-      ...parts.tasks.flatMap((t) =>
-        label(t.id, "task", names.get(t.id)?.name ?? t.id, t.position),
-      ),
+      ...parts.tasks.flatMap((t) => {
+        // A loose rock has no task, so no name.
+        const name = names.get(t.id)?.name;
+        return name ? label(t.id, "task", name, t.position) : [];
+      }),
       ...parts.ships.flatMap((s) =>
         label(s.id, "ship", s.agentName ?? s.name, s.position).map((l) =>
           s.agentName ? { ...l, detail: s.name } : l,

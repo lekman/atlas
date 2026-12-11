@@ -9,4 +9,12 @@ export {
   type Stop,
   SURFACE,
 } from "./looks";
+export {
+  MINERAL_LOOKS,
+  type Mineral,
+  type MineralLook,
+  MINERALS,
+  Minerals,
+  type OreForm,
+} from "./minerals";
 export { MARKS, STARS, type StarLook } from "./stars";

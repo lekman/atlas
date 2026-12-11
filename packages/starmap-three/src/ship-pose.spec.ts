@@ -20,6 +20,7 @@ const ship = (over: object = {}) => ({
   mode: "transit" as const,
   status: "running" as const,
   laser: null,
+  rock: null,
   heading: [1, 0, 0] as const,
   thrust: 1,
   kind: "agent" as const,

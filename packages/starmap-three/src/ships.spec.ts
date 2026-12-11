@@ -27,6 +27,7 @@ const ship = (id: string, over: object = {}) => ({
   mode: "parked" as const,
   status: "idle" as const,
   laser: null,
+  rock: null,
   heading: [0, 0, 1] as const,
   thrust: 0,
   kind: "agent" as const,
@@ -58,19 +59,23 @@ describe("Ships", () => {
   it("fires a laser only while a ship works a rock", () => {
     const ships = new Ships();
     ships.setPalette(palette);
+    const ore = { form: "metal", colour: 0x8b6914, glint: 0xf2dfa6 } as const;
+    const rock = { id: "t", position: [5, 6, 7], size: 2, ore };
     ships.update(
-      [ship("a", { mode: "working", status: "running", laser: [4, 5, 6] })],
+      [ship("a", { mode: "working", laser: [4, 5, 6], rock })],
       0,
       false,
     );
-    const visible = ships.group.children.filter(
-      (c) => c.type === "Line" && c.visible,
-    );
-    expect(visible).toHaveLength(1);
+    const firing = () => {
+      let count = 0;
+      ships.group.traverseVisible(
+        (c) => void (count += c.type === "Points" ? 1 : 0),
+      );
+      return count;
+    };
+    expect(firing()).toBe(1);
     ships.update([ship("a")], 1, false);
-    expect(
-      ships.group.children.filter((c) => c.type === "Line" && c.visible),
-    ).toHaveLength(0);
+    expect(firing()).toBe(0);
   });
 
   it("lights every ship from the sky, those that come later too", () => {

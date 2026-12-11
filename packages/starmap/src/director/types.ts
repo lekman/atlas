@@ -20,7 +20,8 @@ export interface Shot {
 
 /** What the director may fall back on when nothing is queued: subjects by kind, with their system. */
 export interface Cast {
-  ships: Array<{ id: string; systemId: string }>;
+  /** `working` ships are shown before the others. */
+  ships: Array<{ id: string; systemId: string; working?: boolean }>;
   planets: Array<{ id: string; systemId: string }>;
   systems: string[];
 }
@@ -64,7 +65,7 @@ export const LADDER: readonly ("ship" | "planet" | "system" | "galaxy")[] = [
  */
 export const SHIP_ORBIT = {
   speed: 0.035,
-  working: 8,
+  working: 9.5,
   alone: 5,
   transit: 7,
 } as const;

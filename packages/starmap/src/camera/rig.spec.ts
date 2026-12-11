@@ -30,12 +30,27 @@ describe("CameraRig", () => {
       0,
       0,
     )!;
-    expect(pose.target).toEqual([4, 0, 0]);
+    expect(pose.target).toEqual([6, 0, 0]);
     expect(Vectors.distance(pose.position, pose.target)).toBeCloseTo(
       Math.hypot(SHIP_ORBIT.working, SHIP_ORBIT.working * 0.36),
       6,
     );
     expect(pose.fov).toBe(50);
+  });
+
+  it("holds a ship and its rock on a screen taller than wide", () => {
+    const aspect = 0.4;
+    const pose = CameraRig.shot(
+      { kind: "ship-working", subject: "a", systems: ["s"] },
+      stage,
+      0,
+      Math.PI / 2,
+      aspect,
+    )!;
+    const away = Vectors.distance(pose.position, pose.target);
+    const half = Math.tan(((pose.fov / 2) * Math.PI) / 180) * aspect * away;
+    // A loose rock's laser ends 3.9 units from its ship, and the camera aims 0.6 along it.
+    expect(half).toBeGreaterThan(3.9 * 0.6 + 1);
   });
 
   it("comes closest to a ship on its own, and stands back from one in transit", () => {

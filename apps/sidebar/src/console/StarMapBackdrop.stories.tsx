@@ -127,3 +127,11 @@ export const OnTheSampleData: Story = {
     await expect(canvas.getByRole("img", { name: /Star map/ })).toBeVisible();
   },
 };
+
+/** The camera on one working ship, so the asteroid it mines can be judged up close: the ore in the rock, the laser, the sparks, and the chips of ore that drift to the ship. */
+export const AShipMiningItsRock: Story = {
+  args: {
+    settings: { ...Settings.defaults(), camera: "pinned", pinned: "schema" },
+  },
+  play: OnTheSampleData.play,
+};

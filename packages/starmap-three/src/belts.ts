@@ -1,15 +1,8 @@
-import { InstancedMesh, MeshStandardMaterial, Object3D } from "three";
+import { InstancedMesh, Object3D } from "three";
 
 import { Seeded } from "./random";
-import { RockShape } from "./rock-shape";
-
-/** Rock for belts and rubble: dull, faceted, and shared by every belt. */
-const ROCK = new MeshStandardMaterial({
-  color: 0x6d655c,
-  roughness: 1,
-  flatShading: true,
-});
-ROCK.userData.shared = true;
+import { RockMaterial } from "./rocks/rock-material";
+import { RockShape } from "./rocks/rock-shape";
 
 /** Fields of small rocks: a system's belt, and the rubble ring around a planet. */
 export class Belts {
@@ -20,7 +13,11 @@ export class Belts {
     place: (random: Seeded, rock: Object3D) => void,
   ): InstancedMesh {
     const random = new Seeded(seed);
-    const field = new InstancedMesh(RockShape.geometry(1.7, 0), ROCK, count);
+    const field = new InstancedMesh(
+      RockShape.geometry(1.7, 1),
+      RockMaterial.shared(),
+      count,
+    );
     const rock = new Object3D();
     for (let i = 0; i < count; i++) {
       place(random, rock);
