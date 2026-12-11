@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Clock } from "../core/types";
 import { DetailsIndex } from "./details-index";
 import type { VaultFiles } from "./types";
+import { Fast } from "../core/tests/fast";
 
 const clockAt = (seconds: { now: number }): Clock => ({
   now: () => new Date(seconds.now * 1000),
@@ -68,5 +69,15 @@ describe("DetailsIndex", () => {
     expect(await index.path(null)).toBeNull();
     expect(await index.path("")).toBeNull();
     expect(walks.count).toBe(0);
+  });
+});
+
+describe("DetailsIndex on a long name", () => {
+  test("slugs a long run of hyphens in one pass", () => {
+    const name = `${Fast.repeat("-")}Cut-over`;
+    expect(Fast.run(() => DetailsIndex.slug(name))).toBe("cut-over");
+    expect(Fast.run(() => DetailsIndex.slug(`${Fast.repeat("- ")}x`))).toBe(
+      "x",
+    );
   });
 });

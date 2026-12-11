@@ -1,6 +1,6 @@
+import { MarkdownScan } from "../../core/markdown-scan";
 import { type PythonDict, PythonValues } from "../python-values";
 
-const BLOCK = /```json\s*\n([\s\S]*?)\n```/;
 const MONTHS_CHARTED = 12;
 const MONTHS_OF_HOURS = 6;
 
@@ -12,8 +12,7 @@ const MONTHS_OF_HOURS = 6;
 export class FinancePack {
   /** A pack from JSON text, or from the first ```json block of a Markdown note; null when neither is an object. */
   static parse(text: string): PythonDict | null {
-    const block = BLOCK.exec(text);
-    for (const source of [text, block ? block[1] : null]) {
+    for (const source of [text, MarkdownScan.jsonBlock(text)]) {
       if (!source) continue;
       let value: unknown;
       try {

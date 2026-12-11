@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { DashboardParse } from "./dashboard-parse";
 import { DASHBOARD } from "./tests/fakes";
+import { Fast } from "../core/tests/fast";
 
 const HEADINGS = {
   "halcyon labs": "halcyon",
@@ -100,5 +101,39 @@ describe("DashboardParse", () => {
         {},
       )[0]?.details,
     ).toBe("Halcyon Labs/Plané.md");
+  });
+});
+
+describe("DashboardParse on long headings", () => {
+  test("reads a client heading full of stars or spaces in one pass", () => {
+    const dashboard = (heading: string) =>
+      [
+        "## Focus",
+        "### Friday 11 December",
+        heading,
+        "- [ ] Plan the yard",
+      ].join("\n");
+    const stars = Fast.run(() =>
+      DashboardParse.parse(
+        dashboard(`#### ${Fast.repeat("*")}x`),
+        "2026-12-11",
+        HEADINGS,
+      ),
+    );
+    expect(stars.map((item) => item.customer)).toEqual(["other"]);
+    const spaces = Fast.run(() =>
+      DashboardParse.parse(
+        dashboard(`#### a${Fast.repeat("  ")}b`),
+        "2026-12-11",
+        HEADINGS,
+      ),
+    );
+    expect(spaces.map((item) => item.customer)).toEqual(["other"]);
+    const named = DashboardParse.parse(
+      dashboard("####  **Halcyon Labs** "),
+      "2026-12-11",
+      HEADINGS,
+    );
+    expect(named.map((item) => item.customer)).toEqual(["halcyon"]);
   });
 });

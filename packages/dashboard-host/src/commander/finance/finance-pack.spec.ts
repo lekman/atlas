@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { FinancePack } from "./finance-pack";
+import { Fast } from "../../core/tests/fast";
 
 describe("FinancePack.parse", () => {
   test("reads JSON text, or the first json block of a note", () => {
@@ -70,5 +71,19 @@ describe("FinancePack.lastMonths", () => {
       { month: "2025-02", hours: 2 },
       { month: "2025-03", hours: 4 },
     ]);
+  });
+});
+
+describe("FinancePack.parse on a long note", () => {
+  test("finds no block in one pass when the fence never closes", () => {
+    const note = `\`\`\`json\n${Fast.repeat("\n ")}`;
+    expect(Fast.run(() => FinancePack.parse(note))).toBeNull();
+  });
+
+  test("reads a block after a long run of blank lines", () => {
+    const note = `\`\`\`json${Fast.repeat("\n ")}\n{"date": "2026-03-09"}\n\`\`\``;
+    expect(Fast.run(() => FinancePack.parse(note))).toEqual({
+      date: "2026-03-09",
+    });
   });
 });

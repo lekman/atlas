@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { DashboardLines } from "./dashboard-lines";
+import { Fast } from "../core/tests/fast";
 
 describe("DashboardLines", () => {
   test("drops callout prefixes and trailing space", () => {
@@ -48,5 +49,23 @@ describe("DashboardLines", () => {
       ["a", "b"],
       ["Details", "c%20d.md"],
     ]);
+  });
+});
+
+describe("DashboardLines on long brackets", () => {
+  test("reads links in one pass when brackets never close", () => {
+    const open = `[${Fast.repeat("[\\")}`;
+    expect(Fast.run(() => DashboardLines.links(open))).toEqual([]);
+    expect(Fast.run(() => DashboardLines.stripMarkdown(open))).toBe(open);
+    const half = `[\\](${Fast.repeat("[(](")}`;
+    expect(Fast.run(() => DashboardLines.links(half))).toEqual([]);
+  });
+
+  test("keeps every link of a long line", () => {
+    const line = Fast.repeat("[a](b) ", 10_000);
+    expect(Fast.run(() => DashboardLines.links(line))).toHaveLength(10_000);
+    expect(Fast.run(() => DashboardLines.stripMarkdown(line))).toBe(
+      Fast.repeat("a ", 10_000).trim(),
+    );
   });
 });

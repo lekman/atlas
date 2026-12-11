@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { PythonText } from "./python-text";
+import { Fast } from "./tests/fast";
 
 describe("PythonText", () => {
   test("counts an emoji as one character, as Python does", () => {
@@ -42,5 +43,22 @@ describe("PythonText", () => {
 
   test("folds case", () => {
     expect(PythonText.casefold("Straße")).toBe("strasse");
+  });
+
+  test("strips given characters at either or both ends, as str.strip(chars)", () => {
+    expect(PythonText.stripOf("--a-b--", "-")).toBe("a-b");
+    expect(PythonText.stripOf("//srv//", "/", "end")).toBe("//srv");
+    expect(PythonText.stripOf(".-x.-", ".-", "start")).toBe("x.-");
+    expect(PythonText.stripOf("----", "-")).toBe("");
+  });
+
+  test("strips a long run that does not reach the end in one pass", () => {
+    const spaces = `${Fast.repeat(" ")}x`;
+    expect(Fast.run(() => PythonText.strip(spaces))).toBe("x");
+    expect(Fast.run(() => PythonText.stripEnd(spaces))).toBe(spaces);
+    const slashes = `${Fast.repeat("/")}x`;
+    expect(Fast.run(() => PythonText.stripOf(slashes, "/", "end"))).toBe(
+      slashes,
+    );
   });
 });

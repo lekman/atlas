@@ -1,11 +1,10 @@
+import { MarkdownScan } from "../core/markdown-scan";
 import { PythonText } from "../core/python-text";
 import { CalendarDate } from "./calendar-date";
 import { Sha1 } from "./sha1";
 
 /** Callout prefixes ("> ", ">>") at the start of a line. */
 const PREFIX = /^(?:>\s?)+/;
-/** A Markdown link: its text and its target. */
-const LINK = /\[([^\]]+)\]\(([^)]+)\)/g;
 /** A day heading's start: "Friday 11 December". Python's \w takes any letter or digit. */
 const DAY = /^(?:[\p{L}\p{N}_]+day)\s+(\d{1,2})\s+([\p{L}\p{N}_]+)/iu;
 
@@ -18,7 +17,13 @@ export class DashboardLines {
 
   /** `strip_md`: links as their text, no `*`, `_` or backtick, single spaces. */
   static stripMarkdown(text: string): string {
-    const linked = text.replace(LINK, (_whole, label: string) => label);
+    let linked = "";
+    let from = 0;
+    for (const link of MarkdownScan.links(text)) {
+      linked += text.slice(from, link.start) + link.label;
+      from = link.end;
+    }
+    linked += text.slice(from);
     return PythonText.squash(linked.replace(/[*_`]/g, ""));
   }
 
@@ -48,9 +53,6 @@ export class DashboardLines {
 
   /** Every Markdown link in the text, in order: [text, target]. */
   static links(text: string): [string, string][] {
-    return Array.from(text.matchAll(LINK), (found) => [
-      found[1] ?? "",
-      found[2] ?? "",
-    ]);
+    return MarkdownScan.links(text).map((link) => [link.label, link.target]);
   }
 }

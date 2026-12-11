@@ -5,8 +5,6 @@ const SPACE =
   "\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 /** Bars and markers Claude Code draws in front of, or after, a line of the dialog. */
 const MARKERS = "│┃║▏▎▍▌▐❯●⏺⎿";
-const LEAD = new RegExp(`^[${SPACE}${MARKERS}]+`, "u");
-const TRAIL = new RegExp(`[${SPACE}${MARKERS}]+$`, "u");
 /** Box-drawing and block characters (U+2500 to U+259F) are drawing, never words. */
 const DRAWING = /[─-▟]/gu;
 const QUOTES = /["'`‘’‚‛“”„‟′″«»‹›]/gu;
@@ -30,9 +28,14 @@ export class ScreenMatch {
   /** The words of some screen lines as one line: each without the bars and markers around it, joined by single spaces. */
   static screenText(lines: readonly string[]): string {
     return lines
-      .map((line) => line.replace(LEAD, "").replace(TRAIL, ""))
+      .map((line) => PythonText.stripWhere(line, ScreenMatch.edge, "both"))
       .filter((word) => word !== "")
       .join(" ");
+  }
+
+  /** Whether a character is whitespace, a bar or a marker, which `screenText` takes off each line's ends. */
+  static edge(one: string): boolean {
+    return PythonText.isSpace(one) || MARKERS.includes(one);
   }
 
   /** Text as both sides can compare it: NFKC, case folded, no quotes, one kind of dash, no Markdown marks, no drawing and no spaces. */

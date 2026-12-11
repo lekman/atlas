@@ -1,8 +1,10 @@
+import { PythonText } from "../../core/python-text";
+
 /** Python's word character, for its Unicode-aware `\b`. */
 const WORD = "[\\p{L}\\p{N}_]";
 const LONG_WORDS = /[A-Za-zÅÄÖåäö']{6,}/g;
 /** The characters `str.strip(".,:;()'s")` takes off both ends. */
-const STRIPPED = /^[.,:;()'s]+|[.,:;()'s]+$/g;
+const STRIPPED = ".,:;()'s";
 
 /**
  * Who an ask waits on. A blocked task waits on Tobias when its waitingFor
@@ -40,7 +42,7 @@ export class WaitingRules {
   static words(text: string | null | undefined): Set<string> {
     const found = new Set<string>();
     for (const match of (text || "").matchAll(LONG_WORDS))
-      found.add(match[0].toLowerCase().replace(STRIPPED, ""));
+      found.add(PythonText.stripOf(match[0].toLowerCase(), STRIPPED));
     found.delete("tobias");
     return found;
   }

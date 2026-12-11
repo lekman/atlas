@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { UPLOAD_NAME_MAX } from "./types";
 import { UploadNames } from "./upload-names";
+import { Fast } from "../../core/tests/fast";
 
 describe("UploadNames", () => {
   test("a name never leaves the folder", () => {
@@ -69,5 +70,19 @@ describe("UploadNames", () => {
       "A-3.TXT",
       "a-2.txt",
     ]);
+  });
+});
+
+describe("UploadNames on long names", () => {
+  test("strips long runs of dots, hyphens and underscores in one pass", () => {
+    expect(
+      Fast.run(() => UploadNames.terminalFolder(`${Fast.repeat("-")}x`)),
+    ).toBe("x");
+    expect(Fast.run(() => UploadNames.terminalFolder(Fast.repeat("-")))).toBe(
+      "terminal",
+    );
+    expect(Fast.run(() => UploadNames.safe(`${Fast.repeat("_")}plan.md`))).toBe(
+      "plan.md",
+    );
   });
 });

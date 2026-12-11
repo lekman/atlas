@@ -35,3 +35,15 @@ describe("SettingsFiles.address", () => {
     );
   });
 });
+
+describe("SettingsFiles.address on a long url", () => {
+  test("takes the slashes off the end in one pass", async () => {
+    const path = join(folder, "long.json");
+    const url = `https://atlas.example${"/".repeat(50_000)}x`;
+    writeFileSync(path, JSON.stringify({ url: `${url}///`, token: "t" }));
+    const start = performance.now();
+    const read = await SettingsFiles.address(path, "missing");
+    expect(performance.now() - start).toBeLessThan(200);
+    expect(read.url).toBe(url);
+  });
+});

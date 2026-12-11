@@ -8,8 +8,7 @@
 const SPACE =
   "\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 const SPACES = new RegExp(`[${SPACE}]+`, "g");
-const LEADING = new RegExp(`^[${SPACE}]+`);
-const TRAILING = new RegExp(`[${SPACE}]+$`);
+const ONE_SPACE = new RegExp(`^[${SPACE}]$`);
 const PAIR = /[\uD800-\uDBFF][\uDC00-\uDFFF]/;
 const LINE_BREAK = /\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/;
 
@@ -45,17 +44,49 @@ export class PythonText {
 
   /** `text.strip()`: without Python's whitespace at either end. */
   static strip(text: string): string {
-    return text.replace(LEADING, "").replace(TRAILING, "");
+    return PythonText.stripWhere(text, PythonText.isSpace, "both");
   }
 
   /** `text.lstrip()`. */
   static stripStart(text: string): string {
-    return text.replace(LEADING, "");
+    return PythonText.stripWhere(text, PythonText.isSpace, "start");
   }
 
   /** `text.rstrip()`. */
   static stripEnd(text: string): string {
-    return text.replace(TRAILING, "");
+    return PythonText.stripWhere(text, PythonText.isSpace, "end");
+  }
+
+  /** `text.strip(chars)`, `lstrip(chars)` or `rstrip(chars)`, for characters of one UTF-16 unit. */
+  static stripOf(
+    text: string,
+    chars: string,
+    side: "both" | "start" | "end" = "both",
+  ): string {
+    return PythonText.stripWhere(text, (one) => chars.includes(one), side);
+  }
+
+  /**
+   * Text without the characters `drop` picks at one or both ends. A loop
+   * over the text, so a long run costs one pass, where an end-anchored
+   * regular expression such as /x+$/ retries from every character.
+   */
+  static stripWhere(
+    text: string,
+    drop: (one: string) => boolean,
+    side: "both" | "start" | "end",
+  ): string {
+    let start = 0;
+    let end = text.length;
+    if (side !== "end") while (start < end && drop(text.charAt(start))) start++;
+    if (side !== "start")
+      while (end > start && drop(text.charAt(end - 1))) end--;
+    return text.slice(start, end);
+  }
+
+  /** `char.isspace()` for one UTF-16 unit. Every character Python calls whitespace is one unit. */
+  static isSpace(one: string): boolean {
+    return ONE_SPACE.test(one);
   }
 
   /** `text.split()`: the words between runs of whitespace. */

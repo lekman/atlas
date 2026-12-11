@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { basename } from "node:path";
-import { PythonValues } from "@atlas/dashboard-host";
+import { PythonText, PythonValues } from "@atlas/dashboard-host";
 
 /** The address a settings file in the configuration folder gives. */
 export interface Address {
@@ -28,9 +28,10 @@ export class SettingsFiles {
       throw new Error(`${basename(path)} isn't JSON`, { cause: error });
     }
     return {
-      url: PythonValues.text(PythonValues.get(settings, "url")).replace(
-        /\/+$/,
-        "",
+      url: PythonText.stripOf(
+        PythonValues.text(PythonValues.get(settings, "url")),
+        "/",
+        "end",
       ),
       token: PythonValues.text(PythonValues.get(settings, "token")),
     };

@@ -111,3 +111,21 @@ describe("JiraSync", () => {
     ).rejects.toThrow("'site'");
   });
 });
+
+describe("JiraSync on a long site", () => {
+  test("takes the slashes off the end of a site in one pass", async () => {
+    const asked: string[] = [];
+    const site = `https://halcyon.example${"/".repeat(50_000)}x`;
+    const start = performance.now();
+    await JiraSync.read(
+      { ...configuration, site },
+      async (url) => {
+        asked.push(url);
+        return { status: 200, body: '{"issues": []}' };
+      },
+      now,
+    );
+    expect(performance.now() - start).toBeLessThan(200);
+    expect(asked[0]).toStartWith(`${site}/rest/`);
+  });
+});

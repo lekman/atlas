@@ -1,3 +1,4 @@
+import { MarkdownScan } from "../core/markdown-scan";
 import { PythonText } from "../core/python-text";
 import { DashboardLines } from "./dashboard-lines";
 import { PythonUrl } from "./python-url";
@@ -55,11 +56,9 @@ export class DashboardParse {
         );
       } else if (!started) continue;
       else {
-        const client = /^####\s+\**(.+?)\**\s*$/s.exec(line);
-        if (client) {
-          const name = DashboardLines.stripMarkdown(
-            client[1] ?? "",
-          ).toLowerCase();
+        const client = MarkdownScan.heading4(line);
+        if (client !== null) {
+          const name = DashboardLines.stripMarkdown(client).toLowerCase();
           place.customer = Object.hasOwn(headings, name)
             ? (headings[name] ?? "other")
             : "other";
@@ -134,7 +133,7 @@ export class DashboardParse {
     );
     if (key && title.startsWith(key))
       title = PythonText.strip(title.slice(key.length));
-    title = PythonText.strip(title.replace(/\.+$/, ""));
+    title = PythonText.strip(PythonText.stripOf(title, ".", "end"));
     if (PythonText.length(title) > 180)
       title = `${PythonText.stripEnd(PythonText.cut(title, 177))}…`;
     return title;

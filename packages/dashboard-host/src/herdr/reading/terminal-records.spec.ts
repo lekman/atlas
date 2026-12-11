@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { TerminalRecords } from "./terminal-records";
+import { Fast } from "../../core/tests/fast";
 
 // Ported from test_herdr.py TerminalRecord.
 describe("TerminalRecord", () => {
@@ -127,5 +128,18 @@ describe("LastSaid", () => {
     expect(
       TerminalRecords.lastSaid({ entries: [{ role: "assistant", text: "" }] }),
     ).toBeNull();
+  });
+});
+
+describe("TerminalRecord on a long folder", () => {
+  test("takes the slashes off the end of a folder in one pass", () => {
+    const cwd = `${Fast.repeat("/")}yard`;
+    const record = Fast.run(() =>
+      TerminalRecords.from(
+        { address: "t3", agent: "claude-code", cwd: `${cwd}///` },
+        "macbook",
+      ),
+    );
+    expect(record.folder).toBe("yard");
   });
 });

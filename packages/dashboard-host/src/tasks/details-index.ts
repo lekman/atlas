@@ -1,3 +1,4 @@
+import { PythonText } from "../core/python-text";
 import type { Clock } from "../core/types";
 import type { VaultFiles } from "./types";
 
@@ -25,10 +26,10 @@ export class DetailsIndex {
 
   /** `_slug`: lower case, each run of anything but a-z and 0-9 as one hyphen, none at either end. */
   static slug(name: string): string {
-    return name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+    return PythonText.stripOf(
+      name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      "-",
+    );
   }
 
   /** Whether the walk enters a folder: not one whose name starts with "." or "_". */

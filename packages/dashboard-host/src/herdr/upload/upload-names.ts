@@ -19,10 +19,10 @@ export class UploadNames {
    */
   static safe(name: string): string {
     const last = name.replaceAll("\\", "/").split("/").at(-1) ?? "";
-    let base = last
-      .replace(UNSAFE, "_")
-      .replace(/^[._]+|[._]+$/g, "")
-      .replace(/_+/g, "_");
+    let base = PythonText.stripOf(last.replace(UNSAFE, "_"), "._").replace(
+      /_+/g,
+      "_",
+    );
     if (PythonText.length(base) > UPLOAD_NAME_MAX) {
       const [stem, dot, extension] = lastDot(base);
       base =
@@ -51,9 +51,7 @@ export class UploadNames {
 
   /** The terminal's own folder name: `server/t8` is `server-t8`. */
   static terminalFolder(address: string): string {
-    return (
-      address.replace(UNSAFE, "-").replace(/^[.-]+|[.-]+$/g, "") || "terminal"
-    );
+    return PythonText.stripOf(address.replace(UNSAFE, "-"), ".-") || "terminal";
   }
 
   /**

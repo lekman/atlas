@@ -40,7 +40,7 @@ export class JiraSync {
         "AttributeError",
         `'${PythonData.typeName(site)}' object has no attribute 'rstrip'`,
       );
-    const base = site.replace(/\/+$/, "");
+    const base = PythonText.stripOf(site, "/", "end");
     const bytes = new TextEncoder().encode(
       `${PythonData.str(email)}:${PythonData.str(token)}`,
     );

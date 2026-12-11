@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { WaitingRules } from "./waiting-rules";
+import { Fast } from "../../core/tests/fast";
 
 describe("WaitingRules", () => {
   test("a task waits on Tobias when his name, or you, comes first", () => {
@@ -57,5 +58,14 @@ describe("WaitingRules", () => {
       WaitingRules.repeats("Blocked: Tobias to name the Kestrel depot", asked),
     ).toBe(false);
     expect(WaitingRules.repeats("anything", [])).toBe(false);
+  });
+});
+
+describe("WaitingRules on a long word", () => {
+  test("strips a long run of apostrophes in one pass", () => {
+    const words = Fast.run(() =>
+      WaitingRules.words(`${Fast.repeat("'")}harbour`),
+    );
+    expect([...words]).toEqual(["harbour"]);
   });
 });

@@ -5,6 +5,7 @@ import { PythonText } from "../../core/python-text";
 import { DialogScreen } from "./dialog-screen";
 import { ScreenMatch } from "./screen-match";
 import { ASKED, SCREEN } from "./tests/match-screens";
+import { Fast } from "../../core/tests/fast";
 
 describe("ScreenText", () => {
   test("bars and markers go and the lines join", () => {
@@ -107,5 +108,14 @@ describe("Squash and the shared start", () => {
   test("the shared start counts code points", () => {
     expect(ScreenMatch.sharedStart("😀ab", "😀ac")).toBe(2);
     expect(ScreenMatch.sharedStart("", "a")).toBe(0);
+  });
+});
+
+describe("ScreenText on long lines", () => {
+  test("strips long runs of spaces and bars in one pass", () => {
+    const line = `${Fast.repeat(" │")}Which depot?${Fast.repeat(" ")}x`;
+    expect(Fast.run(() => ScreenMatch.screenText([line]))).toBe(
+      `Which depot?${Fast.repeat(" ")}x`,
+    );
   });
 });

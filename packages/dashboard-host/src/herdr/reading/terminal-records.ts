@@ -1,6 +1,7 @@
 import { Address } from "../address";
 import { type JsonObject, PythonValue } from "./python-value";
 import type { TranscriptStep } from "./types";
+import { PythonText } from "../../core/python-text";
 
 /** What Python's `x or None` gives: the value when it is true, else null. */
 const orNull = (value: unknown): unknown =>
@@ -21,7 +22,7 @@ export class TerminalRecords {
       tab = "";
     }
     const cwd = PythonValue.text(raw.cwd);
-    const trimmed = cwd.replace(/\/+$/, "");
+    const trimmed = PythonText.stripOf(cwd, "/", "end");
     const status = raw.status;
     return {
       address:
