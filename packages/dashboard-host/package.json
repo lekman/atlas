@@ -1,0 +1,23 @@
+{
+  "name": "@atlas/dashboard-host",
+  "version": "0.0.0",
+  "description": "The dashboard host's rules: Herdr's terminals and the question dialogs in them, the worklist, Commander's requests and the tool list, with the ports a service fills to run them. No process, no request, no clock of its own",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "architecture": {
+    "role": "port"
+  },
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src/"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4",
+    "typescript": "^6.0"
+  }
+}

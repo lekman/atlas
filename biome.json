@@ -35,6 +35,7 @@
         "**/packages/*/views/**/*.{ts,tsx}",
         "!**/packages/runtime/**",
         "!**/packages/collector/**",
+        "!**/packages/dashboard-host-adapters/**",
         "!**/*.spec.*",
         "!**/*.test.*",
         "!**/*.stories.*"
@@ -44,6 +45,7 @@
       "path": "@lekman/biome-config/logic-takes-now",
       "includes": [
         "**/packages/*/src/**/*.ts",
+        "!**/packages/dashboard-host-adapters/**",
         "!**/*.spec.ts",
         "!**/*.test.ts"
       ]
