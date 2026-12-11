@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import type { Happening, Landing } from "../fleet";
+import type { Fleet, Happening, Landing } from "../fleet";
 import type { Vector } from "../types";
 import { LiveBeams, type Places } from "./beams";
 import { BEAM_LIFE, OUTSIDE_BEAMS } from "./types";
@@ -92,5 +92,62 @@ describe("LiveBeams", () => {
     expect(rest).toHaveLength(0);
     expect(still!.opacity).toBeGreaterThan(0);
     expect(beams.draw(BEAM_LIFE, places, false)).toEqual([]);
+  });
+
+  const message = (from: string, to: string): Happening => ({
+    kind: "beam",
+    from,
+    to,
+    systems: ["star"],
+    text: "Ready",
+  });
+
+  it("keeps a message for the life the reader set, one beam for each pair of ships", () => {
+    const beams = new LiveBeams(() => 300);
+    beams.add(message("a", "b"), 0);
+    beams.add(message("b", "a"), 100);
+    const [only, ...rest] = beams.draw(200, places, false);
+    expect(rest).toHaveLength(0);
+    expect(only).toMatchObject({ from: [10, 0, 0], to: [0, 0, 0], age: 100 });
+    expect(beams.draw(399, places, false)).toHaveLength(1);
+    expect(beams.draw(400, places, false)).toEqual([]);
+  });
+
+  it("drops a message when either ship leaves for another client, even if it is back by the next frame", () => {
+    const beams = new LiveBeams(() => 300);
+    beams.add(message("a", "b"), 0);
+    beams.add(
+      { kind: "departed", ship: "b", systems: ["star"], interstellar: false },
+      1,
+    );
+    expect(beams.draw(2, places, false)).toHaveLength(1);
+    beams.add(
+      { kind: "departed", ship: "b", systems: ["star"], interstellar: true },
+      3,
+    );
+    expect(beams.draw(4, places, false)).toEqual([]);
+    beams.add(message("a", "b"), 5);
+    expect(beams.draw(6, places, false)).toHaveLength(1);
+  });
+
+  it("drops a message once either ship moves to another client", () => {
+    const fleet = {
+      ships: new Map([
+        ["a", { id: "a", systemId: "s1" }],
+        ["b", { id: "b", systemId: "s1" }],
+      ]),
+    } as unknown as Fleet;
+    const beams = new LiveBeams(() => 300);
+    beams.add(message("a", "b"), 0, fleet);
+    const at = (a: string) => ({
+      ...places,
+      shipSystems: new Map([
+        ["a", a],
+        ["b", "s1"],
+      ]),
+    });
+    expect(beams.draw(10, at("s1"), false)).toHaveLength(1);
+    expect(beams.draw(11, at("s2"), false)).toEqual([]);
+    expect(beams.draw(12, at("s1"), false)).toEqual([]);
   });
 });

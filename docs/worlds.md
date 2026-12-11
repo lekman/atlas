@@ -143,6 +143,19 @@ gold or sapphire. The asteroid's id picks the mineral, which is decoration and
 means nothing. Under reduced motion the laser holds half lit, and nothing
 flies.
 
+### How Agents Talk
+
+A message from one agent to another is a tight beam between their ships:
+a tube of light, a bright pulse that crosses it when the message is sent,
+and trains of packets that stream from sender to receiver. The beam stays
+for 5 minutes, or 2 or 15 as set in the Map settings, and a newer message
+between the same two agents starts it again. It drops at once when either
+ship moves to another client. The map never shows what the message says.
+Under reduced motion the beam and its packets hold still.
+
+Atlas hears a message when an agent sends one with `send_message`, or when
+the Claude Code plugin sees one arrive through Herdr.
+
 ### How Vessels Launch
 
 A foreground agent is a ship. A background agent or subagent it starts is

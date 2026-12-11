@@ -1,4 +1,8 @@
-import { BEAM_AGES, type StarMapSettings } from "@atlas/starmap";
+import {
+  BEAM_AGES,
+  MESSAGE_BEAM_MINUTES,
+  type StarMapSettings,
+} from "@atlas/starmap";
 import { BeamClearing, MapControls } from "@atlas/starmap-ui";
 import { astronomer } from "@atlas/worlds";
 
@@ -87,6 +91,29 @@ export function MapSettings({
             {BEAM_AGES.map((hours) => (
               <option key={String(hours)} value={String(hours)}>
                 {BeamClearing.ageWords(hours)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="console-settings-row">
+          <span>Show messages between agents for</span>
+          <select
+            className="console-state"
+            aria-label="Show messages between agents for"
+            data-state="set"
+            value={String(settings.messageBeamMinutes)}
+            onChange={(e) =>
+              set({
+                messageBeamMinutes:
+                  MESSAGE_BEAM_MINUTES.find(
+                    (m) => String(m) === e.target.value,
+                  ) ?? 5,
+              })
+            }
+          >
+            {MESSAGE_BEAM_MINUTES.map((minutes) => (
+              <option key={minutes} value={String(minutes)}>
+                {minutes} minutes
               </option>
             ))}
           </select>

@@ -15,6 +15,12 @@ export type BeamAge = 6 | 24 | null;
 /** The choices for how old a beam may get, as Settings and the Beams menu offer them. */
 export const BEAM_AGES: readonly BeamAge[] = [6, 24, null];
 
+/** How many minutes a message between two agents stays on the map as a tight beam. */
+export type MessageBeamMinutes = 2 | 5 | 15;
+
+/** The choices for how long a message beam stays, as Settings offers them. */
+export const MESSAGE_BEAM_MINUTES: readonly MessageBeamMinutes[] = [2, 5, 15];
+
 /** The four panels, each of which can collapse into a pill. */
 export type Panel = "roster" | "controls" | "log" | "legend";
 
@@ -45,6 +51,8 @@ export interface StarMapSettings {
   showStats: boolean;
   /** Beams that waited longer than this many hours leave the Beams panel; null keeps them. Nothing changes at their source. */
   clearBeamsAfter: BeamAge;
+  /** How many minutes a message between two agents stays drawn; it drops sooner when either ship jumps to another client. */
+  messageBeamMinutes: MessageBeamMinutes;
   /** Beams the reader cleared from the panel by hand, by `BeamClearing.id`. */
   clearedBeams: string[];
 }

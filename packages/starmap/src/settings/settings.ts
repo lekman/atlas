@@ -22,6 +22,7 @@ const DEFAULTS: StarMapSettings = {
   openComms: false,
   showStats: true,
   clearBeamsAfter: 24,
+  messageBeamMinutes: 5,
   clearedBeams: [],
 };
 
@@ -40,6 +41,7 @@ const fields = {
   openComms: z.boolean(),
   showStats: z.boolean(),
   clearBeamsAfter: z.union([z.literal(6), z.literal(24), z.null()]),
+  messageBeamMinutes: z.union([z.literal(2), z.literal(5), z.literal(15)]),
   clearedBeams: z.array(z.string().max(200)).max(500),
 };
 

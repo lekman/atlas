@@ -32,7 +32,7 @@ export class ThreeScene implements Scene {
   private readonly bodies = new Bodies();
   private readonly ships = new Ships({ camera: this.camera, size: this.size });
   private readonly rocks = new Rocks({ camera: this.camera, size: this.size });
-  private readonly beams = new Beams();
+  private readonly beams = new Beams({ camera: this.camera, size: this.size });
   private readonly backdrop = new Backdrop();
   private galaxy: Galaxy | null = null;
   private detail = { segments: 64, textureWidth: 512 };
@@ -96,7 +96,7 @@ export class ThreeScene implements Scene {
       frame.ships,
     );
     this.ships.update(frame.ships, frame.time, frame.reducedMotion);
-    this.beams.update(frame.beams, frame.camera.position);
+    this.beams.update(frame.beams, frame.camera.position, frame.time);
     this.backdrop.update(this.camera, {
       height: this.size.height,
       pixelRatio: Math.min(this.size.pixelRatio, this.cap),

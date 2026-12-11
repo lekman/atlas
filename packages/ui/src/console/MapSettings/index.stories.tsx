@@ -85,3 +85,17 @@ export const ClearBeamsOlderThan: Story = {
     await expect(age).toHaveDisplayValue("Never");
   },
 };
+
+/** How long a message between two agents stays on the map as a tight beam: 5 minutes unless picked. */
+export const MessageBeamTime: Story = {
+  play: async ({ canvas, args }) => {
+    const time = canvas.getByRole("combobox", {
+      name: "Show messages between agents for",
+    });
+    await expect(time).toHaveDisplayValue("5 minutes");
+    await userEvent.selectOptions(time, "15 minutes");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ messageBeamMinutes: 15 }),
+    );
+  },
+};
