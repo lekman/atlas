@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.40.0](https://github.com/lekman/atlas/compare/v0.39.0...v0.40.0) (2026-12-11)
+
+
+### Features
+
+* **starmap:** messages between agents show as tight beams of light ([#347](https://github.com/lekman/atlas/issues/347)) ([dae658d](https://github.com/lekman/atlas/commit/dae658d769bf3c463563f18bc0a80703a89fdd04))
+
 ## [0.39.0](https://github.com/lekman/atlas/compare/v0.38.1...v0.39.0) (2026-12-11)
 
 
