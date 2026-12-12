@@ -21,6 +21,7 @@ describe("health", () => {
       version: "0.0.0-test",
       github: noGithubSource,
       sessions: noSessionSource,
+      herdr: { enabled: false },
       tasks: {
         ...noTaskSource,
         dangling: 0,

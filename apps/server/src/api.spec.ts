@@ -55,6 +55,7 @@ describe("the API", () => {
       version: "0.0.0-test",
       github: noGithubSource,
       sessions: noSessionSource,
+      herdr: { enabled: false },
       tasks: {
         source: "none",
         clients: 0,
