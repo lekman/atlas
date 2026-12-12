@@ -73,9 +73,15 @@ function section(lines: readonly string[], words: RegExp): string[] | null {
         .filter(Boolean)
     : [];
   const rows: string[][] = [];
-  for (const line of lines.slice(at + 1)) {
+  const rest = lines.slice(at + 1);
+  for (const [i, line] of rest.entries()) {
     if (!line.trim()) {
-      if (items.length || rows.length) break;
+      // A blank line between two items keeps the list going; before prose it ends it.
+      const next = rest.slice(i + 1).find((l) => l.trim()) ?? "";
+      const goesOn = items.length
+        ? listItem(next) !== null
+        : rows.length && tableRow(next) !== null;
+      if ((items.length || rows.length) && !goesOn) break;
       continue;
     }
     const item = listItem(line);

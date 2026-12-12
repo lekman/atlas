@@ -15,6 +15,15 @@ describe("herdrAsks", () => {
     });
   });
 
+  it("keeps reading a list across a blank line between its items", () => {
+    const text =
+      "**To do**\n1. Approve the queue.\n\n2. Restart it.\n\nNothing else is open.";
+    expect(herdrAsks(text)?.items).toEqual([
+      "Approve the queue.",
+      "Restart it.",
+    ]);
+  });
+
   it("reads an inline Do list", () => {
     expect(herdrAsks("Done.\n\nDo: 1. merge it, 2. deploy it")?.items).toEqual([
       "merge it",

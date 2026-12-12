@@ -5,8 +5,6 @@
  * `herdr_agents` tool, so it runs only when the server has a dashboard
  * command. A failed or slow read changes nothing and shows in health.
  */
-import type { Dataset } from "@atlas/core";
-
 import type { DashboardHost } from "./dashboard-host";
 import { HerdrHolds } from "./herdr-holds";
 import { HerdrWaitingPlan, type HerdrMemory } from "./herdr-waiting-plan";
@@ -33,7 +31,8 @@ export class HerdrWaitingReader {
   private connection: SessionConnection | undefined;
   private memory = new Map<string, HerdrMemory>();
   private timer: ReturnType<typeof setInterval> | undefined;
-  private running = false;
+  /** The dashboard call still out, until it settles. */
+  private reading: Promise<void> | undefined;
   private state: HerdrWaitingHealth = {
     ok: true,
     lastRead: null,
@@ -52,27 +51,35 @@ export class HerdrWaitingReader {
     return this.state;
   }
 
-  /** Reads Herdr once and records what changed. Never throws; a poll still running is not doubled. */
+  /**
+   * Reads Herdr once and records what changed. Never throws. A poll does
+   * not start while an earlier read is still out, even one that timed out,
+   * so slow reads never pile up on the dashboard host. An agent's memory
+   * moves only once its change is recorded, so a change that failed is
+   * tried again at the next poll.
+   */
   async poll(): Promise<void> {
     const connection = this.connection;
-    if (!connection || this.running) return;
-    this.running = true;
+    if (!connection || this.reading !== undefined) return;
     try {
       const read = HerdrHolds.read(await this.read());
-      if (!read) throw new Error("the dashboard host gave no terminal list");
-      const dataset: Dataset = connection.dataset();
+      if (!read)
+        throw new HerdrReadError("the dashboard host gave no terminal list");
+      const { agents } = connection.dataset();
       const finding = HerdrHolds.find(
         read.terminals,
         read.reachable,
-        dataset.agents,
+        agents,
+        read.allAnswered,
       );
-      const plan = HerdrWaitingPlan.changes(
-        dataset.agents,
+      for (const change of HerdrWaitingPlan.changes(
+        agents,
         finding,
         this.memory,
-      );
-      this.memory = plan.memory;
-      for (const event of plan.events) connection.record(event);
+      )) {
+        if (change.event) connection.record(change.event);
+        this.memory.set(change.agentId, change.memory);
+      }
       this.state = {
         ok: true,
         lastRead: (this.options.now?.() ?? new Date()).toISOString(),
@@ -80,13 +87,13 @@ export class HerdrWaitingReader {
         holding: finding.holds.size,
       };
     } catch (error) {
+      // Fixed words only: the health route is open, and a tool's own error may quote a session.
       this.state = {
         ...this.state,
         ok: false,
-        error: error instanceof Error ? error.message : "the read failed",
+        error:
+          error instanceof HerdrReadError ? error.message : "the read failed",
       };
-    } finally {
-      this.running = false;
     }
   }
 
@@ -108,22 +115,31 @@ export class HerdrWaitingReader {
   /** The `herdr_agents` answer, or a failure when the host errs or takes too long. */
   private async read(): Promise<unknown> {
     const limit = this.options.timeoutMilliseconds ?? 20_000;
+    const call = this.options.dashboard.call("herdr_agents", {});
+    this.reading = call.then(
+      () => undefined,
+      () => undefined,
+    );
+    void this.reading.then(() => {
+      this.reading = undefined;
+    });
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<never>((_, reject) => {
       timeout = setTimeout(
-        () => reject(new Error("the Herdr read took too long")),
+        () => reject(new HerdrReadError("the Herdr read took too long")),
         limit,
       );
     });
     try {
-      const answer = await Promise.race([
-        this.options.dashboard.call("herdr_agents", {}),
-        late,
-      ]);
-      if (!answer.ok) throw new Error(answer.message);
+      const answer = await Promise.race([call, late]);
+      if (!answer.ok)
+        throw new HerdrReadError("the dashboard host did not answer");
       return answer.result;
     } finally {
       clearTimeout(timeout);
     }
   }
 }
+
+/** A read failure whose words are fixed, so health may show them. */
+class HerdrReadError extends Error {}

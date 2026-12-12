@@ -19,10 +19,10 @@ export interface HerdrListed extends HerdrPlace {
   lastSaid: { text?: unknown } | null;
 }
 
-/** One agent's hold: the fixed note it shows, and the machine of the terminal that holds. */
+/** One agent's hold: the fixed note it shows, and every machine with a terminal that holds. */
 export interface HerdrHold {
   note: string;
-  machine: string | null;
+  machines: string[];
 }
 
 /** What one poll found: each agent that holds, each agent with a working terminal, and the machines that answered. */
@@ -30,6 +30,8 @@ export interface HerdrFinding {
   holds: Map<string, HerdrHold>;
   working: Set<string>;
   reachable: Set<string>;
+  /** Whether every machine Herdr links answered. */
+  allAnswered: boolean;
 }
 
 const OURS = /^Waiting on you: \d+ items? in its (?:To do list|Decide table)$/;
@@ -50,9 +52,11 @@ export class HerdrHolds {
   }
 
   /** The terminals and answering machines in a `herdr_agents` answer, or null when it is not one. */
-  static read(
-    answer: unknown,
-  ): { terminals: HerdrListed[]; reachable: Set<string> } | null {
+  static read(answer: unknown): {
+    terminals: HerdrListed[];
+    reachable: Set<string>;
+    allAnswered: boolean;
+  } | null {
     const doc = (answer as { structuredContent?: unknown } | null)
       ?.structuredContent as Record<string, unknown> | undefined;
     if (!doc || !Array.isArray(doc.terminals)) return null;
@@ -69,15 +73,20 @@ export class HerdrHolds {
         status: text(t.status),
         lastSaid: (t.lastSaid as HerdrListed["lastSaid"]) ?? null,
       }));
+    const machines = (Array.isArray(doc.machines) ? doc.machines : []).filter(
+      (m): m is { name: string; state?: unknown } =>
+        typeof m?.name === "string",
+    );
     const reachable = new Set<string>(
       [doc.local, ...terminals.map((t) => t.machine)].filter(
         (m): m is string => typeof m === "string",
       ),
     );
-    for (const machine of Array.isArray(doc.machines) ? doc.machines : [])
-      if (machine?.state !== "connected" && typeof machine?.name === "string")
-        reachable.delete(machine.name);
-    return { terminals, reachable };
+    for (const machine of machines)
+      if (machine.state === "connected") reachable.add(machine.name);
+      else reachable.delete(machine.name);
+    const allAnswered = machines.every((m) => m.state === "connected");
+    return { terminals, reachable, allAnswered };
   }
 
   /** Each agent that holds, and each agent with a working terminal. */
@@ -85,6 +94,7 @@ export class HerdrHolds {
     terminals: readonly HerdrListed[],
     reachable: Set<string>,
     agents: readonly Agent[],
+    allAnswered = true,
   ): HerdrFinding {
     const holds = new Map<string, HerdrHold>();
     const working = new Set<string>();
@@ -100,13 +110,17 @@ export class HerdrHolds {
       const count = counts.get(agent.id) ?? { do: 0, decide: 0 };
       count[asks.kind] += asks.items.length;
       counts.set(agent.id, count);
+      const machines = holds.get(agent.id)?.machines ?? [];
       holds.set(agent.id, {
         note: count.do
           ? HerdrHolds.note(count.do, "do")
           : HerdrHolds.note(count.decide, "decide"),
-        machine: t.machine,
+        machines:
+          t.machine && !machines.includes(t.machine)
+            ? [...machines, t.machine]
+            : machines,
       });
     }
-    return { holds, working, reachable };
+    return { holds, working, reachable, allAnswered };
   }
 }

@@ -20,31 +20,41 @@ const finding = (over: Partial<HerdrFinding> = {}): HerdrFinding => ({
   holds: new Map(),
   working: new Set(),
   reachable: new Set(["laptop"]),
+  allAnswered: true,
   ...over,
 });
 
 const holding = () =>
-  finding({ holds: new Map([["depot", { note: NOTE, machine: "laptop" }]]) });
+  finding({
+    holds: new Map([["depot", { note: NOTE, machines: ["laptop"] }]]),
+  });
 
-const remembered = (note: string | null): Map<string, HerdrMemory> =>
-  new Map([["depot", { note, machine: note ? "laptop" : null }]]);
+const remembered = (note: string | null, machines = note ? ["laptop"] : []) =>
+  new Map<string, HerdrMemory>([["depot", { note, machines }]]);
+
+const events = (...args: Parameters<typeof HerdrWaitingPlan.changes>) =>
+  HerdrWaitingPlan.changes(...args).flatMap((c) => (c.event ? [c.event] : []));
 
 describe("HerdrWaitingPlan", () => {
-  test("sets waiting with the fixed note when a hold begins", () => {
-    const plan = HerdrWaitingPlan.changes([agent()], holding(), new Map());
-    expect(plan.events).toEqual([
-      { type: "status-change", agentId: "depot", to: "waiting", text: NOTE },
+  test("sets waiting with the fixed note when a hold begins, and remembers it", () => {
+    const changes = HerdrWaitingPlan.changes([agent()], holding(), new Map());
+    expect(changes).toEqual([
+      {
+        agentId: "depot",
+        event: {
+          type: "status-change",
+          agentId: "depot",
+          to: "waiting",
+          text: NOTE,
+        },
+        memory: { note: NOTE, machines: ["laptop"] },
+      },
     ]);
-    expect(plan.memory.get("depot")?.note).toBe(NOTE);
   });
 
   test("records nothing while the hold is unchanged, even after another source moved the agent", () => {
-    const plan = HerdrWaitingPlan.changes(
-      [agent({ status: "running", note: "Reported itself" })],
-      holding(),
-      remembered(NOTE),
-    );
-    expect(plan.events).toEqual([]);
+    const moved = agent({ status: "running", note: "Reported itself" });
+    expect(events([moved], holding(), remembered(NOTE))).toEqual([]);
   });
 
   test("leaves a waiting, blocked or errored agent that another source set", () => {
@@ -53,16 +63,12 @@ describe("HerdrWaitingPlan", () => {
       agent({ status: "blocked", note: "Usage limit reached" }),
       agent({ status: "error", note: "Crashed" }),
     ])
-      expect(
-        HerdrWaitingPlan.changes([other], holding(), new Map()).events,
-      ).toEqual([]);
+      expect(events([other], holding(), new Map())).toEqual([]);
   });
 
   test("clears its own waiting when the hold ends: running when a terminal works, else idle", () => {
     const mine = agent({ status: "waiting", note: NOTE });
-    expect(
-      HerdrWaitingPlan.changes([mine], finding(), remembered(NOTE)).events,
-    ).toEqual([
+    expect(events([mine], finding(), remembered(NOTE))).toEqual([
       {
         type: "status-change",
         agentId: "depot",
@@ -71,26 +77,34 @@ describe("HerdrWaitingPlan", () => {
       },
     ]);
     const working = finding({ working: new Set(["depot"]) });
-    expect(
-      HerdrWaitingPlan.changes([mine], working, new Map()).events[0],
-    ).toMatchObject({
+    expect(events([mine], working, new Map())[0]).toMatchObject({
       to: "running",
     });
   });
 
   test("never clears a waiting it did not set", () => {
     const other = agent({ status: "waiting", note: "Session waiting on you" });
-    expect(
-      HerdrWaitingPlan.changes([other], finding(), remembered(NOTE)).events,
-    ).toEqual([]);
+    expect(events([other], finding(), remembered(NOTE))).toEqual([]);
   });
 
-  test("keeps a hold while its machine does not answer", () => {
+  test("keeps a hold while any machine that held it does not answer", () => {
     const mine = agent({ status: "waiting", note: NOTE });
-    const away = finding({ reachable: new Set() });
-    const plan = HerdrWaitingPlan.changes([mine], away, remembered(NOTE));
-    expect(plan.events).toEqual([]);
-    expect(plan.memory.get("depot")?.note).toBe(NOTE);
+    const twoMachines = remembered(NOTE, ["laptop", "desk"]);
+    expect(HerdrWaitingPlan.changes([mine], finding(), twoMachines)).toEqual(
+      [],
+    );
+  });
+
+  test("after a restart, clears its own waiting only once every machine answered", () => {
+    const mine = agent({ status: "waiting", note: NOTE });
+    expect(
+      HerdrWaitingPlan.changes(
+        [mine],
+        finding({ allAnswered: false }),
+        new Map(),
+      ),
+    ).toEqual([]);
+    expect(events([mine], finding(), new Map())).toHaveLength(1);
   });
 
   test("updates the note when the count changes", () => {
@@ -98,13 +112,23 @@ describe("HerdrWaitingPlan", () => {
       status: "waiting",
       note: "Waiting on you: 1 item in its To do list",
     });
-    const plan = HerdrWaitingPlan.changes(
-      [mine],
-      holding(),
-      remembered(mine.note),
-    );
-    expect(plan.events).toEqual([
+    expect(events([mine], holding(), remembered(mine.note))).toEqual([
       { type: "status-change", agentId: "depot", to: "waiting", text: NOTE },
     ]);
+  });
+
+  test("remembers a new machine for an unchanged note without an event", () => {
+    const both = finding({
+      holds: new Map([["depot", { note: NOTE, machines: ["laptop", "desk"] }]]),
+    });
+    expect(HerdrWaitingPlan.changes([agent()], both, remembered(NOTE))).toEqual(
+      [
+        {
+          agentId: "depot",
+          event: null,
+          memory: { note: NOTE, machines: ["laptop", "desk"] },
+        },
+      ],
+    );
   });
 });

@@ -72,12 +72,12 @@ describe("HerdrWaitingReader", () => {
     const failing = reader(async () => ({
       ok: false,
       code: "server_unavailable",
-      message: "the dashboard server did not answer",
+      message: "the dashboard host did not answer",
     }));
     await failing.herdr.poll();
     expect(failing.events).toEqual([]);
     expect(failing.herdr.health().error).toBe(
-      "the dashboard server did not answer",
+      "the dashboard host did not answer",
     );
     const slow = reader(() => new Promise(() => undefined), 10);
     await slow.herdr.poll();
@@ -86,6 +86,40 @@ describe("HerdrWaitingReader", () => {
       ok: false,
       error: "the Herdr read took too long",
     });
+  });
+
+  test("starts no new read while a slow one is still out", async () => {
+    let calls = 0;
+    const slow = reader(() => (calls++, new Promise(() => undefined)), 10);
+    await slow.herdr.poll();
+    await slow.herdr.poll();
+    expect(calls).toBe(1);
+  });
+
+  test("tries a change again when recording it failed, and keeps the failure's words fixed", async () => {
+    const tries: AtlasEvent[] = [];
+    let fail = true;
+    const herdr = new HerdrWaitingReader({
+      dashboard: {
+        call: async () => answer("Done.\n\n**To do**\n1. Approve it."),
+      },
+    });
+    herdr.connect({
+      dataset: () => dataset,
+      record: (e) => {
+        tries.push(e);
+        if (fail) throw new Error("disk full at /private/path");
+      },
+    });
+    await herdr.poll();
+    expect(herdr.health()).toMatchObject({
+      ok: false,
+      error: "the read failed",
+    });
+    fail = false;
+    await herdr.poll();
+    expect(tries).toHaveLength(2);
+    expect(herdr.health().ok).toBe(true);
   });
 
   test("does nothing before it is connected, and stops its timer", async () => {

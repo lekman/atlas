@@ -61,6 +61,15 @@ describe("HerdrHolds", () => {
       "away/t1",
     ]);
     expect([...(read?.reachable ?? [])].sort()).toEqual(["laptop", "server"]);
+    expect(read?.allAnswered).toBe(false);
+  });
+
+  test("counts a connected machine with no terminals as one that answered", () => {
+    const read = HerdrHolds.read(
+      answer([], [{ name: "laptop", state: "connected" }]),
+    );
+    expect(read?.reachable.has("laptop")).toBe(true);
+    expect(read?.allAnswered).toBe(true);
     expect(HerdrHolds.read({ content: [] })).toBeNull();
   });
 
@@ -68,7 +77,19 @@ describe("HerdrHolds", () => {
     const found = HerdrHolds.find([terminal()], new Set(["laptop"]), [agent()]);
     expect(found.holds.get("depot")).toEqual({
       note: "Waiting on you: 2 items in its To do list",
-      machine: "laptop",
+      machines: ["laptop"],
+    });
+  });
+
+  test("keeps every machine whose terminal holds for one agent", () => {
+    const found = HerdrHolds.find(
+      [terminal(), terminal({ address: "desk/t1", machine: "desk" })],
+      new Set(["laptop", "desk"]),
+      [agent()],
+    );
+    expect(found.holds.get("depot")).toEqual({
+      note: "Waiting on you: 4 items in its To do list",
+      machines: ["laptop", "desk"],
     });
   });
 

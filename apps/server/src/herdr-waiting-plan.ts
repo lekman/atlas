@@ -8,48 +8,53 @@ import type { Agent, AtlasEvent } from "@atlas/core";
 
 import { HerdrHolds, type HerdrFinding } from "./herdr-holds";
 
-/** What the reader last found for one agent: its note, or none, and the machine that held. */
+/** What the reader last found for one agent: its note, or none, and the machines that held. */
 export interface HerdrMemory {
   note: string | null;
-  machine: string | null;
+  machines: string[];
+}
+
+/** One status change, with the memory the agent keeps once it is recorded. */
+export interface HerdrChange {
+  event: AtlasEvent | null;
+  agentId: string;
+  memory: HerdrMemory;
 }
 
 /** Decides the status changes for one poll. */
 export class HerdrWaitingPlan {
   /**
-   * The events to record, and the memory for the next poll. An agent the
-   * reader has no memory of counts as changed, so after a restart a
-   * waiting it set earlier is still cleared when nothing holds. A hold on
-   * a machine that did not answer is kept until that machine answers.
+   * The change for each agent whose finding changed since the last poll.
+   * An agent the reader has no memory of counts as changed. A hold stays
+   * while any machine that held it does not answer, and after a restart
+   * the reader's own waiting is cleared only once every machine answered.
    */
   static changes(
     agents: readonly Agent[],
     finding: HerdrFinding,
     memory: ReadonlyMap<string, HerdrMemory>,
-  ): { events: AtlasEvent[]; memory: Map<string, HerdrMemory> } {
-    const events: AtlasEvent[] = [];
-    const next = new Map<string, HerdrMemory>();
+  ): HerdrChange[] {
+    const changes: HerdrChange[] = [];
     for (const agent of agents) {
       const before = memory.get(agent.id);
       const hold = finding.holds.get(agent.id);
-      if (
-        !hold &&
-        before?.note &&
-        before.machine &&
-        !finding.reachable.has(before.machine)
-      ) {
-        next.set(agent.id, before);
+      const away = (before?.machines ?? []).some(
+        (m) => !finding.reachable.has(m),
+      );
+      if (!hold && before?.note && away) continue;
+      if (!hold && !before && !finding.allAnswered) continue;
+      const now: HerdrMemory = hold
+        ? { note: hold.note, machines: hold.machines }
+        : { note: null, machines: [] };
+      if (before && before.note === now.note) {
+        if (before.machines.join() !== now.machines.join())
+          changes.push({ event: null, agentId: agent.id, memory: now });
         continue;
       }
-      const now: HerdrMemory = hold
-        ? { note: hold.note, machine: hold.machine }
-        : { note: null, machine: null };
-      next.set(agent.id, now);
-      if (before && before.note === now.note) continue;
       const event = HerdrWaitingPlan.event(agent, now.note, finding);
-      if (event) events.push(event);
+      changes.push({ event, agentId: agent.id, memory: now });
     }
-    return { events, memory: next };
+    return changes;
   }
 
   /** The event that moves one agent to what the reader found, or null when it should stay. */
