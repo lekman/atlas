@@ -1,12 +1,23 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
 
+const OwnerName = z.string().regex(/^[A-Za-z0-9-]{1,39}$/);
+
+/**
+ * One owner an account reads. gh-events writes `{name, kind, client, …}`;
+ * a plain name is read too.
+ */
+const Owner = z.union([
+  OwnerName,
+  z.object({ name: OwnerName }).transform((owner) => owner.name),
+]);
+
 /** gh-events' configuration, as far as the cards need it: each account and the owners it reads. */
 const AccountsFile = z.object({
   accounts: z.array(
     z.object({
       login: z.string().regex(/^[A-Za-z0-9_-]{1,39}$/),
-      owners: z.array(z.string().regex(/^[A-Za-z0-9-]{1,39}$/)).default([]),
+      owners: z.array(Owner).default([]),
     }),
   ),
 });
