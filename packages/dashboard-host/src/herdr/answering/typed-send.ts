@@ -1,6 +1,6 @@
 import { Times } from "../../core/times";
 import type { Clock } from "../../core/types";
-import { HerdrTimeout } from "../errors";
+import { HerdrError, HerdrTimeout } from "../errors";
 import type { HerdrTerminals } from "../terminals";
 
 /** Seconds `hc send` may wait on a person's draft before Atlas stops it; a plain send takes under one. */
@@ -15,10 +15,12 @@ export const HELD_REASON = "someone is typing in that terminal";
  * done or working alike. While a person has an unfinished draft in the
  * terminal, `hc send` waits until they stop (Herdr's draft_wait, 60 seconds
  * after the last key) and would then paste after their draft. Atlas waits
- * `HELD_WAIT` seconds and then stops it: a stopped `hc send` types nothing,
- * as tried against a terminal with a draft, so the answer is `held`, the
- * console keeps the message and offers Retry, and nothing goes out later on
- * its own. An answer without `started: true` is unsure.
+ * `HELD_WAIT` seconds and then stops it, which types nothing, as tried
+ * against a terminal with a draft. Herdr may still have typed it just
+ * before the stop, so the answer is `held` only while the input box still
+ * holds text; otherwise it is unsure. A held answer keeps the message in the
+ * console with Retry, and nothing goes out later on its own. An answer
+ * without `started: true` is unsure too.
  */
 export class TypedSend {
   /**
@@ -41,11 +43,19 @@ export class TypedSend {
       );
     } catch (error) {
       if (!(error instanceof HerdrTimeout)) throw error;
+      if (await this.drafted(address))
+        return {
+          address,
+          sent: false,
+          held: true,
+          reason: HELD_REASON,
+          at: at(),
+        };
       return {
         address,
-        sent: false,
-        held: true,
-        reason: HELD_REASON,
+        sent: null,
+        unsure: true,
+        reason: error.message,
         at: at(),
       };
     }
@@ -58,6 +68,32 @@ export class TypedSend {
       reason:
         "Herdr took the message but did not say it typed it; it may still arrive",
     };
+  }
+
+  /**
+   * Whether Claude Code's input box still holds text. Herdr pastes after a
+   * draft and presses Enter, which empties the box, so text there means
+   * Herdr has not typed the message. A screen that cannot be read counts as
+   * no draft, so the send stays unsure.
+   */
+  private async drafted(address: string): Promise<boolean> {
+    try {
+      return TypedSend.boxHolds(
+        await this.terminals.hc.text(["read", address], 10),
+      );
+    } catch (error) {
+      if (error instanceof HerdrError) return false;
+      throw error;
+    }
+  }
+
+  /** Whether the last screen line that starts with ❯, Claude Code's input box, holds text. */
+  static boxHolds(screen: string): boolean {
+    const boxes = screen
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith("❯"));
+    return (boxes.at(-1)?.slice(1).trim() ?? "") !== "";
   }
 
   /**

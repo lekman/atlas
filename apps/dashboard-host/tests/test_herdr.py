@@ -624,22 +624,38 @@ class Send(unittest.TestCase):
         self.assertIsNone(got["sent"])
         self.assertTrue(got["unsure"])
 
-    def test_a_send_held_behind_a_draft_is_held_not_sent(self):
-        """hc send waits while a person has a draft in the terminal; Atlas stops it, which types nothing."""
+    def stop_send(self, screen):
+        """hc send runs past HELD_WAIT and is stopped; `hc read` then shows `screen`."""
         waits = []
 
         def held(*args, timeout=20):
             self.ran.append(args)
             if args[0] == "get":
                 return json.dumps({"status": {"state": "idle"}})
+            if args[0] == "read":
+                return screen
             waits.append(timeout)
             raise herdr.HerdrTimeout("hc send took longer than 10 seconds")
         herdr.hc = held
+        return waits
+
+    def test_a_send_held_behind_a_draft_is_held_not_sent(self):
+        """hc send waits while a person has a draft in the box; Atlas stops it, which types nothing."""
+        waits = self.stop_send("\u276f Earlier prompt\n\n\u2500\u2500\u2500\n\u276f half a sentence\n\u2500\u2500\u2500\n")
         got = herdr.send({"address": "t3", "text": "go"})
         self.assertIs(got["sent"], False)
         self.assertTrue(got["held"])
         self.assertEqual(got["reason"], "someone is typing in that terminal")
         self.assertEqual(waits, [herdr.HELD_WAIT])
+
+    def test_a_stopped_send_with_an_empty_box_is_unsure_not_held(self):
+        """Herdr may have typed it just before the stop: Enter empties the box, so Retry could send twice."""
+        for screen in ("\u276f go\n\u2500\u2500\u2500\n\u276f \n\u2500\u2500\u2500\n", "$ \n"):
+            self.stop_send(screen)
+            got = herdr.send({"address": "t3", "text": "go"})
+            self.assertIsNone(got["sent"])
+            self.assertTrue(got["unsure"])
+            self.assertNotIn("held", got)
 
     def test_a_send_herdr_did_not_say_it_typed_is_unsure(self):
         for out in ('{"started": null, "status": null, "turn": 0}', "", "not json"):

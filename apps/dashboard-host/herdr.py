@@ -684,15 +684,18 @@ def typed(address: str, text: str) -> dict:
     """`hc send --json` without --force. Herdr answers `started: true` once it has typed the message,
     for an agent that is idle, done or working alike. While a person has an unfinished draft in the
     terminal, `hc send` waits until they stop (Herdr's draft_wait, 60 seconds after the last key) and
-    would then paste after their draft. Atlas waits HELD_WAIT seconds and then stops it: a stopped
-    `hc send` types nothing, as tried against a terminal with a draft, so the answer is `held`, the
-    console keeps the message and offers Retry, and nothing goes out later on its own. An answer that
-    came back without `started: true` is unsure: Herdr took it but has not said it typed it."""
+    would then paste after their draft. Atlas waits HELD_WAIT seconds and then stops it, which types
+    nothing, as tried against a terminal with a draft. Herdr may still have typed it just before the
+    stop, so the answer is `held` only while `drafted` shows text in the input box; otherwise it is
+    unsure. A held answer keeps the message in the console with Retry, and nothing goes out later on
+    its own. An answer without `started: true` is unsure too."""
     now = lambda: datetime.now(timezone.utc).isoformat()
     try:
         out = hc("send", address, text, "--json", timeout=HELD_WAIT)
-    except HerdrTimeout:
-        return {"address": address, "sent": False, "held": True, "reason": HELD_REASON, "at": now()}
+    except HerdrTimeout as ex:
+        if drafted(address):
+            return {"address": address, "sent": False, "held": True, "reason": HELD_REASON, "at": now()}
+        return {"address": address, "sent": None, "unsure": True, "reason": str(ex), "at": now()}
     try:
         answer = json.loads(out) if out.strip() else {}
     except ValueError:
@@ -701,6 +704,18 @@ def typed(address: str, text: str) -> dict:
         return {"address": address, "sent": True, "at": now()}
     return {"address": address, "sent": None, "unsure": True, "at": now(),
             "reason": "Herdr took the message but did not say it typed it; it may still arrive"}
+
+
+def drafted(address: str) -> bool:
+    """Whether Claude Code's input box, the last screen line that starts with ❯, still holds text.
+    Herdr pastes after a draft and presses Enter, which empties the box, so text there means Herdr
+    has not typed the message. A screen that cannot be read counts as no draft."""
+    try:
+        screen = hc("read", address, timeout=10)
+    except HerdrError:
+        return False
+    boxes = [line.strip() for line in screen.splitlines() if line.lstrip().startswith("\u276f")]
+    return bool(boxes) and bool(boxes[-1][1:].strip())
 
 
 SEND_MAX = 8000  # characters one message holds: the box's 4,000 and the @path mentions of its files

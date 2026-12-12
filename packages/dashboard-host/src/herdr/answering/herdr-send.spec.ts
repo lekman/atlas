@@ -187,6 +187,7 @@ describe("Send", () => {
     t.swap(() => (args) => {
       if (args[0] === "get")
         return JSON.stringify({ status: { state: "idle" } });
+      if (args[0] === "read") return "\u276f half a sentence\n";
       throw new HerdrTimeout("hc send took longer than 10 seconds");
     });
     const got = await t.sender.send({ address: "t3", text: "go" });
