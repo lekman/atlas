@@ -1,0 +1,27 @@
+{
+  "name": "@atlas/dashboard-host-service",
+  "version": "0.0.0",
+  "description": "The dashboard host as a stdio MCP server (host:dashboard): runs the rules in @atlas/dashboard-host with hc, the task database, Commander and the Atlas server",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "architecture": {
+    "role": "service"
+  },
+  "main": "./src/main.ts",
+  "scripts": {
+    "start": "bun src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src/"
+  },
+  "dependencies": {
+    "@atlas/dashboard-host": "workspace:*",
+    "@atlas/dashboard-host-adapters": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4",
+    "typescript": "^6.0"
+  }
+}

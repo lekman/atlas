@@ -1,0 +1,26 @@
+{
+  "name": "@atlas/dashboard-host-adapters",
+  "version": "0.0.0",
+  "description": "The real systems behind the dashboard host's ports: hc, the files, the task database, Commander, the Atlas server and GitHub. A server or the stdio host builds them from the settings it is given",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "architecture": {
+    "role": "adapter"
+  },
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src/"
+  },
+  "dependencies": {
+    "@atlas/dashboard-host": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4",
+    "typescript": "^6.0"
+  }
+}

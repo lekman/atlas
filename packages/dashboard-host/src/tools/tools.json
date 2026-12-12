@@ -1,0 +1,942 @@
+[
+  {
+    "name": "herdr_agents",
+    "title": "Herdr agents",
+    "description": "Every terminal Herdr runs on this computer and on the machines added to it: address (server/t8), machine, agent, folder, state, status (working, blocked, done, idle, error) and where (space and tab; the space is the session name). A blocked terminal carries blocked: {kind, message, question, options}. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "herdr_thread",
+    "title": "A Herdr agent's conversation",
+    "description": "The newer part of the Claude transcript behind one Herdr terminal: what was typed, what Claude wrote, its tool calls and away summaries, oldest first. Pass the size from the previous call as after to read only what is new. detail adds each step's id, each tool call's input and result, and thinking, for the console's chat. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "maxLength": 130,
+          "description": "The terminal, such as t3 or server/t8"
+        },
+        "after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The size an earlier call returned"
+        },
+        "detail": {
+          "type": "boolean",
+          "description": "Add ids, tool input and results, and thinking"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "At most this many entries, newest kept"
+        },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 4096,
+          "maximum": 2097152,
+          "description": "At most this much of the transcript"
+        }
+      },
+      "required": ["address"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "herdr_screen",
+    "title": "A Herdr terminal's screen",
+    "description": "The text on one Herdr terminal's screen, as hc read gives it: plain text with the screen's own line breaks, no colour. lines adds that many lines of history above the screen (at most 1000). Returns {address, machine, terminal, text, complete, how, lines, fetchedAt}. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "maxLength": 130,
+          "description": "The terminal, such as t3 or server/t8"
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Lines of history above the screen"
+        }
+      },
+      "required": ["address"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "herdr_commands",
+    "title": "A Herdr agent's slash commands",
+    "description": "The slash commands the Claude Code session in one Herdr terminal can run: Claude Code's own, the user's and the project's commands and skills, and enabled plugins' skills as plugin:name, each with the one-line description from its front matter. Read on the terminal's machine. Returns {address, commands: [{name, description, source}], fetchedAt}. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "maxLength": 130,
+          "description": "The terminal, such as t3 or server/t8"
+        }
+      },
+      "required": ["address"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "herdr_upload",
+    "title": "Send files to a Herdr agent",
+    "description": "Writes files beside the agent in one Herdr terminal, in a new folder under that machine's temporary folder (atlas-uploads/<terminal>/), and returns each file's path, to mention with @ in a message. At most 20 files, 10 MB each and 25 MB in all. Names are made safe; the caller never names a folder. Returns {address, folder, paths, fetchedAt}.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "maxLength": 130,
+          "description": "The terminal, such as t3 or server/t8"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 255,
+                "description": "The file's name"
+              },
+              "data": {
+                "type": "string",
+                "description": "The file's bytes, in base64"
+              }
+            },
+            "required": ["name", "data"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["address", "files"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "herdr_changes",
+    "title": "Wait for a change in Herdr",
+    "description": "Follows Herdr's events and answers as soon as a terminal's state or status changes from what the seq in since saw, or after wait seconds (at most 25). Returns {seq, changedAt, following}; pass seq back as since. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "type": "integer",
+          "description": "The seq an earlier call returned"
+        },
+        "wait": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 25,
+          "description": "Seconds to wait for a change"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "herdr_answer",
+    "title": "Answer a Herdr agent's question",
+    "description": "Answers the question a Herdr terminal waits on. `answers` gives every question of the AskUserQuestion call in its order: the choices picked (one for a single-select question, any number for a multi-select one) and any answer in your own words, which goes in the Other row. `choice` or `text` alone answers a call of one question. The question is read again first and nothing is pressed unless the same question still waits; each question on the screen is checked before its keys, and the review is checked before Submit. A permission prompt takes `choice`, one of its rows by the label herdr_agents read from the screen, or `text`, your own words on its \"No, and tell Claude what to do differently\" row. Choice Approve picks the plain Yes, which allows this one action, and Reject presses Escape.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "maxLength": 130,
+          "description": "The terminal, such as t3 or server/t8"
+        },
+        "question": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "The question as Herdr reports it, which the console showed"
+        },
+        "choice": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "One of the question's choices, or a permission prompt's row by its label"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "An answer in your own words, instead of a choice"
+        },
+        "answers": {
+          "type": "array",
+          "maxItems": 4,
+          "description": "One answer per question of the call, in its order",
+          "items": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "The question, as the call asks it"
+              },
+              "picks": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "description": "The choices picked, by label"
+              },
+              "other": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "An answer in your own words"
+              }
+            },
+            "required": ["question"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["address", "question"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "herdr_send",
+    "title": "Message a Herdr agent",
+    "description": "Sends a message to the agent in a Herdr terminal, as if typed: the text is pasted, line breaks and all, and Enter pressed once. Sent while the agent is idle, done or working (Claude Code holds it for its next step). While it waits on a question of one part, the message answers it in your own words, as herdr_answer does, and a permission prompt with a row for your own words gets the message there. Refused while it waits on a prompt Atlas cannot read.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "maxLength": 130,
+          "description": "The terminal, such as t3 or server/t8"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "The message"
+        }
+      },
+      "required": ["address", "text"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "release_status",
+    "title": "Release status",
+    "description": "Which release-matrix repositories have drifted: development not on main's head, or staging/production not on the release head (or deploying, failed, never deployed). Per repository the state of each environment (ok, behind, deploying, failed, none) and the reasons, plus the count of synced repositories. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "task_done",
+    "title": "Mark a dashboard item done",
+    "description": "Tick one Dashboard.md item, addressed by its ref from the worklist sync. Snapshots the file first and refuses on a conflict copy or a changed line. Returns the new worklist.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        }
+      },
+      "required": ["ref"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false
+    }
+  },
+  {
+    "name": "task_move",
+    "title": "Move a dashboard item",
+    "description": "Move one Dashboard.md item to today, tomorrow or the backlog (Unscheduled), under the same client. Snapshots the file first and refuses on a conflict copy or a changed line. Returns the new worklist.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string",
+          "enum": ["today", "tomorrow", "backlog"]
+        }
+      },
+      "required": ["ref", "to"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false
+    }
+  },
+  {
+    "name": "task_move_many",
+    "title": "Move several task database items",
+    "description": "Move task database items (refs starting db:) to today, tomorrow or the backlog in one call. Skips items in progress, in review, claimed by a session, blocked or closed. Returns what moved, what was skipped and why, and the new worklist.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "to": {
+          "type": "string",
+          "enum": ["today", "tomorrow", "backlog"]
+        }
+      },
+      "required": ["refs", "to"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "commander_triage",
+    "title": "Ask Commander to triage",
+    "description": "Sends every open task database item that has no business value or effort to Commander, which suggests both for each. The answer comes back on the request (commander_requests) as suggestions [{ref, value, effort, why}]; nothing is graded until the page saves them with task_grade_many. Returns the request.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false
+    }
+  },
+  {
+    "name": "task_grade_many",
+    "title": "Grade several task database items",
+    "description": "Set business value and effort on task database items (refs starting db:), so each gets a Covey quadrant. Returns what was graded, what was skipped and why, and the new worklist.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "grades": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string",
+                "enum": [
+                  "negative",
+                  "none",
+                  "low",
+                  "medium",
+                  "high",
+                  "veryHigh"
+                ]
+              },
+              "effort": {
+                "type": "string",
+                "enum": ["XS", "S", "M", "L", "XL"]
+              }
+            },
+            "required": ["ref", "value", "effort"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["grades"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "task_assess",
+    "title": "Set a task's value, effort and due date",
+    "description": "Set or clear (null) business value, effort and due date on one task database item (ref starting db:). Value and effort decide its Covey quadrant; a due date makes it urgent. Returns the new worklist.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "value": {
+          "type": ["string", "null"],
+          "enum": [
+            "negative",
+            "none",
+            "low",
+            "medium",
+            "high",
+            "veryHigh",
+            null
+          ]
+        },
+        "effort": {
+          "type": ["string", "null"],
+          "enum": ["XS", "S", "M", "L", "XL", null]
+        },
+        "due": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": ["ref"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "task_log",
+    "title": "Finished tasks for the log",
+    "description": "Task database items finished in the last `days` days (default 28, at most 92), newest first: {items: [{ref, title, customer, doneOn, key, link, effort, value, quadrant}], days, since, fetchedAt}. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 92
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "task_state",
+    "title": "Set a task's state",
+    "description": "Set the state of one task database item (ref starting db:): todo, doing, review, approved, merged, done or dropped. Done completes the item. A claim does not stop it. Returns the new worklist.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "todo",
+            "doing",
+            "review",
+            "approved",
+            "merged",
+            "done",
+            "dropped"
+          ]
+        }
+      },
+      "required": ["ref", "state"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "commander_send",
+    "title": "Ask Commander about a dashboard item",
+    "description": "Send one Dashboard.md item (by ref) to the Commander session on the Mac mini: action 'status' asks its owner where it stands, 'execute' dispatches it. The item's text comes from Dashboard.md, not the caller. Returns the stored request record.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "enum": ["status", "execute"]
+        },
+        "id": {
+          "type": "string",
+          "description": "dash-<uuid>; the same id twice is one request"
+        },
+        "item": {
+          "type": "object",
+          "description": "the item as the page saw it; read only in relay mode"
+        }
+      },
+      "required": ["ref", "action"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "commander_plan",
+    "title": "Ask Commander to plan a tracker item",
+    "description": "Send a tracker item that has no task yet (Monday, Jira or GitHub) to Commander, which routes it to the right agent and adds it to the task database with a details page, a test plan and its priority, or refuses it as obsolete, redundant or too thin to plan. Returns the stored request record; its ref is <system>:<key>. With ref instead of system and key, plan an existing worklist item that has no details page.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "enum": ["monday", "jira", "github"]
+        },
+        "key": {
+          "type": "string"
+        },
+        "customer": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string",
+          "description": "a worklist item's ref, to plan that item"
+        },
+        "item": {
+          "type": "object",
+          "description": "the item as the page saw it; read only in relay mode"
+        },
+        "id": {
+          "type": "string",
+          "description": "dash-<uuid>; the same id twice is one request"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "commander_requests",
+    "title": "Commander request states",
+    "description": "Dashboard requests Commander changed since a time (ISO), newest first: id, action, state, one-line summary, worker.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "worklist",
+    "title": "The worklist, live",
+    "description": "The worklist now: Dashboard.md, with the clients named in tasks.json read from the task database instead. Same document as sync_now's tasks, plus database: {ok, clients} or {ok: false, error}. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "details_read",
+    "title": "Read a details page",
+    "description": "Read one task's details page from the vault, by the vault-relative path the worklist gives as an item's details. Returns {path, title, md, truncated, modifiedAt}. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": ["path"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "task_prs",
+    "title": "A task's pull requests",
+    "description": "The pull requests for a task: the ones linked to it (linked, owner/repo#number) when given; otherwise those naming its tracker key in its client's GitHub organisation, or the tracker itself when it is a pull request. Each with state, author, size, merge conflicts, CI result, review decision and unresolved review threads; linked says which way they were found. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "customer": {
+          "type": "string"
+        },
+        "linked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "host_stats",
+    "title": "Host statistics",
+    "description": "CPU, load, free memory, swap, free disk and busy runners per host, from the task database: {hosts: [{clientId, customer, host, lastSeen, latest, samples, breaches}], breachCount: {warn, crit}}. Defaults to the last 24 hours; from and to are ISO times. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "host_network",
+    "title": "Host network",
+    "description": "Each host's network from the Atlas server: local and external addresses, DNS servers, Wi-Fi network, its own launchd jobs and listening ports as the host last reported them, and its Tailscale device (id, addresses, MagicDNS name, online, served URLs). Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "agents",
+    "title": "Agents",
+    "description": "Every agent from the Atlas server: id, name, client (clientId and the page's customer key), host, status, note, the tasks it works on (workingOn ids and worklist refs) and its live session's state and activity (start, tool calls, latest call) when the server's machine has one. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "atlas_map",
+    "title": "Atlas map",
+    "description": "The star map's data from the Atlas server: {dataset: {clients, accounts, groups, agents, requirements, workstreams, items, questions, decisions}, systems: {clientId: the page's system key}, stats, fetchedAt}. Items are the open ones only, with history and summary left out. stats is Atlas's /api/stats for the map's cards: {asOf, pilot: {level, xp, levelFloor, levelCeiling, today, week, streak, lastDay, yield, focus, estimatedBefore}, systems: [{clientId, today, week, streak}]}, where today and week are {done, xp, ore}; it is null when Atlas can't give it. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "atlas_day",
+    "title": "Today in the day report",
+    "description": "Today in Commander's day report from Atlas's /api/day, without money, for Radar's Day area: {day: {version, date, brief?: {generatedAt, load, planned}, standup?, wrap?: {generatedAt, done, moved, held, promiseKept, tomorrow}} or null when there is none, systems: {clientId: the page's client key}, fetchedAt}. Fails when Atlas can't be read within three seconds. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "admin_pack",
+    "title": "Finance pack",
+    "description": "Admin's newest finance pack of the last two weeks, from the file the day report's configuration (~/.claude/commander/day.json, adminPack) names on this machine, for Radar's Finance area: {pack, fetchedFor, newerUnreadable}. pack keeps only {date, readAt, profitUnit, tiles: [{k, v, s}], movements: [{date, what, amount}], movementsNote, forecast: {title, note, rows: [{client, loggedHours, estimateHours, amount}]}, bank: {total, accounts: [{name, amount}]}, equity: {checkPassed, cashAfterTax, nextTaxDue}, profitByMonth, bankByMonth, hoursByMonth}; it is null when there is none. newerUnreadable says a newer day's file was there but could not be read, so the pack is older than the newest. Amounts are as Admin wrote them. Real money: read on each call, never stored or logged, and not offered through the Atlas server. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "atlas_events",
+    "title": "Atlas events for the map",
+    "description": "Waits up to wait seconds (at most 25) for Atlas events after the sequence in after, and answers {events: [{sequence, receivedAt, event}], last}. Events are the ones the star map draws: agent-message, external, status-change, agent-launched and agent-returned. Pass last back as after. Start from atlas_map's sequence. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The sequence to read after"
+        },
+        "wait": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 25,
+          "description": "Seconds to wait for events"
+        }
+      },
+      "required": ["after"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "agent_feed",
+    "title": "Agent feed",
+    "description": "One agent's feed from the Atlas server, newest first: its own status reports (done, error, waiting, with the note) and its questions with their state (open, answered, delivered, withdrawn). Args: agentId. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "maxLength": 96
+        }
+      },
+      "required": ["agentId"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "agent_message",
+    "title": "Message an agent",
+    "description": "Sends a message to an agent session by its name, through the tasks server's relay, as Commander does: {to, clientId, text}. With nudge true and no text, sends the standard nudge asking for a status. Returns {sent, to, nudge, id}.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "string",
+          "maxLength": 96
+        },
+        "clientId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "nudge": {
+          "type": "boolean"
+        }
+      },
+      "required": ["to", "clientId"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false
+    }
+  },
+  {
+    "name": "commander_answer",
+    "title": "Answer an ask",
+    "description": "Send Tobias's answer to a Waiting on you ask to Commander, as an 'answer' request: a chosen option, free text, or both. Args: id (dash-<uuid>, generated when absent), ref (db:<task id> or ask:<kind>:<id>), ask {kind: task|commander|question, id?, ref?, worker?, customer?, ask, title?}, answer {choice? (an option's label, 80 chars), text? (2000 chars), always? (true applies the answer to all future requests of the same kind)}. Returns {request} in the commander_send shape.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "ask": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["task", "commander", "question", "atlas"]
+            },
+            "id": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "string"
+            },
+            "worker": {
+              "type": "string"
+            },
+            "customer": {
+              "type": "string"
+            },
+            "ask": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": ["kind", "ask"]
+        },
+        "answer": {
+          "type": "object",
+          "properties": {
+            "choice": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "always": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "required": ["ref", "ask", "answer"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "waiting_on_you",
+    "title": "Waiting on you",
+    "description": "Questions and decisions that wait on Tobias: blocked tasks whose waitingFor starts with his name, Commander requests that ask him, and Commander's pending questions. {items: [{kind: task|commander|question, ref|id, customer|worker, title, ask, reason, detail?, since, options?}], errors}. detail is a task's summary (1000 chars), the context for judging the ask. options is on commander and question items that offer choices: [{label, description?, recommended?}], at most 4. Oldest first. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "sync_now",
+    "title": "Sync the dashboard now",
+    "description": "Read Dashboard.md, the calendar feeds and Jira now, the same as the scheduled sync. Returns {tasks, events, jira}, each {ok, doc} or {ok: false, error}; the caller stores the docs. Changes nothing on disk.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  }
+]

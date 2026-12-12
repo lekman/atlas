@@ -1,0 +1,98 @@
+[
+  {
+    "line": 14,
+    "action": "done",
+    "expect": {
+      "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n  - note under the item\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n- [x] 🟡 Route review 📅 10:00 – 10:30\n\n> [!note]- Tomorrow\n> ### Monday 14 December\n>\n> #### Larchwood Studio\n>\n> - [ ] ⚪🔄 Logo pass · second round\n> - [x] Done tomorrow is not shown\n\n> [!note]- Future\n> ### Wednesday 16 December\n>\n> #### Meridian Bank\n>\n> - [ ] 🟢 Quarterly review\n\n## Initiatives\n\n### Not a day\n- [ ] Not in Focus"
+    }
+  },
+  {
+    "line": 10,
+    "action": "done",
+    "expect": {
+      "error": "that item is already done"
+    }
+  },
+  {
+    "line": 8,
+    "action": "move",
+    "to": "tomorrow",
+    "expect": {
+      "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n- [ ] 🟡 Route review 📅 10:00 – 10:30\n\n> [!note]- Tomorrow\n> ### Monday 14 December\n>\n> #### Larchwood Studio\n>\n> - [ ] ⚪🔄 Logo pass · second round\n> - [x] Done tomorrow is not shown\n>\n> #### Halcyon Labs\n>\n> - [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n>   - note under the item\n\n> [!note]- Future\n> ### Wednesday 16 December\n>\n> #### Meridian Bank\n>\n> - [ ] 🟢 Quarterly review\n\n## Initiatives\n\n### Not a day\n- [ ] Not in Focus"
+    }
+  },
+  {
+    "line": 21,
+    "action": "move",
+    "to": "today",
+    "expect": {
+      "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n  - note under the item\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n- [ ] 🟡 Route review 📅 10:00 – 10:30\n\n#### Larchwood Studio\n\n- [ ] ⚪🔄 Logo pass · second round\n\n> [!note]- Tomorrow\n> ### Monday 14 December\n>\n> #### Larchwood Studio\n>\n> - [x] Done tomorrow is not shown\n\n> [!note]- Future\n> ### Wednesday 16 December\n>\n> #### Meridian Bank\n>\n> - [ ] 🟢 Quarterly review\n\n## Initiatives\n\n### Not a day\n- [ ] Not in Focus"
+    }
+  },
+  {
+    "line": 29,
+    "action": "move",
+    "to": "backlog",
+    "expect": {
+      "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n  - note under the item\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n- [ ] 🟡 Route review 📅 10:00 – 10:30\n\n> [!note]- Tomorrow\n> ### Monday 14 December\n>\n> #### Larchwood Studio\n>\n> - [ ] ⚪🔄 Logo pass · second round\n> - [x] Done tomorrow is not shown\n\n> [!note]- Future\n> ### Wednesday 16 December\n>\n> #### Meridian Bank\n>\n>\n> ### Unscheduled — no day assigned\n>\n> #### Meridian Bank\n>\n> - [ ] 🟢 Quarterly review\n\n## Initiatives\n\n### Not a day\n- [ ] Not in Focus"
+    }
+  },
+  {
+    "line": 14,
+    "action": "move",
+    "to": "today",
+    "expect": {
+      "error": "that item is already in today"
+    }
+  },
+  {
+    "line": 14,
+    "action": "move",
+    "to": "elsewhere",
+    "expect": {
+      "error": "move needs to: today, tomorrow or backlog"
+    }
+  },
+  {
+    "line": 14,
+    "action": "archive",
+    "expect": {
+      "error": "unknown action"
+    }
+  },
+  {
+    "line": 14,
+    "action": "move",
+    "to": "tomorrow",
+    "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n  - note under the item\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n- [ ] 🟡 Route review 📅 10:00 – 10:30\n\n> [!note]- Tomorrow\n\n> [!note]- Future\n> ### Wednesday 16 December\n>\n> #### Meridian Bank\n>\n> - [ ] 🟢 Quarterly review\n\n## Initiatives\n\n### Not a day\n- [ ] Not in Focus",
+    "expect": {
+      "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n  - note under the item\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n\n> [!note]- Tomorrow\n>\n> ### Monday 14 December\n>\n> #### Kestrel Freight\n>\n> - [ ] 🟡 Route review 📅 10:00 – 10:30\n\n> [!note]- Future\n> ### Wednesday 16 December\n>\n> #### Meridian Bank\n>\n> - [ ] 🟢 Quarterly review\n\n## Initiatives\n\n### Not a day\n- [ ] Not in Focus"
+    }
+  },
+  {
+    "line": 14,
+    "action": "move",
+    "to": "tomorrow",
+    "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n  - note under the item\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n- [ ] 🟡 Route review 📅 10:00 – 10:30\n\n> [!note]- Tomorrow\n> ### Monday 14 December\n>\n> #### Kestrel Freight\n>\n> - [x] Done tomorrow is not shown\n\n> [!note]- Future\n> ### Wednesday 16 December\n>\n> #### Meridian Bank\n>\n> - [ ] 🟢 Quarterly review\n\n## Initiatives\n\n### Not a day\n- [ ] Not in Focus",
+    "expect": {
+      "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n  - note under the item\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n\n> [!note]- Tomorrow\n> ### Monday 14 December\n>\n> #### Kestrel Freight\n>\n> - [ ] 🟡 Route review 📅 10:00 – 10:30\n> - [x] Done tomorrow is not shown\n\n> [!note]- Future\n> ### Wednesday 16 December\n>\n> #### Meridian Bank\n>\n> - [ ] 🟢 Quarterly review\n\n## Initiatives\n\n### Not a day\n- [ ] Not in Focus"
+    }
+  },
+  {
+    "line": 14,
+    "action": "move",
+    "to": "backlog",
+    "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n  - note under the item\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n- [ ] 🟡 Route review 📅 10:00 – 10:30\n\n> [!note]- Tomorrow\n> ### Monday 14 December\n>\n> #### Larchwood Studio\n>\n> - [ ] ⚪🔄 Logo pass · second round\n> - [x] Done tomorrow is not shown\n\n## Initiatives\n",
+    "expect": {
+      "error": "there is no Future callout to hold the backlog"
+    }
+  },
+  {
+    "line": 8,
+    "action": "move",
+    "to": "backlog",
+    "expect": {
+      "text": "# Dashboard\n\n## Focus\n\n### Friday 11 December\n\n#### Halcyon Labs\n\n- [x] Send the weekly report.\n\n#### Kestrel Freight\n\n- [ ] 🟡 Route review 📅 10:00 – 10:30\n\n> [!note]- Tomorrow\n> ### Monday 14 December\n>\n> #### Larchwood Studio\n>\n> - [ ] ⚪🔄 Logo pass · second round\n> - [x] Done tomorrow is not shown\n\n> [!note]- Future\n> ### Wednesday 16 December\n>\n> #### Meridian Bank\n>\n> - [ ] 🟢 Quarterly review\n>\n> ### Unscheduled — no day assigned\n>\n> #### Halcyon Labs\n>\n> - [ ] 🔴🚧 **[HAL-12](https://halcyon.example/browse/HAL-12) Cut-over plan** — waits on risk sign-off [Details](Projects/Halcyon%20Labs/Cut-over.md)\n>   - note under the item\n\n## Initiatives\n\n### Not a day\n- [ ] Not in Focus"
+    }
+  }
+]

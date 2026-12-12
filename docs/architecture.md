@@ -938,7 +938,11 @@ Without `ATLAS_SIDEBAR_FILE`, `/sidebar` is not found. Without
 `server_not_connected`, and the panels show their stored copies, as they do
 in the artifact when the local server is not connected.
 
-The dashboard MCP server is [`apps/dashboard-host`](../apps/dashboard-host/README.md).
+The dashboard MCP server is [`apps/dashboard-host`](../apps/dashboard-host/README.md),
+a TypeScript host on Bun. Its tools are a library,
+`DashboardHost` in `packages/dashboard-host-adapters`, built from settings
+with no state outside the object, so this server can serve them in its own
+process later instead of starting a second one.
 Its configuration folder reaches it only through the command, because the
 process gets the MCP SDK's default environment. The README shows the command.
 

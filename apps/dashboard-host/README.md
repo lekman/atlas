@@ -1,8 +1,12 @@
 # Dashboard Host
 
-The local MCP server that the sidebar calls as `host:dashboard`. It is
-Python 3.9 or later with the standard library only, and it talks MCP over
-stdio.
+The local MCP server that the sidebar calls as `host:dashboard`. It talks
+MCP over stdio.
+
+It is written twice for now. The TypeScript host runs on Bun, from
+`src/main.ts`, and is the one to register. The Python host,
+`dashboard_mcp.py`, still works, and a later change removes it. Both offer
+the same 35 tools with the same names, inputs and answers.
 
 Three things start it:
 
@@ -16,6 +20,29 @@ The sidebar artifact calls the server by name only, so it never needs a
 path.
 
 ## Files
+
+The TypeScript host is a library and a thin entry. The tools' rules take
+every outside system as an argument and keep no state outside the object
+that holds them, so the Atlas server can serve the same tools later.
+
+| Where                                                                        | What it holds                                                                                                                              |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`packages/dashboard-host`](../../packages/dashboard-host)                   | The rules and the ports: Herdr, the worklist, Commander, the tool list. No process, request or clock                                       |
+| [`packages/dashboard-host-adapters`](../../packages/dashboard-host-adapters) | The real systems: `hc`, the files, the task database, Commander, the Atlas server, GitHub. `DashboardHost` builds every tool from settings |
+| `src/main.ts`                                                                | The stdio entry: reads the environment, builds `DashboardHost`, serves it over MCP                                                         |
+| `src/settings.ts`                                                            | Reads the environment variables below into the host's settings                                                                             |
+| `src/mcp-server.ts`                                                          | The MCP server named `dashboard`, version 1.0.0                                                                                            |
+| `src/jira/main.ts`                                                           | The Jira read the Refresh button runs, in place of `sync_jira.py`                                                                          |
+
+Three Python files stay, and the TypeScript host uses them:
+
+| File               | Why it stays                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `sync_events.py`   | Reads the calendar feeds with Python's iCalendar libraries, through `uv`, as before          |
+| `host_network.py`  | A separate launchd job that reports this machine's network. It is not part of the MCP server |
+| `release_state.py` | In the configuration folder. `release_status` runs it with `/usr/bin/python3`, as before     |
+
+The Python host's files:
 
 | File                | What it does                                                              |
 | ------------------- | ------------------------------------------------------------------------- |
@@ -39,6 +66,7 @@ configuration folder outside the repository, named by environment variables:
 | `DASHBOARD_HOME`       | The configuration folder                        | This folder                    |
 | `DASHBOARD_VAULT`      | The Obsidian vault that holds `Dashboard.md`    | The parent of `DASHBOARD_HOME` |
 | `DASHBOARD_RELAY_ONLY` | `1` offers the Commander tools and nothing else | Off                            |
+| `HERDR_HC`             | The `hc` command Herdr's tools run              | `~/.local/bin/hc`              |
 
 The configuration folder holds:
 
@@ -80,20 +108,31 @@ nothing, logs no part of it, and the Atlas server refuses to pass it on.
 
 ## Registering It
 
-Point the caller at a checkout of this repository on `main`, and set the
-configuration folder. In `claude_desktop_config.json`:
+Point the caller at a checkout of this repository on `main`, install its
+packages once, and set the configuration folder.
+
+```sh
+cd /path/to/atlas && bun install --frozen-lockfile
+```
+
+Then, in `claude_desktop_config.json`, give `bun` by its full path, because
+the desktop app starts servers with a short `PATH`. `command -v bun` prints
+it.
 
 ```json
 {
   "mcpServers": {
     "dashboard": {
-      "command": "/usr/bin/python3",
-      "args": ["/path/to/atlas/apps/dashboard-host/dashboard_mcp.py"],
+      "command": "/Users/you/.bun/bin/bun",
+      "args": ["/path/to/atlas/apps/dashboard-host/src/main.ts"],
       "env": { "DASHBOARD_HOME": "/path/to/vault/_Dashboard Sync" }
     }
   }
 }
 ```
+
+To go back to the Python host, set `command` to `/usr/bin/python3` and the
+argument to `/path/to/atlas/apps/dashboard-host/dashboard_mcp.py`.
 
 The Atlas server starts the command with the MCP SDK's default environment
 (`HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER`), so a `DASHBOARD_HOME`
@@ -101,7 +140,7 @@ set on the server never reaches this process. Set it inside the command with
 `env`, quoting the whole assignment when the path holds spaces:
 
 ```sh
-ATLAS_DASHBOARD_MCP_COMMAND='/usr/bin/env "DASHBOARD_HOME=/path/to/vault/_Dashboard Sync" /usr/bin/python3 /path/to/atlas/apps/dashboard-host/dashboard_mcp.py'
+ATLAS_DASHBOARD_MCP_COMMAND='/usr/bin/env "DASHBOARD_HOME=/path/to/vault/_Dashboard Sync" /Users/you/.bun/bin/bun /path/to/atlas/apps/dashboard-host/src/main.ts'
 ```
 
 Quit and reopen the Claude desktop app after a change, because it starts the
@@ -185,7 +224,8 @@ of a TodoWrite call keeps its first items. The step's `inputCut` names each
 text that was cut, as a JSON Pointer such as `/old_string` or
 `/edits/1/new_string`, and the chat says the call was cut short. One read
 spends at most 262,144 characters on these inputs, the newest first; older
-ones get 3,000 characters, cut the same way. See `herdr_inputs.py`.
+ones get 3,000 characters, cut the same way. See
+`packages/dashboard-host/src/herdr/reading`.
 
 `herdr_commands` is called once per terminal for the life of the console
 page: when an agent's page opens, for the slash menu and the Shortcuts
@@ -243,4 +283,7 @@ After changing these tools, redeploy the dashboard host on each machine
 that runs it, and declare `herdr_commands` and `herdr_upload` on the console
 artifact, so the page may call them.
 
-Run the tests with `python3 -m unittest discover -s apps/dashboard-host/tests`.
+Run the TypeScript tests with `bun test packages/dashboard-host packages/dashboard-host-adapters apps/dashboard-host`,
+and the Python ones with `python3 -m unittest discover -s apps/dashboard-host/tests`.
+The screens in the answering tests are the Python tests' screens, byte for
+byte.

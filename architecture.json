@@ -1,6 +1,9 @@
 {
   "adopted": [
+    "apps/dashboard-host/src/**",
     "packages/architecture/**",
+    "packages/dashboard-host-adapters/**",
+    "packages/dashboard-host/**",
     "packages/starmap-scene/**",
     "packages/starmap-three/**",
     "packages/starmap-ui/**",

@@ -40,6 +40,20 @@
         "typescript": "^6.0",
       },
     },
+    "apps/dashboard-host": {
+      "name": "@atlas/dashboard-host-service",
+      "version": "0.0.0",
+      "dependencies": {
+        "@atlas/dashboard-host": "workspace:*",
+        "@atlas/dashboard-host-adapters": "workspace:*",
+        "@modelcontextprotocol/sdk": "^1.32.2",
+        "zod": "^4.6.7",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.4",
+        "typescript": "^6.0",
+      },
+    },
     "apps/plugin": {
       "name": "@atlas/plugin",
       "version": "0.0.0",
@@ -164,6 +178,25 @@
       "version": "0.0.0",
       "dependencies": {
         "zod": "^4.6.7",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.4",
+        "typescript": "^6.0",
+      },
+    },
+    "packages/dashboard-host": {
+      "name": "@atlas/dashboard-host",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "^1.4",
+        "typescript": "^6.0",
+      },
+    },
+    "packages/dashboard-host-adapters": {
+      "name": "@atlas/dashboard-host-adapters",
+      "version": "0.0.0",
+      "dependencies": {
+        "@atlas/dashboard-host": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "^1.4",
@@ -334,6 +367,12 @@
     "@atlas/collector-app": ["@atlas/collector-app@workspace:apps/collector"],
 
     "@atlas/core": ["@atlas/core@workspace:packages/core"],
+
+    "@atlas/dashboard-host": ["@atlas/dashboard-host@workspace:packages/dashboard-host"],
+
+    "@atlas/dashboard-host-adapters": ["@atlas/dashboard-host-adapters@workspace:packages/dashboard-host-adapters"],
+
+    "@atlas/dashboard-host-service": ["@atlas/dashboard-host-service@workspace:apps/dashboard-host"],
 
     "@atlas/fixtures": ["@atlas/fixtures@workspace:packages/fixtures"],
 
