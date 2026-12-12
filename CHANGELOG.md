@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.43.2](https://github.com/lekman/atlas/compare/v0.43.1...v0.43.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **console:** say Waiting when Herdr holds a message, never Sent ([#358](https://github.com/lekman/atlas/issues/358)) ([09d8791](https://github.com/lekman/atlas/commit/09d8791a9d5eccb22bf1a5448a0a1cedb662ce78))
+
 ## [0.43.1](https://github.com/lekman/atlas/compare/v0.43.0...v0.43.1) (2026-12-12)
 
 
