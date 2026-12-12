@@ -110,6 +110,33 @@ describe("PullRequestLookups", () => {
     expect(calls).toBe(1);
   });
 
+  it("never lets a late failure replace a newer answer", async () => {
+    let time = 0;
+    let release: (value: unknown) => void = () => undefined;
+    let calls = 0;
+    const racing = new PullRequestLookups({
+      owners: () => owners,
+      ask: async (query, login) => {
+        calls += 1;
+        if (calls === 1) {
+          await new Promise((resolve) => {
+            release = resolve;
+          });
+          throw new Error("GitHub did not answer");
+        }
+        return github(["halcyon-labs"]).ask(query, login);
+      },
+      now: () => new Date(time),
+    });
+    const late = racing.lookup("halcyon-labs/yard-api#12");
+    time = 61_000;
+    expect((await racing.lookup("halcyon-labs/yard-api#12")).found).toBe(true);
+    release(null);
+    expect((await late).found).toBe(false);
+    expect((await racing.lookup("halcyon-labs/yard-api#12")).found).toBe(true);
+    expect(calls).toBe(2);
+  });
+
   it("keeps an answer for a minute, and a failure for ten seconds", async () => {
     let time = 0;
     const now = () => new Date(time);

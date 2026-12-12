@@ -41,24 +41,23 @@ export class PullRequestLookups {
     const now = this.ports.now().getTime();
     const kept = this.kept.get(key);
     if (kept && now - kept.at < KEEP_MILLISECONDS) return kept.answer;
-    const answer = this.read(mention).then((found) => {
+    const entry = { at: now, answer: this.read(mention) };
+    // A failure is kept ten seconds from when it failed, and only while its
+    // entry is still the one kept, so a late failure never hides a newer answer.
+    void entry.answer.then((found) => {
       if (!found.found && found.reason === "unreachable")
-        this.kept.set(key, {
-          at:
-            this.ports.now().getTime() -
-            KEEP_MILLISECONDS +
-            KEEP_FAILURE_MILLISECONDS,
-          answer: Promise.resolve(found),
-        });
-      return found;
+        entry.at =
+          this.ports.now().getTime() -
+          KEEP_MILLISECONDS +
+          KEEP_FAILURE_MILLISECONDS;
     });
     this.kept.delete(key);
-    this.kept.set(key, { at: now, answer });
+    this.kept.set(key, entry);
     if (this.kept.size > MOST_KEPT) {
       const oldest = this.kept.keys().next().value;
       if (oldest !== undefined) this.kept.delete(oldest);
     }
-    return answer;
+    return entry.answer;
   }
 
   /** Asks GitHub for every candidate, one query for each account and each 30 owners. */
