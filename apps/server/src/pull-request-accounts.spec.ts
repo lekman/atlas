@@ -23,6 +23,23 @@ describe("PullRequestAccounts", () => {
     expect(known.loginOf("meridian")).toBeNull();
   });
 
+  it("reads owners as gh-events writes them, with a name and a client", () => {
+    const objects = JSON.stringify({
+      accounts: [
+        {
+          login: "yard-reader",
+          owners: [
+            { name: "halcyon-labs", kind: "org", client: "halcyon" },
+            { name: "meridian", kind: "user", client: "meridian" },
+          ],
+        },
+      ],
+    });
+    const known = PullRequestAccounts.read("/config.json", () => objects);
+    expect(known.owners).toEqual(["halcyon-labs", "meridian"]);
+    expect(known.loginOf("meridian")).toBe("yard-reader");
+  });
+
   it("knows no owner when the file is missing or not gh-events' shape", () => {
     const missing = PullRequestAccounts.read("/none", () => {
       throw new Error("ENOENT");
