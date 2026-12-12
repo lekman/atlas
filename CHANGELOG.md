@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.43.1](https://github.com/lekman/atlas/compare/v0.43.0...v0.43.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **server:** read gh-events owners written with a name and a client ([#356](https://github.com/lekman/atlas/issues/356)) ([b1a4c8b](https://github.com/lekman/atlas/commit/b1a4c8bf35c63096425982fe93c03e4f6bb01c62))
+
 ## [0.43.0](https://github.com/lekman/atlas/compare/v0.42.0...v0.43.0) (2026-12-12)
 
 
