@@ -44,6 +44,14 @@ export class FailureWords {
   }
 
   /**
+   * A message Herdr held because someone is typing in the terminal. The
+   * host stopped it, so nothing went; `again` says how to send it again.
+   */
+  static held(reason: string, again: string): string {
+    return `Waiting: ${FailureWords.refused({ message: reason })}. Nothing was sent; ${again} when they stop.`;
+  }
+
+  /**
    * What a failed line to a terminal means. The dashboard host refuses
    * before it types anything, so a refusal is "Not sent". When the host
    * stopped answering or the answer was lost, the line may have gone.

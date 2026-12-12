@@ -1,6 +1,16 @@
 import type { SlashCommand } from "../slash-commands";
 import type { Turn } from "../turn-stats";
 
+/**
+ * How the last message went, in words. `wait` is a message Herdr held
+ * because someone is typing in the terminal: nothing went, the text stays,
+ * and the line offers Retry.
+ */
+export interface SendResult {
+  text: string;
+  tone: "ok" | "bad" | "wait";
+}
+
 /** What the box under a terminal sends, and how the last send went. */
 export interface SessionInputProps {
   /** The agent's name, for the box's label. */
@@ -13,7 +23,7 @@ export interface SessionInputProps {
   /** A message is on its way, from this box or another: Send waits, and the text stays. */
   pending?: boolean;
   /** What happened to the last message, in words. */
-  result?: { text: string; tone: "ok" | "bad" } | null;
+  result?: SendResult | null;
   /** The agent's latest turn, for the status line. */
   turn?: Turn | null;
   /** Whether the agent is working, so the turn's time counts up. */

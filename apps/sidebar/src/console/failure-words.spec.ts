@@ -91,4 +91,11 @@ describe("FailureWords", () => {
       /^No answer came back in time.*Check the screen/,
     );
   });
+  it("says a held message waits on someone typing and that nothing went", () => {
+    expect(
+      FailureWords.held("someone is typing in that terminal.", "press Retry"),
+    ).toBe(
+      "Waiting: someone is typing in that terminal. Nothing was sent; press Retry when they stop.",
+    );
+  });
 });

@@ -11,7 +11,8 @@ import { UploadFiles } from "./upload-files";
 export interface TerminalResult {
   address: string;
   text: string;
-  tone: "ok" | "bad";
+  /** `wait`: Herdr held it while someone typed in the terminal, and Retry sends it again. */
+  tone: "ok" | "bad" | "wait";
 }
 
 /**
@@ -78,6 +79,11 @@ export function useTerminalSend(
         TerminalSend.WAIT,
       );
       const outcome = TerminalSend.outcome(answer);
+      if (outcome.sent === "held") {
+        const text = FailureWords.held(outcome.reason, "press Retry");
+        setResult({ address, tone: "wait", text });
+        return false;
+      }
       if (outcome.sent !== true) {
         // A host that ran out of time may have typed it; that is never "Not sent".
         const unsure = outcome.sent === "unsure" && { code: "upstream_error" };

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { InputStatus } from "./InputStatus";
@@ -20,6 +20,9 @@ function Fresh(props: Parameters<typeof InputStatus>[0]) {
   const [turn] = useState(() => startedAgo(911));
   return <InputStatus {...props} turn={turn} />;
 }
+
+/** Called when the held story's Retry submits its form. */
+const retried = fn();
 
 const meta = {
   title: "Components/Console/Agent Session/Input Status",
@@ -83,5 +86,36 @@ export const Refused: Story = {
     await expect(within(canvasElement).getByRole("status")).toHaveTextContent(
       /^Not sent: server\/t8 waits on a prompt/,
     );
+  },
+};
+
+/** Herdr held the message because someone is typing in that terminal: amber, nothing went, and Retry submits the send box again. */
+export const HeldWhileSomeoneTypes: Story = {
+  args: {
+    result: {
+      tone: "wait",
+      text: "Waiting: someone is typing in that terminal. Nothing was sent; press Retry when they stop.",
+    },
+  },
+  render: (args) => (
+    <ConsoleComponentFrame>
+      <form
+        aria-label="Send box"
+        onSubmit={(event) => {
+          event.preventDefault();
+          retried();
+        }}
+      >
+        <Fresh {...args} />
+      </form>
+    </ConsoleComponentFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      /^Waiting: someone is typing in that terminal/,
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await expect(retried).toHaveBeenCalledTimes(1);
   },
 };

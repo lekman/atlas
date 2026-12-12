@@ -25,7 +25,9 @@ const terminal = (dialogs = new RecordingDialogs()) => {
         address: "t3",
         status: { app: "claude-code", ...state },
       });
-    return "";
+    return args[0] === "send" && !args.includes("--force")
+      ? '{"started":true,"status":"idle","turn":1}'
+      : "";
   };
   const { terminals } = FakeTerminals.of((args, timeout) => {
     ran.push(args);
@@ -62,6 +64,7 @@ describe("Send", () => {
         "send",
         "macbook/t3",
         "move the depot next",
+        "--json",
       ]);
     }
   });
@@ -69,7 +72,7 @@ describe("Send", () => {
   test("keeps line breaks for one pasted message", async () => {
     const t = terminal();
     await t.sender.send({ address: "t3", text: "first\nsecond\n" });
-    expect(t.ran.at(-1)).toEqual(["send", "t3", "first\nsecond"]);
+    expect(t.ran.at(-1)).toEqual(["send", "t3", "first\nsecond", "--json"]);
   });
 
   test("refuses a prompt it cannot read and types nothing", async () => {
@@ -179,31 +182,23 @@ describe("Send", () => {
     ]);
   });
 
-  test("a send that ran out of time is unsure, not refused", async () => {
+  test("a send held behind a person's draft is held, not sent", async () => {
     const t = terminal();
     t.swap(() => (args) => {
       if (args[0] === "get")
-        return JSON.stringify({ status: { state: "working" } });
-      throw new HerdrTimeout("hc send took longer than 15 seconds");
+        return JSON.stringify({ status: { state: "idle" } });
+      if (args[0] === "read") return "\u276f half a sentence\n";
+      throw new HerdrTimeout("hc send took longer than 10 seconds");
     });
     const got = await t.sender.send({ address: "t3", text: "go" });
-    expect(got.sent).toBeNull();
-    expect(got.unsure).toBe(true);
-    expect(String(got.reason)).toContain("15 seconds");
-    expect(Object.keys(got)).toEqual([
-      "address",
-      "sent",
-      "unsure",
-      "reason",
-      "at",
-    ]);
+    expect(got).toMatchObject({ sent: false, held: true });
   });
 
   test("sends a long message whole and refuses one over the limit", async () => {
     const t = terminal();
     const text = `${"x".repeat(4000)}\n\n@/tmp/atlas-uploads/t3/up.A/notes.md`;
     await t.sender.send({ address: "t3", text });
-    expect(t.ran.at(-1)).toEqual(["send", "t3", text]);
+    expect(t.ran.at(-1)).toEqual(["send", "t3", text, "--json"]);
     t.ran.length = 0;
     await Refusal.herdr(
       t.sender.send({ address: "t3", text: "x".repeat(SEND_MAX + 1) }),
