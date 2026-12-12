@@ -9,6 +9,7 @@ import type { HerdrTerminals } from "../terminals";
 import type { PromptReader } from "../types";
 import type { HerdrAnswers } from "./herdr-answers";
 import { PythonLooseValues } from "./python-loose-values";
+import { TypedSend } from "./typed-send";
 import { ANSWER_MAX, SEND_MAX, SEND_STATES } from "./types";
 
 /**
@@ -20,9 +21,8 @@ import { ANSWER_MAX, SEND_MAX, SEND_STATES } from "./types";
  * there. Refused while it is blocked on anything else, or is no agent.
  *
  * The guard that holds is `hc send` itself: without --force it refuses a
- * program that is blocked when it types. When `hc send` runs out of time the
- * message may have gone, and the answer says so with `sent: null` and
- * `unsure: true`, never as a refusal.
+ * program that is blocked when it types. How the typing went, sent, held
+ * behind a person's draft or unsure, is `TypedSend`'s answer.
  */
 export class HerdrSend {
   /**
@@ -85,21 +85,7 @@ export class HerdrSend {
       throw new HerdrError(
         `${address} is ${PythonText.of(state) || "not running an agent"}; a message goes only to an agent that is idle, working or done`,
       );
-    return this.typed(address, text);
-  }
-
-  /** `hc send` without --force; a timeout makes the result unsure. */
-  private async typed(
-    address: string,
-    text: string,
-  ): Promise<Record<string, unknown>> {
-    try {
-      await this.terminals.hc.text(["send", address, text], 15);
-    } catch (error) {
-      if (!(error instanceof HerdrTimeout)) throw error;
-      return this.unsure(address, error, false);
-    }
-    return { address, sent: true, at: Times.iso(this.clock.now()) };
+    return new TypedSend(this.terminals, this.clock).send(address, text);
   }
 
   /**
@@ -115,21 +101,20 @@ export class HerdrSend {
       return { ...(await deliver()), sent: true, asAnswer: true };
     } catch (error) {
       if (!(error instanceof HerdrTimeout)) throw error;
-      return this.unsure(address, error, true);
+      return this.unsure(address, error);
     }
   }
 
-  /** The result of a send that ran out of time. */
+  /** The result of an answer that ran out of time. */
   private unsure(
     address: string,
     error: HerdrTimeout,
-    asAnswer: boolean,
   ): Record<string, unknown> {
     return {
       address,
       sent: null,
       unsure: true,
-      ...(asAnswer ? { asAnswer: true } : {}),
+      asAnswer: true,
       reason: error.message,
       at: Times.iso(this.clock.now()),
     };

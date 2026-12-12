@@ -36,6 +36,21 @@ describe("TerminalSend", () => {
     });
   });
 
+  it("calls a send Herdr held behind someone's typing held, never sent", () => {
+    expect(
+      TerminalSend.outcome({
+        address: "t3",
+        sent: false,
+        held: true,
+        reason: "someone is typing in that terminal",
+      }),
+    ).toEqual({ sent: "held", reason: "someone is typing in that terminal" });
+    expect(TerminalSend.outcome({ sent: false, held: true })).toEqual({
+      sent: "held",
+      reason: "someone is typing in that terminal",
+    });
+  });
+
   it("waits longer than the host's own limits for hc", () => {
     expect(TerminalSend.WAIT).toBeGreaterThan(25_000);
   });

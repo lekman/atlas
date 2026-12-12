@@ -646,8 +646,7 @@ def send(args: dict) -> dict:
 
     The state read here gives the reason in words. The guard that holds is `hc send` itself: without
     --force it refuses a program that is blocked when it types, so an agent that opens a prompt after
-    the read is still refused. When `hc send` runs out of time the message may have gone, and the
-    answer says so with `sent: None` and `unsure: True`, never as a refusal."""
+    the read is still refused. How the typing went is `typed`'s answer."""
     address = str(args.get("address") or "")
     text = args.get("text") if isinstance(args.get("text"), str) else ""
     if not ADDRESS.fullmatch(address):
@@ -678,15 +677,35 @@ def send(args: dict) -> dict:
     if state not in SEND_STATES:
         raise HerdrError("%s is %s; a message goes only to an agent that is idle, working or done"
                          % (address, state or "not running an agent"))
+    return typed(address, text.strip())
+
+
+def typed(address: str, text: str) -> dict:
+    """`hc send --json` without --force. Herdr answers `started: true` once it has typed the message,
+    for an agent that is idle, done or working alike. While a person has an unfinished draft in the
+    terminal, `hc send` waits until they stop (Herdr's draft_wait, 60 seconds after the last key) and
+    would then paste after their draft. Atlas waits HELD_WAIT seconds and then stops it: a stopped
+    `hc send` types nothing, as tried against a terminal with a draft, so the answer is `held`, the
+    console keeps the message and offers Retry, and nothing goes out later on its own. An answer that
+    came back without `started: true` is unsure: Herdr took it but has not said it typed it."""
+    now = lambda: datetime.now(timezone.utc).isoformat()
     try:
-        hc("send", address, text.strip(), timeout=15)
-    except HerdrTimeout as ex:
-        return {"address": address, "sent": None, "unsure": True, "reason": str(ex),
-                "at": datetime.now(timezone.utc).isoformat()}
-    return {"address": address, "sent": True, "at": datetime.now(timezone.utc).isoformat()}
+        out = hc("send", address, text, "--json", timeout=HELD_WAIT)
+    except HerdrTimeout:
+        return {"address": address, "sent": False, "held": True, "reason": HELD_REASON, "at": now()}
+    try:
+        answer = json.loads(out) if out.strip() else {}
+    except ValueError:
+        answer = {}
+    if isinstance(answer, dict) and answer.get("started") is True:
+        return {"address": address, "sent": True, "at": now()}
+    return {"address": address, "sent": None, "unsure": True, "at": now(),
+            "reason": "Herdr took the message but did not say it typed it; it may still arrive"}
 
 
 SEND_MAX = 8000  # characters one message holds: the box's 4,000 and the @path mentions of its files
+HELD_WAIT = 10  # seconds `hc send` may wait on a person's draft before Atlas stops it; a plain send takes under 1
+HELD_REASON = "someone is typing in that terminal"
 ANSWER_MAX = 2000  # characters an answer in your own words holds, as the Other row takes it
 
 SCREEN_LINES_MAX = 1000  # lines of history `herdr_screen` reads above the screen, at most

@@ -10,7 +10,11 @@ const log = { write: (...parts: unknown[]) => lines.push(parts) };
 describe("AnsweringTools", () => {
   const status = { state: "idle" };
   const { terminals } = FakeTerminals.of((args) =>
-    args[0] === "get" ? JSON.stringify({ status }) : "",
+    args[0] === "get"
+      ? JSON.stringify({ status })
+      : args[0] === "send"
+        ? '{"started":true}'
+        : "",
   );
   const handlers = new AnsweringTools(
     terminals,

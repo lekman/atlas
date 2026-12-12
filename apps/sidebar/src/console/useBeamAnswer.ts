@@ -41,6 +41,10 @@ export function useBeamAnswer(
             herdr.tool === "herdr_send"
               ? TerminalSend.outcome(reply)
               : { sent: true as const };
+          if (outcome.sent === "held") {
+            setFailed(FailureWords.held(outcome.reason, "answer again"));
+            return false;
+          }
           if (outcome.sent !== true) {
             // A host that ran out of time may have typed it; that is never "Not sent".
             const unsure = outcome.sent === "unsure" && {

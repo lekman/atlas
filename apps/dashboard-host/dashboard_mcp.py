@@ -1146,7 +1146,9 @@ TOOLS = [{
                    "breaks and all, and Enter pressed once. Sent while the agent is idle, done or working (Claude "
                    "Code holds it for its next step). While it waits on a question of one part, the message answers "
                    "it in your own words, as herdr_answer does, and a permission prompt with a row for your own words "
-                   "gets the message there. Refused while it waits on a prompt Atlas cannot read.",
+                   "gets the message there. Refused while it waits on a prompt Atlas cannot read. When someone is "
+                   "typing in that terminal, nothing is typed and the answer says held: true; send it again when "
+                   "they stop.",
     "inputSchema": {"type": "object", "properties": {
         "address": {"type": "string", "maxLength": 130, "description": "The terminal, such as t3 or server/t8"},
         "text": {"type": "string", "maxLength": 4000, "description": "The message"},

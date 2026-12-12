@@ -544,7 +544,7 @@ class Send(unittest.TestCase):
             if args[0] == "get":
                 return json.dumps({"address": "t3", "status": {"app": "claude-code", "state": self.state,
                                                                "kind": self.kind, "msg": self.msg}})
-            return ""
+            return json.dumps({"started": True, "status": "idle", "turn": 1}) if args[0] == "send" else ""
         herdr.hc = fake
 
     def tearDown(self):
@@ -556,11 +556,11 @@ class Send(unittest.TestCase):
             self.state = state
             got = herdr.send({"address": "macbook/t3", "text": "  move the depot next  "})
             self.assertTrue(got["sent"])
-            self.assertEqual(self.ran[-1], ("send", "macbook/t3", "move the depot next"))
+            self.assertEqual(self.ran[-1], ("send", "macbook/t3", "move the depot next", "--json"))
 
     def test_keeps_line_breaks_for_one_pasted_message(self):
         herdr.send({"address": "t3", "text": "first\nsecond\n"})
-        self.assertEqual(self.ran[-1], ("send", "t3", "first\nsecond"))
+        self.assertEqual(self.ran[-1], ("send", "t3", "first\nsecond", "--json"))
 
     def test_refuses_a_prompt_it_cannot_read_and_types_nothing(self):
         self.state = "blocked"
@@ -624,22 +624,39 @@ class Send(unittest.TestCase):
         self.assertIsNone(got["sent"])
         self.assertTrue(got["unsure"])
 
-    def test_a_send_that_ran_out_of_time_is_unsure_not_refused(self):
-        def slow(*args, timeout=20):
+    def test_a_send_held_behind_a_draft_is_held_not_sent(self):
+        """hc send waits while a person has a draft in the terminal; Atlas stops it, which types nothing."""
+        waits = []
+
+        def held(*args, timeout=20):
             self.ran.append(args)
             if args[0] == "get":
-                return json.dumps({"status": {"state": "working"}})
-            raise herdr.HerdrTimeout("hc send took longer than 15 seconds")
-        herdr.hc = slow
+                return json.dumps({"status": {"state": "idle"}})
+            waits.append(timeout)
+            raise herdr.HerdrTimeout("hc send took longer than 10 seconds")
+        herdr.hc = held
         got = herdr.send({"address": "t3", "text": "go"})
-        self.assertIsNone(got["sent"])
-        self.assertTrue(got["unsure"])
-        self.assertIn("15 seconds", got["reason"])
+        self.assertIs(got["sent"], False)
+        self.assertTrue(got["held"])
+        self.assertEqual(got["reason"], "someone is typing in that terminal")
+        self.assertEqual(waits, [herdr.HELD_WAIT])
+
+    def test_a_send_herdr_did_not_say_it_typed_is_unsure(self):
+        for out in ('{"started": null, "status": null, "turn": 0}', "", "not json"):
+            def answer(*args, timeout=20, out=out):
+                if args[0] == "get":
+                    return json.dumps({"status": {"state": "idle"}})
+                return out
+            herdr.hc = answer
+            got = herdr.send({"address": "t3", "text": "go"})
+            self.assertIsNone(got["sent"])
+            self.assertTrue(got["unsure"])
+            self.assertNotIn("held", got)
 
     def test_sends_a_long_message_whole_and_refuses_one_over_the_limit(self):
         text = "x" * 4000 + "\n\n@/tmp/atlas-uploads/t3/up.A/notes.md"
         herdr.send({"address": "t3", "text": text})
-        self.assertEqual(self.ran[-1], ("send", "t3", text))
+        self.assertEqual(self.ran[-1], ("send", "t3", text, "--json"))
         self.ran.clear()
         with self.assertRaisesRegex(herdr.HerdrError, "over 8000 characters"):
             herdr.send({"address": "t3", "text": "x" * (herdr.SEND_MAX + 1)})

@@ -81,6 +81,22 @@ describe("useTerminalSend", () => {
     );
   });
 
+  it("keeps the message when Herdr held it behind someone's typing", async () => {
+    const { runtime } = fakeRuntime({
+      "host:dashboard/herdr_send": () => ({
+        structuredContent: {
+          address: "t3",
+          sent: false,
+          held: true,
+          reason: "someone is typing in that terminal",
+        },
+      }),
+    });
+    expect(await probe(() => useTerminalSend(runtime)).send("t3", "Go")).toBe(
+      false,
+    );
+  });
+
   it("keeps line breaks, so a message of several lines goes as one", async () => {
     const { runtime, fake } = fakeRuntime({
       "host:dashboard/herdr_send": () => ({

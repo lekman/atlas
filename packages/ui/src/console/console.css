@@ -2929,6 +2929,22 @@
   color: var(--coral);
 }
 
+/* A send Herdr held while someone types in the terminal: nothing went, so amber and a Retry. */
+.console-session-told[data-tone="wait"] {
+  color: var(--amber);
+}
+
+.console-session-retry {
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--amber);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--amber);
+  font: inherit;
+  cursor: pointer;
+}
+
 /* Files that go with the next message, as hairline chips above the box. */
 .console-attached {
   display: flex;
