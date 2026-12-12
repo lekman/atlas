@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.0](https://github.com/lekman/atlas/compare/v0.40.0...v0.41.0) (2026-12-12)
+
+
+### Features
+
+* **dashboard-host:** port the dashboard host to TypeScript on Bun ([#350](https://github.com/lekman/atlas/issues/350)) ([ee35244](https://github.com/lekman/atlas/commit/ee35244fa7ec4faebb583229234df4420d6be9b2))
+
 ## [0.40.0](https://github.com/lekman/atlas/compare/v0.39.0...v0.40.0) (2026-12-11)
 
 
