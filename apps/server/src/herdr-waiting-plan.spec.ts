@@ -30,7 +30,7 @@ const holding = () =>
   });
 
 const remembered = (note: string | null, machines = note ? ["laptop"] : []) =>
-  new Map<string, HerdrMemory>([["depot", { note, machines }]]);
+  new Map<string, HerdrMemory>([["depot", { note, machines, applied: true }]]);
 
 const events = (...args: Parameters<typeof HerdrWaitingPlan.changes>) =>
   HerdrWaitingPlan.changes(...args).flatMap((c) => (c.event ? [c.event] : []));
@@ -47,7 +47,7 @@ describe("HerdrWaitingPlan", () => {
           to: "waiting",
           text: NOTE,
         },
-        memory: { note: NOTE, machines: ["laptop"] },
+        memory: { note: NOTE, machines: ["laptop"], applied: true },
       },
     ]);
   });
@@ -80,6 +80,17 @@ describe("HerdrWaitingPlan", () => {
     expect(events([mine], working, new Map())[0]).toMatchObject({
       to: "running",
     });
+  });
+
+  test("applies a hold a block kept out once the block ends, and only once", () => {
+    const blocked = agent({ status: "blocked", note: "Usage limit reached" });
+    const first = HerdrWaitingPlan.changes([blocked], holding(), new Map());
+    expect(first[0]?.event).toBeNull();
+    expect(first[0]?.memory.applied).toBe(false);
+    const memory = new Map([["depot", first[0]!.memory]]);
+    const freed = HerdrWaitingPlan.changes([agent()], holding(), memory);
+    expect(freed[0]?.event).toMatchObject({ to: "waiting", text: NOTE });
+    expect(freed[0]?.memory.applied).toBe(true);
   });
 
   test("never clears a waiting it did not set", () => {
@@ -126,7 +137,7 @@ describe("HerdrWaitingPlan", () => {
         {
           agentId: "depot",
           event: null,
-          memory: { note: NOTE, machines: ["laptop", "desk"] },
+          memory: { note: NOTE, machines: ["laptop", "desk"], applied: true },
         },
       ],
     );
