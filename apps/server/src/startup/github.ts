@@ -1,4 +1,5 @@
 import type { Configuration } from "../configuration";
+import type { PullRequestSettings } from "../configuration-pull-requests";
 import type { AtlasDatabase } from "../database";
 import { createDispatcher, type Dispatcher } from "../dispatcher";
 import {
@@ -7,12 +8,16 @@ import {
   tasksApi,
 } from "../dispatcher-connections";
 import { createGithubReader, type GithubReader } from "../github-reader";
+import { PullRequestAccounts } from "../pull-request-accounts";
+import { GithubGraphql } from "../pull-request-github";
+import { PullRequestLookups } from "../pull-request-lookups";
 import { passwordFromCommand } from "../task-database";
 
-/** The dispatcher on GitHub signals, and the reader of gh-events' files. */
+/** The dispatcher on GitHub signals, the reader of gh-events' files, and the pull request cards. */
 export interface GithubParts {
   dispatcher?: Dispatcher;
   github?: GithubReader;
+  pullRequests?: PullRequestLookups;
 }
 
 /** Wires GitHub state and the dispatcher that acts on it, when configured. */
@@ -25,8 +30,10 @@ export class GithubStartup {
     const directory = configuration.githubStateDirectory;
     if (!directory) return {};
     const dispatcher = GithubStartup.dispatcher(configuration, database);
+    const cards = configuration.pullRequests;
     return {
       ...(dispatcher ? { dispatcher } : {}),
+      ...(cards ? { pullRequests: GithubStartup.cards(cards) } : {}),
       github: createGithubReader({
         directory,
         database,
@@ -34,6 +41,16 @@ export class GithubStartup {
         sweepOpenAlerts: configuration.dispatcher?.sweepOpenAlerts ?? false,
       }),
     };
+  }
+
+  /** The pull request cards, read with gh as the account gh-events reads each owner with. */
+  static cards(settings: PullRequestSettings): PullRequestLookups {
+    const github = new GithubGraphql(settings.command);
+    return new PullRequestLookups({
+      owners: () => PullRequestAccounts.read(settings.accountsFile),
+      ask: github.ask,
+      now: () => new Date(),
+    });
   }
 
   /**

@@ -12,6 +12,7 @@
  * | GET  /api/items/:id/log | One item's log from the task database, newest first   |
  * | GET  /api/agents        | Every agent, its client, work, and live session       |
  * | GET  /api/agents/:id/feed | What an agent reported and asked, newest first      |
+ * | GET  /api/pull-requests | A pull request reference's card, `?reference=`       |
  * | GET  /api/digest        | Open questions, idle agents with work, then alerts    |
  * | GET  /api/questions     | Agents' questions, `?state=open,answered,delivered`    |
  * | POST /api/questions/:id/answer | Answers an agent's question; the first wins     |
@@ -27,6 +28,7 @@ import type { ApiContext } from "./api-context";
 import { eventsAfter, itemLog, itemLogPath, postEvent } from "./api-events";
 import { health } from "./api-health";
 import { hostNetworkRoute } from "./api-network";
+import { pullRequestRoute } from "./api-pull-requests";
 import {
   digest,
   listQuestions,
@@ -102,6 +104,8 @@ function fixedRoute(
       return digest(context.questions, context.idle, context.dispatcher);
     case "GET /api/questions":
       return listQuestions(context.questions, url);
+    case "GET /api/pull-requests":
+      return pullRequestRoute(context.pullRequests, url);
     case "GET /api/stream":
       return context.streams.open(request);
     default:

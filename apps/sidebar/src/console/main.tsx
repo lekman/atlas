@@ -1,6 +1,10 @@
 import "@atlas/ui/console/fonts";
 
 import { Runtime } from "@atlas/runtime";
+import {
+  PullRequestCards,
+  PullRequestFinders,
+} from "@atlas/ui/console/pull-requests";
 import { ThreeScene, WebGlPipeline } from "@atlas/starmap-three";
 import {
   type PlanetDesign,
@@ -33,6 +37,15 @@ if (root) {
       return null;
     }
   };
+  // Pull request cards come from the Atlas server through the dashboard host.
+  const pullRequests = PullRequestFinders.cached((reference) =>
+    runtime.call(
+      "host:dashboard",
+      "pull_request",
+      { reference },
+      { cache: false },
+    ),
+  );
   // Planet designs the private config fixes, by client key and planet title.
   const designs = PlanetChoices.of(pageConfig) as Record<string, PlanetDesign>;
   createRoot(root).render(
@@ -40,7 +53,9 @@ if (root) {
       <StarMapDesigns.Provider value={designs}>
         <StarMapCompanies.Provider value={PlanetChoices.companies(pageConfig)}>
           <StarMapCarriers.Provider value={PlanetChoices.carriers(pageConfig)}>
-            <ConsoleApp runtime={runtime} config={pageConfig} />
+            <PullRequestCards.Provider value={pullRequests}>
+              <ConsoleApp runtime={runtime} config={pageConfig} />
+            </PullRequestCards.Provider>
           </StarMapCarriers.Provider>
         </StarMapCompanies.Provider>
       </StarMapDesigns.Provider>

@@ -6,6 +6,7 @@ import type { ToolAnswer, ToolHandler } from "../core/types";
 import { AtlasAnswers } from "./atlas-answers";
 import { AtlasEvents } from "./atlas/atlas-events";
 import { AtlasReads } from "./atlas/atlas-reads";
+import { PullRequestRead } from "./atlas/pull-request-read";
 import { TaskDatabaseTools } from "./atlas/task-database-tools";
 import { CommanderAnswers } from "./commander-answers";
 import { CommanderPlans } from "./commander-plans";
@@ -19,7 +20,7 @@ import type { CommanderToolPorts } from "./types";
 import { WaitingOnYou } from "./waiting/waiting-on-you";
 
 /**
- * The 25 tools for Commander, the Atlas server, pull requests, the release
+ * The 26 tools for Commander, the Atlas server, pull requests, the release
  * check and the finance pack, answered as the Python host's `handle()`
  * answered them. Holds its caches (release report, pull requests) for its
  * own lifetime, so two hosts in one process never share one.
@@ -89,6 +90,9 @@ export class CommanderTools {
       agent_feed: plain("agent_feed", (args) => this.reads.agentFeed(args)),
       atlas_map: plain("atlas_map", () => this.reads.map()),
       atlas_day: plain("atlas_day", () => this.reads.day()),
+      pull_request: plain("pull_request", (args) =>
+        PullRequestRead.read(this.ports.atlas, args),
+      ),
       atlas_events: (args) =>
         ToolAnswers.run(
           "atlas_events",

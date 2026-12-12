@@ -21,6 +21,10 @@ import {
   readEndpoint,
 } from "./configuration-endpoint";
 import {
+  type PullRequestConfiguration,
+  PullRequestConfigurations,
+} from "./configuration-pull-requests";
+import {
   type MachineConfiguration,
   readMachineConfiguration,
 } from "./configuration-machine";
@@ -41,7 +45,8 @@ export type { MachineConfiguration } from "./configuration-machine";
 export type { SessionsConfiguration } from "./configuration-sessions";
 
 /** Every server setting, as `readConfiguration` reads them from the environment. */
-export interface Configuration extends MachineConfiguration {
+export interface Configuration
+  extends MachineConfiguration, PullRequestConfiguration {
   /** Where the SQLite file lives. */
   databasePath: string;
   hostname: string;
@@ -119,5 +124,6 @@ export function readConfiguration(
     ...(dispatcher ? { dispatcher } : {}),
     ...(messages ? { messages } : {}),
     ...readMachineConfiguration(environment),
+    ...PullRequestConfigurations.read(environment),
   };
 }

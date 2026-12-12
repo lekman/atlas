@@ -1,4 +1,5 @@
 import type { WaitingItem } from "../../sidebar/waiting/model";
+import { PullRequestText } from "../PullRequestText";
 
 /** The Herdr side of an ask: its terminal, its mode and what it hands the reader. */
 export interface HerdrAskNoteProps {
@@ -25,7 +26,9 @@ export function HerdrAskNote({ herdr }: HerdrAskNoteProps) {
       {herdr.items?.length ? (
         <ol className="console-herdr-asks" aria-label="What it hands you">
           {herdr.items.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item}>
+              <PullRequestText text={item} />
+            </li>
           ))}
         </ol>
       ) : null}

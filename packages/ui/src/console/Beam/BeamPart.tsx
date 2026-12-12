@@ -1,4 +1,5 @@
 import type { AskPart } from "../../sidebar/waiting/model";
+import { PullRequestText } from "../PullRequestText";
 import { BeamAnswers } from "./beam-answers";
 
 /** One part of a question of several parts, and its answer so far. */
@@ -35,7 +36,9 @@ export function BeamPart({
       <legend className="console-label">
         {`${index + 1} of ${count}${part.header ? ` · ${part.header}` : ""}`}
       </legend>
-      <p className="console-beam-part">{part.question}</p>
+      <p className="console-beam-part">
+        <PullRequestText text={part.question} />
+      </p>
       <div className="console-choices">
         {[...part.options, { label: BeamAnswers.OTHER }].map((o) => {
           const own = o.label === BeamAnswers.OTHER;

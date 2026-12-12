@@ -2,6 +2,7 @@ import { useId } from "react";
 
 import { formatAgo } from "../../sidebar/format";
 import { askText, waitingSource } from "../../sidebar/waiting/model";
+import { PullRequestText } from "../PullRequestText";
 import { BeamAsks } from "./beam-asks";
 import { BeamForm } from "./BeamForm";
 import { HerdrAskNote } from "./HerdrAskNote";
@@ -52,12 +53,18 @@ export function BeamDetail({
             : []),
         ].join(" · ")}
       </p>
-      <p className="console-beam-ask-text">{ask}</p>
+      <p className="console-beam-ask-text">
+        <PullRequestText text={ask} />
+      </p>
       {item.detail ? (
-        <p className="console-beam-context">{item.detail}</p>
+        <p className="console-beam-context">
+          <PullRequestText text={item.detail} />
+        </p>
       ) : null}
       {item.reason ? (
-        <p className="console-beam-context">{item.reason}</p>
+        <p className="console-beam-context">
+          <PullRequestText text={item.reason} />
+        </p>
       ) : null}
       {item.kind === "task" && onOpenTask ? (
         <button

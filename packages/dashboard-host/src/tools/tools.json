@@ -754,6 +754,26 @@
     }
   },
   {
+    "name": "pull_request",
+    "title": "Pull request card",
+    "description": "The card for one pull request reference in text, owner/name#12 or name#12, from the Atlas server, which reads GitHub and resolves a bare name against the owners it knows: {found: true, card: {repository, number, url, title, state (open, draft, merged or closed), author, reviewers: [{name, verdict}], checks (success, failure, pending or none), failedChecks, fetchedAt}} or {found: false, reason (unknown, ambiguous, not a pull request or unreachable)}. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": ["reference"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
     "name": "admin_pack",
     "title": "Finance pack",
     "description": "Admin's newest finance pack of the last two weeks, from the file the day report's configuration (~/.claude/commander/day.json, adminPack) names on this machine, for Radar's Finance area: {pack, fetchedFor, newerUnreadable}. pack keeps only {date, readAt, profitUnit, tiles: [{k, v, s}], movements: [{date, what, amount}], movementsNote, forecast: {title, note, rows: [{client, loggedHours, estimateHours, amount}]}, bank: {total, accounts: [{name, amount}]}, equity: {checkPassed, cashAfterTax, nextTaxDue}, profitByMonth, bankByMonth, hoursByMonth}; it is null when there is none. newerUnreadable says a newer day's file was there but could not be read, so the pack is older than the newest. Amounts are as Admin wrote them. Real money: read on each call, never stored or logged, and not offered through the Atlas server. Changes nothing.",

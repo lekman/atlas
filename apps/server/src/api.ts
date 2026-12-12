@@ -23,6 +23,7 @@ import type { HostNetworkStore } from "./host-network";
 import type { NodeLookup, NodeNameLookup } from "./identity";
 import type { IdleWatcher } from "./idle-with-work";
 import type { HerdrWaitingReader } from "./herdr-waiting";
+import type { PullRequestLookups } from "./pull-request-lookups";
 import type { SessionReader } from "./session-source";
 import { createSidebarRoutes } from "./sidebar-routes";
 import type { TaskCache } from "./task-cache";
@@ -73,6 +74,8 @@ export interface ApiOptions {
   idle?: IdleWatcher;
   /** Agents waiting on a To do list in their Herdr terminal. Leave out when there is no dashboard host. */
   herdr?: HerdrWaitingReader;
+  /** Pull request cards for references in text. Leave out to keep every reference plain. */
+  pullRequests?: PullRequestLookups;
   /**
    * The dashboard MCP server the sidebar page's `host:dashboard` calls go
    * to. Leave out when it is not configured; the calls then say so.

@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { ToolList } from "./tool-list";
 
 describe("ToolList", () => {
-  test("lists the Python host's 35 tools, each with a closed input schema", () => {
+  test("lists the Python host's 36 tools, each with a closed input schema", () => {
     const tools = ToolList.all();
-    expect(tools).toHaveLength(35);
-    expect(new Set(tools.map((t) => t.name)).size).toBe(35);
+    expect(tools).toHaveLength(36);
+    expect(new Set(tools.map((t) => t.name)).size).toBe(36);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe("object");
       expect(tool.inputSchema.additionalProperties).toBe(false);
@@ -22,7 +22,7 @@ describe("ToolList", () => {
       "commander_requests",
       "commander_answer",
     ]);
-    expect(ToolList.offered(false)).toHaveLength(35);
+    expect(ToolList.offered(false)).toHaveLength(36);
     expect(ToolList.relays("worklist")).toBe(false);
   });
 });

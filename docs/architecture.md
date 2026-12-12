@@ -140,6 +140,7 @@ origin. Machine tokens, Litestream and the import are still to come.
 | `GET /api/stats`                 | The Star Map's stats cards: the pilot and each star system   |
 | `GET /api/digest`                | Open questions, agents idle with open work, then alerts      |
 | `GET /api/questions`             | Agents' questions, by `?state=open,answered,delivered`       |
+| `GET /api/pull-requests`         | A pull request reference's card, by `?reference=`            |
 | `POST /api/questions/:id/answer` | Answers an agent's question; the first answer wins           |
 | `POST /api/questions/:id/close`  | Closes one as answered elsewhere, or withdrawn               |
 | `POST /mcp`                      | The MCP tools, over Streamable HTTP                          |
@@ -467,6 +468,40 @@ skips one.
 `error`, `items`, `matched`, `unmatched`, `unknownClients`, `skipped`,
 `signals`, `eventsApplied`, `eventsUnmatched`, `eventsSkipped`,
 `eventsRefused` and `lastEventAt`. It never names a repository or a number.
+
+### Pull Request Cards
+
+A pull request reference in text the console shows, such as
+`halcyon-labs/yard-api#12` or `yard-api#12`, becomes a link with a dashed
+underline. A hover, keyboard focus or a first tap shows a card: the state
+(open, draft, merged or closed), the title, who opened it, who reviews it,
+and how its checks stand, naming each check that failed. A click, or a
+second tap, opens the pull request on GitHub.
+
+The server reads GitHub, so no page holds a token and the console served
+from the server works the same as the one in Claude:
+
+- `GET /api/pull-requests?reference=` answers `{found: true, card}` or
+  `{found: false, reason}`. The dashboard host's `pull_request` tool passes
+  the reference on, and the console calls that tool, wherever it runs.
+- A reference with its owner is read as written. One without is looked for
+  in every owner gh-events' configuration names, and links only when
+  exactly one of them has that repository. Otherwise it stays plain text.
+- Each owner is read as the account gh-events reads it with: the server
+  runs `gh auth token --user <login>` and passes the token to that one
+  command only. A token is kept in memory for five minutes and never logged.
+- Answers are kept for a minute, and a failure to reach GitHub for ten
+  seconds. The console keeps its own answers for the same times.
+
+The parser (`PullRequestMentions`) and the answer's shape
+(`PullRequestLookup`) are in `@atlas/core`, so the server, the host and the
+console read one reference the same way.
+
+| Setting                      | What it does                                                         |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `ATLAS_PULL_REQUESTS`        | `off` turns the cards off; they are on whenever GitHub state is      |
+| `ATLAS_GITHUB_COMMAND`       | The GitHub command line; else Homebrew's `gh`, else `gh` on the PATH |
+| `ATLAS_GITHUB_ACCOUNTS_FILE` | gh-events' configuration; `~/.config/gh-events/config.json` if unset |
 
 ### The Dispatcher
 

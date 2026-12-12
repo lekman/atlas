@@ -27,6 +27,7 @@ export const dashboardTools = [
   "herdr_upload",
   "host_network",
   "host_stats",
+  "pull_request",
   "release_status",
   "sync_now",
   "task_assess",
