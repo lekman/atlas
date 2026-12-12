@@ -70,6 +70,46 @@ describe("PullRequestLookups", () => {
     });
   });
 
+  it("reads a full reference with the account that holds its owner", async () => {
+    const { ask, asked } = github(["halcyon-labs"]);
+    const found = await lookups(ask).lookup("halcyon-labs/yard-api#12");
+    expect(found.found).toBe(true);
+    expect(asked).toEqual(["yard-reader"]);
+  });
+
+  it("reads every owner past the thirtieth, in more than one query", async () => {
+    const many = Array.from({ length: 31 }, (_, i) => `owner-${i}`);
+    const { ask, asked } = github(["owner-0", "owner-30"]);
+    const wide = new PullRequestLookups({
+      owners: () => PullRequestAccounts.of([{ login: "wide", owners: many }]),
+      ask,
+      now: () => new Date(0),
+    });
+    expect(await wide.lookup("yard-api#12")).toEqual({
+      found: false,
+      reason: "ambiguous",
+    });
+    expect(asked).toEqual(["wide", "wide"]);
+  });
+
+  it("keeps a slow failure for ten seconds from when it failed", async () => {
+    let time = 0;
+    let calls = 0;
+    const slow = new PullRequestLookups({
+      owners: () => owners,
+      ask: async () => {
+        calls += 1;
+        time += 20_000;
+        throw new Error("GitHub did not answer");
+      },
+      now: () => new Date(time),
+    });
+    await slow.lookup("halcyon-labs/yard-api#12");
+    time += 5_000;
+    await slow.lookup("halcyon-labs/yard-api#12");
+    expect(calls).toBe(1);
+  });
+
   it("keeps an answer for a minute, and a failure for ten seconds", async () => {
     let time = 0;
     const now = () => new Date(time);

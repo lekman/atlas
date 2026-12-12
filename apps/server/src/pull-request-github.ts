@@ -48,9 +48,11 @@ export class GithubGraphql {
   ) {}
 
   /**
-   * The answer's `data`. GitHub answers a repository it cannot find with an
-   * error beside the data of the others, and the command line then exits
-   * with 1, so the data is read whenever there is any.
+   * The answer's `data`. GitHub answers a repository or a number it cannot
+   * find with a NOT_FOUND error beside the data of the others, and the
+   * command line then exits with 1, so that data is read. Any other error
+   * leaves a part unanswered, so the whole answer counts as a failure:
+   * otherwise a bare name could match only the owners that answered.
    */
   readonly ask: GraphqlAsk = async (query, login) => {
     const environment: Record<string, string> = login
@@ -66,11 +68,27 @@ export class GithubGraphql {
     } catch (error) {
       throw new Error("GitHub did not answer", { cause: error });
     }
-    const data = (answer as { data?: unknown } | null)?.data;
+    const { data, errors } = (answer ?? {}) as {
+      data?: unknown;
+      errors?: unknown;
+    };
     if (typeof data !== "object" || data === null)
       throw new Error("GitHub did not answer");
+    if (!GithubGraphql.onlyNotFound(errors))
+      throw new Error("GitHub did not answer every part");
     return data;
   };
+
+  /** Whether GitHub's errors, if any, all say that something does not exist. */
+  private static onlyNotFound(errors: unknown): boolean {
+    if (errors === undefined) return true;
+    return (
+      Array.isArray(errors) &&
+      errors.every(
+        (error) => (error as { type?: unknown } | null)?.type === "NOT_FOUND",
+      )
+    );
+  }
 
   /** The account's token, read once in a while with `gh auth token`. */
   private async token(login: string): Promise<string> {

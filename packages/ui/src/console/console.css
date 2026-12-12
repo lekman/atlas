@@ -4659,6 +4659,15 @@ button.console-chat-ask-option:hover:not(:disabled) {
   text-align: left;
 }
 
+/* Bridges the gap above the card, so a pointer moving from the link to
+   the card never leaves the two and the card stays open. */
+.console-pull-request-card::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0 auto;
+  height: 6px;
+}
+
 .console-pull-request-head {
   display: flex;
   gap: 8px;

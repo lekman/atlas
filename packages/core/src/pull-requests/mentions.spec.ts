@@ -22,6 +22,9 @@ describe("PullRequestMentions", () => {
   it("leaves out what is not a reference", () => {
     expect(texts("Item #12 and 2026#3")).toEqual([]);
     expect(texts("see https://github.com/a/b#12 and a@b/c#4")).toEqual([]);
+    expect(
+      texts("https://example.com/?ref=yard#12 then yard#13, ssh://h/x=a/b#2"),
+    ).toEqual(["yard#13"]);
     expect(texts("yard#0 yard#12x yard#12#3 name.#4")).toEqual([]);
     expect(texts("(yard-api#12) and `yard#9`")).toEqual([
       "yard-api#12",

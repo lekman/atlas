@@ -37,12 +37,19 @@ describe("GithubGraphql", () => {
     expect(calls[0]?.environment).toEqual({});
   });
 
-  it("reads the data beside GitHub's errors, and fails without any", async () => {
-    const partial = '{"data":{"r0":{"nameWithOwner":"a/b"}},"errors":[{}]}';
+  it("reads the data beside GitHub's not-found errors, and fails without any", async () => {
+    const partial =
+      '{"data":{"r0":{"nameWithOwner":"a/b"},"r1":null},"errors":[{"type":"NOT_FOUND","path":["r1"]}]}';
     const github = new GithubGraphql("gh", runner(partial, 1).run);
     expect(await github.ask("q", null)).toEqual({
       r0: { nameWithOwner: "a/b" },
+      r1: null,
     });
+    const forbidden =
+      '{"data":{"r0":null,"r1":{"nameWithOwner":"a/b"}},"errors":[{"type":"FORBIDDEN","path":["r0"]}]}';
+    await expect(
+      new GithubGraphql("gh", runner(forbidden, 1).run).ask("q", null),
+    ).rejects.toThrow("GitHub did not answer every part");
     const broken = new GithubGraphql("gh", runner("not json", 1).run);
     await expect(broken.ask("q", null)).rejects.toThrow(
       "GitHub did not answer",

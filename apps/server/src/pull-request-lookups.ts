@@ -21,7 +21,7 @@ export interface PullRequestLookupPorts {
 const KEEP_MILLISECONDS = 60_000;
 const KEEP_FAILURE_MILLISECONDS = 10_000;
 const MOST_KEPT = 500;
-const MOST_CANDIDATES = 30;
+const MOST_PER_QUERY = 30;
 
 /** Pull request lookups, with a short cache. */
 export class PullRequestLookups {
@@ -44,7 +44,10 @@ export class PullRequestLookups {
     const answer = this.read(mention).then((found) => {
       if (!found.found && found.reason === "unreachable")
         this.kept.set(key, {
-          at: now - KEEP_MILLISECONDS + KEEP_FAILURE_MILLISECONDS,
+          at:
+            this.ports.now().getTime() -
+            KEEP_MILLISECONDS +
+            KEEP_FAILURE_MILLISECONDS,
           answer: Promise.resolve(found),
         });
       return found;
@@ -58,7 +61,7 @@ export class PullRequestLookups {
     return answer;
   }
 
-  /** Asks GitHub for every candidate, one query for each account. */
+  /** Asks GitHub for every candidate, one query for each account and each 30 owners. */
   private async read(mention: {
     owner: string | null;
     name: string;
@@ -67,19 +70,27 @@ export class PullRequestLookups {
     const known = this.ports.owners();
     const candidates: Candidate[] = (
       mention.owner ? [mention.owner] : known.owners
-    )
-      .slice(0, MOST_CANDIDATES)
-      .map((owner) => ({ owner, name: mention.name }));
+    ).map((owner) => ({ owner, name: mention.name }));
     if (!candidates.length) return { found: false, reason: "unknown" };
     const byLogin = new Map<string | null, Candidate[]>();
     for (const candidate of candidates) {
       const login = known.loginOf(candidate.owner);
       byLogin.set(login, [...(byLogin.get(login) ?? []), candidate]);
     }
+    const queries = [...byLogin].flatMap(([login, group]) =>
+      Array.from(
+        { length: Math.ceil(group.length / MOST_PER_QUERY) },
+        (_, i) =>
+          [
+            login,
+            group.slice(i * MOST_PER_QUERY, (i + 1) * MOST_PER_QUERY),
+          ] as const,
+      ),
+    );
     let answers: Awaited<ReturnType<typeof PullRequestQuery.repositories>>;
     try {
       const groups = await Promise.all(
-        [...byLogin].map(async ([login, group]) =>
+        queries.map(async ([login, group]) =>
           PullRequestQuery.repositories(
             await this.ports.ask(
               PullRequestQuery.text(group, mention.number),

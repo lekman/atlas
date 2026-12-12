@@ -1,11 +1,5 @@
 import type { PullRequestCard } from "@atlas/core";
-import {
-  type KeyboardEvent,
-  type MouseEvent,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 
 import { PullRequestWords } from "../pull-request-words";
 
@@ -28,17 +22,26 @@ export interface PullRequestLinkProps {
  */
 export function PullRequestLink({ text, card }: PullRequestLinkProps) {
   const [open, setOpen] = useState(false);
-  const touch = useRef(false);
+  // Set when a touch starts on a closed card, so its tap shows the card
+  // even if the browser focuses the link, and opens the card, before the click.
+  const firstTap = useRef(false);
   const id = useId();
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (touch.current && !open) {
+    if (firstTap.current) {
       event.preventDefault();
       setOpen(true);
     }
+    firstTap.current = false;
   };
-  const onKeyDown = (event: KeyboardEvent<HTMLAnchorElement>) => {
-    if (event.key === "Escape") setOpen(false);
-  };
+  // Escape hides a card the pointer opened too, wherever the focus is.
+  useEffect(() => {
+    if (!open) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [open]);
   return (
     <span
       className="console-pull-request"
@@ -56,12 +59,11 @@ export function PullRequestLink({ text, card }: PullRequestLinkProps) {
         rel="noreferrer noopener"
         aria-describedby={open ? id : undefined}
         onPointerDown={(event) => {
-          touch.current = event.pointerType === "touch";
+          firstTap.current = event.pointerType === "touch" && !open;
         }}
         onClick={onClick}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        onKeyDown={onKeyDown}
       >
         {text}
       </a>

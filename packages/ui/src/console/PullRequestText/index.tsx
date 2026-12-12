@@ -1,7 +1,10 @@
 import { type PullRequestLookup, PullRequestMentions } from "@atlas/core";
 import { Fragment, useContext, useEffect, useState } from "react";
 
-import { PullRequestCards } from "../pull-request-cards";
+import {
+  PullRequestCards,
+  type PullRequestFinder,
+} from "../pull-request-cards";
 import { PullRequestLink } from "../PullRequestLink";
 
 /** What a piece of text with pull request references shows. */
@@ -24,8 +27,7 @@ export function PullRequestText({ text }: PullRequestTextProps) {
       // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one text keep their order
       <Fragment key={i}>{part}</Fragment>
     ) : (
-      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one text keep their order
-      <PullRequestReference key={i} text={part.text} />
+      <PullRequestReference key={`${i}:${part.text}`} text={part.text} />
     ),
   );
 }
@@ -39,19 +41,28 @@ export interface PullRequestReferenceProps {
 /** One reference: a link with its card once the finder names it, plain text until then. */
 export function PullRequestReference({ text }: PullRequestReferenceProps) {
   const find = useContext(PullRequestCards);
-  const [answer, setAnswer] = useState<PullRequestLookup | null>(null);
+  const [answer, setAnswer] = useState<{
+    text: string;
+    find: PullRequestFinder;
+    lookup: PullRequestLookup;
+  } | null>(null);
   useEffect(() => {
     if (!find) return;
     let current = true;
-    void find(text).then((found) => {
-      if (current) setAnswer(found);
+    void find(text).then((lookup) => {
+      if (current) setAnswer({ text, find, lookup });
     });
     return () => {
       current = false;
     };
   }, [find, text]);
-  return answer?.found ? (
-    <PullRequestLink text={text} card={answer.card} />
+  // An answer for another reference or another finder is never shown.
+  const lookup =
+    answer && answer.text === text && answer.find === find
+      ? answer.lookup
+      : null;
+  return lookup?.found ? (
+    <PullRequestLink text={text} card={lookup.card} />
   ) : (
     text
   );

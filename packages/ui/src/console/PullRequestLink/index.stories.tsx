@@ -60,13 +60,15 @@ export const Draft: Story = {
   },
 };
 
-/** A merged pull request, shown on hover. */
+/** A merged pull request, shown on hover; Escape hides it with the focus anywhere. */
 export const Merged: Story = {
   args: { text: "route-planner#482", card: mergedCard },
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
     await userEvent.hover(page.getByRole("link"));
     await expect(page.getByRole("tooltip")).toHaveTextContent("Merged");
+    await userEvent.keyboard("{Escape}");
+    await expect(page.queryByRole("tooltip")).toBeNull();
   },
 };
 

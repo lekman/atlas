@@ -28,14 +28,25 @@ export type MentionPart = string | PullRequestMention;
 const MENTION =
   /(?<![A-Za-z0-9_./#@-])(?:([A-Za-z0-9][A-Za-z0-9-]{0,38})\/)?([A-Za-z0-9][A-Za-z0-9._-]{0,99})#([1-9][0-9]{0,9})(?![A-Za-z0-9_#])/g;
 
+// An address, from its scheme to the next space: nothing inside it is a
+// reference, so `?ref=yard#12` stays part of the link it is in.
+const ADDRESS = /\b[A-Za-z][A-Za-z0-9+.-]{0,30}:\/\/\S+/g;
+
 /** Finds and splits pull request references. */
 export class PullRequestMentions {
   /** Every reference in `text`, in order. */
   static find(text: string): PullRequestMention[] {
     const found: PullRequestMention[] = [];
+    const addresses = [...text.matchAll(ADDRESS)].map(
+      (a) => [a.index, a.index + a[0].length] as const,
+    );
     for (const match of text.matchAll(MENTION)) {
       const [whole, owner, name, number] = match;
       if (!name || !number || !/[A-Za-z]/.test(name)) continue;
+      if (
+        addresses.some(([from, to]) => match.index >= from && match.index < to)
+      )
+        continue;
       if (name.endsWith(".")) continue;
       found.push({
         start: match.index,
