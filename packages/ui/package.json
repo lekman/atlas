@@ -22,6 +22,7 @@
     "./console/rail-order": "./src/console/rail-order.ts",
     "./console/rail-hidden": "./src/console/rail-hidden.ts",
     "./console/map-herdr": "./src/console/map-herdr.ts",
+    "./console/pull-requests": "./src/console/pull-requests/index.ts",
     "./console/map-settings": "./src/console/MapSettings/index.tsx"
   },
   "sideEffects": [

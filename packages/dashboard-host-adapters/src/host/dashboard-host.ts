@@ -33,7 +33,7 @@ export interface DashboardHostSettings {
 }
 
 /**
- * The dashboard host as a library: all 35 tools, built on the real
+ * The dashboard host as a library: all 36 tools, built on the real
  * systems from the settings given, with no state outside the instance it
  * returns. The stdio entry serves it over MCP; a server can mount the same
  * list and call beside its own routes.

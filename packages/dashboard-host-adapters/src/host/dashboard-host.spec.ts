@@ -46,9 +46,9 @@ describe("DashboardHost", () => {
     );
   });
 
-  test("lists all 35 tools, or a relay's four", () => {
+  test("lists all 36 tools, or a relay's four", () => {
     expect(DashboardHost.create(settings(false), { log }).list).toHaveLength(
-      35,
+      36,
     );
     expect(DashboardHost.create(settings(true), { log }).list).toHaveLength(4);
   });

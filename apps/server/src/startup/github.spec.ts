@@ -35,4 +35,22 @@ describe("GithubStartup", () => {
     expect(off.github).toBeDefined();
     expect(off.dispatcher).toBeUndefined();
   });
+
+  test("wires the pull request cards with GitHub state, unless they are off", () => {
+    const directory = mkdtempSync(join(tmpdir(), "atlas-github-"));
+    const database = openDatabase(":memory:");
+    const on = GithubStartup.create(
+      readConfiguration({ ATLAS_GITHUB_STATE_DIR: directory }),
+      database,
+    );
+    expect(on.pullRequests).toBeDefined();
+    const off = GithubStartup.create(
+      readConfiguration({
+        ATLAS_GITHUB_STATE_DIR: directory,
+        ATLAS_PULL_REQUESTS: "off",
+      }),
+      database,
+    );
+    expect(off.pullRequests).toBeUndefined();
+  });
 });

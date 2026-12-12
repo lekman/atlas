@@ -22,6 +22,7 @@ const NAMES = [
   "agents",
   "atlas_map",
   "atlas_day",
+  "pull_request",
   "agent_feed",
   "agent_message",
   "atlas_events",

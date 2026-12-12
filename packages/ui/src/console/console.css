@@ -4624,3 +4624,68 @@ button.console-chat-ask-option:hover:not(:disabled) {
   font: 600 14px/1.3 var(--face-heading);
   letter-spacing: 0.04em;
 }
+
+/* A pull request reference: a link with a dashed underline, and its card
+   below it on hover, focus or a first tap. The card is the menu's panel,
+   so its text keeps the panel's contrast. */
+.console-pull-request {
+  position: relative;
+  display: inline;
+}
+
+.console-pull-request-link {
+  color: inherit;
+  text-decoration: underline dashed;
+  text-underline-offset: 3px;
+}
+
+.console-pull-request-card {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: min(360px, 80vw);
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color: var(--secondary);
+  font: 400 13px/1.45 var(--face-body);
+  white-space: normal;
+  text-align: left;
+}
+
+.console-pull-request-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.console-pull-request-where {
+  color: var(--label);
+}
+
+.console-pull-request-title {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.console-badge[data-pull-request-state="open"] {
+  --tone: var(--mint);
+}
+
+.console-badge[data-pull-request-state="merged"] {
+  --tone: var(--blue);
+}
+
+.console-badge[data-pull-request-state="closed"] {
+  --tone: var(--coral);
+}
+
+.console-pull-request-card [data-checks="failure"] {
+  color: var(--coral);
+}

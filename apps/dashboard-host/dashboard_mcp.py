@@ -1010,6 +1010,15 @@ def agent_feed(args: dict) -> dict:
     return result
 
 
+def pull_request(args: dict) -> dict:
+    """The card for one pull request reference from the Atlas server, which reads GitHub: {found: true, card} or
+    {found: false, reason}. No token reaches the page."""
+    reference = str(args.get("reference") or "").strip()
+    if not reference or len(reference) > 200:
+        raise RuntimeError("reference must be a pull request reference such as owner/name#12")
+    return _atlas_get("/api/pull-requests?reference=" + urllib.parse.quote(reference, safe=""))
+
+
 NUDGE = ("Nudge from Tobias, sent from Atlas: what's your status? If you have agreed work waiting, carry on "
          "with it (/planner:next); if you're blocked, say on what.")
 
@@ -1338,6 +1347,17 @@ TOOLS = [{
     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},
 }, {
+    "name": "pull_request",
+    "title": "Pull request card",
+    "description": "The card for one pull request reference in text, owner/name#12 or name#12, from the Atlas server, "
+                   "which reads GitHub and resolves a bare name against the owners it knows: {found: true, card: "
+                   "{repository, number, url, title, state (open, draft, merged or closed), author, reviewers: [{name, "
+                   "verdict}], checks (success, failure, pending or none), failedChecks, fetchedAt}} or {found: false, "
+                   "reason (unknown, ambiguous, not a pull request or unreachable)}. Changes nothing.",
+    "inputSchema": {"type": "object", "properties": {"reference": {"type": "string", "maxLength": 200}},
+                    "required": ["reference"], "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": True},
+}, {
     "name": "admin_pack",
     "title": "Finance pack",
     "description": "Admin's newest finance pack of the last two weeks, from the file the day report's configuration "
@@ -1491,12 +1511,13 @@ def handle(msg: dict):
                 return {"content": [{"type": "text", "text": str(ex)[:300]}], "isError": True}
         if name in ("commander_send", "commander_requests", "commander_plan", "details_read", "task_prs", "host_stats",
                     "host_network", "waiting_on_you", "commander_answer", "agents", "agent_message", "agent_feed",
-                    "commander_triage", "atlas_map", "atlas_day"):
+                    "commander_triage", "atlas_map", "atlas_day", "pull_request"):
             try:
                 fn = {"commander_send": commander_send, "commander_requests": commander_requests,
                       "commander_plan": commander_plan, "details_read": details_read, "task_prs": task_prs,
                       "host_stats": host_stats, "host_network": host_network, "waiting_on_you": waiting_on_you, "commander_answer": commander_answer,
                       "commander_triage": commander_triage, "atlas_map": atlas_map, "atlas_day": atlas_day,
+                      "pull_request": pull_request,
                       "agents": agents, "agent_message": agent_message,
                       "agent_feed": agent_feed}[name]
                 result = fn(params.get("arguments") or {})

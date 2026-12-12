@@ -1,4 +1,5 @@
 import { herdrDoneAsks, herdrReason, type HerdrTerminal } from "../herdr";
+import { PullRequestText } from "../PullRequestText";
 
 /** What a Herdr terminal's wait shows. */
 export interface HerdrWaitProps {
@@ -13,7 +14,11 @@ function QuestionWait({ terminal }: HerdrWaitProps) {
   return (
     <div className="console-herdr-wait" role="note">
       <p className="console-herdr-reason">{herdrReason(blocked)}</p>
-      {asked ? <p className="console-herdr-question">{asked}</p> : null}
+      {asked ? (
+        <p className="console-herdr-question">
+          <PullRequestText text={asked} />
+        </p>
+      ) : null}
       {blocked.options?.length ? (
         <ul className="console-herdr-options" aria-label="Choices">
           {blocked.options.map((o) => (
@@ -46,7 +51,9 @@ export function HerdrWait({ terminal }: HerdrWaitProps) {
       <p className="console-herdr-reason">Holding pattern · {holding.title}</p>
       <ol className="console-herdr-asks" aria-label={holding.title}>
         {holding.items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item}>
+            <PullRequestText text={item} />
+          </li>
         ))}
       </ol>
       <p className="console-note">

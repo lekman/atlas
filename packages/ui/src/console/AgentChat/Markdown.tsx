@@ -4,6 +4,11 @@ import remarkGfm from "remark-gfm";
 import { CodeHighlight, type CodeNode } from "../code-highlight";
 import { FencedPictures } from "../fenced-pictures";
 import { MarkdownSafety } from "../markdown-safety";
+import {
+  PULL_REQUEST_ATTRIBUTE,
+  PullRequestMarkdown,
+} from "../pull-request-markdown";
+import { PullRequestReference } from "../PullRequestText";
 import { CodeBlock } from "./CodeBlock";
 import { MermaidDiagram } from "./MermaidDiagram";
 import { SvgPicture } from "./SvgPicture";
@@ -45,6 +50,17 @@ const components: Components = {
       <table {...props} />
     </div>
   ),
+  // A pull request reference the plugin marked: a link with its card once it is known.
+  span: ({ node: _node, ...props }) => {
+    const reference = (props as Record<string, unknown>)[
+      PULL_REQUEST_ATTRIBUTE
+    ];
+    return typeof reference === "string" ? (
+      <PullRequestReference text={reference} />
+    ) : (
+      <span {...props} />
+    );
+  },
   // Links open outside the console and tell the page nothing of where they came from.
   a: ({ node: _node, ...props }) => (
     <a {...props} target="_blank" rel="noreferrer noopener" />
@@ -58,13 +74,18 @@ const components: Components = {
  * diagram and an `svg` block as an image, both through `<img>`, so neither
  * runs in the page. Raw HTML in a transcript shows as text and an image
  * as a link to it (`MarkdownSafety`), and the renderer builds React
- * elements, so nothing a transcript holds can run in the page.
+ * elements, so nothing a transcript holds can run in the page. A pull
+ * request reference becomes a link with a card (`PullRequestMarkdown`).
  */
 export function Markdown({ text }: MarkdownProps) {
   return (
     <div className="console-chat-markdown">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, MarkdownSafety.plugin]}
+        remarkPlugins={[
+          remarkGfm,
+          MarkdownSafety.plugin,
+          PullRequestMarkdown.plugin,
+        ]}
         components={components}
       >
         {text}

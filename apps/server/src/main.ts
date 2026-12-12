@@ -39,12 +39,12 @@ if (tasks) {
   tasks.start();
 }
 
-// GitHub state from gh-events and the dispatcher on its signals; then the
-// roster, live agent status and the idle watcher, each when configured.
-const { dispatcher: signalDispatcher, github } = GithubStartup.create(
-  configuration,
-  database,
-);
+// GitHub state, its dispatcher and the pull request cards; then the agents.
+const {
+  dispatcher: signalDispatcher,
+  github,
+  pullRequests,
+} = GithubStartup.create(configuration, database);
 const { accounts, roster, sessions, idle } = AgentStartup.create(
   configuration,
   database,
@@ -59,8 +59,7 @@ const reports = ReportStartup.routes(configuration, database, {
   day: SampleCommanderDay.evening,
 });
 
-// Every start is a new build as far as open pages are concerned: a deploy
-// restarts the server, and the pages reload when they reconnect.
+// Every start is a new build, so open pages reload when they reconnect.
 const build = `${rootPackage.version}-${Date.now().toString(36)}`;
 const api = createApi({
   database,
@@ -70,6 +69,7 @@ const api = createApi({
   fakeDevelopment: configuration.fakeDevelopment,
   ...(tasks ? { tasks } : {}),
   ...(github ? { github } : {}),
+  ...(pullRequests ? { pullRequests } : {}),
   ...(sessions ? { sessions } : {}),
   ...(roster ? { roster } : {}),
   ...(signalDispatcher ? { dispatcher: signalDispatcher } : {}),

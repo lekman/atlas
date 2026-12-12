@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 
+import { PullRequestCards } from "../pull-request-cards";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
+import { storyFinder } from "../stories/pull-requests";
 import { Markdown } from "./Markdown";
 
 const meta = {
@@ -119,5 +121,42 @@ export const MermaidBlock: Story = {
       ),
     ).toBeVisible();
     await expect(canvasElement.querySelector("svg")).toBeNull();
+  },
+};
+
+/**
+ * A message closing on a To do list that names pull requests: one in plain
+ * text and one in a code span become links with cards, and the one inside
+ * a code block stays code.
+ */
+export const WithPullRequests: Story = {
+  name: "With Pull Requests",
+  args: {
+    text: [
+      "**To do**",
+      "1. Approve yard-api#12 once its checks pass.",
+      "2. Check `route-planner#482` landed.",
+      "",
+      "```bash",
+      "gh pr view yard-api#12",
+      "```",
+    ].join("\n"),
+  },
+  render: (args) => (
+    <ConsoleComponentFrame width={560}>
+      <PullRequestCards.Provider value={storyFinder}>
+        <Markdown {...args} />
+      </PullRequestCards.Provider>
+    </ConsoleComponentFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole("link", { name: "yard-api#12" }),
+    ).toBeVisible();
+    await expect(
+      await canvas.findByRole("link", { name: "route-planner#482" }),
+    ).toBeVisible();
+    await expect(canvas.getAllByRole("link")).toHaveLength(2);
   },
 };
