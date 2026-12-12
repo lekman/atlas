@@ -105,7 +105,7 @@ export function createApiContext(options: ApiOptions): ApiContext {
  * stop listening.
  */
 export function connectSources(context: ApiContext): () => void {
-  const { tasks, github, sessions, roster, idle, refresh } = context;
+  const { tasks, github, sessions, roster, idle, herdr, refresh } = context;
   const connection = { dataset: context.read, record: context.record };
   const stopRefreshes = tasks?.subscribe(refresh);
   github?.connect(connection);
@@ -114,6 +114,7 @@ export function connectSources(context: ApiContext): () => void {
   const stopRoster = roster?.subscribe(refresh);
   const stopSessions = sessions?.subscribe(refresh);
   idle?.connect(connection);
+  herdr?.connect(connection);
   const stopIdle = idle?.subscribe(refresh);
   return () => {
     stopRefreshes?.();

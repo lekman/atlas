@@ -1,13 +1,9 @@
+import { HerdrJoin } from "@atlas/core";
+
 import { agentState, type AgentRecord } from "./agent-state";
 import type { HerdrTerminal } from "./herdr-terminal";
 
-const normal = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
-
-/** "Mac mini" and "mac-mini" are the same machine. */
-const sameMachine = (host: string, machine: string | null) =>
-  !!machine &&
-  normal(host).replace(/[^a-z0-9]/g, "") ===
-    machine.replace(/[^a-z0-9]/gi, "").toLowerCase();
+const normal = (text: string) => HerdrJoin.normal(text);
 
 /** The group a terminal shows under when no Atlas agent has its name. */
 export const HERDR_SYSTEM = "Herdr";
@@ -32,45 +28,26 @@ export function withHerdr(
   const spaces = new Map<string, HerdrTerminal[]>();
   for (const t of terminals) {
     if (!t.agent) continue;
-    const name = t.space ?? t.folder ?? t.address;
-    const key = normal(name);
+    const key = normal(HerdrJoin.spaceName(t));
     spaces.set(key, [...(spaces.get(key) ?? []), t]);
   }
   const joined = new Map<string, HerdrTerminal[]>();
   const extra: AgentRecord[] = [];
-  // Each terminal picks its own agent, so terminals of one space on two
-  // machines can join two agents of that name.
-  const join = (t: HerdrTerminal, named: readonly AgentRecord[]) => {
-    const pick =
-      named.find((a) => sameMachine(a.host, t.machine)) ??
-      named.find((a) => agentState(a) !== "offline") ??
-      named[0]!;
-    joined.set(pick.id, [...(joined.get(pick.id) ?? []), t]);
-  };
-  const namedAs = (name: string | null) =>
-    name ? agents.filter((a) => normal(a.name) === normal(name)) : [];
+  const online = (a: AgentRecord) => agentState(a) !== "offline";
   for (const [key, list] of spaces) {
-    const named = namedAs(key);
-    if (named.length) {
-      for (const t of list) join(t, named);
-      continue;
-    }
-    // A space can hold several sessions, each in a tab named after it. A tab
-    // joins only an agent on its own machine, so a prompt never shows under
-    // another machine's agent and its client.
+    // Each terminal picks its own agent, so terminals of one space on two
+    // machines can join two agents of that name.
     const left = list.filter((t) => {
-      const byTab = namedAs(t.tab).filter((a) =>
-        sameMachine(a.host, t.machine),
-      );
-      if (byTab.length) join(t, byTab);
-      return !byTab.length;
+      const pick = HerdrJoin.agentFor(t, agents, online);
+      if (pick) joined.set(pick.id, [...(joined.get(pick.id) ?? []), t]);
+      return !pick;
     });
     const first = left[0];
     if (!first) continue;
     extra.push({
       // The space's name, so the row keeps its id when one of its terminals closes.
       id: `herdr:${key}`,
-      name: first.space ?? first.folder ?? first.address,
+      name: HerdrJoin.spaceName(first),
       clientId: null,
       customer: HERDR_SYSTEM,
       host: first.machine ?? "",

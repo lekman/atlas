@@ -11,7 +11,6 @@ import webApp from "@atlas/web/index.html";
 
 import rootPackage from "../../../package.json" with { type: "json" };
 import { createApi } from "./api";
-import { createDashboardHost, stdioConnector } from "./dashboard-host";
 import { readConfiguration } from "./configuration";
 import { openDatabase } from "./database";
 import { tasksMessages } from "./agent-questions";
@@ -20,6 +19,7 @@ import { refuseMcpMethod } from "./mcp-method";
 import { requestLine } from "./request-log";
 import { sidebarPageFile } from "./sidebar-routes";
 import { AgentStartup } from "./startup/agents";
+import { DashboardStartup } from "./startup/dashboard";
 import { GithubStartup } from "./startup/github";
 import { ReportStartup } from "./startup/reports";
 import { SeedStartup } from "./startup/seed";
@@ -50,10 +50,8 @@ const { accounts, roster, sessions, idle } = AgentStartup.create(
   database,
 );
 
-// The dashboard MCP server for the sidebar page, started on its first call.
-const dashboard = configuration.dashboardCommand
-  ? createDashboardHost(stdioConnector(configuration.dashboardCommand))
-  : undefined;
+// The dashboard MCP server for the sidebar page, and the Herdr reader on it.
+const { dashboard, herdr } = DashboardStartup.create(configuration);
 
 // The Star Map's stats and the day report's day, invented on the invented dataset.
 const reports = ReportStartup.routes(configuration, database, {
@@ -85,6 +83,7 @@ const api = createApi({
     : {}),
   ...(idle ? { idle } : {}),
   ...(dashboard ? { dashboard } : {}),
+  ...(herdr ? { herdr } : {}),
   hostNetwork: createHostNetwork({ database, devices: tailscaleDevices() }),
   ...(configuration.sidebarFile
     ? { sidebarPage: sidebarPageFile(configuration.sidebarFile) }
@@ -106,6 +105,7 @@ sessions?.poll();
 sessions?.start();
 idle?.check();
 idle?.start();
+herdr?.start();
 
 const server = Bun.serve({
   hostname: configuration.hostname,
@@ -130,7 +130,7 @@ const server = Bun.serve({
 });
 
 console.log(
-  `atlas ${rootPackage.version} listening on ${server.url}, tokens ${configuration.requireTokens ? "required" : "optional"}, tasks from ${tasks ? "the task database" : "SQLite"}${github ? ", GitHub state from gh-events" : ""}${signalDispatcher ? ", dispatcher on" : ""}${sessions ? ", agent status from Claude Code sessions" : ""}${idle ? `, idle-with-work nudges ${configuration.dispatcher?.settings.rules["nudge-idle-with-work"] ?? "off"}` : ""}${configuration.messages ? ", answers to agents through the tasks server" : ""}${accounts ? `, ${accounts.settings.accounts.length} accounts, switch ${accounts.settings.mode}` : ""}${configuration.fakeDevelopment ? ", development tracking fake" : ""}${configuration.sidebarFile ? ", sidebar page on" : ""}${configuration.consoleFile ? ", console page on" : ""}${dashboard ? ", dashboard server for the sidebar" : ""}`,
+  `atlas ${rootPackage.version} listening on ${server.url}, tokens ${configuration.requireTokens ? "required" : "optional"}, tasks from ${tasks ? "the task database" : "SQLite"}${github ? ", GitHub state from gh-events" : ""}${signalDispatcher ? ", dispatcher on" : ""}${sessions ? ", agent status from Claude Code sessions" : ""}${herdr ? " and Herdr" : ""}${idle ? `, idle-with-work nudges ${configuration.dispatcher?.settings.rules["nudge-idle-with-work"] ?? "off"}` : ""}${configuration.messages ? ", answers to agents through the tasks server" : ""}${accounts ? `, ${accounts.settings.accounts.length} accounts, switch ${accounts.settings.mode}` : ""}${configuration.fakeDevelopment ? ", development tracking fake" : ""}${configuration.sidebarFile ? ", sidebar page on" : ""}${configuration.consoleFile ? ", console page on" : ""}${dashboard ? ", dashboard server for the sidebar" : ""}`,
 );
 
 function shutdown() {
@@ -138,6 +138,7 @@ function shutdown() {
   github?.stop();
   sessions?.stop();
   idle?.stop();
+  herdr?.stop();
   api.close();
   void dashboard?.close();
   server.stop();

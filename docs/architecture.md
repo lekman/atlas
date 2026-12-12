@@ -660,6 +660,34 @@ shows. While `ok` is false, no agent is changed.
 The reader sees only the machine Atlas runs on. On other machines the
 collector (`apps/collector`) reads the same files and reports through MCP.
 
+#### Waiting on a To Do List, from Herdr
+
+A session that ends its turn with a To do list or a Decide table waits on
+the owner, even though Claude Code reports it as idle. When the server has a
+dashboard command (`ATLAS_DASHBOARD_MCP_COMMAND`), it reads Herdr's
+terminals through the dashboard host's `herdr_agents` tool every 30
+seconds. Herdr on the Mac mini lists the terminals of every machine it
+links, so this works for sessions on machines Atlas cannot read session
+files from.
+
+- A terminal joins its agent by the same rule the console uses: the Herdr
+  space's name, else its tab's name on the same machine.
+- A terminal that is done and whose last message has a To do list or a
+  Decide table sets its agent to `waiting` with a fixed note, such as
+  "Waiting on you: 2 items in its To do list". The items' words never
+  reach the database.
+- When nothing holds any more, the agent goes to `running` if one of its
+  terminals is working, else `idle`, but only while it still carries one
+  of these notes. A status another source set is left alone.
+- A change is recorded only when what the reader found for an agent
+  changes, so it never fights another source between polls. A hold on a
+  machine that does not answer is kept until it answers.
+- A failed or slow read changes nothing. `GET /api/health` shows it under
+  `herdr`, with the number of agents holding.
+
+A terminal blocked on a question or a permission prompt is left to the
+session files and the plugin.
+
 #### Usage Limits
 
 A session that hits a subscription usage limit stops, and its session file

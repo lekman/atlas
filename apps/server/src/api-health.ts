@@ -6,6 +6,7 @@
 import type { Dataset } from "@atlas/core";
 
 import { noGithubSource, type GithubReader } from "./github-reader";
+import type { HerdrWaitingReader } from "./herdr-waiting";
 import { noSessionSource, type SessionReader } from "./session-source";
 import { noTaskSource, type TaskCache } from "./task-cache";
 import type { MergedDataset } from "./task-source";
@@ -17,6 +18,7 @@ export interface HealthSources {
   fakeDevelopment: boolean;
   github?: GithubReader;
   sessions?: SessionReader;
+  herdr?: HerdrWaitingReader;
   tasks?: TaskCache;
   /** The SQLite dataset with the task overlay, which the GitHub health reads. */
   read(): Dataset;
@@ -47,7 +49,8 @@ function taskHealth(
 
 /** Whether the server is up, its version and build, and each source's counts. */
 export function health(sources: HealthSources) {
-  const { version, build, fakeDevelopment, github, sessions, tasks } = sources;
+  const { version, build, fakeDevelopment, github, sessions, herdr, tasks } =
+    sources;
   return {
     status: "ok",
     version,
@@ -55,6 +58,7 @@ export function health(sources: HealthSources) {
     ...(fakeDevelopment ? { development: "fake" } : {}),
     github: github ? github.health(sources.read()) : noGithubSource,
     sessions: sessions ? sessions.health() : noSessionSource,
+    herdr: herdr ? { enabled: true, ...herdr.health() } : { enabled: false },
     tasks: taskHealth(tasks, sources.merged),
   };
 }
