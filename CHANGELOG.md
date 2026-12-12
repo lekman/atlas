@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.43.0](https://github.com/lekman/atlas/compare/v0.42.0...v0.43.0) (2026-12-12)
+
+
+### Features
+
+* **console:** pull request references link to a card with their state ([#354](https://github.com/lekman/atlas/issues/354)) ([7697c59](https://github.com/lekman/atlas/commit/7697c5924213af94d9564416d80933c484d6041d))
+
 ## [0.42.0](https://github.com/lekman/atlas/compare/v0.41.0...v0.42.0) (2026-12-12)
 
 
