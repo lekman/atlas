@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.42.0](https://github.com/lekman/atlas/compare/v0.41.0...v0.42.0) (2026-12-12)
+
+
+### Features
+
+* **server:** a session that ends on a To do list waits on you, on any machine ([#352](https://github.com/lekman/atlas/issues/352)) ([187a9b6](https://github.com/lekman/atlas/commit/187a9b6581cbce001692731b27483bc96842d63e))
+
 ## [0.41.0](https://github.com/lekman/atlas/compare/v0.40.0...v0.41.0) (2026-12-12)
 
 
