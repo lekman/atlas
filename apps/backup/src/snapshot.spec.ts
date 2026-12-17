@@ -40,3 +40,12 @@ test("cleaning up leaves folders it did not make", async () => {
     "by-hand",
   ]);
 });
+
+test("a half-done copy from a killed run is deleted by the next one", async () => {
+  const settings = new TestFolder().settings();
+  const copy = new TasksCopy(new FakeCommands(), "docker");
+  const folder = join(settings.folder, "snapshots");
+  await Bun.write(join(folder, "2026-12-17T11-00-00Z.unfinished", "x"), "half");
+  await new Snapshots(settings, copy).take(now);
+  expect(await readdir(folder)).toEqual(["2026-12-17T12-00-00Z"]);
+});

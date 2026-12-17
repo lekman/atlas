@@ -43,10 +43,13 @@ export class BackupHealth {
     const failures = Array.isArray(status?.failures)
       ? status.failures.length
       : 0;
-    // A step that never ran, or has no readable time, gives NaN, which is never within its limit.
-    const inTime = BackupHealth.#steps.every(
-      (step) => now - Date.parse(time(step) ?? "") <= LIMITS[step],
-    );
+    // A step that never ran, or has no readable time, gives NaN, which is never in time.
+    // Neither is a time ahead of the clock, which could hide that the job stopped.
+    const inTime = BackupHealth.#steps.every((step) => {
+      if (step === "offsiteAt" && status?.offsite === false) return true;
+      const age = now - Date.parse(time(step) ?? "");
+      return age >= 0 && age <= LIMITS[step];
+    });
     return {
       enabled: true,
       ok: inTime && failures === 0,

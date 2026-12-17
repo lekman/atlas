@@ -44,6 +44,18 @@ describe("backup health", () => {
     );
   });
 
+  test("a time ahead of the clock is not in time", () => {
+    expect(read({ ...good, snapshotAt: "2026-12-17T13:00:00Z" })).toMatchObject(
+      { ok: false },
+    );
+  });
+
+  test("a job with no off-site copy set up is not asked for one", () => {
+    const { offsiteAt: _, ...local } = good;
+    expect(read({ ...local, offsite: false })).toMatchObject({ ok: true });
+    expect(read({ ...local, offsite: true })).toMatchObject({ ok: false });
+  });
+
   test("counts failures and never repeats their text", () => {
     const answer = read({ ...good, failures: ["snapshot: a reason"] });
     expect(answer).toMatchObject({ ok: false, failures: 1 });

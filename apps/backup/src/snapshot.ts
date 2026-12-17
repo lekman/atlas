@@ -21,6 +21,7 @@ export class Snapshots {
 
   /** Takes a snapshot and returns its folder. It gets its final name only when every part is good. */
   async take(now: Date): Promise<string> {
+    await this.#removeAbandoned();
     const folder = join(this.#folder, Retention.name(now));
     const unfinished = `${folder}${UNFINISHED}`;
     await mkdir(unfinished, { recursive: true, mode: 0o700 });
@@ -36,6 +37,14 @@ export class Snapshots {
       await rm(unfinished, { recursive: true, force: true });
       throw error;
     }
+  }
+
+  /** Deletes what a killed run left half done. Only one run works here at a time, so none is in use. */
+  async #removeAbandoned(): Promise<void> {
+    await mkdir(this.#folder, { recursive: true, mode: 0o700 });
+    for (const name of await readdir(this.#folder))
+      if (name.endsWith(UNFINISHED))
+        await rm(join(this.#folder, name), { recursive: true });
   }
 
   async #fill(folder: string, now: Date): Promise<Manifest> {

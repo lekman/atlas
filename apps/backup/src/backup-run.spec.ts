@@ -25,6 +25,7 @@ test("the first run takes a snapshot, sends it off the machine and proves it res
     snapshotAt: at,
     offsiteAt: at,
     restoreTestedAt: at,
+    offsite: true,
     failures: [],
   });
   expect(
@@ -103,5 +104,32 @@ test("without an off-site copy, the snapshot itself is tested", async () => {
   const status = await new BackupRun(local, commands).run(noon);
   expect(status.failures).toEqual([]);
   expect(status.offsiteAt).toBeUndefined();
+  expect(status.offsite).toBe(false);
   expect(commands.count("pg_restore")).toBe(1);
+});
+
+test("a restore test that fails is tried again every run until one works", async () => {
+  const { commands, run } = setUp();
+  await run.run(noon);
+  commands.failOn = "pg_restore";
+  const failed = await run.run(hoursLater(1), true);
+  expect(failed.restoreTestedAt).toBeUndefined();
+  expect((await run.run(hoursLater(2))).failures[0]).toContain("restore test");
+  commands.failOn = undefined;
+  const mended = hoursLater(3);
+  expect((await run.run(mended)).restoreTestedAt).toBe(mended.toISOString());
+});
+
+test("old off-site copies stay until the day's new one is there", async () => {
+  const { commands, folder, run } = setUp();
+  await run.run(noon);
+  const days = () => readdir(join(folder.path, "offsite"));
+  await run.run(hoursLater(24));
+  commands.failOn = "--encrypt";
+  const failed = await run.run(hoursLater(40 * 24));
+  expect(failed.failures).toEqual(["off-site copy: --encrypt exited with 1"]);
+  expect(await days()).toContain("2026-12-18");
+  commands.failOn = undefined;
+  await run.run(hoursLater(40 * 24 + 1));
+  expect(await days()).not.toContain("2026-12-18");
 });

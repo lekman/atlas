@@ -39,7 +39,10 @@ export interface BackupStatus {
   snapshotAt?: string;
   /** When a run first saw that the day's copy had left this machine. */
   offsiteAt?: string;
+  /** The last restore test that worked. Empty after one that failed, until one works again. */
   restoreTestedAt?: string;
+  /** Whether a copy outside this machine is set up at all. */
+  offsite?: boolean;
   /** Each step that failed in the last run, with its reason. */
   failures: string[];
   ranAt?: string;
