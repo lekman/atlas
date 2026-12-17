@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.49.0](https://github.com/lekman/atlas/compare/v0.48.0...v0.49.0) (2026-12-17)
+
+
+### Features
+
+* **sidebar:** hand the console's links to VS Code ([#379](https://github.com/lekman/atlas/issues/379)) ([7e43c00](https://github.com/lekman/atlas/commit/7e43c00fae0ceceda4891dcd88d74026688a0f50))
+
 ## [0.48.0](https://github.com/lekman/atlas/compare/v0.47.0...v0.48.0) (2026-12-17)
 
 
