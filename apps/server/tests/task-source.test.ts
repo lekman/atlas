@@ -639,10 +639,10 @@ describe("the task cache", () => {
       log: () => undefined,
     });
     cache.start();
-    await Bun.sleep(50);
+    // Waits for the second read rather than for a time, which a busy machine can miss; the test's own limit ends it.
+    while (fake.reads() < 2) await Bun.sleep(5);
     cache.stop();
     const reads = fake.reads();
-    expect(reads).toBeGreaterThan(1);
     await Bun.sleep(30);
     expect(fake.reads()).toBe(reads);
   });

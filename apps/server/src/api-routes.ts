@@ -27,6 +27,7 @@ import { agentList } from "./api-agents";
 import type { ApiContext } from "./api-context";
 import { eventsAfter, itemLog, itemLogPath, postEvent } from "./api-events";
 import { health } from "./api-health";
+import { OfflineScript } from "./offline/offline-script";
 import { hostNetworkRoute } from "./api-network";
 import { pullRequestRoute } from "./api-pull-requests";
 import {
@@ -42,13 +43,9 @@ import { readSnapshot } from "./store";
 
 /** Whether the API answers a path: `/api/`, `/mcp`, and the sidebar pages. */
 function isApiPath(pathname: string): boolean {
-  return (
-    pathname === "/mcp" ||
-    pathname === "/sidebar" ||
-    pathname === "/console" ||
-    pathname.startsWith("/api/")
-  );
+  return apiPaths.has(pathname) || pathname.startsWith("/api/");
 }
+const apiPaths = new Set(["/mcp", "/sidebar", "/console", OfflineScript.path]);
 
 /** `GET /api/dataset`, read together with its sequence, so the page knows which events it holds. */
 function datasetRoute(context: ApiContext): Response {

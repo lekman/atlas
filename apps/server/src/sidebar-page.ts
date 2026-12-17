@@ -9,16 +9,17 @@
  */
 import { closeSync, fstatSync, openSync, readFileSync } from "node:fs";
 
+import { OfflineScript } from "./offline/offline-script";
 import { refusal } from "./sidebar-request";
 
 /** The tag the server runtime looks for; see `SERVER_MARKER` in the runtime. */
 const marker = '<meta name="atlas-runtime" content="server" />';
 
-/** Adds the server marker to the page's head. */
+/** Adds the server marker to the page's head, and the script that keeps offline copies. */
 export function markPage(html: string): string {
   return html.includes("<head>")
-    ? html.replace("<head>", `<head>\n    ${marker}`)
-    : `${marker}\n${html}`;
+    ? html.replace("<head>", `<head>\n    ${marker}\n    ${OfflineScript.tag}`)
+    : `${marker}\n${OfflineScript.tag}\n${html}`;
 }
 
 /**
