@@ -639,9 +639,14 @@ describe("the task cache", () => {
       log: () => undefined,
     });
     cache.start();
-    // Waits for the second read rather than for a time, which a busy machine can miss; the test's own limit ends it.
-    while (fake.reads() < 2) await Bun.sleep(5);
-    cache.stop();
+    try {
+      // Waits for the second read, since a busy machine can miss a short fixed time.
+      const deadline = Date.now() + 3000;
+      while (fake.reads() < 2 && Date.now() < deadline) await Bun.sleep(5);
+      expect(fake.reads()).toBeGreaterThan(1);
+    } finally {
+      cache.stop();
+    }
     const reads = fake.reads();
     await Bun.sleep(30);
     expect(fake.reads()).toBe(reads);

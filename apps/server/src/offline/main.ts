@@ -44,6 +44,9 @@ worker.addEventListener("activate", (event) =>
 );
 worker.addEventListener("fetch", (event) => {
   const { method, url } = event.request;
-  if (OfflineCopies.keeps(method, url, worker.location.origin))
-    event.respondWith(copies.answer(url));
+  if (!OfflineCopies.keeps(method, url, worker.location.origin)) return;
+  const { response, finished } = copies.answer(url);
+  event.respondWith(response);
+  // The server may answer after the page got its copy, and that answer still counts.
+  event.waitUntil(finished);
 });

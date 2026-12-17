@@ -1001,7 +1001,9 @@ Both pages open without the server. A service worker (`/offline.js`, from
 stored document in the browser, and gives it when the server fails or takes
 over 4 seconds. The server's answer always comes first. Tool calls and
 writes are never kept, so a panel shows its stored copy and says the server
-does not answer. A 401 or 403 deletes every copy in that browser.
+does not answer. When the server refuses a page or a stored document with a
+401 or 403, every copy in that browser is deleted. A refused tool call or
+write does not pass through the worker and deletes nothing by itself.
 
 Without `ATLAS_SIDEBAR_FILE`, `/sidebar` is not found. Without
 `ATLAS_DASHBOARD_MCP_COMMAND`, every tool call answers
