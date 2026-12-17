@@ -36,9 +36,12 @@ export class ConnectorList {
   async changed(id: string, connected: boolean): Promise<void> {
     this.#set({
       ...this.#state,
-      connectors: this.#state.connectors.map((connector) =>
-        connector.id === id ? { ...connector, connected } : connector,
-      ),
+      connectors: this.#state.connectors.map((connector) => {
+        if (connector.id !== id) return connector;
+        // A change settles a sign-in that waited, and what became of the last one.
+        const { confirm: _confirm, failure: _failure, ...rest } = connector;
+        return { ...rest, connected };
+      }),
     });
     await this.refresh();
   }

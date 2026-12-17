@@ -1,5 +1,7 @@
 import { Credentials } from "./credentials";
+import { PendingSignIns } from "./pending-sign-ins";
 import {
+  type Confirmation,
   type Connector,
   ConnectorFailure,
   type ConnectorState,
@@ -11,6 +13,7 @@ import {
 /** The connectors, with the credentials they sign in with. */
 export class ConnectorService {
   readonly #credentials: Credentials;
+  readonly #pending = new PendingSignIns();
 
   constructor(
     private readonly connectors: Connector[],
@@ -38,15 +41,19 @@ export class ConnectorService {
         name: connector.name,
         fields: connector.fields,
         connected: (await this.#credentials.read(connector.id)) !== undefined,
+        ...this.#pending.state(connector.id),
       })),
     );
   }
 
-  /** Signs in with a new credential, and saves it only when that works. Returns the account's name. */
+  /**
+   * Signs in with a new credential, and saves it only when that works.
+   * Returns the account's name, or what the person still has to do.
+   */
   async connect(
     connector: Connector,
     values: Record<string, unknown>,
-  ): Promise<string> {
+  ): Promise<string | Confirmation> {
     const credential: Credential = {};
     for (const { name, label } of connector.fields) {
       const value = values[name];
@@ -54,13 +61,24 @@ export class ConnectorService {
         throw new ConnectorFailure("tool_error", `${label} is missing`);
       credential[name] = value.trim();
     }
-    const account = await connector.check(credential, this.send);
-    await this.#credentials.write(connector.id, credential);
-    return account;
+    const { begin } = connector;
+    if (begin)
+      return this.#pending.start(
+        connector.id,
+        () => begin.call(connector, credential, this.send),
+        (finished, signal) => this.#accept(connector, finished, signal),
+      );
+    return this.#accept(connector, credential);
   }
 
-  /** Deletes a connector's credential. */
+  /** Gives up a sign-in that waits for the person. A saved credential stays. */
+  cancel(connector: Connector): void {
+    this.#pending.stop(connector.id);
+  }
+
+  /** Deletes a connector's credential, and gives up a sign-in that waits. */
   disconnect(connector: Connector): Promise<void> {
+    this.#pending.stop(connector.id);
     return this.#credentials.remove(connector.id);
   }
 
@@ -84,7 +102,14 @@ export class ConnectorService {
       try {
         const reaches = connector.reaches?.(args, credential, this.send);
         if (!((await reaches) ?? true)) continue;
-        return await connector.call?.(tool, args, credential, this.send);
+        return await connector.call?.(
+          tool,
+          args,
+          credential,
+          this.send,
+          (renewed) =>
+            this.#credentials.renew(connector.id, credential, renewed),
+        );
       } catch (error) {
         // Another account may still answer, so this one's failure waits.
         failure = error;
@@ -98,5 +123,16 @@ export class ConnectorService {
         ? `No ${name} sign-in in Settings reaches this.`
         : `Connect ${name} in Settings.`,
     );
+  }
+
+  /** Saves a credential that the service accepts, unless the person gave up meanwhile. */
+  async #accept(
+    connector: Connector,
+    credential: Credential,
+    signal?: AbortSignal,
+  ): Promise<string> {
+    const account = await connector.check(credential, this.send);
+    await this.#credentials.write(connector.id, credential, signal);
+    return account;
   }
 }

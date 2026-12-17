@@ -102,3 +102,12 @@ test("a Keychain fault is a plain refusal", async () => {
   expect(answer.status).toBe(500);
   expect(answer.text).not.toContain("abc");
 });
+
+test("giving up a sign-in that waits keeps the saved one", async () => {
+  const { ask, store } = setUp();
+  store.saved.set("monday", { token: "abc" });
+  expect((await ask("DELETE", "/monday?waiting")).status).toBe(200);
+  expect(store.saved.size).toBe(1);
+  expect((await ask("DELETE", "/monday")).status).toBe(200);
+  expect(store.saved.size).toBe(0);
+});

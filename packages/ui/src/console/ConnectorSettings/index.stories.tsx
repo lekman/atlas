@@ -31,13 +31,19 @@ const jira: ConnectorChoice = {
 };
 
 /** Holds which services are connected, as the server does. */
-function Held({ connectors, onConnect, onDisconnect }: ConnectorSettingsProps) {
+function Held({
+  connectors,
+  onConnect,
+  onCancel,
+  onDisconnect,
+}: ConnectorSettingsProps) {
   const [held, setHeld] = useState(connectors);
   const mark = (id: string, connected: boolean) =>
     setHeld((now) => now.map((c) => (c.id === id ? { ...c, connected } : c)));
   return (
     <ConnectorSettings
       connectors={held}
+      onCancel={onCancel}
       onConnect={async (id, values) => {
         const account = await onConnect(id, values);
         mark(id, true);
@@ -58,6 +64,7 @@ const meta = {
   args: {
     connectors: [monday, jira],
     onConnect: fn(async () => "Robin"),
+    onCancel: fn(async () => undefined),
     onDisconnect: fn(async () => undefined),
   },
   render: (args) => (

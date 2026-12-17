@@ -52,3 +52,26 @@ test("after a write that fails once it saved, the store is asked again", async (
     .catch((error: Error) => expect(error.message).toBe("not confirmed"));
   expect(await credentials.read("monday")).toEqual({ token: "new" });
 });
+
+test("a renewed credential replaces the one it came from, and no other", async () => {
+  const store = new MemoryStore();
+  const credentials = new Credentials(store);
+  const used = { token: "old" };
+  await credentials.write("monday", used);
+  await credentials.renew("monday", used, { token: "renewed" });
+  expect(store.saved.get("monday")).toEqual({ token: "renewed" });
+  await credentials.renew("monday", used, { token: "late" });
+  expect(await credentials.read("monday")).toEqual({ token: "renewed" });
+});
+
+test("a write given up while it waits for its turn saves nothing", async () => {
+  const store = new SlowStore();
+  const credentials = new Credentials(store);
+  const early = credentials.read("monday");
+  const stop = new AbortController();
+  const write = credentials.write("monday", { token: "a" }, stop.signal);
+  stop.abort();
+  store.gate.resolve();
+  await Promise.all([early, write]);
+  expect(store.saved.size).toBe(0);
+});

@@ -17,11 +17,18 @@ function setUp(body: unknown, status = 200) {
 test("signs in with the typed values and names the account", async () => {
   const { client, sent } = setUp({ connected: true, account: "Robin" });
   expect(await client.connect("monday", { token: "t" })).toBe("Robin");
+  await client.cancel("monday");
   await client.disconnect("monday");
   expect(sent).toEqual([
     ["/api/connectors/monday", "PUT", '{"token":"t"}'],
+    ["/api/connectors/monday?waiting", "DELETE", undefined],
     ["/api/connectors/monday", "DELETE", undefined],
   ]);
+});
+
+test("a sign-in that waits for the reader has no account yet", async () => {
+  const { client } = setUp({ connected: false, confirm: { code: "A" } });
+  expect(await client.connect("microsoft-365", {})).toBeNull();
 });
 
 test("a refusal carries the server's reason", () => {
