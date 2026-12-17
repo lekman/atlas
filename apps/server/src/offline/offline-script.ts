@@ -4,8 +4,24 @@ import { join } from "node:path";
 export class OfflineScript {
   static readonly path = "/offline.js";
 
-  /** The tag that starts the worker. A page in a frame or a browser without workers goes on without it. */
-  static readonly tag = `<script>navigator.serviceWorker?.register("${OfflineScript.path}").catch((error) => console.warn("No offline copies", error));</script>`;
+  /**
+   * The script that starts the worker. The first visit loads the page before
+   * the worker runs, so once it does, the page and the documents it has read
+   * are asked for again, through the worker. A page in a frame or a browser
+   * without workers goes on without it.
+   */
+  static readonly tag = `<script>{
+      const worker = navigator.serviceWorker;
+      const warn = (error) => console.warn("No offline copies", error);
+      const keepFirstVisit = () => {
+        const read = performance.getEntriesByType("resource").map(({ name }) => name);
+        const documents = read.filter((name) => name.includes("/api/sidebar/doc"));
+        for (const url of new Set([location.href, ...documents])) fetch(url).catch(warn);
+      };
+      if (worker && !worker.controller)
+        worker.addEventListener("controllerchange", keepFirstVisit, { once: true });
+      worker?.register("${OfflineScript.path}").catch(warn);
+    }</script>`;
 
   static #built: Promise<string> | undefined;
 

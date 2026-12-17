@@ -1005,6 +1005,13 @@ Only the tools the sidebar calls are forwarded (`dashboardTools` in
 same caller check as the rest of the API. Stored documents here are the
 server's own, separate from the artifact's store.
 
+Four reads are slow, because they ask GitHub, other machines or the whole
+task database. The server keeps one answer of each and gives it to every
+page for a short time: `worklist` 10 seconds, `waiting_on_you` and
+`host_stats` 30 seconds, `release_status` 5 minutes. Pages that ask at the
+same moment share one call, and any tool that writes drops the kept answers
+(`apps/server/src/dashboard-cache.ts`).
+
 | Variable                      | What it sets                                                                                   | Default |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- | ------- |
 | `ATLAS_SIDEBAR_FILE`          | The built page, `apps/sidebar/dist/index.html` built with this machine's `sidebar.config.json` | Off     |
@@ -1016,7 +1023,9 @@ Both pages open without the server. A service worker (`/offline.js`, from
 stored document in the browser, and gives it when the server fails or takes
 over 4 seconds. The server's answer always comes first. Tool calls and
 writes are never kept, so a panel shows its stored copy and says the server
-does not answer. A 401 or 403 deletes every copy in that browser.
+does not answer. When the server refuses a page or a stored document with a
+401 or 403, every copy in that browser is deleted. A refused tool call or
+write does not pass through the worker and deletes nothing by itself.
 
 Without `ATLAS_SIDEBAR_FILE`, `/sidebar` is not found. Without
 `ATLAS_DASHBOARD_MCP_COMMAND`, every tool call answers
