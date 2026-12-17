@@ -34,6 +34,13 @@ describe("Runtime", () => {
       new Runtime(createFakeRuntime(), { connectors: false }).connectors,
     ).toBe(false);
     expect(new Runtime(null).connectors).toBe(false);
+    const some = new Runtime(createFakeRuntime(), {
+      connectors: ["monday.com"],
+    });
+    expect(some.connectors).toBe(false);
+    expect(some.hasConnector("monday.com")).toBe(true);
+    expect(some.hasConnector("GitHub")).toBe(false);
+    expect(new Runtime(createFakeRuntime()).hasConnector("GitHub")).toBe(true);
   });
 
   it("has no host and refuses every request without a runtime", async () => {

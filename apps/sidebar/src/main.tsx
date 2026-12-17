@@ -16,7 +16,9 @@ if (root) {
   // connectors, so the panels that need one are left out rather than shown
   // failing. The artifact, VS Code and a plain browser keep the full config.
   const pageConfig =
-    runtime.present && !runtime.connectors ? withoutConnectors(config) : config;
+    runtime.present && !runtime.connectors
+      ? withoutConnectors(config, (name) => runtime.hasConnector(name))
+      : config;
   // The host decides whether this page is the sidebar or a details tab, so
   // it is asked first. Only VS Code has one, and it answers at once.
   runtime

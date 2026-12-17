@@ -36,11 +36,11 @@ export interface FeedOptions<T> {
 export interface RuntimeOptions {
   now?: () => Date;
   /**
-   * Whether claude.ai connectors (calendars, trackers) can answer here.
-   * True by default when there is a host; the Atlas server's runtime has
-   * none.
+   * The connectors (calendars, trackers) that can answer here: all, none, or
+   * the named ones. All by default when there is a host; the Atlas server's
+   * page has the ones the server signs in to itself.
    */
-  connectors?: boolean;
+  connectors?: boolean | readonly string[];
 }
 
 /** What a tool watch hands its results and errors to. */

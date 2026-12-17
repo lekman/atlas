@@ -18,6 +18,7 @@
  * | POST /api/questions/:id/answer | Answers an agent's question; the first wins     |
  * | POST /api/questions/:id/close  | Closes one: answered elsewhere, or withdrawn   |
  * | GET, POST /api/hosts/network   | Each host's network for Shields                |
+ * | /api/connectors          | Sign-ins to other services (see `connectors/connector-routes.ts`) |
  * | POST /mcp               | The MCP tools agents call (see `mcp.ts`)              |
  * | GET  /sidebar, /console, /api/host/dashboard/:tool, /api/sidebar/doc | The sidebar and the console as web pages (see `sidebar-routes.ts`) |
  */
@@ -133,7 +134,10 @@ export async function handleRequest(
   if ("response" in admitted) return admitted.response;
   const sidebarResponse = await sidebar.handle(request, url);
   if (sidebarResponse) return sidebarResponse;
-  const byPath = await pathRoute(context, request, url, admitted.caller);
+  const { caller } = admitted;
+  const byConnector = await context.connectors?.handle(request, url, caller);
+  if (byConnector) return byConnector;
+  const byPath = await pathRoute(context, request, url, caller);
   if (byPath) return byPath;
   if (url.pathname === "/api/hosts/network")
     return hostNetworkRoute(request, socketAddress, context);

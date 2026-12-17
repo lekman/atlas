@@ -8,6 +8,8 @@
  * - Stored documents are read and written at `/api/sidebar/doc?path=`, kept
  *   in the server's SQLite. The server's event stream says when one
  *   changes; without a stream the page polls.
+ * - A connector the server signs in to itself, such as monday.com, goes to
+ *   `POST /api/connectors/<name>/<tool>`. The page's tag names them.
  * - Any other server is a claude.ai connector, which this page cannot
  *   reach. Those calls fail with `server_not_connected` without a request.
  * - `host` fails with `not_granted`, as in the artifact.
@@ -38,7 +40,7 @@ export class ServerRuntimes {
       openStream: options.openStream ?? ServerRuntimes.defaultStream,
       pollMilliseconds: options.pollMilliseconds ?? 30_000,
     });
-    const mcp = ServerMcp.create(request);
+    const mcp = ServerMcp.create(request, options.connectors);
     const db = ServerDocs.create(request, followers);
 
     const use = ((name: string) =>
@@ -66,25 +68,40 @@ export class ServerRuntimes {
    * never carry the tag, and have `window.claude` besides.
    */
   static forPage(target: unknown): ClaudeRuntime | null {
-    if (typeof target !== "object" || target === null) return null;
+    if (ServerRuntimes.#marker(target)?.getAttribute("content") !== "server")
+      return null;
     const page = target as {
-      document?: {
-        querySelector?: (
-          selector: string,
-        ) => { getAttribute(name: string): string | null } | null;
-      };
       location?: { origin?: unknown };
       fetch?: typeof fetch;
     };
-    const marker = page.document?.querySelector?.(SERVER_MARKER);
-    if (marker?.getAttribute("content") !== "server") return null;
     const origin = page.location?.origin;
     if (typeof origin !== "string" || typeof page.fetch !== "function")
       return null;
     return ServerRuntimes.create({
       base: origin,
       fetch: page.fetch.bind(target) as typeof fetch,
+      connectors: ServerRuntimes.connectorsOf(target),
     });
+  }
+
+  /** The connectors the server named in the page's tag. */
+  static connectorsOf(target: unknown): string[] {
+    const names =
+      ServerRuntimes.#marker(target)?.getAttribute("data-connectors");
+    return names ? names.split(",") : [];
+  }
+
+  static #marker(
+    target: unknown,
+  ): { getAttribute(name: string): string | null } | null {
+    const page = target as {
+      document?: {
+        querySelector?: (
+          selector: string,
+        ) => { getAttribute(name: string): string | null } | null;
+      };
+    } | null;
+    return page?.document?.querySelector?.(SERVER_MARKER) ?? null;
   }
 }
 

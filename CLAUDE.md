@@ -50,6 +50,7 @@ name: `bun test -t 'substring'`.
 | `apps/dashboard-host`              | The `host:dashboard` MCP server the sidebar calls, over stdio |
 | `packages/dashboard-host`          | The dashboard host's tools: rules and ports, no I/O           |
 | `packages/dashboard-host-adapters` | The dashboard host's real systems: `hc`, files, HTTP          |
+| `packages/keychain`                | Sign-ins to other services, in the macOS Keychain             |
 | `packages/architecture`            | The architecture rule as checks: roles, small files, Biome    |
 | `docs/`                            | Architecture, worlds, contributing, repository settings       |
 

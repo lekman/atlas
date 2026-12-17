@@ -4,7 +4,10 @@ import type { DocSnapshot } from "../types";
 /** The one tool server the Atlas server stands in for. */
 export const DASHBOARD_SERVER = "host:dashboard";
 
-/** The meta tag the server adds to the page it serves: `<meta name="atlas-runtime" content="server">`. */
+/**
+ * The meta tag the server adds to the page it serves:
+ * `<meta name="atlas-runtime" content="server" data-connectors="monday.com">`.
+ */
 export const SERVER_MARKER = 'meta[name="atlas-runtime"]';
 
 /** The part of `EventSource` the runtime uses. */
@@ -21,6 +24,8 @@ export interface ServerRuntimeOptions {
   /** The server's origin, as `https://atlas.example`. */
   base: string;
   fetch?: typeof fetch;
+  /** The connectors the server answers for, by their names in claude.ai. None by default. */
+  connectors?: readonly string[];
   /**
    * Opens the server's event stream, or null where there is none. By
    * default an `EventSource` when the page has one.

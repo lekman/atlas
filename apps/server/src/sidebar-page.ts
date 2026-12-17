@@ -12,14 +12,24 @@ import { closeSync, fstatSync, openSync, readFileSync } from "node:fs";
 import { OfflineScript } from "./offline/offline-script";
 import { refusal } from "./sidebar-request";
 
-/** The tag the server runtime looks for; see `SERVER_MARKER` in the runtime. */
-const marker = '<meta name="atlas-runtime" content="server" />';
+/**
+ * The tag the server runtime looks for; see `SERVER_MARKER` in the runtime.
+ * It names the connectors this server answers for, so the page shows their
+ * panels. The names are the server's own constants.
+ */
+function marker(connectors: string[]): string {
+  const names = connectors.length
+    ? ` data-connectors="${connectors.join(",")}"`
+    : "";
+  return `<meta name="atlas-runtime" content="server"${names} />`;
+}
 
 /** Adds the server marker to the page's head, and the script that keeps offline copies. */
-export function markPage(html: string): string {
+export function markPage(html: string, connectors: string[] = []): string {
+  const tags = `${marker(connectors)}\n    ${OfflineScript.tag}`;
   return html.includes("<head>")
-    ? html.replace("<head>", `<head>\n    ${marker}\n    ${OfflineScript.tag}`)
-    : `${marker}\n${OfflineScript.tag}\n${html}`;
+    ? html.replace("<head>", `<head>\n    ${tags}`)
+    : `${tags}\n${html}`;
 }
 
 /**
@@ -27,7 +37,10 @@ export function markPage(html: string): string {
  * opened once per request, and its time and text come from that one open
  * file, so a rebuild between the two cannot mix them.
  */
-export function sidebarPageFile(path: string): () => string | undefined {
+export function sidebarPageFile(
+  path: string,
+  connectors: string[] = [],
+): () => string | undefined {
   let cached: { modified: number; html: string } | undefined;
   return () => {
     let descriptor: number;
@@ -43,7 +56,7 @@ export function sidebarPageFile(path: string): () => string | undefined {
       if (cached?.modified !== modified)
         cached = {
           modified,
-          html: markPage(readFileSync(descriptor, "utf8")),
+          html: markPage(readFileSync(descriptor, "utf8"), connectors),
         };
       return cached.html;
     } finally {

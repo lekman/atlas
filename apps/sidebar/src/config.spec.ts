@@ -71,6 +71,11 @@ describe("withoutConnectors", () => {
     expect(trimmed.operator).toBe("Alex");
   });
 
+  it("keeps the trackers of a connector the server signs in to", () => {
+    const trimmed = withoutConnectors(full, (name) => name === "monday.com");
+    expect(trimmed.trackers.map((t) => t.source)).toEqual(["Monday", "Jira"]);
+  });
+
   it("leaves the config it was given alone", () => {
     withoutConnectors(full);
     expect(full.trackers).toHaveLength(3);

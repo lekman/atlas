@@ -3,6 +3,7 @@ import { ConsoleSettings } from "@atlas/ui/console";
 import { MapSettings } from "@atlas/ui/console/map-settings";
 import { syncLabel } from "@atlas/ui/sidebar";
 
+import { ConnectorPanel } from "./ConnectorPanel";
 import type { ConsoleState } from "./useConsole";
 
 /** What the settings panel draws from. */
@@ -13,7 +14,8 @@ export interface SettingsPanelProps {
 
 /**
  * The console's settings: the rail's side and order, how focus shows, sound with a
- * preview, and when the worklist last synced. Below them, the Map's: the
+ * preview, and when the worklist last synced. Below them, the services the
+ * Atlas server signs in to, on its own page only, and the Map's: the
  * same view, detail, pace and fleet options the Map's own panels change,
  * read from and kept in the same place on this device.
  */
@@ -42,6 +44,7 @@ export function SettingsPanel({ state }: SettingsPanelProps) {
           state.now,
         )}
       />
+      <ConnectorPanel />
       <MapSettings settings={map} onChange={setMap} />
     </>
   );

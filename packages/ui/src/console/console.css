@@ -1549,6 +1549,43 @@
   justify-content: stretch;
 }
 
+/* One service in Connections: its state, its boxes and its buttons. */
+.console-connector {
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+
+.console-connector-state {
+  color: var(--secondary);
+}
+
+.console-connector-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--secondary);
+  font: 400 13px/1.4 var(--face-label);
+}
+
+.console-connector-field input {
+  min-height: var(--target);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--ground);
+  color: var(--text);
+  font: 400 16px/1.4 var(--face-label);
+}
+
+.console-connector p {
+  margin: 8px 0 0;
+}
+
+.console-connector p:empty {
+  margin: 0;
+}
+
 .console-menu-order {
   display: grid;
   gap: 8px;
