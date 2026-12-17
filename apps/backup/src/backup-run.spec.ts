@@ -78,6 +78,16 @@ test("a failed off-site copy is reported, and tried again the next hour", async 
   expect((await run.run(hoursLater(1))).failures).toEqual([]);
 });
 
+test("a copy that is still waiting to upload is not off-site until a later run sees it sent", async () => {
+  const { commands, run } = setUp();
+  commands.uploads = "uploaded\nwaiting\nuploaded\n";
+  expect((await run.run(noon)).offsiteAt).toBeUndefined();
+  commands.uploads = "uploaded\nuploaded\nuploaded\n";
+  const later = hoursLater(1);
+  expect((await run.run(later)).offsiteAt).toBe(later.toISOString());
+  expect(commands.count("--encrypt")).toBe(3);
+});
+
 test("a copy that lost rows fails the restore test, and its container still goes", async () => {
   const { commands, run } = setUp();
   commands.restoredRows = "public.client 5\npublic.dashboard_item 0\n";

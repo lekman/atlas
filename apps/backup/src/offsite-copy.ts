@@ -3,6 +3,7 @@ import { basename, join } from "node:path";
 
 import { Retention } from "./retention";
 import { FILES, type Commands, type Offsite } from "./types";
+import { UploadCheck } from "./upload-check";
 
 const ENCRYPTED = ".age";
 
@@ -22,6 +23,16 @@ export class OffsiteCopy {
       `${FILES.manifest}${ENCRYPTED}`,
     );
     return Bun.file(manifest).exists();
+  }
+
+  /** Whether the day's files have left this machine. */
+  async sent(day: string): Promise<boolean> {
+    if (!(await this.has(day))) return false;
+    const folder = join(this.offsite.folder, day);
+    const files = (await readdir(folder)).filter((f) => f.endsWith(ENCRYPTED));
+    return new UploadCheck(this.commands).sent(
+      files.map((file) => join(folder, file)),
+    );
   }
 
   /** Encrypts a snapshot into the day's folder. Nothing is written there unencrypted. */

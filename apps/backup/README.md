@@ -28,6 +28,11 @@ What each layer keeps is in
 | `ATLAS_BACKUP_DOCKER`           | The Docker command                                          | `docker`                                       |
 | `ATLAS_BACKUP_AGE`              | The `age` command                                           | `age`                                          |
 
+A file in a synced folder has not left the machine yet. The job asks iCloud
+whether each file is uploaded, and only then counts the day's copy as sent.
+For a folder that iCloud does not sync it cannot ask, and takes the file's
+place in the folder as sent.
+
 The private key is in the macOS Keychain. Keep a second copy of it away from
 the machine, for example in a password manager. Without the key nobody can
 open the encrypted copies.

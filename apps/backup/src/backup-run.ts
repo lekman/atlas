@@ -48,9 +48,11 @@ export class BackupRun {
     });
     await step("off-site copy", async () => {
       const day = now.toISOString().slice(0, 10);
-      if (!this.#offsite || !snapshot || (await this.#offsite.has(day))) return;
-      await this.#offsite.put(snapshot, day);
-      status.offsiteAt = now.toISOString();
+      if (!this.#offsite || status.offsiteAt?.startsWith(day)) return;
+      if (snapshot && !(await this.#offsite.has(day)))
+        await this.#offsite.put(snapshot, day);
+      // The upload takes a while, so a later run is usually the one that sees it done.
+      if (await this.#offsite.sent(day)) status.offsiteAt = now.toISOString();
     });
     await step("restore test", async () => {
       const last = Date.parse(status.restoreTestedAt ?? "");

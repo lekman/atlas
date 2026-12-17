@@ -37,6 +37,7 @@ export interface Manifest {
 /** The last good time of each step, and what failed in the last run. */
 export interface BackupStatus {
   snapshotAt?: string;
+  /** When a run first saw that the day's copy had left this machine. */
   offsiteAt?: string;
   restoreTestedAt?: string;
   /** Each step that failed in the last run, with its reason. */

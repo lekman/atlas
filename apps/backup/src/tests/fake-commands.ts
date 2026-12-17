@@ -10,6 +10,8 @@ export class FakeCommands implements Commands {
   rows = "public.client 5\npublic.dashboard_item 1200\n";
   /** What a restored container's row count prints, when it differs. */
   restoredRows?: string;
+  /** What iCloud says about each file of a day. */
+  uploads = "uploaded\nuploaded\nuploaded\n";
   /** A word that makes a command fail when it is one of its arguments. */
   failOn?: string;
 
@@ -21,6 +23,7 @@ export class FakeCommands implements Commands {
     if (options.outputFile) await Bun.write(options.outputFile, "dump");
     const output = command.indexOf("--output");
     if (output > 0) await cp(command.at(-1) ?? "", command[output + 1] ?? "");
+    if (command.includes("JavaScript")) return this.uploads;
     if (command.includes("inspect")) return "postgres:17.6-alpine\n";
     if (command.includes("print-identity")) return "the private key\n";
     if (!command.includes("psql")) return "";
