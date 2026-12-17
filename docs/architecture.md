@@ -909,6 +909,31 @@ locked; that machine needs another place for its token.
 Every agent on a machine names itself in `report_status`, so the map still
 shows each agent apart.
 
+#### A Machine That Is Not on the Tailnet
+
+A machine on the same local network can reach `/mcp` at a second address.
+It is off until all three settings are there:
+
+| Setting                   | What it holds                                         |
+| ------------------------- | ----------------------------------------------------- |
+| `ATLAS_LOCAL_ADDRESS`     | The server's private address and a port, with a colon |
+| `ATLAS_LOCAL_CERTIFICATE` | The certificate's file, in PEM                        |
+| `ATLAS_LOCAL_KEY`         | Its private key's file, in PEM                        |
+
+The local network does not say who is calling, so this address gives less
+than the tailnet does. It serves `/mcp` and nothing else, always over TLS. A
+caller needs a token issued for its own address and for named clients. A
+token for every client is refused, and so is a person's sign-in.
+
+```bash
+bun apps/server/src/machine-tokens.ts issue <machine> --node local:<address> --clients <client ids>
+```
+
+An address is weaker proof than a Tailscale node, because another device can
+take it. Give the machine a fixed address in the router, and revoke its
+token when the machine leaves. On the machine, `NODE_EXTRA_CA_CERTS` lets
+Claude Code trust a certificate that you made yourself.
+
 Cloud sessions are never on the tailnet and never connect. They have never
 had access to the dashboard either.
 

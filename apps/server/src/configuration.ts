@@ -38,6 +38,7 @@ export {
   parseAccountsFile,
   type AccountsConfiguration,
 } from "./configuration-accounts";
+import { LocalAddress, type LocalAddressSettings } from "./local-address";
 export { parseDispatcherFile } from "./configuration-dispatcher-file";
 export type { DispatcherConfiguration } from "./configuration-dispatcher";
 export type { EndpointConfiguration } from "./configuration-endpoint";
@@ -98,6 +99,8 @@ export interface Configuration
   messages?: EndpointConfiguration;
   /** The status file the backup job writes: `ATLAS_BACKUP_STATUS_FILE`; see `backup-health.ts`. */
   backupStatusFile?: string;
+  /** The address for a machine outside the tailnet: `ATLAS_LOCAL_ADDRESS`; see `local-address.ts`. */
+  localAddress?: LocalAddressSettings;
 }
 
 /** Reads every server setting from the environment, `process.env` unless given. */
@@ -110,6 +113,7 @@ export function readConfiguration(
   const sessions = readSessions(environment);
   const githubStateDirectory = environment.ATLAS_GITHUB_STATE_DIR?.trim();
   const backupStatusFile = environment.ATLAS_BACKUP_STATUS_FILE?.trim();
+  const localAddress = LocalAddress.read(environment);
   const dispatcher =
     githubStateDirectory || sessions ? readDispatcher(environment) : undefined;
   const messages = readEndpoint(
@@ -133,6 +137,7 @@ export function readConfiguration(
     ...(dispatcher ? { dispatcher } : {}),
     ...(messages ? { messages } : {}),
     ...(backupStatusFile ? { backupStatusFile } : {}),
+    ...(localAddress && { localAddress }),
     ...readMachineConfiguration(environment),
     ...PullRequestConfigurations.read(environment),
   };

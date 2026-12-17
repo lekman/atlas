@@ -14,11 +14,13 @@ import { machineForToken, type Machine } from "./machines";
 /** Looks up the stable id of the Tailscale node that owns an address. */
 export type NodeLookup = (address: string) => Promise<string | undefined>;
 
+/** Who a request comes from. */
 export type Caller =
   | { kind: "machine"; machine: Machine }
   | { kind: "person"; login: string }
   | { kind: "anonymous" };
 
+/** A token that is wrong, revoked or used from another node. */
 export class CallerRefused extends Error {}
 
 const loopback = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
@@ -34,7 +36,8 @@ export function callerAddress(
   return forwarded?.split(",")[0]?.trim() || socketAddress;
 }
 
-function bearerToken(request: Request): string | undefined {
+/** The token in the request's `Authorization` header. */
+export function bearerToken(request: Request): string | undefined {
   const header = request.headers.get("authorization");
   const match = header?.match(/^Bearer\s+(\S+)$/i);
   return match?.[1];

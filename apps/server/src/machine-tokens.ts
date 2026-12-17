@@ -6,6 +6,9 @@
  *   bun apps/server/src/machine-tokens.ts issue <id> --node <tailnet name or address> --clients <id,id | *>
  *   bun apps/server/src/machine-tokens.ts revoke <id>
  *
+ * A machine outside the tailnet is named by its address on the local network,
+ * as in `--node local:10.0.0.9`, and must name its clients.
+ *
  * `issue` prints the token once. Store it in the machine's Keychain; it is
  * not kept anywhere else. Issuing again for the same id replaces the token,
  * which is how a token is rotated.
@@ -13,6 +16,7 @@
 import { readConfiguration } from "./configuration";
 import { openDatabase } from "./database";
 import { tailscaleNodeLookup } from "./identity";
+import { LocalAddress } from "./local-address";
 import { issueMachineToken, listMachines, revokeMachine } from "./machines";
 
 function option(name: string): string | undefined {
@@ -22,6 +26,8 @@ function option(name: string): string | undefined {
 
 /** A tailnet name becomes its address through `tailscale ip`, then its node through `whois`. */
 async function nodeOf(target: string): Promise<string> {
+  const local = LocalAddress.node(target);
+  if (local) return local;
   let address = target;
   if (!/^[\d.]+$|:/.test(target)) {
     const process = Bun.spawn(["tailscale", "ip", "-4", target], {
