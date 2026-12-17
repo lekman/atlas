@@ -36,7 +36,8 @@ const READS = new Set<DashboardTool>([
 ]);
 
 interface Kept {
-  at: number;
+  /** When the answer gets too old. Not set while the call still runs. */
+  until?: number;
   answer: Promise<DashboardAnswer>;
 }
 
@@ -63,15 +64,19 @@ export class DashboardCache implements DashboardHost {
     if (!keptFor || Object.keys(args).length > 0)
       return this.host.call(tool, args);
     const kept = this.#kept.get(tool);
-    if (kept && this.now() - kept.at < keptFor) return kept.answer;
-    const started: Kept = {
-      at: this.now(),
-      answer: this.host.call(tool, args),
-    };
+    if (kept && this.now() < (kept.until ?? Number.POSITIVE_INFINITY))
+      return kept.answer;
+    const started: Kept = { answer: this.host.call(tool, args) };
     this.#kept.set(tool, started);
-    const answer = await started.answer;
-    if (!answer.ok && this.#kept.get(tool) === started) this.#kept.delete(tool);
-    return answer;
+    let good = false;
+    try {
+      const answer = await started.answer;
+      good = answer.ok;
+      return answer;
+    } finally {
+      started.until = this.now() + keptFor;
+      if (!good && this.#kept.get(tool) === started) this.#kept.delete(tool);
+    }
   }
 
   close(): Promise<void> {

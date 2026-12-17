@@ -35,6 +35,32 @@ describe("the dashboard cache", () => {
     expect(calls).toHaveLength(2);
   });
 
+  test("a call slower than its answer's time is still shared, and a call that breaks is not kept", async () => {
+    const calls: PromiseWithResolvers<DashboardAnswer>[] = [];
+    const host: DashboardHost = {
+      call: () => {
+        const call = Promise.withResolvers<DashboardAnswer>();
+        calls.push(call);
+        return call.promise;
+      },
+      close: async () => undefined,
+    };
+    const clock = { now: 0 };
+    const cache = new DashboardCache(host, () => clock.now);
+    const first = cache.call("worklist", {});
+    clock.now = 12_000;
+    const second = cache.call("worklist", {});
+    expect(calls).toHaveLength(1);
+    const both = Promise.allSettled([first, second]);
+    calls[0]?.reject(new Error("the host stopped"));
+    expect((await both).map(({ status }) => status)).toEqual([
+      "rejected",
+      "rejected",
+    ]);
+    void cache.call("worklist", {});
+    expect(calls).toHaveLength(2);
+  });
+
   test("a write drops the copies, so the next read has the change", async () => {
     const { cache } = setUp();
     await cache.call("worklist", {});
