@@ -27,8 +27,21 @@ export function ConnectorPanel() {
   const waiting = connectors.some(({ confirm }) => confirm);
   useEffect(() => {
     if (!list || !waiting) return;
-    const timer = setInterval(() => void list.refresh(), WAITING_MILLISECONDS);
-    return () => clearInterval(timer);
+    let timer: ReturnType<typeof setTimeout>;
+    let left = false;
+    // The next read starts after the last one ends, so a slow server's answers still show.
+    const next = () => {
+      if (left) return;
+      timer = setTimeout(
+        () => void list.refresh().then(next),
+        WAITING_MILLISECONDS,
+      );
+    };
+    next();
+    return () => {
+      left = true;
+      clearTimeout(timer);
+    };
   }, [list, waiting]);
   if (!client || !list || (connectors.length === 0 && !failed)) return null;
   return (
@@ -40,6 +53,10 @@ export function ConnectorPanel() {
         const account = await client.connect(id, values);
         await (account === null ? list.refresh() : list.changed(id, true));
         return account;
+      }}
+      onCancel={async (id) => {
+        await client.cancel(id);
+        await list.refresh();
       }}
       onDisconnect={async (id) => {
         await client.disconnect(id);

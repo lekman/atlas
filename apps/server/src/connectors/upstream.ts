@@ -35,6 +35,11 @@ export class Upstream {
       method: "POST",
       body: new URLSearchParams(fields),
     });
+    if (response.status === 429 || response.status >= 500)
+      throw new ConnectorFailure(
+        "server_unavailable",
+        `${name} cannot answer right now`,
+      );
     return { ok: response.ok, body: await Upstream.#read(name, response) };
   }
 

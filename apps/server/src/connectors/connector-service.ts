@@ -61,14 +61,19 @@ export class ConnectorService {
         throw new ConnectorFailure("tool_error", `${label} is missing`);
       credential[name] = value.trim();
     }
-    this.#pending.stop(connector.id);
-    if (connector.begin) {
-      const started = await connector.begin(credential, this.send);
-      return this.#pending.start(connector.id, started, (finished, signal) =>
-        this.#accept(connector, finished, signal),
+    const { begin } = connector;
+    if (begin)
+      return this.#pending.start(
+        connector.id,
+        () => begin.call(connector, credential, this.send),
+        (finished, signal) => this.#accept(connector, finished, signal),
       );
-    }
     return this.#accept(connector, credential);
+  }
+
+  /** Gives up a sign-in that waits for the person. A saved credential stays. */
+  cancel(connector: Connector): void {
+    this.#pending.stop(connector.id);
   }
 
   /** Deletes a connector's credential, and gives up a sign-in that waits. */
@@ -127,8 +132,7 @@ export class ConnectorService {
     signal?: AbortSignal,
   ): Promise<string> {
     const account = await connector.check(credential, this.send);
-    if (!signal?.aborted)
-      await this.#credentials.write(connector.id, credential);
+    await this.#credentials.write(connector.id, credential, signal);
     return account;
   }
 }

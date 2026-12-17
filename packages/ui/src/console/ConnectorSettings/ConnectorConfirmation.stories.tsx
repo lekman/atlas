@@ -11,7 +11,6 @@ const meta = {
   args: {
     name: "Microsoft 365",
     step: { code: "HALC7YON", url: "https://login.example/device" },
-    cancelLabel: "Cancel",
     onCancel: fn(),
   },
   render: (args) => (
@@ -32,5 +31,14 @@ export const Waiting: Story = {
     await expect(link).toHaveAttribute("href", "https://login.example/device");
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await expect(args.onCancel).toHaveBeenCalled();
+  },
+};
+
+/** Giving up failed: the reason shows, and the code and the button stay. */
+export const NotCancelled: Story = {
+  args: { error: "The Atlas server answered with status 500" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("status 500");
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeEnabled();
   },
 };

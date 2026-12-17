@@ -48,3 +48,15 @@ test("a refused form still gives the reason the service wrote", async () => {
     await Upstream.form("Tracker", send, "https://tracker.example", { a: "b" }),
   ).toEqual({ ok: false, body: { sent: "a=b" } });
 });
+
+test("a form sent while the service has trouble is no refusal", async () => {
+  for (const status of [429, 503])
+    await expect(
+      Upstream.form(
+        "Tracker",
+        async () => new Response("<html>", { status }),
+        "https://tracker.example",
+        {},
+      ),
+    ).rejects.toMatchObject({ code: "server_unavailable" });
+});

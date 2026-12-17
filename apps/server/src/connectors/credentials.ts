@@ -20,9 +20,17 @@ export class Credentials {
     });
   }
 
-  /** Saves a credential. After a failure the store is read again, since it may hold either one. */
-  write(id: ConnectorId, credential: Credential): Promise<void> {
+  /**
+   * Saves a credential, unless the signal says by then that the person gave
+   * up. After a failure the store is read again, since it may hold either one.
+   */
+  write(
+    id: ConnectorId,
+    credential: Credential,
+    signal?: AbortSignal,
+  ): Promise<void> {
     return this.#inTurn(id, async () => {
+      if (signal?.aborted) return;
       this.#known.delete(id);
       await this.store.write(id, credential);
       this.#known.set(id, credential);

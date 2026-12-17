@@ -29,6 +29,13 @@ export class ConnectorClient {
     return (answer as { account?: string }).account ?? null;
   }
 
+  /** Gives up a sign-in that waits for the reader. A saved one stays. */
+  async cancel(id: string): Promise<void> {
+    await ConnectorClient.#read(
+      await this.send(`/api/connectors/${id}?waiting`, { method: "DELETE" }),
+    );
+  }
+
   /** Deletes the sign-in. */
   async disconnect(id: string): Promise<void> {
     await ConnectorClient.#read(

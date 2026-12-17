@@ -13,7 +13,7 @@ const NAME = "Microsoft 365";
 const GRAPH = "https://graph.microsoft.com/v1.0/me";
 const MINUTE = 60_000;
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const day = z.iso.date();
 /** The arguments of `outlook_calendar_search` that Atlas sends. The days are the server's own. */
 const Arguments = z.object({
   afterDateTime: day,

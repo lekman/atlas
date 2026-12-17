@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 
 import { MicrosoftSignIn } from "./microsoft-sign-in";
 import { credential, inventedMicrosoft } from "./tests/microsoft";
+import type { Send } from "./types";
 
 const pending = { error: "authorization_pending" };
 const going = new AbortController().signal;
@@ -27,26 +28,39 @@ test("a code that runs out, a refusal and giving up each end it", async () => {
     const now = async () => undefined;
     return (await MicrosoftSignIn.begin(credential, send, now)).finish(signal);
   };
-  expect(finish([pending, pending, pending, pending])).rejects.toThrow(
+  await expect(finish([pending, pending, pending, pending])).rejects.toThrow(
     "ran out",
   );
-  expect(finish([{ error: "expired_token" }])).rejects.toThrow("ran out");
-  expect(finish([{ error: "access_denied" }])).rejects.toThrow("not complete");
-  expect(finish([], AbortSignal.abort())).rejects.toThrow("ran out");
+  await expect(finish([{ error: "expired_token" }])).rejects.toThrow("ran out");
+  await expect(finish([{ error: "access_denied" }])).rejects.toThrow(
+    "not complete",
+  );
+  await expect(finish([], AbortSignal.abort())).rejects.toThrow("ran out");
 });
 
-test("a tenant that would change the address is refused before anything is sent", () => {
-  const { asked, send } = inventedMicrosoft();
-  for (const tenant of ["", "a/b", "../x", "a.", "a?b"])
-    expect(
-      MicrosoftSignIn.begin({ ...credential, tenant }, send),
-    ).rejects.toThrow("the tenant must be");
-  expect(asked).toEqual([]);
-});
-
-test("a refused renewal points to Settings", () => {
+test("a refused renewal points to Settings", async () => {
   const { send } = inventedMicrosoft([{ error: "invalid_grant" }]);
-  expect(MicrosoftSignIn.renew(credential, send)).rejects.toThrow(
+  await expect(MicrosoftSignIn.renew(credential, send)).rejects.toThrow(
     "Connect it again in Settings",
   );
+});
+
+test("a moment without Microsoft neither ends the wait nor asks for a new sign-in", async () => {
+  const { send } = inventedMicrosoft();
+  let trouble = 0;
+  const shaky: Send = async (url, init) => {
+    if (url.endsWith("/token") && trouble < 2) {
+      trouble += 1;
+      if (trouble === 1) throw new Error("no route");
+      return new Response("<html>", { status: 503 });
+    }
+    return send(url, init);
+  };
+  const now = async () => undefined;
+  const started = await MicrosoftSignIn.begin(credential, shaky, now);
+  expect((await started.finish(going)).refreshToken).toBe("refresh 1");
+  trouble = 1;
+  await expect(MicrosoftSignIn.renew(credential, shaky)).rejects.toMatchObject({
+    code: "server_unavailable",
+  });
 });

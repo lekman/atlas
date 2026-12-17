@@ -12,7 +12,7 @@ function setUp() {
   const start = () =>
     pending.start(
       "office",
-      { ...confirm, finish: () => person.promise },
+      async () => ({ ...confirm, finish: () => person.promise }),
       async (credential) => void accepted.push(credential),
     );
   return { pending, person, accepted, start };
@@ -20,7 +20,7 @@ function setUp() {
 
 test("the code shows until the person is done, then the sign-in is handed over", async () => {
   const { pending, person, accepted, start } = setUp();
-  expect(start()).toEqual(confirm);
+  expect(await start()).toEqual(confirm);
   expect(pending.state("office")).toEqual({ confirm });
   person.resolve({ refreshToken: "a" });
   await Bun.sleep(0);
@@ -38,7 +38,7 @@ test("a failure is kept in words of our own", async () => {
   ];
   for (const [error, failure] of failures) {
     const { pending, person, start } = setUp();
-    start();
+    await start();
     person.reject(error);
     await Bun.sleep(0);
     expect(pending.state("office")).toEqual({ failure });
@@ -47,10 +47,32 @@ test("a failure is kept in words of our own", async () => {
 
 test("a sign-in given up is not handed over when it finishes after all", async () => {
   const { pending, person, accepted, start } = setUp();
-  start();
+  await start();
   pending.stop("office");
   person.resolve({ refreshToken: "late" });
   await Bun.sleep(0);
   expect(accepted).toEqual([]);
+  expect(pending.state("office")).toEqual({});
+});
+
+test("giving up while the service is still asked for a code starts nothing", async () => {
+  const pending = new PendingSignIns();
+  const asked = Promise.withResolvers<void>();
+  let waited = false;
+  const begin = async () => {
+    await asked.promise;
+    return {
+      ...confirm,
+      finish: () => {
+        waited = true;
+        return new Promise<never>(() => undefined);
+      },
+    };
+  };
+  const first = pending.start("office", begin, async () => undefined);
+  pending.stop("office");
+  asked.resolve();
+  await expect(first).rejects.toThrow("given up");
+  expect(waited).toBe(false);
   expect(pending.state("office")).toEqual({});
 });

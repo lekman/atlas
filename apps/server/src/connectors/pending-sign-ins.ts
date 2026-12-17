@@ -12,7 +12,7 @@ type Accept = (credential: Credential, signal: AbortSignal) => Promise<unknown>;
 export class PendingSignIns {
   readonly #waiting = new Map<
     string,
-    { confirm: Confirmation; stop: AbortController }
+    { confirm?: Confirmation; stop: AbortController }
   >();
   readonly #failures = new Map<string, string>();
 
@@ -23,17 +23,32 @@ export class PendingSignIns {
     return { ...(confirm && { confirm }), ...(failure && { failure }) };
   }
 
-  /** Waits for the person in the background, then hands over what to save. Returns what to show them. */
-  start(
+  /**
+   * Starts a sign-in and returns what to show the person, then waits for
+   * them in the background and hands over what to save. It counts as
+   * waiting from the first moment, so giving up works while the service is
+   * still being asked for a code.
+   */
+  async start(
     id: string,
-    { code, url, finish }: StartedSignIn,
+    begin: () => Promise<StartedSignIn>,
     accept: Accept,
-  ): Confirmation {
+  ): Promise<Confirmation> {
     this.stop(id);
     const stop = new AbortController();
-    const confirm = { code, url };
+    this.#waiting.set(id, { stop });
+    let started: StartedSignIn;
+    try {
+      started = await begin();
+    } catch (error) {
+      if (!stop.signal.aborted) this.stop(id);
+      throw error;
+    }
+    if (stop.signal.aborted)
+      throw new ConnectorFailure("tool_error", "the sign-in was given up");
+    const confirm = { code: started.code, url: started.url };
     this.#waiting.set(id, { confirm, stop });
-    void this.#wait(id, finish(stop.signal), accept, stop.signal);
+    void this.#wait(id, started.finish(stop.signal), accept, stop.signal);
     return confirm;
   }
 

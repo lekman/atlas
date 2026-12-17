@@ -6,9 +6,9 @@ export interface ConnectorConfirmationProps {
   name: string;
   /** The code, and the page to type it on. */
   step: ConnectorConfirmationStep;
-  /** The word on the button that gives up. */
-  cancelLabel: string;
-  /** Gives up waiting. */
+  /** Why giving up did not work, if it did not. */
+  error?: string;
+  /** Gives up waiting. A sign-in that worked before stays. */
   onCancel(): void;
 }
 
@@ -20,7 +20,7 @@ export interface ConnectorConfirmationProps {
 export function ConnectorConfirmation({
   name,
   step,
-  cancelLabel,
+  error,
   onCancel,
 }: ConnectorConfirmationProps) {
   return (
@@ -42,9 +42,14 @@ export function ConnectorConfirmation({
           Open sign-in page
         </a>
         <button type="button" className="console-secondary" onClick={onCancel}>
-          {cancelLabel}
+          Cancel
         </button>
       </div>
+      {error ? (
+        <p role="alert" className="console-field-error">
+          {error}
+        </p>
+      ) : null}
     </section>
   );
 }

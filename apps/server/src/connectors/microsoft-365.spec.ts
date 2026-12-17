@@ -49,7 +49,8 @@ test("other tools are not its own, and days of another form are refused", async 
       async () => {},
     );
   expect(await call("outlook_send_mail", {})).toBeUndefined();
-  expect(
-    call("outlook_calendar_search", { ...week, afterDateTime: "today" }),
-  ).rejects.toThrow("the days are not set");
+  for (const afterDateTime of ["today", "2026-13-45", "2026-02-30"])
+    await expect(
+      call("outlook_calendar_search", { ...week, afterDateTime }),
+    ).rejects.toThrow("the days are not set");
 });

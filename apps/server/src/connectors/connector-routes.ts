@@ -6,6 +6,7 @@
  * | GET    /api/connectors          | Each connector, its fields and whether it has one   |
  * | PUT    /api/connectors/:id      | Signs in with new values, and saves them if it works |
  * | DELETE /api/connectors/:id      | Deletes the saved values                            |
+ * | DELETE /api/connectors/:id?waiting | Gives up a sign-in that waits for the person; a saved one stays |
  * | POST   /api/connectors/:name/:tool | Calls a tool, as the claude.ai connector answers it |
  */
 import type { Caller } from "../identity";
@@ -38,7 +39,7 @@ export class ConnectorRoutes {
       const connector = this.service.find(key);
       if (!connector)
         return refusal(404, "not_in_manifest", "no such connector");
-      return await this.#change(request, connector, caller);
+      return await this.#change(request, url, connector, caller);
     } catch (error) {
       if (error instanceof ConnectorFailure)
         return refusal(502, error.code, error.message);
@@ -52,7 +53,12 @@ export class ConnectorRoutes {
   }
 
   /** Only a person changes a sign-in, and only from this server's own page. */
-  async #change(request: Request, connector: Connector, caller: Caller) {
+  async #change(
+    request: Request,
+    url: URL,
+    connector: Connector,
+    caller: Caller,
+  ) {
     if (request.method !== "PUT" && request.method !== "DELETE")
       return ConnectorRoutes.#wrongMethod();
     if (caller.kind !== "person")
@@ -63,6 +69,10 @@ export class ConnectorRoutes {
       );
     if (request.headers.get("sec-fetch-site") !== "same-origin")
       return refusal(403, "not_granted", "use the Settings screen for this");
+    if (request.method === "DELETE" && url.searchParams.has("waiting")) {
+      this.service.cancel(connector);
+      return json({ cancelled: true });
+    }
     if (request.method === "DELETE") {
       await this.service.disconnect(connector);
       return json({ connected: false });

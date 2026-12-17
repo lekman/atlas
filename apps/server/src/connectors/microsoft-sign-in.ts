@@ -1,14 +1,13 @@
 import { z } from "zod/v4";
 
+import { MicrosoftTokens } from "./microsoft-tokens";
 import {
   ConnectorFailure,
   type Credential,
   type Send,
   type StartedSignIn,
 } from "./types";
-import { Upstream } from "./upstream";
 
-const NAME = "Microsoft";
 /** Read the calendar, and stay signed in. Nothing else. */
 const SCOPE = "offline_access https://graph.microsoft.com/Calendars.Read";
 
@@ -38,7 +37,7 @@ export class MicrosoftSignIn {
     send: Send,
     wait: (milliseconds: number) => Promise<void> = Bun.sleep,
   ): Promise<StartedSignIn> {
-    const { ok, body } = await MicrosoftSignIn.#post(
+    const { ok, body } = await MicrosoftTokens.post(
       credential,
       "devicecode",
       { scope: SCOPE },
@@ -61,7 +60,7 @@ export class MicrosoftSignIn {
 
   /** A new access token, how long it lasts, and the credential to save in place of the old one. */
   static async renew(credential: Credential, send: Send) {
-    const { ok, body } = await MicrosoftSignIn.#post(
+    const { ok, body } = await MicrosoftTokens.post(
       credential,
       "token",
       {
@@ -97,15 +96,9 @@ export class MicrosoftSignIn {
     for (let waited = 0; waited < started.expires_in; waited += interval) {
       await wait(interval * 1000);
       if (signal.aborted) break;
-      const { ok, body } = await MicrosoftSignIn.#post(
-        credential,
-        "token",
-        {
-          grant_type: "urn:ietf:params:oauth:grant-type:device_code",
-          device_code: started.device_code,
-        },
-        send,
-      );
+      const answer = await MicrosoftSignIn.#poll(credential, started, send);
+      if (!answer) continue;
+      const { ok, body } = answer;
       const tokens = Tokens.safeParse(body);
       if (ok && tokens.success)
         return { ...credential, refreshToken: tokens.data.refresh_token };
@@ -121,24 +114,29 @@ export class MicrosoftSignIn {
     throw new ConnectorFailure("tool_error", "the code ran out, start again");
   }
 
-  static #post(
+  /** Asks once whether the person is done. Undefined when Microsoft could not be reached, so the next try can. */
+  static async #poll(
     credential: Credential,
-    path: string,
-    fields: Record<string, string>,
+    { device_code }: z.infer<typeof Started>,
     send: Send,
   ) {
-    const { tenant = "", clientId = "" } = credential;
-    // The tenant becomes part of the address, so it may hold nothing else.
-    if (!/^[\w-]+(\.[\w-]+)*$/.test(tenant))
-      throw new ConnectorFailure(
-        "tool_error",
-        "the tenant must be its ID or a name such as example.com",
+    const grant_type = "urn:ietf:params:oauth:grant-type:device_code";
+    try {
+      return await MicrosoftTokens.post(
+        credential,
+        "token",
+        { grant_type, device_code },
+        send,
       );
-    return Upstream.form(
-      NAME,
-      send,
-      `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/${path}`,
-      { client_id: clientId, ...fields },
-    );
+    } catch (error) {
+      const passing =
+        error instanceof ConnectorFailure &&
+        error.code === "server_unavailable";
+      if (!passing) throw error;
+      console.warn(
+        "Microsoft could not be asked about a sign-in, trying again",
+      );
+      return undefined;
+    }
   }
 }

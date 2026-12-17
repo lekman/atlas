@@ -17,9 +17,11 @@ function setUp(body: unknown, status = 200) {
 test("signs in with the typed values and names the account", async () => {
   const { client, sent } = setUp({ connected: true, account: "Robin" });
   expect(await client.connect("monday", { token: "t" })).toBe("Robin");
+  await client.cancel("monday");
   await client.disconnect("monday");
   expect(sent).toEqual([
     ["/api/connectors/monday", "PUT", '{"token":"t"}'],
+    ["/api/connectors/monday?waiting", "DELETE", undefined],
     ["/api/connectors/monday", "DELETE", undefined],
   ]);
 });

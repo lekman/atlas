@@ -16,6 +16,7 @@ const meta = {
       connected: false,
     },
     onConnect: fn(async () => "Robin"),
+    onCancel: fn(async () => undefined),
     onDisconnect: fn(async () => undefined),
   },
   render: (args) => (

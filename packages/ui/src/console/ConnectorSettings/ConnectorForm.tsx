@@ -13,6 +13,8 @@ export interface ConnectorFormProps {
    * the reason.
    */
   onConnect(id: string, values: Record<string, string>): Promise<string | null>;
+  /** Gives up a sign-in that waits on the service's own page. A saved one stays. Rejects with the reason. */
+  onCancel(id: string): Promise<void>;
   /** Deletes the saved sign-in. Rejects with the reason. */
   onDisconnect(id: string): Promise<void>;
 }
@@ -26,6 +28,7 @@ export interface ConnectorFormProps {
 export function ConnectorForm({
   connector,
   onConnect,
+  onCancel,
   onDisconnect,
 }: ConnectorFormProps) {
   const { id, name, fields, connected, confirm, failure } = connector;
@@ -66,9 +69,13 @@ export function ConnectorForm({
       <ConnectorConfirmation
         name={name}
         step={confirm}
-        onCancel={disconnect}
-        // A sign-in that worked before is replaced only once the new one does.
-        cancelLabel={connected ? "Disconnect" : "Cancel"}
+        {...(message.failed && { error: message.text })}
+        onCancel={() =>
+          void run(async () => {
+            await onCancel(id);
+            return "";
+          })
+        }
       />
     );
   const shown = message.text
