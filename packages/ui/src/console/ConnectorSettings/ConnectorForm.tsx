@@ -1,13 +1,20 @@
 import { type FormEvent, useState } from "react";
 
+import { ConnectorConfirmation } from "./ConnectorConfirmation";
 import type { ConnectorChoice } from "./types";
 
 /** Props of one service's sign-in. */
 export interface ConnectorFormProps {
   /** The service, and whether it is connected. */
   connector: ConnectorChoice;
-  /** Signs in with the typed values. Resolves with the account's name, and rejects with the reason. */
-  onConnect(id: string, values: Record<string, string>): Promise<string>;
+  /**
+   * Signs in with the typed values. Resolves with the account's name, or
+   * null when the reader finishes on the service's own page. Rejects with
+   * the reason.
+   */
+  onConnect(id: string, values: Record<string, string>): Promise<string | null>;
+  /** Gives up a sign-in that waits on the service's own page. A saved one stays. Rejects with the reason. */
+  onCancel(id: string): Promise<void>;
   /** Deletes the saved sign-in. Rejects with the reason. */
   onDisconnect(id: string): Promise<void>;
 }
@@ -21,9 +28,10 @@ export interface ConnectorFormProps {
 export function ConnectorForm({
   connector,
   onConnect,
+  onCancel,
   onDisconnect,
 }: ConnectorFormProps) {
-  const { id, name, fields, connected } = connector;
+  const { id, name, fields, connected, confirm, failure } = connector;
   const [values, setValues] = useState<Record<string, string>>({});
   const [replacing, setReplacing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,7 +53,10 @@ export function ConnectorForm({
   };
   const connect = (event: FormEvent) => {
     event.preventDefault();
-    void run(async () => `Signed in as ${await onConnect(id, values)}`);
+    void run(async () => {
+      const account = await onConnect(id, values);
+      return account === null ? "" : `Signed in as ${account}`;
+    });
   };
   const disconnect = () =>
     void run(async () => {
@@ -53,6 +64,23 @@ export function ConnectorForm({
       return "The sign-in is deleted";
     });
 
+  if (confirm)
+    return (
+      <ConnectorConfirmation
+        name={name}
+        step={confirm}
+        {...(message.failed && { error: message.text })}
+        onCancel={() =>
+          void run(async () => {
+            await onCancel(id);
+            return "";
+          })
+        }
+      />
+    );
+  const shown = message.text
+    ? message
+    : { text: failure ?? "", failed: Boolean(failure) };
   return (
     <form className="console-connector" aria-label={name} onSubmit={connect}>
       <div className="console-settings-row">
@@ -104,10 +132,10 @@ export function ConnectorForm({
         ) : null}
       </div>
       <p
-        role={message.failed ? "alert" : "status"}
-        className={message.failed ? "console-field-error" : undefined}
+        role={shown.failed ? "alert" : "status"}
+        className={shown.failed ? "console-field-error" : undefined}
       >
-        {message.text}
+        {shown.text}
       </p>
     </form>
   );

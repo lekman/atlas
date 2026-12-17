@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.0](https://github.com/lekman/atlas/compare/v0.46.0...v0.47.0) (2026-12-17)
+
+
+### Features
+
+* **server:** read GitHub issues as an app of one's own ([#375](https://github.com/lekman/atlas/issues/375)) ([4976299](https://github.com/lekman/atlas/commit/49762994398af8d4273559322592a1b1ed13b96b))
+
 ## [0.46.0](https://github.com/lekman/atlas/compare/v0.45.0...v0.46.0) (2026-12-17)
 
 
