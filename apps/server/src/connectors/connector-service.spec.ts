@@ -39,7 +39,7 @@ test("a refused or missing value leaves the saved one as it was", async () => {
 test("a call reads the credential once, and asks for one when there is none", async () => {
   const { service, store } = setUp();
   const call = () =>
-    service.call(monday, "get_board_items_page", { boardId: 1 });
+    service.call("monday.com", "get_board_items_page", { boardId: 1 });
   expect(call()).rejects.toThrow("Connect monday.com in Settings.");
   await call().catch(() => undefined);
   store.saved.set("monday", { token: "abc" });

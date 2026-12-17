@@ -20,12 +20,12 @@ export class ConnectorService {
 
   /** The names the pages call the connectors with tools by. */
   names(): string[] {
-    return this.connectors.filter(({ call }) => call).map(({ name }) => name);
+    return [...new Set(this.connectors.flatMap(({ serves }) => serves ?? []))];
   }
 
-  /** The connector with this id, or the one the pages know by this name. */
-  find(key: string): Connector | undefined {
-    return this.connectors.find(({ id, name }) => id === key || name === key);
+  /** The connector with this id. */
+  find(id: string): Connector | undefined {
+    return this.connectors.find((connector) => connector.id === id);
   }
 
   /** Every connector and whether it has a credential. */
@@ -64,19 +64,33 @@ export class ConnectorService {
     this.#known.delete(connector.id);
   }
 
-  /** Calls a tool, or returns undefined for one the connector does not have. */
+  /**
+   * Calls a tool by the name of the claude.ai connector that has it, with
+   * the first sign-in that reaches what is asked about. Returns undefined
+   * for a tool that no connector of that name has.
+   */
   async call(
-    connector: Connector,
+    name: string,
     tool: string,
     args: Record<string, unknown>,
   ): Promise<unknown> {
-    const credential = await this.#credential(connector);
-    if (!credential)
-      throw new ConnectorFailure(
-        "connect_in_settings",
-        `Connect ${connector.name} in Settings.`,
-      );
-    return connector.call?.(tool, args, credential, this.send);
+    const serving = this.connectors.filter(({ serves }) => serves === name);
+    let connected = false;
+    for (const connector of serving) {
+      const credential = await this.#credential(connector);
+      if (!credential) continue;
+      connected = true;
+      const reaches = connector.reaches?.(args, credential, this.send) ?? true;
+      if (await reaches)
+        return connector.call?.(tool, args, credential, this.send);
+    }
+    if (serving.length === 0) return undefined;
+    throw new ConnectorFailure(
+      "connect_in_settings",
+      connected
+        ? `No ${name} sign-in in Settings reaches this.`
+        : `Connect ${name} in Settings.`,
+    );
   }
 
   async #credential(connector: Connector): Promise<Credential | undefined> {

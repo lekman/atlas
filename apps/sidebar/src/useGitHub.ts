@@ -2,6 +2,7 @@ import type { Runtime } from "@atlas/runtime";
 import { githubPage, type GitHubPage } from "@atlas/ui/sidebar";
 import { useMemo } from "react";
 
+import { GithubCalls } from "./github-calls";
 import { useFeed, type Feed } from "./useFeed";
 
 type Repo = { owner: string; name: string };
@@ -45,6 +46,7 @@ export function useGitHub(
       ? {
           server: "GitHub",
           tool: "get_me",
+          args: GithubCalls.me(runtime.connectors, repo),
           accept: (d) => {
             const login = (d as { login?: unknown } | null)?.login;
             return typeof login === "string" && login ? login : null;
