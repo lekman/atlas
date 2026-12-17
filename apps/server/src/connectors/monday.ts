@@ -19,6 +19,7 @@ const Me = z.object({ data: z.object({ me: z.object({ name: z.string() }) }) });
 export class Monday implements Connector {
   readonly id = "monday";
   readonly name = NAME;
+  readonly serves = NAME;
   readonly fields = [{ name: "token", label: "API token", secret: true }];
 
   async check(credential: Credential, send: Send): Promise<string> {

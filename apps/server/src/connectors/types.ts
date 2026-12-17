@@ -1,5 +1,5 @@
 /** The services Atlas signs in to itself. */
-export type ConnectorId = "jira" | "monday";
+export type ConnectorId = "github" | "github-second" | "jira" | "monday";
 
 /** What a connector signs in with, by field name. It never leaves the server once saved. */
 export type Credential = Record<string, string>;
@@ -22,7 +22,15 @@ export interface Connector {
   fields: CredentialField[];
   /** Signs in, and returns the name of the account. Throws `ConnectorFailure`. */
   check(credential: Credential, send: Send): Promise<string>;
-  /** Answers a tool as the claude.ai connector of the same name does, or undefined for a tool it does not have. */
+  /** The claude.ai connector whose tools it answers. Two sign-ins may share one. */
+  serves?: string;
+  /** Whether this sign-in reaches what the arguments ask about. Always, when left out. */
+  reaches?(
+    args: Record<string, unknown>,
+    credential: Credential,
+    send: Send,
+  ): Promise<boolean>;
+  /** Answers a tool as the claude.ai connector does, or undefined for a tool it does not have. */
   call?(
     tool: string,
     args: Record<string, unknown>,

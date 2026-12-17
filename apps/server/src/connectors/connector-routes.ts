@@ -6,7 +6,7 @@
  * | GET    /api/connectors          | Each connector, its fields and whether it has one   |
  * | PUT    /api/connectors/:id      | Signs in with new values, and saves them if it works |
  * | DELETE /api/connectors/:id      | Deletes the saved values                            |
- * | POST   /api/connectors/:id/:tool | Calls a tool, as the claude.ai connector answers it |
+ * | POST   /api/connectors/:name/:tool | Calls a tool, as the claude.ai connector answers it |
  */
 import type { Caller } from "../identity";
 import { json, readJson, refusal } from "../sidebar-request";
@@ -34,10 +34,10 @@ export class ConnectorRoutes {
         return request.method === "GET"
           ? json(await this.service.list())
           : ConnectorRoutes.#wrongMethod();
-      const connector = this.service.find(decodeURIComponent(key));
+      if (tool) return await this.#call(request, key, tool);
+      const connector = this.service.find(key);
       if (!connector)
         return refusal(404, "not_in_manifest", "no such connector");
-      if (tool) return await this.#call(request, connector, tool);
       return await this.#change(request, connector, caller);
     } catch (error) {
       if (error instanceof ConnectorFailure)
@@ -73,17 +73,17 @@ export class ConnectorRoutes {
     return json({ connected: true, account });
   }
 
-  async #call(request: Request, connector: Connector, tool: string) {
+  async #call(request: Request, name: string, tool: string) {
     if (request.method !== "POST") return ConnectorRoutes.#wrongMethod();
     const read = await ConnectorRoutes.#body(request);
     if ("refused" in read) return read.refused;
     const answer = await this.service.call(
-      connector,
+      decodeURIComponent(name),
       decodeURIComponent(tool),
       read.values,
     );
     return answer === undefined
-      ? refusal(404, "not_in_manifest", `${connector.name} has no such tool`)
+      ? refusal(404, "not_in_manifest", "no connector has this tool")
       : json({ payload: answer });
   }
 

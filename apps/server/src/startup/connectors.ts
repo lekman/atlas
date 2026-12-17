@@ -3,6 +3,7 @@ import { Keychain } from "@atlas/keychain";
 import type { Configuration } from "../configuration";
 import { ConnectorRoutes } from "../connectors/connector-routes";
 import { ConnectorService } from "../connectors/connector-service";
+import { GithubApp } from "../connectors/github-app";
 import { Jira } from "../connectors/jira";
 import { Monday } from "../connectors/monday";
 
@@ -15,7 +16,12 @@ export class ConnectorStartup {
   static create({ connectors }: Pick<Configuration, "connectors">) {
     if (!connectors) return undefined;
     const service = new ConnectorService(
-      [new Monday(), new Jira()],
+      [
+        new GithubApp("github", "GitHub"),
+        new GithubApp("github-second", "GitHub, second account"),
+        new Monday(),
+        new Jira(),
+      ],
       new Keychain(),
     );
     return { routes: new ConnectorRoutes(service), names: service.names() };
