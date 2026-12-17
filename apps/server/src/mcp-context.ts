@@ -34,7 +34,7 @@ export interface McpOptions {
 /** The options, with the reads every tool shares. */
 export interface McpContext extends McpOptions {
   unknownClaims: () => UnknownClaim[];
-  /** The dataset with the overlay laid over it, read fresh for each call. */
+  /** The dataset with the overlay laid over it, read fresh for each call. It holds no task the calling machine may not see. */
   read(): Dataset;
   /** Whether the calling machine may see a client. */
   visible(clientId: string): boolean;
@@ -55,7 +55,14 @@ export function mcpContext(options: McpOptions): McpContext {
   return {
     ...options,
     unknownClaims: options.unknownClaims ?? (() => []),
-    read: () => readDataset(database, overlay),
+    read: () => {
+      const dataset = readDataset(database, overlay);
+      if (!machine) return dataset;
+      const items = dataset.items.filter((item) =>
+        canSee(machine, item.clientId),
+      );
+      return { ...dataset, items };
+    },
     visible: (clientId) => canSee(machine, clientId),
     answerer: machine ? `machine:${machine.id}` : "atlas",
     agentNamed: (dataset, agentId) => {

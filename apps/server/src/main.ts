@@ -13,7 +13,6 @@ import rootPackage from "../../../package.json" with { type: "json" };
 import { createApi } from "./api";
 import { readConfiguration } from "./configuration";
 import { openDatabase } from "./database";
-import { tasksMessages } from "./agent-questions";
 import { createHostNetwork, tailscaleDevices } from "./host-network";
 import { refuseMcpMethod } from "./mcp-method";
 import { requestLine } from "./request-log";
@@ -21,11 +20,12 @@ import { AgentStartup } from "./startup/agents";
 import { ConnectorStartup } from "./startup/connectors";
 import { DashboardStartup } from "./startup/dashboard";
 import { GithubStartup } from "./startup/github";
+import { LocalAddressStartup } from "./startup/local-address";
+import { MessageStartup } from "./startup/messages";
 import { PageStartup } from "./startup/pages";
 import { ReportStartup } from "./startup/reports";
 import { SeedStartup } from "./startup/seed";
 import { TaskStartup } from "./startup/tasks";
-import { passwordFromCommand } from "./task-database";
 
 const configuration = readConfiguration();
 const database = openDatabase(configuration.databasePath);
@@ -77,14 +77,7 @@ const api = createApi({
   ...(sessions ? { sessions } : {}),
   ...(roster ? { roster } : {}),
   ...(signalDispatcher ? { dispatcher: signalDispatcher } : {}),
-  ...(configuration.messages
-    ? {
-        messages: tasksMessages({
-          url: configuration.messages.url,
-          token: passwordFromCommand(configuration.messages.tokenCommand),
-        }),
-      }
-    : {}),
+  ...MessageStartup.options(configuration),
   ...(idle ? { idle } : {}),
   ...(dashboard ? { dashboard } : {}),
   ...(herdr ? { herdr } : {}),
@@ -133,6 +126,8 @@ console.log(
   `atlas ${rootPackage.version} listening on ${server.url}, tokens ${configuration.requireTokens ? "required" : "optional"}, tasks from ${tasks ? "the task database" : "SQLite"}${github ? ", GitHub state from gh-events" : ""}${signalDispatcher ? ", dispatcher on" : ""}${sessions ? ", agent status from Claude Code sessions" : ""}${herdr ? " and Herdr" : ""}${idle ? `, idle-with-work nudges ${configuration.dispatcher?.settings.rules["nudge-idle-with-work"] ?? "off"}` : ""}${configuration.messages ? ", answers to agents through the tasks server" : ""}${accounts ? `, ${accounts.settings.accounts.length} accounts, switch ${accounts.settings.mode}` : ""}${configuration.fakeDevelopment ? ", development tracking fake" : ""}${configuration.sidebarFile ? ", sidebar page on" : ""}${configuration.consoleFile ? ", console page on" : ""}${dashboard ? ", dashboard server for the sidebar" : ""}`,
 );
 
+const local = LocalAddressStartup.open(configuration, database, api);
+
 function shutdown() {
   tasks?.stop();
   github?.stop();
@@ -142,6 +137,7 @@ function shutdown() {
   api.close();
   void dashboard?.close();
   server.stop();
+  local?.stop();
   database.$client.close();
   process.exit(0);
 }
