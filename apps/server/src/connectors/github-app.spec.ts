@@ -82,3 +82,28 @@ test("one account that stopped working does not stop the other", async () => {
   expect(await me("kestrel")).toEqual({ login: "robin" });
   expect(me("elsewhere")).rejects.toThrow("not a whole .pem file");
 });
+
+test("an account that reaches the owner but cannot read it leaves the question to the other", async () => {
+  const store = new MemoryStore();
+  store.saved.set("github", { ...credential, clientId: "first" });
+  store.saved.set("github-second", { ...credential, clientId: "second" });
+  const { send } = inventedGithub(["kestrel"]);
+  let refused = 0;
+  const service = new ConnectorService(
+    [app(), new GithubApp("github-second", "GitHub, second account")],
+    store,
+    (url, init) => {
+      // The first account's installation is suspended: listed, but given no token.
+      if (url.endsWith("/access_tokens") && refused === 0) {
+        refused += 1;
+        return Promise.resolve(new Response("", { status: 403 }));
+      }
+      return send(url, init);
+    },
+  );
+  const args = { owner: "kestrel", repo: "yard" };
+  expect(await service.call("GitHub", "list_issues", args)).toMatchObject({
+    totalCount: 2,
+  });
+  expect(refused).toBe(1);
+});
