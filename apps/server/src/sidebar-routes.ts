@@ -7,6 +7,7 @@
  * | -------------------------------- | ------------------------------------------------------ |
  * | GET    /sidebar                  | The built sidebar page, marked as served by Atlas      |
  * | GET    /console                  | The built console page, marked the same way            |
+ * | GET    /offline.js              | The service worker that keeps copies for offline use   |
  * | POST   /api/host/dashboard/:tool | Calls one allowed tool on the dashboard MCP server     |
  * | GET    /api/sidebar/doc?path=    | One stored document, with its version                  |
  * | PUT    /api/sidebar/doc?path=    | Replaces it, and tells open pages its new version      |
@@ -17,6 +18,7 @@
  */
 import type { DashboardHost } from "./dashboard-host";
 import type { AtlasDatabase } from "./database";
+import { OfflineScript } from "./offline/offline-script";
 import { documentRoute } from "./sidebar-documents";
 import { servePage } from "./sidebar-page";
 import { callTool } from "./sidebar-tool";
@@ -64,6 +66,7 @@ export function createSidebarRoutes({
     async handle(request, url) {
       const served = pages[url.pathname];
       if (served) return servePage(request, served[0], served[1]);
+      if (url.pathname === OfflineScript.path) return OfflineScript.serve();
       if (url.pathname === "/api/sidebar/doc") return document(request, url);
       if (url.pathname.startsWith(toolPrefix))
         return callTool(
