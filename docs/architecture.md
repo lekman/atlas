@@ -1052,6 +1052,12 @@ does not answer. When the server refuses a page or a stored document with a
 401 or 403, every copy in that browser is deleted. A refused tool call or
 write does not pass through the worker and deletes nothing by itself.
 
+The Atlas extension for VS Code shows `/console` in a frame, so an editor
+needs nothing from the vault and no server of its own. VS Code lets no framed
+page open a window, so the console hands each link to the extension
+(`apps/sidebar/src/console/editor-frame.ts`). The extension names the open
+repository's client in the address, as `/console#client=halcyon`.
+
 Without `ATLAS_SIDEBAR_FILE`, `/sidebar` is not found. Without
 `ATLAS_DASHBOARD_MCP_COMMAND`, every tool call answers
 `server_not_connected`, and the panels show their stored copies, as they do
