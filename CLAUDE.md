@@ -46,6 +46,7 @@ name: `bun test -t 'substring'`.
 | `apps/storybook`                   | Storybook configuration, story tests, the Pages build         |
 | `apps/plugin`                      | Claude Code plugin: hooks report subagents and prompts        |
 | `apps/claude-accounts`             | A command to register each Claude account in its own folder   |
+| `apps/backup`                      | Hourly copies of both databases, one encrypted off the machine |
 | `apps/dashboard-host`              | The `host:dashboard` MCP server the sidebar calls, over stdio |
 | `packages/dashboard-host`          | The dashboard host's tools: rules and ports, no I/O           |
 | `packages/dashboard-host-adapters` | The dashboard host's real systems: `hc`, files, HTTP          |

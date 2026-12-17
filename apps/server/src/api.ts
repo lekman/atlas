@@ -74,6 +74,8 @@ export interface ApiOptions {
   idle?: IdleWatcher;
   /** Agents waiting on a To do list in their Herdr terminal. Leave out when there is no dashboard host. */
   herdr?: HerdrWaitingReader;
+  /** The status file the backup job writes, for health. */
+  backupStatusFile?: string;
   /** Pull request cards for references in text. Leave out to keep every reference plain. */
   pullRequests?: PullRequestLookups;
   /**

@@ -91,6 +91,8 @@ export interface Configuration
    * Without it answers are kept and not sent.
    */
   messages?: EndpointConfiguration;
+  /** The status file the backup job writes: `ATLAS_BACKUP_STATUS_FILE`; see `backup-health.ts`. */
+  backupStatusFile?: string;
 }
 
 /** Reads every server setting from the environment, `process.env` unless given. */
@@ -102,6 +104,7 @@ export function readConfiguration(
     throw new Error("ATLAS_PORT must be a port number");
   const sessions = readSessions(environment);
   const githubStateDirectory = environment.ATLAS_GITHUB_STATE_DIR?.trim();
+  const backupStatusFile = environment.ATLAS_BACKUP_STATUS_FILE?.trim();
   const dispatcher =
     githubStateDirectory || sessions ? readDispatcher(environment) : undefined;
   const messages = readEndpoint(
@@ -123,6 +126,7 @@ export function readConfiguration(
     ...(sessions ? { sessions } : {}),
     ...(dispatcher ? { dispatcher } : {}),
     ...(messages ? { messages } : {}),
+    ...(backupStatusFile ? { backupStatusFile } : {}),
     ...readMachineConfiguration(environment),
     ...PullRequestConfigurations.read(environment),
   };

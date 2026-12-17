@@ -28,6 +28,7 @@ describe("health", () => {
         ambiguousClaims: 0,
         unknownClaimers: 0,
       },
+      backup: { enabled: false },
     });
   });
 

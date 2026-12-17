@@ -5,6 +5,7 @@
  */
 import type { Dataset } from "@atlas/core";
 
+import { BackupHealth } from "./backup-health";
 import { noGithubSource, type GithubReader } from "./github-reader";
 import type { HerdrWaitingReader } from "./herdr-waiting";
 import { noSessionSource, type SessionReader } from "./session-source";
@@ -20,6 +21,8 @@ export interface HealthSources {
   sessions?: SessionReader;
   herdr?: HerdrWaitingReader;
   tasks?: TaskCache;
+  /** The status file the backup job writes. */
+  backupStatusFile?: string;
   /** The SQLite dataset with the task overlay, which the GitHub health reads. */
   read(): Dataset;
   /** The merge as of now, or `undefined` before a good read. */
@@ -60,5 +63,6 @@ export function health(sources: HealthSources) {
     sessions: sessions ? sessions.health() : noSessionSource,
     herdr: herdr ? { enabled: true, ...herdr.health() } : { enabled: false },
     tasks: taskHealth(tasks, sources.merged),
+    backup: BackupHealth.read(sources.backupStatusFile),
   };
 }

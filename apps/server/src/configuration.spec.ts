@@ -72,4 +72,12 @@ describe("the dispatcher in the configuration", () => {
     expect(configuration.dispatcher).toBeUndefined();
     expect(readConfiguration({}).messages).toBeUndefined();
   });
+
+  test("reads where the backup job writes its status", () => {
+    const path = "/backups/status.json";
+    expect(
+      readConfiguration({ ATLAS_BACKUP_STATUS_FILE: path }).backupStatusFile,
+    ).toBe(path);
+    expect(readConfiguration({}).backupStatusFile).toBeUndefined();
+  });
 });

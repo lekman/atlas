@@ -67,6 +67,7 @@ describe("the API", () => {
         ambiguousClaims: 0,
         unknownClaimers: 0,
       },
+      backup: { enabled: false },
     });
   });
 
