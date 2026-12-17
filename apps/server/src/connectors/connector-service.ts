@@ -97,14 +97,18 @@ export class ConnectorService {
       try {
         const reaches = connector.reaches?.(args, credential, this.send);
         if (!((await reaches) ?? true)) continue;
+        return await connector.call?.(
+          tool,
+          args,
+          credential,
+          this.send,
+          (renewed) =>
+            this.#credentials.renew(connector.id, credential, renewed),
+        );
       } catch (error) {
-        // Another account may still reach it, so this one's failure waits.
+        // Another account may still answer, so this one's failure waits.
         failure = error;
-        continue;
       }
-      return connector.call?.(tool, args, credential, this.send, (renewed) =>
-        this.#credentials.renew(connector.id, credential, renewed),
-      );
     }
     if (failure) throw failure;
     if (serving.length === 0) return undefined;
