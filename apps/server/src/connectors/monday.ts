@@ -12,6 +12,7 @@ import { Upstream } from "./upstream";
 const NAME = "monday.com";
 const URL = "https://api.monday.com/v2";
 
+const Failed = z.object({ errors: z.array(z.unknown()).min(1) });
 const Me = z.object({ data: z.object({ me: z.object({ name: z.string() }) }) });
 
 /** monday.com with a personal API token. */
@@ -48,8 +49,13 @@ export class Monday implements Connector {
     return answer;
   }
 
-  #ask(body: object, credential: Credential, send: Send): Promise<unknown> {
-    return Upstream.json(NAME, send, URL, {
+  /** Monday can answer in part, with the failures beside the data. Only a whole answer counts. */
+  async #ask(
+    body: object,
+    credential: Credential,
+    send: Send,
+  ): Promise<unknown> {
+    const answer = await Upstream.json(NAME, send, URL, {
       method: "POST",
       headers: {
         authorization: credential.token ?? "",
@@ -58,6 +64,8 @@ export class Monday implements Connector {
       },
       body: JSON.stringify(body),
     });
+    if (Failed.safeParse(answer).success) throw Monday.#unexpected();
+    return answer;
   }
 
   /** Monday reports a failed query with status 200, and its message can repeat the query. */

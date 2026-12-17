@@ -1,10 +1,8 @@
-import {
-  type ConnectorChoice,
-  ConnectorSettings,
-} from "@atlas/ui/console/connector-settings";
-import { useContext, useEffect, useState } from "react";
+import { ConnectorSettings } from "@atlas/ui/console/connector-settings";
+import { useContext, useEffect, useMemo, useState } from "react";
 
 import { Connectors } from "./connector-client";
+import { ConnectorList, type ConnectorListState } from "./connector-list";
 
 /**
  * The Connections group on the page the Atlas server serves. It shows
@@ -13,23 +11,29 @@ import { Connectors } from "./connector-client";
  */
 export function ConnectorPanel() {
   const client = useContext(Connectors);
-  const [connectors, setConnectors] = useState<ConnectorChoice[]>([]);
-  useEffect(() => {
-    client?.list().then(setConnectors, () => setConnectors([]));
-  }, [client]);
-  if (!client || connectors.length === 0) return null;
-  const refresh = async () => setConnectors(await client.list());
+  const [{ connectors, failed }, setState] = useState<ConnectorListState>({
+    connectors: [],
+    failed: false,
+  });
+  const list = useMemo(
+    () => client && new ConnectorList(() => client.list(), setState),
+    [client],
+  );
+  useEffect(() => void list?.refresh(), [list]);
+  if (!client || !list || (connectors.length === 0 && !failed)) return null;
   return (
     <ConnectorSettings
       connectors={connectors}
+      failed={failed}
+      onRetry={() => void list.refresh()}
       onConnect={async (id, values) => {
         const account = await client.connect(id, values);
-        await refresh();
+        await list.changed(id, true);
         return account;
       }}
       onDisconnect={async (id) => {
         await client.disconnect(id);
-        await refresh();
+        await list.changed(id, false);
       }}
     />
   );
