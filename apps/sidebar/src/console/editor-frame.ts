@@ -1,0 +1,50 @@
+import { KEYS, save } from "../storage";
+
+/** The part of the browser's window the frame uses, so a spec can stand in for it. */
+export interface FramedPage {
+  location: { hash: string; ancestorOrigins?: ArrayLike<string> };
+  parent: { postMessage(message: unknown, target: string): void };
+  document: Pick<Document, "addEventListener">;
+}
+
+/**
+ * What the console does when the Atlas extension shows it in VS Code. The
+ * extension frames the page the server serves. VS Code lets no framed page
+ * open a window, so a link would do nothing; here it is handed to the
+ * extension, which opens it in the browser.
+ */
+export class EditorFrame {
+  /** Starts it, on a page whose direct parent is a VS Code webview. Anywhere else it does nothing. */
+  static start(
+    page: FramedPage,
+    remember = (client: string) => save(KEYS.focus, client),
+  ): void {
+    const parent = page.location.ancestorOrigins?.[0];
+    if (!parent?.startsWith("vscode-webview://")) return;
+    const client = EditorFrame.#client(page.location.hash);
+    if (client) remember(client);
+    page.document.addEventListener("click", (event) => {
+      const link = EditorFrame.#link(event);
+      if (!link) return;
+      event.preventDefault();
+      // The parent is known to be VS Code, and its origin is no address `postMessage` takes.
+      page.parent.postMessage({ type: "atlas:open", url: link }, "*");
+    });
+  }
+
+  /** The client the extension names in the address: the one that owns the open repository. */
+  static #client(hash: string): string | undefined {
+    const client = new URLSearchParams(hash.slice(1)).get("client");
+    return client && /^[a-z0-9]{1,40}$/.test(client) ? client : undefined;
+  }
+
+  /** The web address of a clicked link that opens a new window. */
+  static #link(event: Event): string | undefined {
+    const { target } = event;
+    if (event.defaultPrevented || !target || !("closest" in target)) return;
+    const link = (target as Element).closest<HTMLAnchorElement>(
+      'a[target="_blank"]',
+    );
+    return link && /^https?:/.test(link.href) ? link.href : undefined;
+  }
+}

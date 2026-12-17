@@ -18,9 +18,11 @@ import { createRoot } from "react-dom/client";
 import { config, withoutConnectors } from "../config";
 import { PlanetChoices } from "./planets";
 import { ConsoleApp } from "./ConsoleApp";
+import { EditorFrame } from "./editor-frame";
 
 const root = document.getElementById("console");
 if (root) {
+  EditorFrame.start(window);
   const runtime = Runtime.fromWindow(window);
   // As the sidebar does: served by the Atlas server, the page has a runtime
   // but no claude.ai connectors, so panels that need one are left out.
