@@ -38,7 +38,7 @@ export function clientColour(
  * Atlas server serves: trackers read through a connector (Monday, GitHub),
  * the connector calendars and the phone inbox are left out, so their
  * panels do not show. Trackers the Mac's sync fills, such as Jira, stay,
- * and so do those of a connector the page `has`.
+ * and so do the panels of a connector the page `has`.
  */
 export function withoutConnectors(
   from: SidebarConfig,
@@ -52,8 +52,9 @@ export function withoutConnectors(
     ),
   };
   if (calendar) {
-    const { google: _google, outlook: _outlook, ...feeds } = calendar;
-    result.calendar = feeds;
+    const { google: _google, outlook, ...feeds } = calendar;
+    const kept = outlook && has("Microsoft 365") ? { outlook } : {};
+    result.calendar = { ...feeds, ...kept };
   }
   return result;
 }

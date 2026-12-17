@@ -1,12 +1,16 @@
 import { ConnectorForm, type ConnectorFormProps } from "./ConnectorForm";
 import type { ConnectorChoice } from "./types";
 
-export type { ConnectorChoice, ConnectorField } from "./types";
+export type {
+  ConnectorChoice,
+  ConnectorConfirmationStep,
+  ConnectorField,
+} from "./types";
 
 /** Props of the Connections group in the console's settings. */
 export interface ConnectorSettingsProps extends Pick<
   ConnectorFormProps,
-  "onConnect" | "onDisconnect"
+  "onConnect" | "onCancel" | "onDisconnect"
 > {
   /** The services the server can sign in to. */
   connectors: ConnectorChoice[];
@@ -27,6 +31,7 @@ export function ConnectorSettings({
   failed = false,
   onRetry,
   onConnect,
+  onCancel,
   onDisconnect,
 }: ConnectorSettingsProps) {
   return (
@@ -56,6 +61,7 @@ export function ConnectorSettings({
             key={connector.id}
             connector={connector}
             onConnect={onConnect}
+            onCancel={onCancel}
             onDisconnect={onDisconnect}
           />
         ))}

@@ -16,6 +16,7 @@ const meta = {
       connected: false,
     },
     onConnect: fn(async () => "Robin"),
+    onCancel: fn(async () => undefined),
     onDisconnect: fn(async () => undefined),
   },
   render: (args) => (
@@ -45,5 +46,22 @@ export const Empty: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Connect" }));
     await expect(args.onConnect).not.toHaveBeenCalled();
+  },
+};
+
+/** A sign-in that ran out on the service's own page says why, with the boxes ready for another try. */
+export const RanOut: Story = {
+  args: {
+    connector: {
+      id: "microsoft-365",
+      name: "Microsoft 365",
+      fields: [{ name: "tenant", label: "Tenant ID", secret: false }],
+      connected: false,
+      failure: "the code ran out, start again",
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("ran out");
+    await expect(canvas.getByRole("button", { name: "Connect" })).toBeEnabled();
   },
 };
