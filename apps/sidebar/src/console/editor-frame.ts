@@ -1,4 +1,4 @@
-import { KEYS, save } from "../storage";
+import { ConsoleStorage } from "./console-storage";
 
 /** The part of the browser's window the frame uses, so a spec can stand in for it. */
 export interface FramedPage {
@@ -18,20 +18,25 @@ export class EditorFrame {
   /** Starts it, on a page whose direct parent is a VS Code webview. Anywhere else it does nothing. */
   static start(
     page: FramedPage,
-    remember = (client: string) => save(KEYS.focus, client),
+    storage?: Parameters<typeof ConsoleStorage.keepText>[2],
   ): void {
     const parent = page.location.ancestorOrigins?.[0];
     if (!parent?.startsWith("vscode-webview://")) return;
     const client = EditorFrame.#client(page.location.hash);
-    if (client) remember(client);
+    if (client) ConsoleStorage.keepText(ConsoleStorage.SCOPE, client, storage);
     // Its parent origin is no address `postMessage` takes, but is known to be VS Code.
     const tell = (message: object) => page.parent.postMessage(message, "*");
     tell({ type: "atlas:ready" });
-    page.document.addEventListener("click", (event) => {
+    const open = (event: MouseEvent) => {
       const link = EditorFrame.#link(event);
       if (!link) return;
       event.preventDefault();
       tell({ type: "atlas:open", url: link });
+    };
+    page.document.addEventListener("click", open);
+    // The middle button opens a link too. The right one shows a menu, so it is left alone.
+    page.document.addEventListener("auxclick", (event) => {
+      if (event.button === 1) open(event);
     });
   }
 
