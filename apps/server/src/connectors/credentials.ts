@@ -30,11 +30,7 @@ export class Credentials {
   }
 
   /** Saves a credential the service renewed, unless the one it renewed was changed meanwhile. */
-  renew(
-    id: ConnectorId,
-    used: Credential,
-    renewed: Credential,
-  ): Promise<void> {
+  renew(id: ConnectorId, used: Credential, renewed: Credential): Promise<void> {
     return this.#inTurn(id, async () => {
       if (this.#known.get(id) !== used) return;
       this.#known.set(id, renewed);
