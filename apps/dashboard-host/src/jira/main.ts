@@ -2,16 +2,21 @@
  * The Jira read the Refresh sync runs, as sync_jira.py ran:
  * `bun main.ts <jira.json> <out.json>`. It writes the issues assigned to you
  * (not done) to out.json and prints one line, {"ok", "issues", "error"}.
- * Credentials come from jira.json and never leave this machine. A failure
+ * Credentials come from the Keychain, where Atlas's Settings saves them, or
+ * else from jira.json. They go to Jira and nowhere else. A failure
  * before the read prints Python's last traceback line to stderr and exits 1,
  * since the sync shows only that line.
  */
 import { JiraIssues, JiraSync } from "@atlas/dashboard-host";
 import { JiraPages } from "@atlas/dashboard-host-adapters";
+import { Keychain } from "@atlas/keychain";
+
+import { JiraConfiguration } from "./jira-configuration";
 
 const [configurationPath = "", outPath = ""] = Bun.argv.slice(2);
 
-try {
+/** The settings in jira.json, with Python's errors for a missing or broken file. */
+async function fromFile(): Promise<unknown> {
   const file = Bun.file(configurationPath);
   if (!(await file.exists())) {
     const missing = new Error(
@@ -20,15 +25,25 @@ try {
     missing.name = "FileNotFoundError";
     throw missing;
   }
-  let configuration: unknown;
   try {
-    configuration = JSON.parse(await file.text());
+    return JSON.parse(await file.text());
   } catch (error) {
     throw Object.assign(
       new Error(String((error as Error).message), { cause: error }),
       { name: "json.decoder.JSONDecodeError" },
     );
   }
+}
+
+try {
+  const configuration = await JiraConfiguration.read({
+    saved: async () =>
+      process.platform === "darwin"
+        ? await new Keychain().read("jira")
+        : undefined,
+    file: fromFile,
+    warn: (line) => process.stderr.write(`${line}\n`),
+  });
   const out = await JiraSync.read(configuration, JiraPages.fetch, new Date());
   await Bun.write(outPath, JSON.stringify(out));
   console.log(JiraIssues.summary(out));

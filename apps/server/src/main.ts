@@ -18,6 +18,7 @@ import { createHostNetwork, tailscaleDevices } from "./host-network";
 import { refuseMcpMethod } from "./mcp-method";
 import { requestLine } from "./request-log";
 import { AgentStartup } from "./startup/agents";
+import { ConnectorStartup } from "./startup/connectors";
 import { DashboardStartup } from "./startup/dashboard";
 import { GithubStartup } from "./startup/github";
 import { PageStartup } from "./startup/pages";
@@ -59,6 +60,8 @@ const reports = ReportStartup.routes(configuration, database, {
   day: SampleCommanderDay.evening,
 });
 
+const connectors = ConnectorStartup.create(configuration);
+
 // Every start is a new build, so open pages reload when they reconnect.
 const build = `${rootPackage.version}-${Date.now().toString(36)}`;
 const api = createApi({
@@ -86,7 +89,8 @@ const api = createApi({
   ...(dashboard ? { dashboard } : {}),
   ...(herdr ? { herdr } : {}),
   hostNetwork: createHostNetwork({ database, devices: tailscaleDevices() }),
-  ...PageStartup.options(configuration),
+  ...(connectors ? { connectors: connectors.routes } : {}),
+  ...PageStartup.options(configuration, connectors?.names),
 });
 // Answers to agents' questions go out, and their delivery is read back,
 // every 30 seconds, besides straight after each answer.

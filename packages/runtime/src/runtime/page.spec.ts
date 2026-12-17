@@ -4,7 +4,12 @@ import { createFakeRuntime } from "../fake";
 import { PageHosts } from "./page";
 
 const served = {
-  document: { querySelector: () => ({ getAttribute: () => "server" }) },
+  document: {
+    querySelector: () => ({
+      getAttribute: (name: string) =>
+        name === "content" ? "server" : "monday.com",
+    }),
+  },
   location: { origin: "https://atlas.example" },
   fetch: async () => Response.json({}),
 };
@@ -19,10 +24,10 @@ describe("PageHosts.find", () => {
     expect(PageHosts.find({ claude: {} })).toEqual({ host: null, options: {} });
   });
 
-  it("takes the Atlas server's runtime, without connectors", () => {
+  it("takes the Atlas server's runtime, with the connectors its tag names", () => {
     const page = PageHosts.find(served);
     expect(page.host).not.toBeNull();
-    expect(page.options).toEqual({ connectors: false });
+    expect(page.options).toEqual({ connectors: ["monday.com"] });
   });
 
   it("finds none on a plain page", () => {

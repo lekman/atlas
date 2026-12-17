@@ -24,6 +24,18 @@ describe("ServerMcp.create", () => {
     ]);
   });
 
+  it("sends the calls of a connector the server signs in to", async () => {
+    const sent: unknown[] = [];
+    const mcp = ServerMcp.create(
+      async (...call) => sent.push(call),
+      ["Some Tracker"],
+    );
+    await mcp.callTool("Some Tracker", "items", { board: 1 });
+    expect(sent).toEqual([
+      ["POST", "/api/connectors/Some%20Tracker/items", { board: 1 }],
+    ]);
+  });
+
   it("refuses any other server without a request", async () => {
     let sent = 0;
     const mcp = ServerMcp.create(async () => sent++);

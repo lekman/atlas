@@ -25,8 +25,11 @@ export const ERROR_CODES = [
   "capability_disabled",
   "capability_removed",
   "upstream_error",
+  // The Atlas server's own: a connector it signs in to has no credential that works.
+  "connect_in_settings",
 ] as const;
 
+/** One of the codes a runtime rejects with. */
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 /** A rejected runtime call, in the runtime's own shape. */
@@ -45,17 +48,20 @@ export interface CacheOptions {
   gcTime?: number;
 }
 
+/** How often a watch calls its tool again. */
 export interface WatchOptions {
   /** Call the tool again this many milliseconds after each answer. */
   refetchInterval?: number;
   cache?: CacheOptions;
 }
 
+/** How one call uses the host's cache. */
 export interface CallOptions {
   /** `false` asks the host not to answer from its cache. */
   cache?: CacheOptions | false;
 }
 
+/** `window.claude.use("mcp")`: the tools of the connectors and the local servers. */
 export interface McpApi {
   callTool(
     server: string,
@@ -73,12 +79,14 @@ export interface McpApi {
   ): () => void;
 }
 
+/** A stored document as it was when read. */
 export interface DocSnapshot {
   id: string;
   exists: boolean;
   data(): unknown;
 }
 
+/** One stored document, to read, replace, delete or follow. */
 export interface DocRef {
   get(): Promise<DocSnapshot>;
   set(data: unknown): Promise<unknown>;
@@ -90,6 +98,7 @@ export interface DocRef {
   ): () => void;
 }
 
+/** `window.claude.use("db")`: the documents stored with the page. */
 export interface DbApi {
   doc(path: string): DocRef;
 }

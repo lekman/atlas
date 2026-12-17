@@ -10,7 +10,12 @@ import {
 const page = (content: string | null) => ({
   document: {
     querySelector: () =>
-      content === null ? null : { getAttribute: () => content },
+      content === null
+        ? null
+        : {
+            getAttribute: (name: string) =>
+              name === "content" ? content : null,
+          },
   },
   location: { origin: "https://atlas.example" },
   fetch: async () => Response.json({}),

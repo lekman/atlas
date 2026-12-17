@@ -54,6 +54,7 @@
       "dependencies": {
         "@atlas/dashboard-host": "workspace:*",
         "@atlas/dashboard-host-adapters": "workspace:*",
+        "@atlas/keychain": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.2",
         "zod": "^4.6.7",
       },
@@ -77,6 +78,7 @@
         "@atlas/collector": "workspace:*",
         "@atlas/core": "workspace:*",
         "@atlas/fixtures": "workspace:*",
+        "@atlas/keychain": "workspace:*",
         "@atlas/web": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.2",
         "drizzle-orm": "^0.45.0",
@@ -216,6 +218,17 @@
       "version": "0.0.0",
       "dependencies": {
         "@atlas/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.4",
+        "typescript": "^6.0",
+      },
+    },
+    "packages/keychain": {
+      "name": "@atlas/keychain",
+      "version": "0.0.0",
+      "dependencies": {
+        "zod": "^4.6.7",
       },
       "devDependencies": {
         "@types/bun": "^1.4",
@@ -385,6 +398,8 @@
     "@atlas/dashboard-host-service": ["@atlas/dashboard-host-service@workspace:apps/dashboard-host"],
 
     "@atlas/fixtures": ["@atlas/fixtures@workspace:packages/fixtures"],
+
+    "@atlas/keychain": ["@atlas/keychain@workspace:packages/keychain"],
 
     "@atlas/plugin": ["@atlas/plugin@workspace:apps/plugin"],
 

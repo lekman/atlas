@@ -23,7 +23,8 @@
     "./console/rail-hidden": "./src/console/rail-hidden.ts",
     "./console/map-herdr": "./src/console/map-herdr.ts",
     "./console/pull-requests": "./src/console/pull-requests/index.ts",
-    "./console/map-settings": "./src/console/MapSettings/index.tsx"
+    "./console/map-settings": "./src/console/MapSettings/index.tsx",
+    "./console/connector-settings": "./src/console/ConnectorSettings/index.tsx"
   },
   "sideEffects": [
     "*.css",

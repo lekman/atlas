@@ -24,6 +24,7 @@
     "@atlas/collector": "workspace:*",
     "@atlas/core": "workspace:*",
     "@atlas/fixtures": "workspace:*",
+    "@atlas/keychain": "workspace:*",
     "@atlas/web": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "drizzle-orm": "^0.45.0",
