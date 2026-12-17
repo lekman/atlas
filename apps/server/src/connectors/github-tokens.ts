@@ -103,7 +103,7 @@ export class GithubTokens {
   /** The private key from a .pem file's text, also when a one-line box took its line breaks out. */
   static key(text: string) {
     const match =
-      /-----BEGIN ((?:RSA )?PRIVATE KEY)-----([\s\S]+)-----END \1-----/.exec(
+      /-----BEGIN ((?:RSA )?PRIVATE KEY)-----([A-Za-z0-9+/=\s]+)-----END \1-----/.exec(
         text,
       );
     const [, kind, body = ""] = match ?? [];
