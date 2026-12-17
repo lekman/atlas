@@ -21,7 +21,6 @@ import {
   type NodeLookup,
   type NodeNameLookup,
 } from "./identity";
-import { LocalAddress } from "./local-address";
 import {
   appendEvent,
   readDataset,
@@ -77,8 +76,7 @@ export function createApiContext(options: ApiOptions): ApiContext {
   return {
     ...options,
     requireTokens: options.requireTokens ?? false,
-    lookupNode:
-      options.lookupNode ?? LocalAddress.lookup(tailscaleNodeLookup()),
+    lookupNode: options.lookupNode ?? tailscaleNodeLookup(),
     lookupNodeName: options.lookupNodeName ?? tailscaleNodeNameLookup(),
     fakeDevelopment,
     streams,

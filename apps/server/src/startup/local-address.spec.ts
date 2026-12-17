@@ -39,9 +39,10 @@ test("listens over TLS only, and lets nobody in without a token", async () => {
     database,
     { handle },
   );
-  if (!server) throw new Error("the server did not open");
+  const url = server?.url();
+  if (!server || !url) throw new Error("the server did not open");
   const ask = async (path: string, token?: string) => {
-    const answer = await fetch(new URL(path, server.url), {
+    const answer = await fetch(new URL(path, url), {
       method: "POST",
       ...(token && { headers: { authorization: `Bearer ${token}` } }),
       tls: { rejectUnauthorized: false },
@@ -49,19 +50,68 @@ test("listens over TLS only, and lets nobody in without a token", async () => {
     return answer.status;
   };
   try {
-    expect(server.url.protocol).toBe("https:");
+    expect(url.protocol).toBe("https:");
     expect(await ask("/mcp")).toBe(401);
     expect(await ask("/api/agents")).toBe(404);
     const nodeStableId = "local:127.0.0.1";
     const machine = { id: "desk", nodeStableId, clients: ["kestrel"] };
     expect(await ask("/mcp", issueMachineToken(database, machine))).toBe(200);
-    const plain = `http://127.0.0.1:${server.port}/mcp`;
+    const plain = `http://127.0.0.1:${url.port}/mcp`;
     const answered = await fetch(plain).then(
       (answer) => answer.ok,
       () => false,
     );
     expect(answered).toBe(false);
   } finally {
-    await server.stop(true);
+    server.stop();
   }
+});
+
+test("an address that cannot open is tried again, and stops nothing else", async () => {
+  const database = openDatabase(":memory:");
+  const certificateFile = file("later.pem");
+  const server = LocalAddressStartup.open(
+    {
+      localAddress: {
+        hostname: "127.0.0.1",
+        port: 0,
+        certificateFile,
+        keyFile: file("key.pem"),
+      },
+    },
+    database,
+    { handle: async () => undefined },
+    20,
+  );
+  expect(server?.url()).toBeUndefined();
+  await Bun.write(certificateFile, Bun.file(file("certificate.pem")));
+  for (let tries = 0; tries < 100 && !server?.url(); tries += 1)
+    await Bun.sleep(20);
+  expect(server?.url()).toBeDefined();
+  server?.stop();
+});
+
+test("a failure answers without the server's source", async () => {
+  const database = openDatabase(":memory:");
+  const server = LocalAddressStartup.open(
+    {
+      localAddress: {
+        hostname: "127.0.0.1",
+        port: 0,
+        certificateFile: file("certificate.pem"),
+        keyFile: file("key.pem"),
+      },
+    },
+    database,
+    { handle: async () => undefined },
+  );
+  database.$client.close();
+  const answer = await fetch(new URL("/mcp", server?.url()), {
+    method: "POST",
+    headers: { authorization: "Bearer atlas_x" },
+    tls: { rejectUnauthorized: false },
+  });
+  expect(answer.status).toBe(500);
+  expect(await answer.json()).toEqual({ error: "the server failed" });
+  server?.stop();
 });

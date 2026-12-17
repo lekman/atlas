@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 
+import { createApi } from "./api";
 import { openDatabase } from "./database";
 import { LocalAddress } from "./local-address";
 import { issueMachineToken, revokeMachine } from "./machines";
@@ -48,14 +49,46 @@ test("a token for every client, or for a tailnet machine, is refused", async () 
   expect(await setUp(["kestrel"], "node-1").ask("/mcp")).toBe(401);
 });
 
-test("a local network address is its own node, and others are looked up", async () => {
-  const lookup = LocalAddress.lookup(async () => "node-1");
-  expect(await lookup(here)).toBe(`local:${here}`);
-  expect(await lookup("100.64.0.1")).toBe("node-1");
-  expect(await lookup("172.32.0.1")).toBe("node-1");
+test("a token is issued only for a private address", () => {
   expect(LocalAddress.node(`local:${here}`)).toBe(`local:${here}`);
-  expect(LocalAddress.node("local:100.64.0.1")).toBeUndefined();
-  expect(LocalAddress.node("mini")).toBeUndefined();
+  for (const target of ["local:100.64.0.1", "local:172.32.0.1", "mini"])
+    expect(LocalAddress.node(target)).toBeUndefined();
+});
+
+test("a client that asks for a stream gets 405, so it does not ask again", async () => {
+  const local = new LocalAddress(openDatabase(":memory:"), async () => {
+    throw new Error("not used");
+  });
+  const request = new Request("https://10.0.0.5:7443/mcp");
+  expect((await local.answer(request, here)).status).toBe(405);
+});
+
+test("the token does not open the server's main address", async () => {
+  const database = openDatabase(":memory:");
+  const machine = { id: "desk", nodeStableId: `local:${here}` };
+  const token = issueMachineToken(database, {
+    ...machine,
+    clients: ["kestrel"],
+  });
+  const api = createApi({
+    database,
+    version: "test",
+    lookupNode: async () => undefined,
+  });
+  const local = new LocalAddress(database, api.handle);
+  const ask = () =>
+    new Request("https://10.0.0.5:7443/mcp", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+      body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
+    });
+  expect((await api.handle(ask(), here))?.status).toBe(401);
+  expect((await local.answer(ask(), here)).status).toBe(200);
+  api.close();
 });
 
 test("the setting is off by default, and refuses an open address or a missing file", () => {

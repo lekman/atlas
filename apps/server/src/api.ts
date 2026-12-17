@@ -97,10 +97,13 @@ export interface Api {
   /**
    * Answers a request under `/api/` or to `/mcp`, or returns `undefined` for
    * any other path. `socketAddress` is the connection's remote address.
+   * `lookupNode` names the caller's node when the request did not come in
+   * over the tailnet.
    */
   handle(
     request: Request,
     socketAddress?: string,
+    lookupNode?: NodeLookup,
   ): Promise<Response | undefined>;
   /** How many streams are open. */
   listeners(): number;
@@ -123,8 +126,13 @@ export function createApi(options: ApiOptions): Api {
   });
   const stopSources = connectSources(context);
   return {
-    handle: (request, socketAddress) =>
-      handleRequest(context, sidebar, request, socketAddress),
+    handle: (request, socketAddress, lookupNode = context.lookupNode) =>
+      handleRequest(
+        { ...context, lookupNode },
+        sidebar,
+        request,
+        socketAddress,
+      ),
     listeners: () => context.streams.count(),
     questions: context.questions,
     close() {

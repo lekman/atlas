@@ -47,6 +47,14 @@ describe("mcpContext", () => {
     expect(contextFor().visible("halcyon")).toBe(true);
   });
 
+  test("a machine reads no task of another client, so no tool can show one", () => {
+    const { items } = contextFor(machine).read();
+    expect(items.length).toBeGreaterThan(0);
+    expect(new Set(items.map((item) => item.clientId))).toEqual(
+      new Set(["kestrel"]),
+    );
+  });
+
   test("an agent outside the machine's scope reads as missing", () => {
     const context = contextFor(machine);
     const dataset = context.read();

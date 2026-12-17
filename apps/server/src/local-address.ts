@@ -1,6 +1,7 @@
 import type { AtlasDatabase } from "./database";
 import { bearerToken, type NodeLookup } from "./identity";
 import { everyClient, machineForToken } from "./machines";
+import { refuseMcpMethod } from "./mcp-method";
 
 /** Where the server listens on the local network, and its certificate. */
 export interface LocalAddressSettings {
@@ -17,6 +18,7 @@ export interface LocalAddressSettings {
 type Handle = (
   request: Request,
   address: string | undefined,
+  lookupNode: NodeLookup,
 ) => Promise<Response | null | undefined>;
 
 const PREFIX = "local:";
@@ -60,12 +62,6 @@ export class LocalAddress {
     return address && PRIVATE.test(address) ? target : undefined;
   }
 
-  /** Looks up nodes on the tailnet, and names a local network address after itself. */
-  static lookup(tailnet: NodeLookup): NodeLookup {
-    return async (address) =>
-      PRIVATE.test(address) ? `${PREFIX}${address}` : tailnet(address);
-  }
-
   /** Answers a request that came in on the local network. */
   async answer(
     request: Request,
@@ -73,6 +69,8 @@ export class LocalAddress {
   ): Promise<Response> {
     if (new URL(request.url).pathname !== "/mcp")
       return Response.json({ error: "not found" }, { status: 404 });
+    const refused = refuseMcpMethod(request);
+    if (refused) return refused;
     const token = bearerToken(request);
     const machine = token ? machineForToken(this.database, token) : undefined;
     const admitted =
@@ -85,7 +83,7 @@ export class LocalAddress {
         { status: 401 },
       );
     return (
-      (await this.handle(request, address)) ??
+      (await this.handle(request, address, async () => machine.nodeStableId)) ??
       Response.json({ error: "not found" }, { status: 404 })
     );
   }

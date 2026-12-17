@@ -923,7 +923,9 @@ It is off until all three settings are there:
 The local network does not say who is calling, so this address gives less
 than the tailnet does. It serves `/mcp` and nothing else, always over TLS. A
 caller needs a token issued for its own address and for named clients. A
-token for every client is refused, and so is a person's sign-in.
+token for every client is refused, and so is a person's sign-in. The
+token works at this address only, not at the main one. If the address cannot
+open, the server logs why, runs on without it and tries again every minute.
 
 ```bash
 bun apps/server/src/machine-tokens.ts issue <machine> --node local:<address> --clients <client ids>
