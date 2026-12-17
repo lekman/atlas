@@ -127,7 +127,7 @@ left the client's boundary even if no file moved.
 
 `apps/server` holds the database, the HTTP API, the event stream and the
 MCP endpoint, and serves the web app from `apps/web` at `/` on the same
-origin. Machine tokens, Litestream and the import are still to come.
+origin. Machine tokens and the import are still to come.
 
 | Route                            | What it does                                                 |
 | -------------------------------- | ------------------------------------------------------------ |
@@ -948,13 +948,26 @@ that says to restart the session.
 
 ### Backups
 
-| Layer      | How                                                                                       |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| Continuous | Litestream streams every change to an encrypted off-site bucket                           |
-| Nightly    | `VACUUM INTO` a snapshot on a local disk and in Time Machine, 30 days                     |
-| Weekly     | An automated restore: integrity check, row counts, and a "Backup verified" event in Atlas |
+[`apps/backup`](../apps/backup/README.md) backs up both databases. `launchd`
+starts it every hour on the Mac mini.
+
+| Layer  | How                                                                                                                     | Kept                                              |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Hourly | `VACUUM INTO` for Atlas and `pg_dump` for the task database, on the local disk, checked before they count as a copy     | 48 hours, then the newest of each day for 30 days |
+| Daily  | The same copy, encrypted with `age`, in a synced folder such as iCloud Drive                                            | 30 days, then the first of each month for a year  |
+| Weekly | The newest encrypted copy is opened and restored, the task database in a container of its own, and the rows are counted | The result, in `status.json`                      |
 
 A backup that has never been restored does not count.
+
+At most one hour of changes is lost when a database breaks, and at most one
+day when the whole machine is lost. Streaming every change off the machine
+with Litestream would shorten that, and needs a storage account.
+
+`GET /api/health` gives the times of the last good copy, off-site copy and
+restore test under `backup`, when `ATLAS_BACKUP_STATUS_FILE` names the job's
+`status.json`. `ok` turns false when a step failed, or when the last copy is
+over 3 hours old, the last off-site copy over 36 hours, or the last restore
+test over 8 days.
 
 ## Where Each View Runs
 

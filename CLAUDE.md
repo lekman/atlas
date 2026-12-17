@@ -46,15 +46,15 @@ name: `bun test -t 'substring'`.
 | `apps/storybook`                   | Storybook configuration, story tests, the Pages build         |
 | `apps/plugin`                      | Claude Code plugin: hooks report subagents and prompts        |
 | `apps/claude-accounts`             | A command to register each Claude account in its own folder   |
+| `apps/backup`                      | Copies both databases hourly, and one a day off the machine   |
 | `apps/dashboard-host`              | The `host:dashboard` MCP server the sidebar calls, over stdio |
 | `packages/dashboard-host`          | The dashboard host's tools: rules and ports, no I/O           |
 | `packages/dashboard-host-adapters` | The dashboard host's real systems: `hc`, files, HTTP          |
 | `packages/architecture`            | The architecture rule as checks: roles, small files, Biome    |
 | `docs/`                            | Architecture, worlds, contributing, repository settings       |
 
-Planned next, not yet here: Litestream in `apps/server`, the
-installable iPhone app (a PWA) in `apps/web`, `apps/artifact` (the Claude
-desktop sidebar build), and the still SVG map in `apps/plugin`. See [Architecture](docs/architecture.md).
+Planned next, not yet here: the installable iPhone app (a PWA) in
+`apps/web`, `apps/artifact` (the Claude desktop sidebar build), and the still SVG map in `apps/plugin`. See [Architecture](docs/architecture.md).
 
 ## Skills Come From lekman/ai-toolkit
 

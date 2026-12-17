@@ -12,6 +12,14 @@
         "typescript": "^6.0",
       },
     },
+    "apps/backup": {
+      "name": "@atlas/backup-service",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "^1.4",
+        "typescript": "^6.0",
+      },
+    },
     "apps/claude-accounts": {
       "name": "@atlas/claude-accounts",
       "version": "0.0.0",
@@ -359,6 +367,8 @@
     "@antfu/install-pkg": ["@antfu/install-pkg@2.1.0", "", { "dependencies": { "package-manager-detector": "^1.8.0", "tinyexec": "^1.3.1" } }, "sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw=="],
 
     "@atlas/architecture": ["@atlas/architecture@workspace:packages/architecture"],
+
+    "@atlas/backup-service": ["@atlas/backup-service@workspace:apps/backup"],
 
     "@atlas/claude-accounts": ["@atlas/claude-accounts@workspace:apps/claude-accounts"],
 

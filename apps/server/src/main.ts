@@ -17,10 +17,10 @@ import { tasksMessages } from "./agent-questions";
 import { createHostNetwork, tailscaleDevices } from "./host-network";
 import { refuseMcpMethod } from "./mcp-method";
 import { requestLine } from "./request-log";
-import { sidebarPageFile } from "./sidebar-routes";
 import { AgentStartup } from "./startup/agents";
 import { DashboardStartup } from "./startup/dashboard";
 import { GithubStartup } from "./startup/github";
+import { PageStartup } from "./startup/pages";
 import { ReportStartup } from "./startup/reports";
 import { SeedStartup } from "./startup/seed";
 import { TaskStartup } from "./startup/tasks";
@@ -67,6 +67,7 @@ const api = createApi({
   build,
   requireTokens: configuration.requireTokens,
   fakeDevelopment: configuration.fakeDevelopment,
+  backupStatusFile: configuration.backupStatusFile,
   ...(tasks ? { tasks } : {}),
   ...(github ? { github } : {}),
   ...(pullRequests ? { pullRequests } : {}),
@@ -85,12 +86,7 @@ const api = createApi({
   ...(dashboard ? { dashboard } : {}),
   ...(herdr ? { herdr } : {}),
   hostNetwork: createHostNetwork({ database, devices: tailscaleDevices() }),
-  ...(configuration.sidebarFile
-    ? { sidebarPage: sidebarPageFile(configuration.sidebarFile) }
-    : {}),
-  ...(configuration.consoleFile
-    ? { consolePage: sidebarPageFile(configuration.consoleFile) }
-    : {}),
+  ...PageStartup.options(configuration),
 });
 // Answers to agents' questions go out, and their delivery is read back,
 // every 30 seconds, besides straight after each answer.
