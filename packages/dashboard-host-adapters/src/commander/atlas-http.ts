@@ -19,16 +19,19 @@ export class AtlasHttp implements AtlasServer {
   /**
    * @param settingsPath atlas.json in the configuration folder
    * @param curl reads within a deadline for the whole request
+   * @param address the server's address from the environment, used instead of atlas.json
    */
   constructor(
     private readonly settingsPath: string,
     private readonly curl: AtlasCurl,
+    private readonly address?: string,
   ) {}
 
   /** The server's url; atlas.json's absence in the words given. */
   async url(
     missing = "atlas.json isn't in the configuration folder yet",
   ): Promise<string> {
+    if (this.address) return new URL(this.address).origin;
     const { url } = await SettingsFiles.address(this.settingsPath, missing);
     if (!url.startsWith("https://"))
       throw new Error("atlas.json needs an https url");

@@ -15,6 +15,13 @@ export type DashboardConnector = () => Promise<{
 }>;
 
 /**
+ * Tools that may take longer than the rest, in milliseconds. `sync_now`
+ * gives each of its two reads 150 seconds and then answers with the one
+ * that worked, so a shorter limit here would lose both.
+ */
+const SLOW_TOOLS: Partial<Record<string, number>> = { sync_now: 170_000 };
+
+/**
  * Starts the command with the MCP SDK's stdio transport. Its stderr is
  * dropped, so nothing the dashboard server prints reaches this log.
  */
@@ -35,7 +42,7 @@ export function stdioConnector(
     return {
       callTool: async (tool, args) =>
         (await client.callTool({ name: tool, arguments: args }, undefined, {
-          timeout: timeoutMilliseconds,
+          timeout: SLOW_TOOLS[tool] ?? timeoutMilliseconds,
         })) as { isError?: unknown; content?: unknown },
       close: () => client.close(),
       onClose(listener) {

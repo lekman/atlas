@@ -28,6 +28,7 @@ describe("HostEnvironment", () => {
         DASHBOARD_RELAY_ONLY: "1",
         HERDR_HC: "/opt/hc",
         COMMANDER_DAY_CONFIG: "/day.json",
+        ATLAS_SERVER_URL: "https://atlas.example",
       },
       place,
     );
@@ -42,6 +43,7 @@ describe("HostEnvironment", () => {
     );
     expect(got.commander.relayOnly).toBe(true);
     expect(got.commander.dayConfiguration).toBe("/day.json");
+    expect(got.commander.atlasUrl).toBeUndefined();
   });
 
   test("falls back as the Python host did", () => {
@@ -56,5 +58,14 @@ describe("HostEnvironment", () => {
     expect(got.commander.dayConfiguration).toBe(
       "/Users/fallback/.claude/commander/day.json",
     );
+  });
+
+  test("names the Atlas server, except for a relay", () => {
+    const ATLAS_SERVER_URL = "https://atlas.example";
+    const named = (more: Record<string, string>) =>
+      HostEnvironment.settings({ ATLAS_SERVER_URL, ...more }, place).commander
+        .atlasUrl;
+    expect(named({})).toBe(ATLAS_SERVER_URL);
+    expect(named({ DASHBOARD_RELAY_ONLY: "1" })).toBeUndefined();
   });
 });

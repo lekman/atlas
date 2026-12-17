@@ -14,8 +14,8 @@ export interface Place {
 
 /**
  * The stdio host's settings from its environment, read as the Python host
- * read them: DASHBOARD_HOME, DASHBOARD_VAULT, DASHBOARD_RELAY_ONLY, HERDR_HC
- * and COMMANDER_DAY_CONFIG, with Homebrew's folders put ahead of PATH,
+ * read them: DASHBOARD_HOME, DASHBOARD_VAULT, DASHBOARD_RELAY_ONLY, HERDR_HC,
+ * ATLAS_SERVER_URL and COMMANDER_DAY_CONFIG, with Homebrew's folders put ahead of PATH,
  * since the Claude desktop app starts servers with a short PATH.
  */
 export class HostEnvironment {
@@ -64,6 +64,11 @@ export class HostEnvironment {
           environment.COMMANDER_DAY_CONFIG ||
           `${home}/.claude/commander/day.json`,
         home,
+        // A relay sends each request on as the page queued it, so it keeps to its own settings.
+        ...(environment.ATLAS_SERVER_URL &&
+        environment.DASHBOARD_RELAY_ONLY !== "1"
+          ? { atlasUrl: environment.ATLAS_SERVER_URL }
+          : {}),
       },
     };
   }

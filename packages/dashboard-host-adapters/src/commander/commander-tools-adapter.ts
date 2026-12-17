@@ -26,6 +26,8 @@ export interface CommanderSettings {
   dayConfiguration: string;
   /** The home folder "~" stands for in the finance pack's path. */
   home: string;
+  /** ATLAS_SERVER_URL: the Atlas server, used instead of atlas.json. */
+  atlasUrl?: string;
   /** The Python that runs release_state.py; /usr/bin/python3 when not given. */
   python?: string;
 }
@@ -51,7 +53,11 @@ export class CommanderToolsAdapter {
     return new CommanderTools({
       ...shared,
       commander: new CommanderHttp(configuration.file("commander.json")),
-      atlas: new AtlasHttp(configuration.file("atlas.json"), curl),
+      atlas: new AtlasHttp(
+        configuration.file("atlas.json"),
+        curl,
+        settings.atlasUrl,
+      ),
       github: new GitHubCli(settings.searchPath, settings.environment),
       identifiers: new RandomIdentifiers(),
       finance: new FinanceFilesOnDisk(settings.dayConfiguration, settings.home),
