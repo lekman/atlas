@@ -5,8 +5,8 @@ import type { ServedTools } from "./types";
 
 /** The tools that run on this machine, because the Atlas server does not answer them. The finance pack never leaves the machine that holds it. `atlas_events` reads the server's event log itself. */
 const HERE = new Set(["admin_pack", "atlas_events"]);
-/** Longer than the server's own limits, so its answer or its refusal arrives first. */
-const TIMEOUT_MILLISECONDS = 180_000;
+/** Longer than the server's longest limit (170 seconds for `sync_now`) and the start of its dashboard host, so its answer or its refusal arrives first. */
+const TIMEOUT_MILLISECONDS = 240_000;
 
 const Answer = z.object({
   content: z.array(z.object({ type: z.literal("text"), text: z.string() })),

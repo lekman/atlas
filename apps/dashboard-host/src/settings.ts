@@ -64,7 +64,9 @@ export class HostEnvironment {
           environment.COMMANDER_DAY_CONFIG ||
           `${home}/.claude/commander/day.json`,
         home,
-        ...(environment.ATLAS_SERVER_URL
+        // A relay sends each request on as the page queued it, so it keeps to its own settings.
+        ...(environment.ATLAS_SERVER_URL &&
+        environment.DASHBOARD_RELAY_ONLY !== "1"
           ? { atlasUrl: environment.ATLAS_SERVER_URL }
           : {}),
       },
