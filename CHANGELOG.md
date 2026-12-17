@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.44.1](https://github.com/lekman/atlas/compare/v0.44.0...v0.44.1) (2026-12-17)
+
+
+### Performance Improvements
+
+* **server:** keep the slow dashboard reads for a short time ([#368](https://github.com/lekman/atlas/issues/368)) ([9988d70](https://github.com/lekman/atlas/commit/9988d703e692ef0b2aaf09c41fc1a212df91b18b))
+
+## [0.44.0](https://github.com/lekman/atlas/compare/v0.43.3...v0.44.0) (2026-12-17)
+
+
+### Features
+
+* **backup:** back up both databases every hour, with a tested restore ([#367](https://github.com/lekman/atlas/issues/367)) ([bc72cb3](https://github.com/lekman/atlas/commit/bc72cb329f3092b24ac90919a9712795c7649f27))
+
 ## [0.43.3](https://github.com/lekman/atlas/compare/v0.43.2...v0.43.3) (2026-12-13)
 
 

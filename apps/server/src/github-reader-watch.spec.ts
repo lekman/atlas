@@ -24,7 +24,8 @@ describe("watchFolder", () => {
       polls += 1;
     });
     writeFileSync(join(directory, "registry.json"), "{}");
-    await Bun.sleep(600);
+    // Waits for the poll rather than for a time, which a busy machine can miss; the test's own limit ends it.
+    while (polls === 0) await Bun.sleep(5);
     expect(polls).toBe(1);
   });
 
