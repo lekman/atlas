@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.51.0](https://github.com/lekman/atlas/compare/v0.50.0...v0.51.0) (2026-12-17)
+
+
+### Features
+
+* **dashboard-host:** let the Atlas server answer the desktop app's calls ([#380](https://github.com/lekman/atlas/issues/380)) ([bd5260c](https://github.com/lekman/atlas/commit/bd5260c5c5e518013b4460142b3ae22b0736c69f))
+
 ## [0.50.0](https://github.com/lekman/atlas/compare/v0.49.0...v0.50.0) (2026-12-17)
 
 
