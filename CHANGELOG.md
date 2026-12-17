@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.0](https://github.com/lekman/atlas/compare/v0.49.0...v0.50.0) (2026-12-17)
+
+
+### Features
+
+* **server:** serve MCP on the local network to a named machine ([#381](https://github.com/lekman/atlas/issues/381)) ([ba5efd6](https://github.com/lekman/atlas/commit/ba5efd6ff93c76bcf1c9d00384d8dd83d477f104))
+
 ## [0.49.0](https://github.com/lekman/atlas/compare/v0.48.0...v0.49.0) (2026-12-17)
 
 
