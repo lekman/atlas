@@ -38,6 +38,7 @@ test("a link is handed to the extension, and other clicks are left alone", () =>
   expect(press("javascript:alert(1)")).toBe(false);
   expect(press(null)).toBe(false);
   expect(told).toEqual([
+    { type: "atlas:ready" },
     { type: "atlas:open", url: "https://tracker.example/HAL-1" },
   ]);
 });
@@ -50,7 +51,8 @@ test("it opens on the repository's client, and ignores anything else in the addr
 
 test("a browser tab and another site's frame get nothing", () => {
   for (const parent of [undefined, "https://site.example"]) {
-    const { remembered, listens } = framed(parent, "#client=halcyon");
+    const { remembered, told, listens } = framed(parent, "#client=halcyon");
+    expect(told).toEqual([]);
     expect(remembered).toEqual([]);
     expect(listens()).toBe(false);
   }

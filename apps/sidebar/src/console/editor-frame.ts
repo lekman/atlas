@@ -11,7 +11,8 @@ export interface FramedPage {
  * What the console does when the Atlas extension shows it in VS Code. The
  * extension frames the page the server serves. VS Code lets no framed page
  * open a window, so a link would do nothing; here it is handed to the
- * extension, which opens it in the browser.
+ * extension, which opens it in the browser. It also tells the extension that
+ * the page is there, so the extension can say when it is not.
  */
 export class EditorFrame {
   /** Starts it, on a page whose direct parent is a VS Code webview. Anywhere else it does nothing. */
@@ -23,12 +24,14 @@ export class EditorFrame {
     if (!parent?.startsWith("vscode-webview://")) return;
     const client = EditorFrame.#client(page.location.hash);
     if (client) remember(client);
+    // Its parent origin is no address `postMessage` takes, but is known to be VS Code.
+    const tell = (message: object) => page.parent.postMessage(message, "*");
+    tell({ type: "atlas:ready" });
     page.document.addEventListener("click", (event) => {
       const link = EditorFrame.#link(event);
       if (!link) return;
       event.preventDefault();
-      // The parent is known to be VS Code, and its origin is no address `postMessage` takes.
-      page.parent.postMessage({ type: "atlas:open", url: link }, "*");
+      tell({ type: "atlas:open", url: link });
     });
   }
 
