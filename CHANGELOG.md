@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.44.0](https://github.com/lekman/atlas/compare/v0.43.3...v0.44.0) (2026-12-17)
+
+
+### Features
+
+* **backup:** back up both databases every hour, with a tested restore ([#367](https://github.com/lekman/atlas/issues/367)) ([bc72cb3](https://github.com/lekman/atlas/commit/bc72cb329f3092b24ac90919a9712795c7649f27))
+
 ## [0.43.3](https://github.com/lekman/atlas/compare/v0.43.2...v0.43.3) (2026-12-13)
 
 
