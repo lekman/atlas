@@ -107,4 +107,11 @@ describe("atlas.json", () => {
     writeFileSync(path, JSON.stringify({ url: "https://mini.example.test/" }));
     expect(await real.url()).toBe("https://mini.example.test");
   });
+
+  test("is not read when the environment names the server", async () => {
+    const curl = new AtlasCurl("/usr/bin:/bin", {});
+    const path = join(folder, "not-there.json");
+    const named = new AtlasHttp(path, curl, "https://mini.example.test/x");
+    expect(await named.url()).toBe("https://mini.example.test");
+  });
 });

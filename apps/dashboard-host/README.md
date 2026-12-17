@@ -138,9 +138,12 @@ Set `ATLAS_SERVER_URL` in `env` to the Atlas server's address, such as
 `https://server.example.ts.net`. Each call then goes to that server, so every
 machine reads and changes one worklist, and this machine needs no
 configuration folder for it. Two tools still run here: `admin_pack`, because
-the finance pack never leaves the machine that holds it, and `atlas_events`.
+the finance pack never leaves the machine that holds it, and `atlas_events`,
+which reads the same server's event log. `ATLAS_SERVER_URL` is used instead of
+`atlas.json` there. A relay (`DASHBOARD_RELAY_ONLY`) ignores the setting.
 
-When the server does not answer, a call fails and says so. It never runs on
+When the server does not answer, a call fails and says so. If a change may
+have been made before the answer was lost, the words say that too. It never runs on
 this machine instead, because each machine could then change its own copy.
 
 To go back to the Python host, set `command` to `/usr/bin/python3` and the

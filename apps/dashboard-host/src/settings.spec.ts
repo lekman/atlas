@@ -28,6 +28,7 @@ describe("HostEnvironment", () => {
         DASHBOARD_RELAY_ONLY: "1",
         HERDR_HC: "/opt/hc",
         COMMANDER_DAY_CONFIG: "/day.json",
+        ATLAS_SERVER_URL: "https://atlas.example",
       },
       place,
     );
@@ -42,6 +43,7 @@ describe("HostEnvironment", () => {
     );
     expect(got.commander.relayOnly).toBe(true);
     expect(got.commander.dayConfiguration).toBe("/day.json");
+    expect(got.commander.atlasUrl).toBe("https://atlas.example");
   });
 
   test("falls back as the Python host did", () => {

@@ -61,6 +61,40 @@ test("a refusal or no answer is a failure in words, and nothing runs here instea
   }
 });
 
+test("a change whose answer was lost says that it may have been made", async () => {
+  const lost: SendRequest[] = [
+    () => Promise.reject(new DOMException("late", "TimeoutError")),
+    async () => new Response("<html>", { status: 502 }),
+    async () =>
+      Response.json(
+        { error: "no answer", code: "server_unavailable" },
+        { status: 503 },
+      ),
+  ];
+  for (const send of lost) {
+    const { tools } = setUp(send);
+    const done = await tools.call("task_done", {});
+    expect(done.content[0]?.text).toContain("may have been done");
+    const sent = await tools.call("herdr_send", { address: "mini/t1" });
+    expect(sent.isError).toBe(false);
+    expect(sent.structuredContent).toMatchObject({
+      address: "mini/t1",
+      sent: null,
+      unsure: true,
+    });
+    const read = await tools.call("worklist", {});
+    expect(read.content[0]?.text).not.toContain("may have been done");
+  }
+});
+
+test("a change that never left is a plain failure", async () => {
+  const refused = Object.assign(new Error("no"), { code: "ConnectionRefused" });
+  const { tools } = setUp(() => Promise.reject(refused));
+  const answer = await tools.call("herdr_send", { address: "mini/t1" });
+  expect(answer.isError).toBe(true);
+  expect(answer.content[0]?.text).toStartWith("The Atlas server does not");
+});
+
 test("plain http is refused, except on this machine", () => {
   const send = async () => Response.json({});
   expect(() => setUp(send, "http://atlas.example")).toThrow("https");

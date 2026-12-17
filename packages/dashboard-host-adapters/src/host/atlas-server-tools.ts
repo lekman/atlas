@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import type { ServedTools } from "./types";
 
-/** The tools that run on this machine, because the Atlas server does not answer them. The finance pack never leaves the machine that holds it. */
+/** The tools that run on this machine, because the Atlas server does not answer them. The finance pack never leaves the machine that holds it. `atlas_events` reads the server's event log itself. */
 const HERE = new Set(["admin_pack", "atlas_events"]);
 /** Longer than the server's own limits, so its answer or its refusal arrives first. */
 const TIMEOUT_MILLISECONDS = 180_000;
@@ -13,7 +13,14 @@ const Answer = z.object({
   structuredContent: z.unknown().optional(),
   isError: z.boolean().default(false),
 });
-const Refusal = z.object({ error: z.string() });
+const Refusal = z.object({
+  error: z.string(),
+  code: z.string().optional(),
+});
+/** What Bun calls a connection that was never made, so the server got nothing. */
+const NEVER_SENT = new Set(["ConnectionRefused", "FailedToOpenSocket"]);
+const NO_ANSWER =
+  "The Atlas server does not answer. Check that Tailscale is on.";
 
 /** Sends one request; the specs give a stand-in. */
 export type SendRequest = (url: string, init: RequestInit) => Promise<Response>;
@@ -32,7 +39,7 @@ export class AtlasServerTools {
     send: SendRequest = (url, init) => fetch(url, init),
   ): ServedTools {
     const origin = AtlasServerTools.#origin(address);
-    const known = new Set(here.list.map(({ name }) => name));
+    const known = new Map(here.list.map((tool) => [tool.name, tool]));
     return {
       list: here.list,
       call: (name, args) =>
@@ -42,6 +49,9 @@ export class AtlasServerTools {
               `${origin}/api/host/dashboard/${name}`,
               args,
               send,
+              known.get(name)?.annotations?.readOnlyHint === true
+                ? ToolAnswers.failed
+                : (reason) => AtlasServerTools.#unsure(name, args, reason),
             ),
     };
   }
@@ -58,6 +68,7 @@ export class AtlasServerTools {
     url: string,
     args: Record<string, unknown>,
     send: SendRequest,
+    lost: (reason: string) => ToolAnswer,
   ): Promise<ToolAnswer> {
     let body: unknown;
     try {
@@ -71,17 +82,33 @@ export class AtlasServerTools {
       body = await response.json();
     } catch (error) {
       console.error("the Atlas server did not answer:", error);
-      return ToolAnswers.failed(
-        "The Atlas server does not answer. Check that Tailscale is on.",
-      );
+      const code = (error as { code?: unknown }).code;
+      return typeof code === "string" && NEVER_SENT.has(code)
+        ? ToolAnswers.failed(NO_ANSWER)
+        : lost(NO_ANSWER);
     }
     const answer = Answer.safeParse(body);
     if (answer.success) return answer.data;
     const refusal = Refusal.safeParse(body);
+    if (!refusal.success)
+      return lost("The Atlas server sent an answer this host cannot read");
+    const { code, error } = refusal.data;
+    // The server's own dashboard host stopped answering, so the call may have run.
+    return code === "server_unavailable"
+      ? lost(error)
+      : ToolAnswers.failed(error);
+  }
+
+  /** A change whose answer was lost. It may have been made, so nothing here invites a second try. */
+  static #unsure(
+    name: string,
+    { address }: Record<string, unknown>,
+    reason: string,
+  ): ToolAnswer {
+    if (name === "herdr_send")
+      return ToolAnswers.ok({ address, sent: null, unsure: true, reason });
     return ToolAnswers.failed(
-      refusal.success
-        ? refusal.data.error
-        : "The Atlas server sent an answer this host cannot read",
+      `No answer came back, so this may have been done. Check before you do it again. ${reason}`,
     );
   }
 }
