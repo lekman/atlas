@@ -1,3 +1,4 @@
+import { Credentials } from "./credentials";
 import {
   type Connector,
   ConnectorFailure,
@@ -9,14 +10,15 @@ import {
 
 /** The connectors, with the credentials they sign in with. */
 export class ConnectorService {
-  /** Credentials read so far, so a poll does not start a process each time. */
-  readonly #known = new Map<string, Credential>();
+  readonly #credentials: Credentials;
 
   constructor(
     private readonly connectors: Connector[],
-    private readonly store: CredentialStore,
+    store: CredentialStore,
     private readonly send: Send = (url, init) => fetch(url, init),
-  ) {}
+  ) {
+    this.#credentials = new Credentials(store);
+  }
 
   /** The names the pages call the connectors with tools by. */
   names(): string[] {
@@ -35,7 +37,7 @@ export class ConnectorService {
         id: connector.id,
         name: connector.name,
         fields: connector.fields,
-        connected: (await this.#credential(connector)) !== undefined,
+        connected: (await this.#credentials.read(connector.id)) !== undefined,
       })),
     );
   }
@@ -53,15 +55,13 @@ export class ConnectorService {
       credential[name] = value.trim();
     }
     const account = await connector.check(credential, this.send);
-    await this.store.write(connector.id, credential);
-    this.#known.set(connector.id, credential);
+    await this.#credentials.write(connector.id, credential);
     return account;
   }
 
   /** Deletes a connector's credential. */
-  async disconnect(connector: Connector): Promise<void> {
-    await this.store.remove(connector.id);
-    this.#known.delete(connector.id);
+  disconnect(connector: Connector): Promise<void> {
+    return this.#credentials.remove(connector.id);
   }
 
   /**
@@ -76,14 +76,22 @@ export class ConnectorService {
   ): Promise<unknown> {
     const serving = this.connectors.filter(({ serves }) => serves === name);
     let connected = false;
+    let failure: unknown;
     for (const connector of serving) {
-      const credential = await this.#credential(connector);
+      const credential = await this.#credentials.read(connector.id);
       if (!credential) continue;
       connected = true;
-      const reaches = connector.reaches?.(args, credential, this.send) ?? true;
-      if (await reaches)
-        return connector.call?.(tool, args, credential, this.send);
+      try {
+        const reaches = connector.reaches?.(args, credential, this.send);
+        if (!((await reaches) ?? true)) continue;
+      } catch (error) {
+        // Another account may still reach it, so this one's failure waits.
+        failure = error;
+        continue;
+      }
+      return connector.call?.(tool, args, credential, this.send);
     }
+    if (failure) throw failure;
     if (serving.length === 0) return undefined;
     throw new ConnectorFailure(
       "connect_in_settings",
@@ -91,13 +99,5 @@ export class ConnectorService {
         ? `No ${name} sign-in in Settings reaches this.`
         : `Connect ${name} in Settings.`,
     );
-  }
-
-  async #credential(connector: Connector): Promise<Credential | undefined> {
-    const known = this.#known.get(connector.id);
-    if (known) return known;
-    const stored = await this.store.read(connector.id);
-    if (stored) this.#known.set(connector.id, stored);
-    return stored;
   }
 }

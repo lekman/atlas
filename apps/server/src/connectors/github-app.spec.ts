@@ -68,3 +68,17 @@ test("of two accounts, the one installed on the owner answers", async () => {
   expect(await me("kestrel")).toEqual({ login: "robin-two" });
   expect(me("elsewhere")).rejects.toThrow("No GitHub sign-in");
 });
+
+test("one account that stopped working does not stop the other", async () => {
+  const store = new MemoryStore();
+  store.saved.set("github", { ...credential, privateKey: "broken" });
+  store.saved.set("github-second", credential);
+  const service = new ConnectorService(
+    [app(), new GithubApp("github-second", "GitHub, second account")],
+    store,
+    inventedGithub(["kestrel"]).send,
+  );
+  const me = (owner: string) => service.call("GitHub", "get_me", { owner });
+  expect(await me("kestrel")).toEqual({ login: "robin" });
+  expect(me("elsewhere")).rejects.toThrow("not a whole .pem file");
+});

@@ -27,6 +27,14 @@ test("a failed query, which Monday sends with status 200, is a failure in our wo
     expect(String(reason)).toContain("could not answer");
 });
 
+test("an answer with part of the data missing is a failure", () => {
+  const send = async () =>
+    Response.json({ data: { boards: [] }, errors: [{ message: "secret" }] });
+  expect(
+    monday.call("get_board_items_page", { boardId: 1 }, credential, send),
+  ).rejects.toThrow("could not answer");
+});
+
 test("a board's items are read; a call without a board fails, and another tool is not known", async () => {
   const send = async () => Response.json({ data: { boards: [] } });
   const call = (tool: string, args: Record<string, unknown>) =>
