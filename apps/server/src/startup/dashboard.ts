@@ -1,4 +1,5 @@
 import type { Configuration } from "../configuration";
+import { DashboardCache } from "../dashboard-cache";
 import {
   createDashboardHost,
   type DashboardHost,
@@ -20,8 +21,8 @@ export class DashboardStartup {
     connect = stdioConnector,
   ): DashboardParts {
     if (!configuration.dashboardCommand) return {};
-    const dashboard = createDashboardHost(
-      connect(configuration.dashboardCommand),
+    const dashboard = new DashboardCache(
+      createDashboardHost(connect(configuration.dashboardCommand)),
     );
     return { dashboard, herdr: new HerdrWaitingReader({ dashboard }) };
   }

@@ -1004,6 +1004,13 @@ Only the tools the sidebar calls are forwarded (`dashboardTools` in
 same caller check as the rest of the API. Stored documents here are the
 server's own, separate from the artifact's store.
 
+Four reads are slow, because they ask GitHub, other machines or the whole
+task database. The server keeps one answer of each and gives it to every
+page for a short time: `worklist` 10 seconds, `waiting_on_you` and
+`host_stats` 30 seconds, `release_status` 5 minutes. Pages that ask at the
+same moment share one call, and any tool that writes drops the kept answers
+(`apps/server/src/dashboard-cache.ts`).
+
 | Variable                      | What it sets                                                                                   | Default |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- | ------- |
 | `ATLAS_SIDEBAR_FILE`          | The built page, `apps/sidebar/dist/index.html` built with this machine's `sidebar.config.json` | Off     |
