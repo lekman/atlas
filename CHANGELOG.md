@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0](https://github.com/lekman/atlas/compare/v0.45.0...v0.46.0) (2026-12-17)
+
+
+### Features
+
+* **server:** sign in to monday.com and Jira from Settings ([#373](https://github.com/lekman/atlas/issues/373)) ([0ddbb9c](https://github.com/lekman/atlas/commit/0ddbb9c543b989f83fe52e9cebc07d90832f62ce))
+
 ## [0.45.0](https://github.com/lekman/atlas/compare/v0.44.1...v0.45.0) (2026-12-17)
 
 
