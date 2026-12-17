@@ -64,6 +64,11 @@ test("an item Atlas did not write is refused without quoting it", async () => {
   expect(() => Keychain.item("a b")).toThrow("lower-case");
 });
 
-test("the command's own input and exit code are passed through", async () => {
-  expect((await Keychain.run(["-i"], "")).exitCode).toBe(0);
+test("the command's input, output and exit code are passed through", async () => {
+  expect(await Keychain.run([], "a line\n", "/bin/cat")).toEqual({
+    exitCode: 0,
+    output: "a line\n",
+  });
+  const missing = await Keychain.run(["/no/such/file"], "", "/bin/cat");
+  expect(missing.exitCode).toBe(1);
 });

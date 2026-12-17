@@ -20,7 +20,10 @@ export type Security = (
  * input, because a command's arguments show in the process list.
  */
 export class Keychain {
-  constructor(private readonly security: Security = Keychain.run) {}
+  constructor(
+    private readonly security: Security = (args, input) =>
+      Keychain.run(args, input),
+  ) {}
 
   /** The name of a connector's Keychain item. */
   static item(connector: string): string {
@@ -85,9 +88,16 @@ export class Keychain {
     }
   }
 
-  /** Runs macOS's `security`. Its error text is dropped, since it can repeat the input. */
-  static async run(args: string[], input?: string) {
-    const child = Bun.spawn(["/usr/bin/security", ...args], {
+  /**
+   * Runs macOS's `security`, or another `program` in the specs, which also
+   * run on Linux. Its error text is dropped, since it can repeat the input.
+   */
+  static async run(
+    args: string[],
+    input?: string,
+    program = "/usr/bin/security",
+  ) {
+    const child = Bun.spawn([program, ...args], {
       stdin: input === undefined ? "ignore" : new TextEncoder().encode(input),
       stdout: "pipe",
       stderr: "ignore",
