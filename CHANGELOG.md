@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.48.0](https://github.com/lekman/atlas/compare/v0.47.0...v0.48.0) (2026-12-17)
+
+
+### Features
+
+* **server:** read the Outlook calendar with a Microsoft sign-in ([#377](https://github.com/lekman/atlas/issues/377)) ([88b24f5](https://github.com/lekman/atlas/commit/88b24f507f7689db432a5eefcebf20c83297ee2e))
+
 ## [0.47.0](https://github.com/lekman/atlas/compare/v0.46.0...v0.47.0) (2026-12-17)
 
 
