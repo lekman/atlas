@@ -997,7 +997,8 @@ view never carry the mark and keep their own runtime.
 | ---------------------- | ----------------------------------------------------------------------------------- |
 | `host:dashboard` tools | `POST /api/host/dashboard/<tool>`, forwarded to the dashboard MCP server over stdio |
 | Stored documents       | `/api/sidebar/doc?path=`, in SQLite; the event stream says when one changes         |
-| claude.ai connectors   | Not reached. Monday, GitHub, the connector calendars and the phone inbox are hidden |
+| Monday, GitHub         | `POST /api/connectors/<name>/<tool>`, when the server has connectors on             |
+| claude.ai connectors   | Not reached. The connector calendars and the phone inbox are hidden                 |
 
 Only the tools the sidebar calls are forwarded (`dashboardTools` in
 `apps/server/src/dashboard-host.ts`). The page and its routes sit behind the
@@ -1014,6 +1015,7 @@ same moment share one call, and any tool that writes drops the kept answers
 | Variable                      | What it sets                                                                                   | Default |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- | ------- |
 | `ATLAS_SIDEBAR_FILE`          | The built page, `apps/sidebar/dist/index.html` built with this machine's `sidebar.config.json` | Off     |
+| `ATLAS_CONNECTORS`            | `true` signs in to other services from this server                                             | Off     |
 | `ATLAS_DASHBOARD_MCP_COMMAND` | The command that starts the dashboard MCP server, quoted where a path holds spaces             | Off     |
 
 Both pages open without the server. A service worker (`/offline.js`, from
@@ -1047,6 +1049,37 @@ process gets the MCP SDK's default environment. The README shows the command.
 A Claude Code plugin pane can only draw Claude's own elements (boxes, text,
 buttons, SVG). It cannot run the animated canvas, which is why
 `@atlas/worlds` also renders a still SVG map.
+
+### Signing In to Other Services
+
+With `ATLAS_CONNECTORS=true` the server signs in to services itself, so a
+panel needs no claude.ai connector on the reader's device. A person sets
+each sign-in under Connections in the console's Settings.
+
+| Service    | What it signs in with                                        | What reads it                                         |
+| ---------- | ------------------------------------------------------------ | ----------------------------------------------------- |
+| monday.com | A personal API token                                         | The Monday panel, through the server                  |
+| Jira       | Site, account and API token                                  | The dashboard host's Refresh, on the server's own Mac |
+| GitHub     | An app's client ID and private key, for each of two accounts | The GitHub issues panel, through the server           |
+
+- **A sign-in goes in and never comes out.** The server tries the values,
+  keeps them in the macOS Keychain (`@atlas/keychain`) when they work, and
+  afterwards says only that the service is connected.
+- **Only a person may change one.** The request needs Serve's identity and
+  must come from the server's own page. A machine's token is refused.
+- **Jira falls back to `jira.json`** on a Mac whose Keychain has no sign-in.
+- **A failure is told in the server's words,** because a service's own
+  message can repeat what it was sent.
+
+GitHub is read as a GitHub App of the person's own, which sees only the
+organisations it is installed on. Each account has its own app, and a call
+goes to the one installed on the repository's owner. The server makes a
+one-hour token for that owner from the private key, and keeps it in memory.
+An app is not a person, so Settings also asks for the GitHub user name that
+marks an issue as the reader's own.
+
+The code is in `apps/server/src/connectors`, with the routes described in
+`connector-routes.ts`.
 
 ### Working an Item in the Full View
 

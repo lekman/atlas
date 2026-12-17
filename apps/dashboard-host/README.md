@@ -76,7 +76,7 @@ The configuration folder holds:
 | `tasks.json`       | The task database URL, the Keychain service for its token, the client map     |
 | `commander.json`   | The Commander endpoint and its token                                          |
 | `feeds.json`       | Calendar feeds                                                                |
-| `jira.json`        | Jira site, account and queries                                                |
+| `jira.json`        | Jira site, email and token. The Keychain sign-in from Atlas's Settings wins   |
 | `release_state.py` | Optional. The release check behind `release_status`                           |
 
 `feeds.json` maps a customer key to its calendar. A value is an ICS link,

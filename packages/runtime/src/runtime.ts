@@ -30,7 +30,7 @@ export const cachedAt = ToolResults.cachedAt;
 export class Runtime {
   readonly #host: Api.ClaudeRuntime | null;
   readonly #now: () => Date;
-  readonly #connectors: boolean;
+  readonly #connectors: boolean | readonly string[];
 
   /** A runtime over `host`, or one where every call fails when it is null. */
   constructor(
@@ -40,7 +40,7 @@ export class Runtime {
     this.#host = host;
     // biome-ignore lint/plugin/@lekman/biome-config/logic-takes-now: the runtime is the page's edge; it reads the clock only when the caller passes no now, and tests pass one
     this.#now = options.now ?? (() => new Date());
-    this.#connectors = host !== null && (options.connectors ?? true);
+    this.#connectors = host === null ? false : (options.connectors ?? true);
   }
 
   /**
@@ -58,9 +58,16 @@ export class Runtime {
     return this.#host !== null;
   }
 
-  /** Whether claude.ai connectors can answer in this page. */
+  /** Whether every claude.ai connector can answer in this page. */
   get connectors(): boolean {
-    return this.#connectors;
+    return this.#connectors === true;
+  }
+
+  /** Whether this connector, by its name in claude.ai, can answer in this page. */
+  hasConnector(name: string): boolean {
+    return typeof this.#connectors === "boolean"
+      ? this.#connectors
+      : this.#connectors.includes(name);
   }
 
   /** The editor's own features, or null where there are none; see `EditorHost.find`. */

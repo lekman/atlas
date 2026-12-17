@@ -58,6 +58,11 @@ export interface Configuration
   seed: Seed;
   /** Refuse callers without a machine token or a Tailscale Serve identity. */
   requireTokens: boolean;
+  /**
+   * Sign in to other services from this server, with the credentials in
+   * this machine's Keychain. Set by `ATLAS_CONNECTORS=true`.
+   */
+  connectors: boolean;
   /** Where tasks come from, or `undefined` to serve SQLite alone. */
   tasks?: TaskDatabaseConfiguration;
   /**
@@ -120,6 +125,7 @@ export function readConfiguration(
     port,
     seed: readSeed(environment.ATLAS_SEED),
     requireTokens: environment.ATLAS_REQUIRE_TOKENS === "true",
+    connectors: environment.ATLAS_CONNECTORS === "true",
     tasks: readTasks(environment),
     fakeDevelopment: environment.ATLAS_FAKE_DEVELOPMENT === "true",
     ...(githubStateDirectory ? { githubStateDirectory } : {}),

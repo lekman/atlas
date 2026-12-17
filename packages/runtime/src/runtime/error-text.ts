@@ -17,6 +17,7 @@ export class ErrorText {
     "not_granted",
     "capability_disabled",
     "capability_removed",
+    "connect_in_settings",
   ]);
 
   /** The sentence the sidebar shows for an error from `server`. */
@@ -24,6 +25,8 @@ export class ErrorText {
     switch (error.code) {
       case "needs_reauth":
         return `${server} needs reconnecting. Reconnect it in claude.ai Settings → Connectors.`;
+      case "connect_in_settings":
+        return error.message || `Connect ${server} in Settings.`;
       case "server_not_connected":
         return `${server} isn't connected for you. Add it in claude.ai Settings → Connectors.`;
       case "selection_required":

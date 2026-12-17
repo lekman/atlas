@@ -127,7 +127,9 @@ describe("Runtime.fromWindow", () => {
     location: { origin: "https://atlas.example" },
     fetch: async () => new Response("{}"),
     document: {
-      querySelector: () => ({ getAttribute: () => "server" }),
+      querySelector: () => ({
+        getAttribute: (name: string) => (name === "content" ? "server" : null),
+      }),
     },
   };
 

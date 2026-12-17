@@ -13,6 +13,9 @@ describe("the pages", () => {
     expect(markPage("<html><head></head></html>")).toContain(
       '<head>\n    <meta name="atlas-runtime" content="server" />',
     );
+    expect(markPage("<p>x</p>", ["monday.com"])).toContain(
+      'data-connectors="monday.com"',
+    );
     expect(markPage("<p>x</p>").startsWith("<meta")).toBe(true);
   });
 

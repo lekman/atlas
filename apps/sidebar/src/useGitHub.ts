@@ -2,13 +2,14 @@ import type { Runtime } from "@atlas/runtime";
 import { githubPage, type GitHubPage } from "@atlas/ui/sidebar";
 import { useMemo } from "react";
 
+import { GithubCalls } from "./github-calls";
 import { useFeed, type Feed } from "./useFeed";
 
 type Repo = { owner: string; name: string };
 
 /**
  * A repository's open issues through the GitHub connector every five
- * minutes, newest first, and the operator's login every hour. Nothing is
+ * minutes, newest first, and the operator's login. Nothing is
  * stored, as the previous page stored nothing.
  */
 export function useGitHub(
@@ -45,12 +46,13 @@ export function useGitHub(
       ? {
           server: "GitHub",
           tool: "get_me",
+          args: GithubCalls.me(runtime.connectors, repo),
           accept: (d) => {
             const login = (d as { login?: unknown } | null)?.login;
             return typeof login === "string" && login ? login : null;
           },
           watch: {
-            refetchInterval: 60 * 60000,
+            refetchInterval: GithubCalls.meEvery(runtime.connectors),
             cache: { staleTime: 300000, gcTime: 86400000 },
           },
         }

@@ -16,6 +16,7 @@ import {
 import { createRoot } from "react-dom/client";
 
 import { config, withoutConnectors } from "../config";
+import { ConnectorClient, Connectors } from "./connector-client";
 import { PlanetChoices } from "./planets";
 import { ConsoleApp } from "./ConsoleApp";
 import { EditorFrame } from "./editor-frame";
@@ -27,7 +28,9 @@ if (root) {
   // As the sidebar does: served by the Atlas server, the page has a runtime
   // but no claude.ai connectors, so panels that need one are left out.
   const pageConfig =
-    runtime.present && !runtime.connectors ? withoutConnectors(config) : config;
+    runtime.present && !runtime.connectors
+      ? withoutConnectors(config, (name) => runtime.hasConnector(name))
+      : config;
   // The Map draws with three.js; a canvas without WebGL draws nothing.
   const scenes = (canvas: HTMLCanvasElement) => {
     try {
@@ -48,6 +51,11 @@ if (root) {
       { cache: false },
     ),
   );
+  // Only the page the Atlas server serves has its connector routes.
+  const connectors =
+    runtime.present && !runtime.connectors
+      ? new ConnectorClient(window.fetch.bind(window))
+      : null;
   // Planet designs the private config fixes, by client key and planet title.
   const designs = PlanetChoices.of(pageConfig) as Record<string, PlanetDesign>;
   createRoot(root).render(
@@ -56,7 +64,9 @@ if (root) {
         <StarMapCompanies.Provider value={PlanetChoices.companies(pageConfig)}>
           <StarMapCarriers.Provider value={PlanetChoices.carriers(pageConfig)}>
             <PullRequestCards.Provider value={pullRequests}>
-              <ConsoleApp runtime={runtime} config={pageConfig} />
+              <Connectors.Provider value={connectors}>
+                <ConsoleApp runtime={runtime} config={pageConfig} />
+              </Connectors.Provider>
             </PullRequestCards.Provider>
           </StarMapCarriers.Provider>
         </StarMapCompanies.Provider>

@@ -1,5 +1,5 @@
 /** Which runtime the page this code runs in has. */
-import { serverRuntimeFor } from "../server";
+import { ServerRuntimes } from "../server";
 import type { ClaudeRuntime } from "../types";
 import type { RuntimeOptions } from "./types";
 
@@ -13,8 +13,8 @@ export interface PageHost {
 export class PageHosts {
   /**
    * `window.claude` in the artifact and the VS Code view; the Atlas
-   * server's when the server served the page (see `server.ts`), without
-   * connectors; otherwise none.
+   * server's when the server served the page (see `server.ts`), with the
+   * connectors the page names; otherwise none.
    */
   static find(target: unknown): PageHost {
     const claude = (target as { claude?: unknown } | null)?.claude;
@@ -23,9 +23,12 @@ export class PageHosts {
       claude !== null &&
       typeof (claude as { use?: unknown }).use === "function";
     if (usable) return { host: claude as ClaudeRuntime, options: {} };
-    const server = serverRuntimeFor(target);
+    const server = ServerRuntimes.forPage(target);
     return server
-      ? { host: server, options: { connectors: false } }
+      ? {
+          host: server,
+          options: { connectors: ServerRuntimes.connectorsOf(target) },
+        }
       : { host: null, options: {} };
   }
 }

@@ -15,6 +15,7 @@
 import type { MessageApi, QuestionService } from "./agent-questions";
 import { connectSources, createApiContext } from "./api-context";
 import { handleRequest } from "./api-routes";
+import type { ConnectorRoutes } from "./connectors/connector-routes";
 import type { AtlasDatabase } from "./database";
 import type { DashboardHost } from "./dashboard-host";
 import type { Dispatcher } from "./dispatcher";
@@ -83,6 +84,8 @@ export interface ApiOptions {
    * to. Leave out when it is not configured; the calls then say so.
    */
   dashboard?: DashboardHost;
+  /** The routes of the services this server signs in to. Leave out to have none. */
+  connectors?: ConnectorRoutes;
   /** The marked sidebar page `/sidebar` serves, or undefined while there is none. */
   sidebarPage?: () => string | undefined;
   /** The built console page, served at `/console` beside the sidebar. */
