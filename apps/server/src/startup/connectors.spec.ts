@@ -7,6 +7,7 @@ test("connectors are off unless they are switched on", () => {
   // Jira has no tools of its own, so the pages are not told of it.
   expect(ConnectorStartup.create({ connectors: true })?.names).toEqual([
     "GitHub",
+    "Microsoft 365",
     "monday.com",
   ]);
 });

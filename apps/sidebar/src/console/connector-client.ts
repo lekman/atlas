@@ -12,15 +12,21 @@ export class ConnectorClient {
     return (await ConnectorClient.#read(response)) as ConnectorChoice[];
   }
 
-  /** Signs in with these values, and returns the account's name. */
-  async connect(id: string, values: Record<string, string>): Promise<string> {
+  /**
+   * Signs in with these values. Returns the account's name, or null when
+   * the reader finishes on the service's own page.
+   */
+  async connect(
+    id: string,
+    values: Record<string, string>,
+  ): Promise<string | null> {
     const response = await this.send(`/api/connectors/${id}`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(values),
     });
     const answer = await ConnectorClient.#read(response);
-    return (answer as { account: string }).account;
+    return (answer as { account?: string }).account ?? null;
   }
 
   /** Deletes the sign-in. */

@@ -24,6 +24,11 @@ test("signs in with the typed values and names the account", async () => {
   ]);
 });
 
+test("a sign-in that waits for the reader has no account yet", async () => {
+  const { client } = setUp({ connected: false, confirm: { code: "A" } });
+  expect(await client.connect("microsoft-365", {})).toBeNull();
+});
+
 test("a refusal carries the server's reason", () => {
   const { client } = setUp({ error: "the site must be one" }, 502);
   expect(client.connect("jira", {})).rejects.toThrow("the site must be one");

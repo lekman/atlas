@@ -1,0 +1,52 @@
+import { expect, test } from "bun:test";
+
+import { MicrosoftSignIn } from "./microsoft-sign-in";
+import { credential, inventedMicrosoft } from "./tests/microsoft";
+
+const pending = { error: "authorization_pending" };
+const going = new AbortController().signal;
+
+test("it waits at Microsoft's pace until the person has typed the code", async () => {
+  const { send } = inventedMicrosoft([pending, { error: "slow_down" }]);
+  const waits: number[] = [];
+  const started = await MicrosoftSignIn.begin(credential, send, async (ms) => {
+    waits.push(ms);
+  });
+  expect(started.code).toBe("HALC7YON");
+  expect(started.url).toBe("https://login.example/device");
+  expect(await started.finish(going)).toEqual({
+    ...credential,
+    refreshToken: "refresh 1",
+  });
+  expect(waits).toEqual([5000, 5000, 10_000]);
+});
+
+test("a code that runs out, a refusal and giving up each end it", async () => {
+  const finish = async (answers: object[], signal = going) => {
+    const { send } = inventedMicrosoft(answers);
+    const now = async () => undefined;
+    return (await MicrosoftSignIn.begin(credential, send, now)).finish(signal);
+  };
+  expect(finish([pending, pending, pending, pending])).rejects.toThrow(
+    "ran out",
+  );
+  expect(finish([{ error: "expired_token" }])).rejects.toThrow("ran out");
+  expect(finish([{ error: "access_denied" }])).rejects.toThrow("not complete");
+  expect(finish([], AbortSignal.abort())).rejects.toThrow("ran out");
+});
+
+test("a tenant that would change the address is refused before anything is sent", () => {
+  const { asked, send } = inventedMicrosoft();
+  for (const tenant of ["", "a/b", "../x", "a.", "a?b"])
+    expect(
+      MicrosoftSignIn.begin({ ...credential, tenant }, send),
+    ).rejects.toThrow("the tenant must be");
+  expect(asked).toEqual([]);
+});
+
+test("a refused renewal points to Settings", () => {
+  const { send } = inventedMicrosoft([{ error: "invalid_grant" }]);
+  expect(MicrosoftSignIn.renew(credential, send)).rejects.toThrow(
+    "Connect it again in Settings",
+  );
+});

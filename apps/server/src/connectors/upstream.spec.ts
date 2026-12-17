@@ -40,3 +40,11 @@ test("a failure never repeats what the service sent", async () => {
     message: "Tracker did not answer",
   });
 });
+
+test("a refused form still gives the reason the service wrote", async () => {
+  const send: Send = async (_, { body }) =>
+    Response.json({ sent: String(body) }, { status: 400 });
+  expect(
+    await Upstream.form("Tracker", send, "https://tracker.example", { a: "b" }),
+  ).toEqual({ ok: false, body: { sent: "a=b" } });
+});

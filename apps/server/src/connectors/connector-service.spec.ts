@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { ConnectorService } from "./connector-service";
 import { Monday } from "./monday";
 import { MemoryStore } from "./tests/memory-store";
-import type { Send } from "./types";
+import type { Connector, Credential, Send } from "./types";
 
 const monday = new Monday();
 const robin: Send = async () =>
@@ -49,4 +49,34 @@ test("a call reads the credential once, and asks for one when there is none", as
   expect(store.reads).toBe(1);
   await service.disconnect(monday);
   expect(call()).rejects.toThrow("in Settings");
+});
+
+test("a sign-in that waits for the person is listed with its code, then saved and renewed", async () => {
+  const store = new MemoryStore();
+  const person = Promise.withResolvers<Credential>();
+  const step = { code: "HALC7YON", url: "https://login.example/device" };
+  const office: Connector = {
+    id: "microsoft-365",
+    name: "Microsoft 365",
+    serves: "Microsoft 365",
+    fields: [],
+    begin: async () => ({ ...step, finish: () => person.promise }),
+    check: async () => "Robin",
+    call: async (_tool, _args, { key }, _send, save) => {
+      await save({ key: `${key}+` });
+      return key;
+    },
+  };
+  const service = new ConnectorService([office], store, robin);
+  expect(await service.connect(office, {})).toEqual(step);
+  expect((await service.list())[0]).toMatchObject({
+    connected: false,
+    confirm: step,
+  });
+  person.resolve({ key: "a" });
+  await Bun.sleep(0);
+  expect((await service.list())[0]?.connected).toBe(true);
+  expect(await service.call("Microsoft 365", "any", {})).toBe("a");
+  expect(await service.call("Microsoft 365", "any", {})).toBe("a+");
+  expect(store.saved.get("microsoft-365")).toEqual({ key: "a++" });
 });

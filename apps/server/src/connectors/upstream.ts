@@ -10,21 +10,7 @@ export class Upstream {
     url: string,
     init: RequestInit,
   ): Promise<unknown> {
-    let response: Response;
-    try {
-      response = await send(url, {
-        ...init,
-        // A redirect could carry the credential to another site.
-        redirect: "error",
-        signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
-      });
-    } catch (cause) {
-      // biome-ignore lint/style/useErrorCause: ConnectorFailure takes its code first, so the cause is the third argument
-      throw new ConnectorFailure(
-        "server_unavailable",
-        `${name} did not answer`,
-      );
-    }
+    const response = await Upstream.#ask(name, send, url, init);
     if (response.status === 401 || response.status === 403)
       throw new ConnectorFailure(
         "connect_in_settings",
@@ -35,6 +21,24 @@ export class Upstream {
         "tool_error",
         `${name} answered with status ${response.status}`,
       );
+    return Upstream.#read(name, response);
+  }
+
+  /** Posts a form, and gives the JSON also when the service refuses, for sign-ins that say why in it. */
+  static async form(
+    name: string,
+    send: Send,
+    url: string,
+    fields: Record<string, string>,
+  ): Promise<{ ok: boolean; body: unknown }> {
+    const response = await Upstream.#ask(name, send, url, {
+      method: "POST",
+      body: new URLSearchParams(fields),
+    });
+    return { ok: response.ok, body: await Upstream.#read(name, response) };
+  }
+
+  static async #read(name: string, response: Response): Promise<unknown> {
     try {
       return await response.json();
     } catch (cause) {
@@ -42,6 +46,29 @@ export class Upstream {
       throw new ConnectorFailure(
         "tool_error",
         `${name} did not answer with JSON`,
+        { cause },
+      );
+    }
+  }
+
+  static async #ask(
+    name: string,
+    send: Send,
+    url: string,
+    init: RequestInit,
+  ): Promise<Response> {
+    try {
+      return await send(url, {
+        ...init,
+        // A redirect could carry the credential to another site.
+        redirect: "error",
+        signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
+      });
+    } catch (cause) {
+      // biome-ignore lint/style/useErrorCause: ConnectorFailure takes its code first, so the cause is the third argument
+      throw new ConnectorFailure(
+        "server_unavailable",
+        `${name} did not answer`,
         { cause },
       );
     }

@@ -1,7 +1,11 @@
 import { ConnectorForm, type ConnectorFormProps } from "./ConnectorForm";
 import type { ConnectorChoice } from "./types";
 
-export type { ConnectorChoice, ConnectorField } from "./types";
+export type {
+  ConnectorChoice,
+  ConnectorConfirmationStep,
+  ConnectorField,
+} from "./types";
 
 /** Props of the Connections group in the console's settings. */
 export interface ConnectorSettingsProps extends Pick<

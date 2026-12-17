@@ -993,12 +993,12 @@ the server it came from. The server marks the page with
 `<meta name="atlas-runtime" content="server">`; the artifact and the VS Code
 view never carry the mark and keep their own runtime.
 
-| What the sidebar uses  | In the web page                                                                     |
-| ---------------------- | ----------------------------------------------------------------------------------- |
-| `host:dashboard` tools | `POST /api/host/dashboard/<tool>`, forwarded to the dashboard MCP server over stdio |
-| Stored documents       | `/api/sidebar/doc?path=`, in SQLite; the event stream says when one changes         |
-| Monday, GitHub         | `POST /api/connectors/<name>/<tool>`, when the server has connectors on             |
-| claude.ai connectors   | Not reached. The connector calendars and the phone inbox are hidden                 |
+| What the sidebar uses         | In the web page                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| `host:dashboard` tools        | `POST /api/host/dashboard/<tool>`, forwarded to the dashboard MCP server over stdio |
+| Stored documents              | `/api/sidebar/doc?path=`, in SQLite; the event stream says when one changes         |
+| Monday, GitHub, Microsoft 365 | `POST /api/connectors/<name>/<tool>`, when the server has connectors on             |
+| claude.ai connectors          | Not reached. The Google calendar and the phone inbox are hidden                     |
 
 Only the tools the sidebar calls are forwarded (`dashboardTools` in
 `apps/server/src/dashboard-host.ts`). The page and its routes sit behind the
@@ -1050,11 +1050,12 @@ With `ATLAS_CONNECTORS=true` the server signs in to services itself, so a
 panel needs no claude.ai connector on the reader's device. A person sets
 each sign-in under Connections in the console's Settings.
 
-| Service    | What it signs in with                                        | What reads it                                         |
-| ---------- | ------------------------------------------------------------ | ----------------------------------------------------- |
-| monday.com | A personal API token                                         | The Monday panel, through the server                  |
-| Jira       | Site, account and API token                                  | The dashboard host's Refresh, on the server's own Mac |
-| GitHub     | An app's client ID and private key, for each of two accounts | The GitHub issues panel, through the server           |
+| Service       | What it signs in with                                        | What reads it                                         |
+| ------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
+| monday.com    | A personal API token                                         | The Monday panel, through the server                  |
+| Jira          | Site, account and API token                                  | The dashboard host's Refresh, on the server's own Mac |
+| GitHub        | An app's client ID and private key, for each of two accounts | The GitHub issues panel, through the server           |
+| Microsoft 365 | Tenant ID and client ID of an Entra app, then a code         | The Outlook calendar, through the server              |
 
 - **A sign-in goes in and never comes out.** The server tries the values,
   keeps them in the macOS Keychain (`@atlas/keychain`) when they work, and
@@ -1071,6 +1072,12 @@ goes to the one installed on the repository's owner. The server makes a
 one-hour token for that owner from the private key, and keeps it in memory.
 An app is not a person, so Settings also asks for the GitHub user name that
 marks an issue as the reader's own.
+
+Microsoft 365 is read through an Entra app of the person's own, a public
+client with the delegated permission `Calendars.Read`. Settings shows a short
+code to type on Microsoft's own page, so Atlas never sees a password. The
+server keeps the refresh token, saves the new one each time Microsoft renews
+it, and can read the calendar of that one account and nothing else.
 
 The code is in `apps/server/src/connectors`, with the routes described in
 `connector-routes.ts`.

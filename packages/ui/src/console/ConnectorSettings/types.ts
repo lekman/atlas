@@ -6,6 +6,12 @@ export interface ConnectorField {
   secret: boolean;
 }
 
+/** A short code, and the service's page to type it on. */
+export interface ConnectorConfirmationStep {
+  code: string;
+  url: string;
+}
+
 /** A service the Atlas server signs in to itself. */
 export interface ConnectorChoice {
   id: string;
@@ -13,4 +19,8 @@ export interface ConnectorChoice {
   fields: ConnectorField[];
   /** Whether the server has a sign-in for it. The values themselves never come back. */
   connected: boolean;
+  /** What the reader still has to do on the service's own page, while a sign-in waits for it. */
+  confirm?: ConnectorConfirmationStep;
+  /** Why the last sign-in that waited for the reader did not work. */
+  failure?: string;
 }

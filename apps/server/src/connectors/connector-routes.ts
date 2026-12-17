@@ -69,8 +69,12 @@ export class ConnectorRoutes {
     }
     const read = await ConnectorRoutes.#body(request);
     if ("refused" in read) return read.refused;
-    const account = await this.service.connect(connector, read.values);
-    return json({ connected: true, account });
+    const result = await this.service.connect(connector, read.values);
+    return json(
+      typeof result === "string"
+        ? { connected: true, account: result }
+        : { connected: false, confirm: result },
+    );
   }
 
   async #call(request: Request, name: string, tool: string) {

@@ -76,6 +76,12 @@ describe("withoutConnectors", () => {
     expect(trimmed.trackers.map((t) => t.source)).toEqual(["Monday", "Jira"]);
   });
 
+  it("keeps the Outlook calendar when the server signs in to it", () => {
+    const { calendar } = withoutConnectors(full, (n) => n === "Microsoft 365");
+    expect(calendar?.outlook).toEqual(full.calendar.outlook);
+    expect(calendar?.google).toBeUndefined();
+  });
+
   it("leaves the config it was given alone", () => {
     withoutConnectors(full);
     expect(full.trackers).toHaveLength(3);

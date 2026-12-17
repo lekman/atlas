@@ -1,5 +1,6 @@
 /** The services Atlas signs in to itself. */
-export type ConnectorId = "github" | "github-second" | "jira" | "monday";
+export type ConnectorId =
+  "github" | "github-second" | "jira" | "microsoft-365" | "monday";
 
 /** What a connector signs in with, by field name. It never leaves the server once saved. */
 export type Credential = Record<string, string>;
@@ -15,6 +16,19 @@ export interface CredentialField {
 /** Sends one request; the specs give a stand-in. */
 export type Send = (url: string, init: RequestInit) => Promise<Response>;
 
+/** What the person does to finish a sign-in on the service's own page. */
+export interface Confirmation {
+  /** Typed on that page. It is short-lived, and of no use without the person's own account. */
+  code: string;
+  url: string;
+}
+
+/** A sign-in that waits for the person. */
+export interface StartedSignIn extends Confirmation {
+  /** Waits until the person is done, and returns what to save. */
+  finish(signal: AbortSignal): Promise<Credential>;
+}
+
 /** One service: what it asks for, how to try it, and the tools the pages call on it. */
 export interface Connector {
   id: ConnectorId;
@@ -22,6 +36,8 @@ export interface Connector {
   fields: CredentialField[];
   /** Signs in, and returns the name of the account. Throws `ConnectorFailure`. */
   check(credential: Credential, send: Send): Promise<string>;
+  /** Starts a sign-in that the person finishes on the service's own page. */
+  begin?(credential: Credential, send: Send): Promise<StartedSignIn>;
   /** The claude.ai connector whose tools it answers. Two sign-ins may share one. */
   serves?: string;
   /** Whether this sign-in reaches what the arguments ask about. Always, when left out. */
@@ -30,12 +46,16 @@ export interface Connector {
     credential: Credential,
     send: Send,
   ): Promise<boolean>;
-  /** Answers a tool as the claude.ai connector does, or undefined for a tool it does not have. */
+  /**
+   * Answers a tool as the claude.ai connector does, or undefined for a tool
+   * it does not have. `save` keeps a credential that the service renewed.
+   */
   call?(
     tool: string,
     args: Record<string, unknown>,
     credential: Credential,
     send: Send,
+    save: (renewed: Credential) => Promise<void>,
   ): Promise<unknown>;
 }
 
@@ -52,6 +72,10 @@ export interface ConnectorState {
   name: string;
   fields: CredentialField[];
   connected: boolean;
+  /** What the person still has to do, while a sign-in waits for them. */
+  confirm?: Confirmation;
+  /** Why the last sign-in that waited for the person did not work. */
+  failure?: string;
 }
 
 /** Why a connector did not answer, with a code the page's runtime knows. */

@@ -47,3 +47,20 @@ export const Empty: Story = {
     await expect(args.onConnect).not.toHaveBeenCalled();
   },
 };
+
+/** A sign-in that ran out on the service's own page says why, with the boxes ready for another try. */
+export const RanOut: Story = {
+  args: {
+    connector: {
+      id: "microsoft-365",
+      name: "Microsoft 365",
+      fields: [{ name: "tenant", label: "Tenant ID", secret: false }],
+      connected: false,
+      failure: "the code ran out, start again",
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("ran out");
+    await expect(canvas.getByRole("button", { name: "Connect" })).toBeEnabled();
+  },
+};
