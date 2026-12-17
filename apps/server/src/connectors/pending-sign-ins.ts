@@ -5,6 +5,9 @@ import {
   type StartedSignIn,
 } from "./types";
 
+/** Takes what to save. The signal says whether the person gave up meanwhile. */
+type Accept = (credential: Credential, signal: AbortSignal) => Promise<unknown>;
+
 /** The sign-ins that wait for the person, one for each service at most. */
 export class PendingSignIns {
   readonly #waiting = new Map<
@@ -24,7 +27,7 @@ export class PendingSignIns {
   start(
     id: string,
     { code, url, finish }: StartedSignIn,
-    accept: (credential: Credential) => Promise<void>,
+    accept: Accept,
   ): Confirmation {
     this.stop(id);
     const stop = new AbortController();
@@ -44,13 +47,13 @@ export class PendingSignIns {
   async #wait(
     id: string,
     finished: Promise<Credential>,
-    accept: (credential: Credential) => Promise<void>,
+    accept: Accept,
     signal: AbortSignal,
   ): Promise<void> {
     try {
       const credential = await finished;
       if (signal.aborted) return;
-      await accept(credential);
+      await accept(credential, signal);
       if (!signal.aborted) this.stop(id);
     } catch (error) {
       if (signal.aborted) return;

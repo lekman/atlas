@@ -80,3 +80,26 @@ test("a sign-in that waits for the person is listed with its code, then saved an
   expect(await service.call("Microsoft 365", "any", {})).toBe("a+");
   expect(store.saved.get("microsoft-365")).toEqual({ key: "a++" });
 });
+
+test("giving up while the service is still checking saves nothing", async () => {
+  const store = new MemoryStore();
+  const checking = Promise.withResolvers<string>();
+  const office: Connector = {
+    id: "microsoft-365",
+    name: "Microsoft 365",
+    fields: [],
+    begin: async () => ({
+      code: "HALC7YON",
+      url: "https://login.example/device",
+      finish: async () => ({ key: "a" }),
+    }),
+    check: () => checking.promise,
+  };
+  const service = new ConnectorService([office], store, robin);
+  await service.connect(office, {});
+  await Bun.sleep(0);
+  await service.disconnect(office);
+  checking.resolve("Robin");
+  await Bun.sleep(0);
+  expect(store.saved.size).toBe(0);
+});

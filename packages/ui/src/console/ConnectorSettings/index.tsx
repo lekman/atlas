@@ -14,6 +14,10 @@ export interface ConnectorSettingsProps extends Pick<
 > {
   /** The services the server can sign in to. */
   connectors: ConnectorChoice[];
+  /** Whether the server's list could not be read. */
+  failed?: boolean;
+  /** Reads the list again. */
+  onRetry?(): void;
 }
 
 /**
@@ -24,6 +28,8 @@ export interface ConnectorSettingsProps extends Pick<
  */
 export function ConnectorSettings({
   connectors,
+  failed = false,
+  onRetry,
   onConnect,
   onDisconnect,
 }: ConnectorSettingsProps) {
@@ -35,6 +41,20 @@ export function ConnectorSettings({
           The Atlas server signs in to these services and keeps each sign-in in
           its own Keychain.
         </p>
+        {failed ? (
+          <div className="console-settings-row">
+            <p role="alert" className="console-field-error">
+              The connections could not be read.
+            </p>
+            <button
+              type="button"
+              className="console-secondary"
+              onClick={onRetry}
+            >
+              Try again
+            </button>
+          </div>
+        ) : null}
         {connectors.map((connector) => (
           <ConnectorForm
             key={connector.id}

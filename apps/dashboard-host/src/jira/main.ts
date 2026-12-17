@@ -11,6 +11,8 @@ import { JiraIssues, JiraSync } from "@atlas/dashboard-host";
 import { JiraPages } from "@atlas/dashboard-host-adapters";
 import { Keychain } from "@atlas/keychain";
 
+import { JiraConfiguration } from "./jira-configuration";
+
 const [configurationPath = "", outPath = ""] = Bun.argv.slice(2);
 
 /** The settings in jira.json, with Python's errors for a missing or broken file. */
@@ -34,11 +36,14 @@ async function fromFile(): Promise<unknown> {
 }
 
 try {
-  const saved =
-    process.platform === "darwin"
-      ? await new Keychain().read("jira")
-      : undefined;
-  const configuration = saved ?? (await fromFile());
+  const configuration = await JiraConfiguration.read({
+    saved: async () =>
+      process.platform === "darwin"
+        ? await new Keychain().read("jira")
+        : undefined,
+    file: fromFile,
+    warn: (line) => process.stderr.write(`${line}\n`),
+  });
   const out = await JiraSync.read(configuration, JiraPages.fetch, new Date());
   await Bun.write(outPath, JSON.stringify(out));
   console.log(JiraIssues.summary(out));

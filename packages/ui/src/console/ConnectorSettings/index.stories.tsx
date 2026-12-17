@@ -124,3 +124,18 @@ export const Connected: Story = {
     await expect(await form.findByText("Not connected")).toBeInTheDocument();
   },
 };
+
+/** A list that could not be read says so, and can be read again. */
+export const NotRead: Story = {
+  args: { connectors: [], failed: true, onRetry: fn() },
+  render: (args) => (
+    <ConsoleComponentFrame width={402}>
+      <ConnectorSettings {...args} />
+    </ConsoleComponentFrame>
+  ),
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByRole("alert")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+    await expect(args.onRetry).toHaveBeenCalled();
+  },
+};
