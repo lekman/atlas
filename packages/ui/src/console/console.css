@@ -1578,6 +1578,19 @@
   font: 400 16px/1.4 var(--face-label);
 }
 
+.console-connector code {
+  color: var(--text);
+  font: 600 20px/1.4 var(--face-label);
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+
+.console-connector a.console-primary {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+
 .console-connector p {
   margin: 8px 0 0;
 }
