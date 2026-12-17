@@ -1016,6 +1016,15 @@ same moment share one call, and any tool that writes drops the kept answers
 | `ATLAS_SIDEBAR_FILE`          | The built page, `apps/sidebar/dist/index.html` built with this machine's `sidebar.config.json` | Off     |
 | `ATLAS_DASHBOARD_MCP_COMMAND` | The command that starts the dashboard MCP server, quoted where a path holds spaces             | Off     |
 
+Both pages open without the server. A service worker (`/offline.js`, from
+`apps/server/src/offline`) keeps the last good answer of each page and each
+stored document in the browser, and gives it when the server fails or takes
+over 4 seconds. The server's answer always comes first. Tool calls and
+writes are never kept, so a panel shows its stored copy and says the server
+does not answer. When the server refuses a page or a stored document with a
+401 or 403, every copy in that browser is deleted. A refused tool call or
+write does not pass through the worker and deletes nothing by itself.
+
 Without `ATLAS_SIDEBAR_FILE`, `/sidebar` is not found. Without
 `ATLAS_DASHBOARD_MCP_COMMAND`, every tool call answers
 `server_not_connected`, and the panels show their stored copies, as they do
