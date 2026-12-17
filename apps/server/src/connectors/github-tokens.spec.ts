@@ -46,3 +46,10 @@ test("a key pasted on one line works, and part of one is refused without quoting
   for (const bad of ["", "secret", pem.slice(0, 400)])
     expect(() => GithubTokens.key(bad)).toThrow("not a whole .pem file");
 });
+
+test("a text made to be slow to read is refused at once", () => {
+  const started = performance.now();
+  const text = "-----BEGIN PRIVATE KEY-----a".repeat(20_000);
+  expect(() => GithubTokens.key(text)).toThrow("not a whole .pem file");
+  expect(performance.now() - started).toBeLessThan(1000);
+});

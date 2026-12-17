@@ -28,6 +28,8 @@ test("a read that is under way cannot bring back a deleted or replaced credentia
     store.saved.set("monday", { token: "old" });
     const credentials = new Credentials(store);
     const early = credentials.read("monday");
+    // The read has started and waits in the store before the change is asked for.
+    await Bun.sleep(0);
     const changed = change(credentials);
     store.gate.resolve();
     await early;
