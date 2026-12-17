@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.45.0](https://github.com/lekman/atlas/compare/v0.44.1...v0.45.0) (2026-12-17)
+
+
+### Features
+
+* **server:** open the console and sidebar without the server ([#369](https://github.com/lekman/atlas/issues/369)) ([e702c0a](https://github.com/lekman/atlas/commit/e702c0ac91b213715d860b5e0439bd0542921940))
+
 ## [0.44.1](https://github.com/lekman/atlas/compare/v0.44.0...v0.44.1) (2026-12-17)
 
 
