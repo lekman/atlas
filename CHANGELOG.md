@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.53.0](https://github.com/lekman/atlas/compare/v0.52.0...v0.53.0) (2026-12-18)
+
+
+### Features
+
+* **starmap:** move the 3D view freely, and hold it where the reader puts it ([#388](https://github.com/lekman/atlas/issues/388)) ([7744073](https://github.com/lekman/atlas/commit/774407382decc6eb9cc851b7ff86e42796daa730))
+
 ## [0.52.0](https://github.com/lekman/atlas/compare/v0.51.1...v0.52.0) (2026-12-18)
 
 
