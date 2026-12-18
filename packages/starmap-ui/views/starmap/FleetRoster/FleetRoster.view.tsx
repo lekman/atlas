@@ -75,10 +75,12 @@ const heading: CSSProperties = {
  * auto, which hands it back to the director in one step.
  */
 export function FleetRoster(props: FleetRosterProps) {
-  if (!props.held) return <FleetList {...props} />;
+  // One wrapper in both states, so the list keeps its scroll when the line comes and goes.
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      <CameraHeld {...(props.onAuto ? { onAuto: props.onAuto } : {})} />
+      {props.held ? (
+        <CameraHeld {...(props.onAuto ? { onAuto: props.onAuto } : {})} />
+      ) : null}
       <FleetList {...props} />
     </div>
   );
