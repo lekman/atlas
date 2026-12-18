@@ -2,6 +2,7 @@ import { sampleDataset } from "@atlas/fixtures";
 import { beforeEach, describe, expect, test } from "bun:test";
 
 import { connectSources, createApiContext } from "./api-context";
+import type { BackupWatcher } from "./backup-watcher";
 import { openDatabase, type AtlasDatabase } from "./database";
 import type { GithubReader } from "./github-reader";
 import type { IdleWatcher } from "./idle-with-work";
@@ -96,5 +97,20 @@ describe("connectSources", () => {
     stop();
     for (const each of [github, sessions, idle, roster])
       expect(each.listening()).toBe(0);
+  });
+
+  test("connects the backup watcher, and stops it with the rest", () => {
+    let connected = 0;
+    let stopped = 0;
+    const backup = {
+      connect: () => (connected += 1),
+      stop: () => (stopped += 1),
+    } as unknown as BackupWatcher;
+    const stop = connectSources(
+      createApiContext({ database, version: "0.0.0-test", backup }),
+    );
+    expect([connected, stopped]).toEqual([1, 0]);
+    stop();
+    expect(stopped).toBe(1);
   });
 });

@@ -38,7 +38,6 @@
       "packages/collector/src/index.ts": 10,
       "packages/core/src/agent-questions.ts": 7,
       "packages/core/src/boundaries.ts": 3,
-      "packages/core/src/events.ts": 2,
       "packages/core/src/markdown.ts": 5,
       "packages/core/src/model.ts": 2,
       "packages/core/src/planning.ts": 12,

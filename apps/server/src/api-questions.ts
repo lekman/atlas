@@ -12,6 +12,7 @@ import {
 
 import type { QuestionService } from "./agent-questions";
 import { json, jsonBody, problem } from "./api-reply";
+import type { BackupWatcher } from "./backup-watcher";
 import type { Dispatcher } from "./dispatcher";
 import type { Caller } from "./identity";
 import type { IdleWatcher } from "./idle-with-work";
@@ -119,19 +120,23 @@ export function listQuestions(questions: QuestionService, url: URL): Response {
 
 /**
  * `GET /api/digest`: agents' open questions first, oldest first; then
- * agents idle with open work, longest first; then the alerts the
- * dispatcher left for a digest, newest first.
+ * agents idle with open work, longest first; then a failing backup; then
+ * the alerts the dispatcher left for a digest, newest first.
  */
 export function digest(
   questions: QuestionService,
-  idle?: IdleWatcher,
-  dispatcher?: Dispatcher,
+  {
+    idle,
+    dispatcher,
+    backup,
+  }: { idle?: IdleWatcher; dispatcher?: Dispatcher; backup?: BackupWatcher },
 ): Response {
   return json([
     ...questions
       .list({ states: ["open"] }, everything)
       .map(questionDigestEntry),
     ...(idle?.digest() ?? []),
+    ...(backup?.digest() ?? []),
     ...(dispatcher?.digest() ?? []).map((entry) => ({
       kind: "alert" as const,
       ...entry,

@@ -99,13 +99,14 @@ export function createApiContext(options: ApiOptions): ApiContext {
 }
 
 /**
- * Connects the sources: GitHub events, session status and idle agents go
- * through the record path, and a change in tasks, GitHub state, the
- * roster, sessions or idle agents reloads open pages. Returns a way to
- * stop listening.
+ * Connects the sources: GitHub events, session status, idle agents and the
+ * backup go through the record path, and a change in tasks, GitHub state,
+ * the roster, sessions or idle agents reloads open pages. Returns a way to
+ * stop listening, which also stops the backup watcher.
  */
 export function connectSources(context: ApiContext): () => void {
-  const { tasks, github, sessions, roster, idle, herdr, refresh } = context;
+  const { tasks, github, sessions, roster, idle, herdr, backup, refresh } =
+    context;
   const connection = { dataset: context.read, record: context.record };
   const stopRefreshes = tasks?.subscribe(refresh);
   github?.connect(connection);
@@ -115,6 +116,7 @@ export function connectSources(context: ApiContext): () => void {
   const stopSessions = sessions?.subscribe(refresh);
   idle?.connect(connection);
   herdr?.connect(connection);
+  backup?.connect(connection);
   const stopIdle = idle?.subscribe(refresh);
   return () => {
     stopRefreshes?.();
@@ -122,5 +124,6 @@ export function connectSources(context: ApiContext): () => void {
     stopSessions?.();
     stopRoster?.();
     stopIdle?.();
+    backup?.stop();
   };
 }

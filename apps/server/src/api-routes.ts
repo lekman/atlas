@@ -13,7 +13,7 @@
  * | GET  /api/agents        | Every agent, its client, work, and live session       |
  * | GET  /api/agents/:id/feed | What an agent reported and asked, newest first      |
  * | GET  /api/pull-requests | A pull request reference's card, `?reference=`       |
- * | GET  /api/digest        | Open questions, idle agents with work, then alerts    |
+ * | GET  /api/digest        | Open questions, idle agents, a failing backup, alerts |
  * | GET  /api/questions     | Agents' questions, `?state=open,answered,delivered`    |
  * | POST /api/questions/:id/answer | Answers an agent's question; the first wins     |
  * | POST /api/questions/:id/close  | Closes one: answered elsewhere, or withdrawn   |
@@ -99,7 +99,7 @@ function fixedRoute(
     case "GET /api/agents":
       return json(agentList(context.served(context.read()), context));
     case "GET /api/digest":
-      return digest(context.questions, context.idle, context.dispatcher);
+      return digest(context.questions, context);
     case "GET /api/questions":
       return listQuestions(context.questions, url);
     case "GET /api/pull-requests":

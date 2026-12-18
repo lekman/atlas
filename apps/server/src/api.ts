@@ -10,10 +10,12 @@
  * matches (see `github-reader.ts`). With a session reader, agents' statuses
  * follow the Claude Code sessions on this machine (see `session-source.ts`).
  * With an idle watcher, an agent idle with open work shows a note saying
- * so, and is listed on the digest (see `idle-with-work.ts`).
+ * so, and is listed on the digest (see `idle-with-work.ts`). With a backup
+ * watcher, a failing backup is on the digest too (see `backup-watcher.ts`).
  */
 import type { MessageApi, QuestionService } from "./agent-questions";
 import { connectSources, createApiContext } from "./api-context";
+import type { BackupWatcher } from "./backup-watcher";
 import { handleRequest } from "./api-routes";
 import type { ConnectorRoutes } from "./connectors/connector-routes";
 import type { AtlasDatabase } from "./database";
@@ -77,6 +79,8 @@ export interface ApiOptions {
   herdr?: HerdrWaitingReader;
   /** The status file the backup job writes, for health. */
   backupStatusFile?: string;
+  /** Raises a signal when the backup fails; `close` stops it. Leave out without a status file. */
+  backup?: BackupWatcher;
   /** Pull request cards for references in text. Leave out to keep every reference plain. */
   pullRequests?: PullRequestLookups;
   /**
