@@ -68,7 +68,7 @@ export class Ships {
     this.sky = null;
   }
 
-  /** The ships' groups, for picking. */
+  /** The ships' groups, in the order they came. */
   hulls(): Group[] {
     return [...this.craft.values()].map((c) => c.parts.group);
   }

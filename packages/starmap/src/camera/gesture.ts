@@ -24,8 +24,9 @@ const gap = (pair: Pair) =>
  * a pinch, the change in the fingers' spacing, which zooms; and a drag, the
  * movement of their midpoint, which orbits sideways and tilts up and down.
  * Each part waits out its own dead zone (see `TOUCH`) and then follows the
- * fingers until they lift. One finger, or a third, asks nothing. Pointer
- * samples go in as they arrive; the nudge comes out once a frame.
+ * fingers until they lift. One finger, or a third, asks nothing here
+ * (`PointerDrag` reads one finger). Pointer samples go in as they arrive;
+ * the nudge comes out once a frame.
  */
 export class TouchGesture {
   private readonly fingers = new Map<number, TouchPoint>();
@@ -33,7 +34,6 @@ export class TouchGesture {
   private last: Pair | null = null;
   private readonly live = new Set<Channel>();
   private recent: Movement = STILL;
-  private twoFingers = false;
 
   /** How the fingers moved from one pair of samples to the next. */
   static split(before: Pair, after: Pair): Movement {
@@ -69,21 +69,14 @@ export class TouchGesture {
     });
   }
 
-  /** Whether the touch going on now, or the last one, used two fingers, so the tap that ends it is not read as a pick. */
-  get gestured(): boolean {
-    return this.twoFingers;
-  }
-
-  /** A finger lands. A new touch starts from nothing; the second finger starts the gesture. */
+  /** A finger lands. The second finger starts the gesture. */
   down(id: number, point: TouchPoint): void {
-    if (this.fingers.size === 0) this.twoFingers = false;
     if (this.fingers.size >= 2) return;
     this.fingers.set(id, point);
     if (this.fingers.size < 2) return;
     this.start = this.last = this.pair();
     this.live.clear();
     this.recent = STILL;
-    this.twoFingers = true;
   }
 
   /** A finger moves. Nothing changes until the next `step`, so both fingers of one frame count together. */
@@ -132,7 +125,6 @@ export class TouchGesture {
   cancel(): void {
     this.fingers.clear();
     this.start = this.last = null;
-    this.twoFingers = false;
   }
 
   /** The two fingers down, in the order they landed. */

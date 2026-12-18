@@ -115,4 +115,97 @@ describe("Camerawork", () => {
       before,
     );
   });
+  describe("held by the reader", () => {
+    const auto = Settings.defaults();
+    const free = { ...auto, camera: "free" } as const;
+    const shot = (subject: string) => (): Shot => ({
+      kind: "ship-working",
+      subject,
+      systems: [],
+    });
+
+    /** A camera on the director's shot of `a`, moved by the reader, as the camera goes free. */
+    const held = () => {
+      const camerawork = new Camerawork();
+      camerawork.pose(0, 1, false, stage, auto, shot(a!));
+      camerawork.nudge({ tilt: 0.2, orbit: 0.4, zoom: 0.7 });
+      const moved = camerawork.pose(1, 1, false, stage, auto, shot(a!));
+      return { camerawork, moved };
+    };
+
+    it("stays where the reader put it when the director's next shot is due, and asks no shot", () => {
+      const { camerawork, moved } = held();
+      let asked = 0;
+      const next = () => {
+        asked++;
+        return shot(b!)();
+      };
+      expect(camerawork.pose(1, 1, false, stage, free, next)).toEqual(moved);
+      expect(camerawork.pose(40, 1, false, stage, free, next)).toEqual(moved);
+      expect(asked).toBe(0);
+    });
+
+    it("keeps turning, tilting and zooming around the held view", () => {
+      const { camerawork, moved } = held();
+      camerawork.pose(1, 1, false, stage, free, shot(b!));
+      camerawork.nudge({ tilt: 0, orbit: 0.3, zoom: 0.5 });
+      const turned = camerawork.pose(2, 1, false, stage, free, shot(b!));
+      expect(turned.target).toEqual(moved.target);
+      expect(turned.position).not.toEqual(moved.position);
+      expect(camerawork.adjustment.zoom).toBe(0.5);
+      expect(camerawork.pose(9, 1, false, stage, free, shot(b!))).toEqual(
+        turned,
+      );
+    });
+
+    it("hands back to the director when the camera is auto again, blending from the held view", () => {
+      const { camerawork, moved } = held();
+      camerawork.pose(1, 1, false, stage, free, shot(b!));
+      const start = camerawork.pose(5, 1, false, stage, auto, shot(a!));
+      expect(start).toEqual(moved);
+      expect(camerawork.adjustment).toEqual({ tilt: 0, orbit: 0, zoom: 1 });
+      const later = camerawork.pose(30, 1, false, stage, auto, shot(a!));
+      expect(later.position).not.toEqual(moved.position);
+    });
+
+    it("follows the director on a free camera nobody moved, as after a reload", () => {
+      let asked = 0;
+      const camerawork = new Camerawork();
+      const next = () => {
+        asked++;
+        return shot(a!)();
+      };
+      camerawork.pose(0, 1, true, stage, free, next);
+      camerawork.pose(10, 1, true, stage, free, next);
+      expect(asked).toBe(2);
+    });
+
+    it("lets the director frame another scope, and holds no more until the reader moves again", () => {
+      const { camerawork, moved } = held();
+      camerawork.pose(1, 1, false, stage, free, shot(b!));
+      let asked = 0;
+      const elsewhere = { ...free, scope: "halcyon" };
+      const next = () => {
+        asked++;
+        return shot(b!)();
+      };
+      const start = camerawork.pose(2, 1, false, stage, elsewhere, next);
+      expect(start).toEqual(moved);
+      const later = camerawork.pose(30, 1, false, stage, elsewhere, next);
+      expect(later.position).not.toEqual(moved.position);
+      expect(asked).toBe(2);
+    });
+
+    it("ends the hold in Chart view, so 3D view after it follows the director", () => {
+      const { camerawork, moved } = held();
+      camerawork.pose(1, 1, false, stage, free, shot(b!));
+      const chart = { ...free, view: "chart" } as const;
+      camerawork.pose(2, 1, true, stage, chart, shot(b!));
+      const back = camerawork.pose(3, 1, true, stage, free, shot(b!));
+      expect(back).not.toEqual(moved);
+      expect(back).toEqual(
+        new Camerawork().pose(3, 1, true, stage, auto, shot(b!)),
+      );
+    });
+  });
 });

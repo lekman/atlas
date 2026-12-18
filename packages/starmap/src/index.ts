@@ -4,12 +4,17 @@ export {
   CameraOffset,
   CameraRig,
   CHART,
+  DRAG,
   FOV,
+  PointerDrag,
   type Pose,
   type Stage,
   TOUCH,
   TouchGesture,
   type TouchPoint,
+  WHEEL,
+  type WheelTurn,
+  WheelZoom,
 } from "./camera";
 export {
   CAPTION_FADE,

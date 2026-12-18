@@ -20,8 +20,10 @@ export type StarMapViewProps = Readonly<{
   palette: StatusPalette;
   /** The reader's settings: view, camera, scope, detail and pace. */
   settings: StarMapSettings;
-  /** Called with the ship the reader clicked. */
-  onPick?(shipId: string): void;
+  /** Called each time the reader moves the view with the mouse, fingers or wheel. */
+  onMove?(): void;
+  /** Called when the galaxy is laid out again, as when agents or clients come or go. */
+  onRelayout?(): void;
   /** Called when no renderer can draw here, such as a browser with WebGL turned off. */
   onUnavailable?(): void;
   /** Called once a second with how fast and evenly this device drew. */

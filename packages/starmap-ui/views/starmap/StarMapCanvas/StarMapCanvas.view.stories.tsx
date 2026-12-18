@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect } from "storybook/test";
 
 import { StarMapCanvas } from "./StarMapCanvas.view";
 
@@ -10,7 +10,6 @@ const meta = {
   args: {
     canvasRef: { current: null },
     label: "Star map of agents and their work",
-    onPoint: fn(),
   },
   decorators: [
     (Story) => (
@@ -24,13 +23,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The bare surface: a named picture that reports the point a click lands on. */
-export const ReportsClicks: Story = {
-  play: async ({ canvas, args }) => {
+/** The bare surface: a named picture with a hand for a cursor, which the page does not scroll or zoom under. */
+export const ReadyToGrab: Story = {
+  play: async ({ canvas }) => {
     const picture = canvas.getByRole("img", {
       name: "Star map of agents and their work",
     });
-    await userEvent.click(picture);
-    await expect(args.onPoint).toHaveBeenCalled();
+    const style = getComputedStyle(picture);
+    await expect(style.cursor).toBe("grab");
+    await expect(style.touchAction).toBe("none");
   },
 };

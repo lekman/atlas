@@ -105,11 +105,6 @@ export class Beams {
       .join(" · ");
   }
 
-  /** The beam a ship raised, by key, or null when it has none open. */
-  static ofShip(beams: readonly MapBeam[], ship: string): string | null {
-    return beams.find((b) => b.ship === ship)?.key ?? null;
-  }
-
   /** Where a beam sits in the list: its place from one, and how many there are. */
   static position(
     beams: readonly MapBeam[],

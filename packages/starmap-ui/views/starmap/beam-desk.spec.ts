@@ -56,12 +56,6 @@ describe("BeamDesk", () => {
     expect(BeamDesk.toggleList(talking).open).toBe("early");
   });
 
-  it("opens a clicked ship's beam with the list, and nothing for a ship with none", () => {
-    const picked = BeamDesk.pickShip(BeamDesk.initial(), beams, "ship-middle");
-    expect(picked).toMatchObject({ listOpen: true, open: "middle" });
-    expect(BeamDesk.pickShip(BeamDesk.initial(), beams, "ship-x")).toBeNull();
-  });
-
   it("opens the oldest beam when comms is ticked, and the next after an answer", () => {
     const on = BeamDesk.comms(BeamDesk.initial(), beams, true);
     expect(on.open).toBe("early");
@@ -115,13 +109,10 @@ describe("BeamDesk", () => {
     expect(BeamDesk.comms(on, beams, false).open).toBe("early");
   });
 
-  it("moves past ten skipped beams to the eleventh, and finds a ship's beam beyond the list", () => {
+  it("moves past ten skipped beams to the eleventh", () => {
     const many = Array.from({ length: 11 }, (_, i) => beam(`b${i}`, i));
     let desk = BeamDesk.comms(BeamDesk.initial(), many, true);
     for (let i = 0; i < 10; i++) desk = BeamDesk.close(desk, many);
     expect(desk.open).toBe("b10");
-    expect(BeamDesk.pickShip(BeamDesk.initial(), many, "ship-b10")?.open).toBe(
-      "b10",
-    );
   });
 });

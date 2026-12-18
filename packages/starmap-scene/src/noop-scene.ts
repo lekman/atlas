@@ -4,8 +4,7 @@ import type { Scene, StatusPalette } from "./types";
 
 /**
  * A renderer that draws nothing and remembers what it was asked, for tests
- * and for places with no screen. It picks the first ship of the last frame
- * at the origin, so a click can be tested too.
+ * and for places with no screen.
  */
 export class NoopScene implements Scene {
   /** The calls made, in order, by name. */
@@ -43,10 +42,6 @@ export class NoopScene implements Scene {
   /** Every point shows at the top left. */
   project(_position: Vector): { x: number; y: number } | null {
     return { x: 0, y: 0 };
-  }
-
-  pick(x: number, y: number): string | null {
-    return x === 0 && y === 0 ? (this.frame?.ships[0]?.id ?? null) : null;
   }
 
   dispose(): void {

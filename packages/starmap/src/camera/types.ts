@@ -34,7 +34,7 @@ export const CHART = {
 } as const;
 
 /**
- * What the reader's two fingers ask of the 3D view in one step: radians of
+ * What the reader's fingers, mouse or wheel ask of the 3D view in one step: radians of
  * tilt (positive raises the camera above the plane), radians of orbit
  * around what it looks at, and a factor on its distance (below 1 is nearer).
  */
@@ -44,7 +44,7 @@ export interface CameraNudge {
   zoom: number;
 }
 
-/** One finger on the canvas, in CSS pixels from its top left. */
+/** One finger, or the mouse or pen, on the canvas, in CSS pixels from its top left. */
 export interface TouchPoint {
   x: number;
   y: number;
@@ -65,6 +65,43 @@ export const TOUCH = {
   share: 0.5,
   moving: 1,
   memory: 0.75,
+} as const;
+
+/**
+ * One pointer dragged across the canvas: a mouse or pen with its main
+ * button, or one finger. It turns the view at the rate of a two-finger
+ * drag (`TOUCH.turn`), once it has moved `deadZone` pixels since it went
+ * down, so a press that does not move asks nothing.
+ */
+export const DRAG = {
+  deadZone: 4,
+} as const;
+
+/**
+ * One turn of the wheel as the browser reports it: how far down it
+ * scrolled, in the unit `deltaMode` names (0 pixels, 1 lines, 2 pages),
+ * and whether the Control key was held, as it is for a trackpad pinch.
+ */
+export interface WheelTurn {
+  deltaY: number;
+  deltaMode: number;
+  ctrlKey: boolean;
+}
+
+/**
+ * The mouse wheel, and a trackpad pinch, which the browser sends as a
+ * wheel event with the Control key held. Each pixel of scroll changes the
+ * camera's distance by a factor of e to the power `pixel`, and each pixel
+ * of pinch by e to the power `pinch`. A line counts as `line` pixels and a
+ * page as `page`. One event moves the distance by e to the power `most`
+ * at most, so a fast wheel does not jump.
+ */
+export const WHEEL = {
+  pixel: 0.002,
+  pinch: 0.01,
+  line: 16,
+  page: 800,
+  most: 0.5,
 } as const;
 
 /**

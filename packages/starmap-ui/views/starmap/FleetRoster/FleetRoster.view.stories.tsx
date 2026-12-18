@@ -122,3 +122,17 @@ export const LargeFleetGrouped: Story = {
     await expect(rowOf(5).top).toBeGreaterThanOrEqual(bottom - 1);
   },
 };
+
+/** The reader moved the camera, so a line above the list says it is held there, and Camera on auto hands it back. */
+export const CameraHeld: Story = {
+  args: { held: true, onAuto: fn() },
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Camera held where you moved it.",
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Camera on auto" }),
+    );
+    await expect(args.onAuto).toHaveBeenCalledTimes(1);
+  },
+};

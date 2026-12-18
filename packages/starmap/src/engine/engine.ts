@@ -83,7 +83,7 @@ export class StarMapEngine {
     return happened;
   }
 
-  /** Turns, tilts or zooms the 3D view from the reader's fingers; see `Camerawork`. */
+  /** Turns, tilts or zooms the 3D view from the reader's mouse, fingers or wheel; see `Camerawork`. */
   nudge(delta: CameraNudge): void {
     this.camerawork.nudge(delta);
   }

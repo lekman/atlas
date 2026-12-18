@@ -17,7 +17,7 @@ export type StarMapScreenProps = Readonly<{
   systems: ReadonlyArray<{ id: string; name: string }>;
   /** Called to narrow to a system, or null for every system. */
   onScope(clientId: string | null): void;
-  /** Called with a ship clicked on the map that has no open beam. */
+  /** Called with a ship whose agent the reader opens from the Fleet panel. */
   onOpenAgent(id: string): void;
   /** The questions agents ask the reader, and how to answer them; without it there is no Beams panel. */
   beams?: BeamFeed;
