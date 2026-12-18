@@ -27,6 +27,8 @@ export type FleetRosterProps = Readonly<{
   grouped?: boolean;
   /** How many ships the reader's options leave out, to say so when none show. */
   hidden?: number;
+  /** The reader moved the camera, so it stays where they left it until they follow a ship. */
+  held?: boolean;
 }>;
 
 /** The list's box: it scrolls past the height `Roster.height` gives it. */
@@ -65,9 +67,25 @@ const heading: CSSProperties = {
  * a heading for each status in the same order. Follow pins the camera to a
  * ship, and Open agent opens its agent. Rows and headings keep one line each, at a fixed height, so the
  * list shows exactly five ships, with the headings above them when grouped;
- * a longer fleet scrolls inside it, so the panel keeps its size.
+ * a longer fleet scrolls inside it, so the panel keeps its size. While the
+ * reader holds the camera, a line above the list says so, and how to let
+ * it move again: here, by following a ship.
  */
 export function FleetRoster(props: FleetRosterProps) {
+  if (!props.held) return <FleetList {...props} />;
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <p role="status" style={{ margin: 0, ...HudShape.quiet }}>
+        Camera held where you moved it. Follow a ship, then stop following, to
+        let it roam again.
+      </p>
+      <FleetList {...props} />
+    </div>
+  );
+}
+
+/** The roster's list of ships, or the line that says there are none. */
+function FleetList(props: FleetRosterProps) {
   const { rows, palette, following, onFollow, hidden = 0 } = props;
   if (!rows.length)
     return (

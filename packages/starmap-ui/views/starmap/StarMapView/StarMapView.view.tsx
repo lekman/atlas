@@ -22,8 +22,9 @@ const EMPTY: Overlay = { labels: [], caption: null };
  * frame to the app's renderer. A new reading moves ships by its status
  * changes, or lays the galaxy out again when its shape changed. A drag on
  * the canvas, with the mouse or one finger, turns and tilts the 3D view
- * around what it shows; two fingers and the wheel zoom it. A click on the
- * canvas does nothing: the Fleet panel follows and opens agents.
+ * around what it shows; two fingers and the wheel zoom it, and `onMove`
+ * hears of it. A click on the canvas does nothing: the Fleet panel follows
+ * and opens agents.
  */
 export function StarMapView(props: StarMapViewProps) {
   const { dataset, palette, settings } = props;
@@ -39,7 +40,9 @@ export function StarMapView(props: StarMapViewProps) {
   const latest = useRef(props);
   latest.current = props;
   const applied = useRef(-1);
-  useCanvasInput(canvas, live);
+  const moved = useRef<(() => void) | undefined>(undefined);
+  moved.current = props.onMove;
+  useCanvasInput(canvas, live, moved);
 
   useEffect(() => {
     if (!canvas.current) return;

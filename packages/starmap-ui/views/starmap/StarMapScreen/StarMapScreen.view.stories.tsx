@@ -135,6 +135,50 @@ export const AClickOnTheMapOpensNothing: Story = {
   },
 };
 
+/**
+ * A mouse drag on the map while the director has the camera holds the
+ * camera where the reader left it, and the Fleet panel says so. Following
+ * a ship hands the camera back, and the line goes.
+ */
+export const MovingTheViewHoldsTheCamera: Story = {
+  play: async ({ canvas }) => {
+    const picture = canvas.getByRole("img", { name: /Star map/ });
+    const box = picture.getBoundingClientRect();
+    const fire = (type: string, x: number) =>
+      picture.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: 1,
+          pointerType: "mouse",
+          button: 0,
+          clientX: box.left + x,
+          clientY: box.top + 200,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    const fleet = within(canvas.getByRole("region", { name: "Fleet" }));
+    await expect(fleet.queryByRole("status")).toBeNull();
+    fire("pointerdown", 200);
+    for (let x = 210; x <= 260; x += 10) {
+      fire("pointermove", x);
+      await new Promise((done) => requestAnimationFrame(() => done(null)));
+    }
+    fire("pointerup", 260);
+    await waitFor(() =>
+      expect(fleet.getByRole("status")).toHaveTextContent(
+        "Camera held where you moved it.",
+      ),
+    );
+    await expect((store.load() as StarMapSettings).camera).toBe("free");
+    const [follow] = fleet.getAllByRole("button", { name: /^Follow / });
+    await userEvent.click(follow!);
+    await waitFor(() =>
+      expect((store.load() as StarMapSettings).camera).toBe("pinned"),
+    );
+    await expect(fleet.queryByRole("status")).toBeNull();
+  },
+};
+
 /** Storage that throws on every call: the screen opens on the defaults and works. */
 export const BlockedStorage: Story = {
   decorators: [

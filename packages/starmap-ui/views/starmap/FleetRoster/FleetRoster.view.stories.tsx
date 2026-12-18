@@ -122,3 +122,13 @@ export const LargeFleetGrouped: Story = {
     await expect(rowOf(5).top).toBeGreaterThanOrEqual(bottom - 1);
   },
 };
+
+/** The reader moved the camera, so a line above the list says it is held there and how to let it roam again. */
+export const CameraHeld: Story = {
+  args: { held: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Camera held where you moved it.",
+    );
+  },
+};

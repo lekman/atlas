@@ -57,4 +57,16 @@ describe("Screen", () => {
       transit: "#c8d2e0",
     });
   });
+  it("holds the camera when the reader moves the 3D view on auto, and nowhere else", () => {
+    const auto = Settings.defaults();
+    expect(Screen.hold(auto)).toMatchObject({ camera: "free" });
+    expect(Screen.hold({ ...auto, view: "chart" })).toBeNull();
+    expect(Screen.hold(Screen.follow(auto, "a"))).toBeNull();
+    const free = Screen.hold(auto)!;
+    expect(Screen.hold(free)).toBeNull();
+    expect(Screen.follow(free, "a")).toMatchObject({ camera: "pinned" });
+    expect(Screen.follow(Screen.follow(free, "a"), null)).toMatchObject({
+      camera: "auto",
+    });
+  });
 });

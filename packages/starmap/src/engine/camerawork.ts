@@ -14,13 +14,20 @@ import { Vectors } from "../vectors";
 const phase = (subject: string) =>
   (PlanetDesigns.hash(subject) / 2 ** 32) * Math.PI * 2;
 
+/** The name the reader's adjustment keeps while the view is held, so it lasts while the hold does. */
+const HELD = "held";
+
 /**
  * Where the camera is at each moment: the Chart spin, a pinned ship, or the
  * director's shot, blended from the last pose whenever the shot changes.
  * Under reduced motion it jumps instead of blending, and holds still. In
  * 3D view the reader's mouse, fingers and wheel turn, tilt and zoom the
- * shot around what it looks at; that adjustment lasts as long as the shot, so a pinned ship
- * keeps it and the director's next shot starts from its own framing.
+ * shot around what it looks at; that adjustment lasts as long as the shot,
+ * so a pinned ship keeps it and the director's next shot starts from its
+ * own framing. With the camera "free", the reader has taken it over: the
+ * view freezes where it is, the director is not asked for shots, and the
+ * reader's adjustment turns, tilts and zooms around that frozen view until
+ * the camera is "auto" or "pinned" again.
  */
 export class Camerawork {
   private shown: {
@@ -35,6 +42,8 @@ export class Camerawork {
     blend: 0,
   };
   private last: Pose | null = null;
+  /** The view frozen when the camera went free; null while it is not. */
+  private held: Pose | null = null;
   /** The current shot's own pose, before the reader's adjustment; null in Chart view. */
   private base: Pose | null = null;
   private readonly offset = new CameraOffset();
@@ -68,10 +77,16 @@ export class Camerawork {
         aspect,
       ));
     }
+    const free = settings.camera === "free";
+    if (free && this.held) return this.hold(this.held);
+    // Leaving the hold, the next shot blends in from the frozen view.
+    if (this.held) this.shown.shot = this.held = null;
     const shot: Shot | null =
       settings.camera === "pinned" && settings.pinned
         ? { kind: "ship-working", subject: settings.pinned, systems: [] }
-        : direct();
+        : free && this.shown.shot
+          ? this.shown.shot
+          : direct();
     if (
       shot?.subject !== this.shown.shot?.subject ||
       shot?.kind !== this.shown.shot?.kind
@@ -114,6 +129,20 @@ export class Camerawork {
             Blend.ease(elapsed, this.shown.blend),
           )
         : pose;
-    return this.last;
+    return free ? this.hold(this.last) : this.last;
+  }
+
+  /**
+   * The frozen view `held`, with the reader's adjustment around it. The
+   * first time, it freezes the pose shown now, which already holds any
+   * adjustment, so the adjustment starts again from nothing.
+   */
+  private hold(held: Pose): Pose {
+    if (this.held !== held) {
+      this.held = held;
+      this.offset.follow(HELD);
+    }
+    this.base = held;
+    return (this.last = this.offset.apply(held));
   }
 }

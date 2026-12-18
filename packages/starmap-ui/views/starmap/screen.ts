@@ -38,6 +38,17 @@ export class Screen {
   }
 
   /**
+   * The settings once the reader moved the 3D view while the director had
+   * the camera: the camera goes free, and stays where the reader left it
+   * until they follow a ship. Null when nothing changes: in Chart view,
+   * with a pinned ship, or when it is free already.
+   */
+  static hold(settings: StarMapSettings): StarMapSettings | null {
+    if (settings.view !== "3d" || settings.camera !== "auto") return null;
+    return { ...settings, camera: "free" };
+  }
+
+  /**
    * The settings following the ship whose beam opened, in 3D view only, so
    * the camera holds on it while the answer is written; null when nothing
    * changes.
