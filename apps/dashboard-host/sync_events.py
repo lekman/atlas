@@ -15,7 +15,7 @@ import json, os, shutil, subprocess, sys, time, datetime as dt, urllib.request
 UTC = dt.timezone.utc
 SKIP_PREFIX = ("canceled:", "cancelled:", "declined:")
 CALENDAR_CONFIG = os.path.expanduser("~/.claude/calendar.json")
-# dashboard_mcp.py stops this script after 150 s. Every feed shares a budget
+# The dashboard host's Refresh (sync-now.ts) stops this script after 150 s. Every feed shares a budget
 # below that, so a slow feed marks itself not ok and events.json is still written.
 BUDGET_SECONDS = 120
 ICS_TIMEOUT = 60
