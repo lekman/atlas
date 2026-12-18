@@ -3,10 +3,8 @@
 The local MCP server that the sidebar calls as `host:dashboard`. It talks
 MCP over stdio.
 
-It is written twice for now. The TypeScript host runs on Bun, from
-`src/main.ts`, and is the one to register. The Python host,
-`dashboard_mcp.py`, still works, and a later change removes it. Both offer
-the same 35 tools with the same names, inputs and answers.
+It runs on Bun, from `src/main.ts`. It offers the same tools, with the same
+names, inputs and answers, as the Python host it replaced.
 
 Three things start it:
 
@@ -41,20 +39,6 @@ Three Python files stay, and the TypeScript host uses them:
 | `sync_events.py`   | Reads the calendar feeds with Python's iCalendar libraries, through `uv`, as before          |
 | `host_network.py`  | A separate launchd job that reports this machine's network. It is not part of the MCP server |
 | `release_state.py` | In the configuration folder. `release_status` runs it with `/usr/bin/python3`, as before     |
-
-The Python host's files:
-
-| File                | What it does                                                              |
-| ------------------- | ------------------------------------------------------------------------- |
-| `dashboard_mcp.py`  | The server: the tool list, the worklist, task actions, Commander requests |
-| `host_config.py`    | Where the configuration folder and the vault are, and the client maps     |
-| `tasks_source.py`   | Reads and writes the task database through its MCP server                 |
-| `herdr.py`          | Reads Herdr's terminals and the Claude transcripts behind them            |
-| `sync_tasks.py`     | Parses `Dashboard.md` into worklist items                                 |
-| `dashboard_edit.py` | Ticks or moves one `Dashboard.md` item                                    |
-| `sync_events.py`    | Reads the calendar feeds for the Refresh button                           |
-| `sync_jira.py`      | Reads the Jira tickets for the Refresh button                             |
-| `admin_pack.py`     | Reads Admin's finance pack on this machine for Radar's Finance area       |
 
 ## Configuration
 
@@ -145,9 +129,6 @@ which reads the same server's event log. `ATLAS_SERVER_URL` is used instead of
 When the server does not answer, a call fails and says so. If a change may
 have been made before the answer was lost, the words say that too. It never runs on
 this machine instead, because each machine could then change its own copy.
-
-To go back to the Python host, set `command` to `/usr/bin/python3` and the
-argument to `/path/to/atlas/apps/dashboard-host/dashboard_mcp.py`.
 
 The Atlas server starts the command with the MCP SDK's default environment
 (`HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER`), so a `DASHBOARD_HOME`
@@ -299,6 +280,4 @@ that runs it, and declare `herdr_commands` and `herdr_upload` on the console
 artifact, so the page may call them.
 
 Run the TypeScript tests with `bun test packages/dashboard-host packages/dashboard-host-adapters apps/dashboard-host`,
-and the Python ones with `python3 -m unittest discover -s apps/dashboard-host/tests`.
-The screens in the answering tests are the Python tests' screens, byte for
-byte.
+and the calendar read's with `python3 -m unittest discover -s apps/dashboard-host/tests`.
