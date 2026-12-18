@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.51.1](https://github.com/lekman/atlas/compare/v0.51.0...v0.51.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **starmap:** lead each fleet row with the agent's name ([#386](https://github.com/lekman/atlas/issues/386)) ([47f2601](https://github.com/lekman/atlas/commit/47f2601022c092f4c0ac66c63e535e5fb9971806))
+
 ## [0.51.0](https://github.com/lekman/atlas/compare/v0.50.0...v0.51.0) (2026-12-17)
 
 
