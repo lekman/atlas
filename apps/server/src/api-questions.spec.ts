@@ -11,6 +11,7 @@ import {
   questionDigestEntry,
 } from "./api-questions";
 import { openDatabase } from "./database";
+import type { BackupWatcher } from "./backup-watcher";
 import type { Dispatcher } from "./dispatcher";
 import type { Caller } from "./identity";
 import { appendEvent, seedDataset } from "./store";
@@ -102,7 +103,7 @@ describe("listQuestions and digest", () => {
     expect(await list("")).toHaveLength(1);
   });
 
-  test("puts open questions first, then idle agents, then alerts", async () => {
+  test("puts open questions first, then idle agents, a failing backup, then alerts", async () => {
     const alert = {
       repository: "example/app",
       number: 7,
@@ -112,9 +113,13 @@ describe("listQuestions and digest", () => {
       decidedAt: "2026-03-12T09:00:00Z",
     };
     const dispatcher = { digest: () => [alert] } as unknown as Dispatcher;
-    const entries = await digest(questions, undefined, dispatcher).json();
+    const backup = {
+      digest: () => [{ kind: "backup", since: alert.decidedAt, text: "x" }],
+    } as unknown as BackupWatcher;
+    const entries = await digest(questions, { dispatcher, backup }).json();
     expect(entries.map((entry: { kind: string }) => entry.kind)).toEqual([
       "question",
+      "backup",
       "alert",
     ]);
     expect(entries[0]).toEqual(

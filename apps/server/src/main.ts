@@ -17,6 +17,7 @@ import { createHostNetwork, tailscaleDevices } from "./host-network";
 import { refuseMcpMethod } from "./mcp-method";
 import { requestLine } from "./request-log";
 import { AgentStartup } from "./startup/agents";
+import { BackupStartup } from "./startup/backup";
 import { ConnectorStartup } from "./startup/connectors";
 import { DashboardStartup } from "./startup/dashboard";
 import { GithubStartup } from "./startup/github";
@@ -61,6 +62,7 @@ const reports = ReportStartup.routes(configuration, database, {
 });
 
 const connectors = ConnectorStartup.create(configuration);
+const backup = BackupStartup.create(configuration, database);
 
 // Every start is a new build, so open pages reload when they reconnect.
 const build = `${rootPackage.version}-${Date.now().toString(36)}`;
@@ -71,6 +73,7 @@ const api = createApi({
   requireTokens: configuration.requireTokens,
   fakeDevelopment: configuration.fakeDevelopment,
   backupStatusFile: configuration.backupStatusFile,
+  ...(backup ? { backup } : {}),
   ...(tasks ? { tasks } : {}),
   ...(github ? { github } : {}),
   ...(pullRequests ? { pullRequests } : {}),
@@ -98,6 +101,7 @@ sessions?.poll();
 sessions?.start();
 idle?.check();
 idle?.start();
+backup?.start();
 herdr?.start();
 
 const server = Bun.serve({

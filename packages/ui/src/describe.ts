@@ -7,6 +7,7 @@ import {
   findRecord,
   type AtlasEvent,
   type Dataset,
+  type SignalEvent,
 } from "@atlas/core";
 import type { World } from "@atlas/worlds";
 
@@ -23,6 +24,29 @@ function nameOf(dataset: Dataset, id: string): string {
   const found = findRecord(dataset, id);
   if (!found) return id;
   return "title" in found.record ? found.record.title : found.record.name;
+}
+
+/**
+ * What a signal's line names: a usage limit or an idle agent its agent, a
+ * question its task or else the asking session, a backup signal the backup,
+ * and a GitHub signal its first matched item or else its repository.
+ */
+function subjectOf(before: Dataset, event: SignalEvent): string {
+  switch (event.kind) {
+    case "usage-limit":
+    case "agent":
+      return nameOf(before, event.agentId);
+    case "question": {
+      const task = event.recordIds[0];
+      return task ? nameOf(before, task) : event.session;
+    }
+    case "backup":
+      return "Backup";
+    default: {
+      const first = event.recordIds[0];
+      return first ? nameOf(before, first) : event.repository;
+    }
+  }
 }
 
 /** `before` is the dataset as it was when the event arrived, for "from" states. */
@@ -45,32 +69,12 @@ export function describeEvent(
         nameOf(before, event.recordId),
         event.text,
       );
-    case "signal": {
-      // A usage limit or an idle agent names its agent. Otherwise the first
-      // matched item names the subject, and an unmatched signal names its
-      // repository.
-      if (event.kind === "usage-limit" || event.kind === "agent")
-        return phrases.external(
-          externalSourceNames[event.source],
-          nameOf(before, event.agentId),
-          event.text,
-        );
-      // A question names its task when it has one, else the asking session.
-      if (event.kind === "question") {
-        const task = event.recordIds[0];
-        return phrases.external(
-          externalSourceNames[event.source],
-          task ? nameOf(before, task) : event.session,
-          event.text,
-        );
-      }
-      const first = event.recordIds[0];
+    case "signal":
       return phrases.external(
         externalSourceNames[event.source],
-        first ? nameOf(before, first) : event.repository,
+        subjectOf(before, event),
         event.text,
       );
-    }
     case "agent-question": {
       const task = event.recordIds[0];
       return phrases.external(
@@ -86,17 +90,13 @@ export function describeEvent(
         event.text,
       );
     case "dispatch":
-      if (event.rule === "nudge-idle-with-work")
-        return phrases.external(
-          dispatcherName,
-          nameOf(before, event.agentId),
-          event.text,
-        );
       return phrases.external(
         dispatcherName,
-        event.taskId && findRecord(before, event.taskId)
-          ? nameOf(before, event.taskId)
-          : event.repository,
+        event.rule === "nudge-idle-with-work"
+          ? nameOf(before, event.agentId)
+          : event.taskId && findRecord(before, event.taskId)
+            ? nameOf(before, event.taskId)
+            : event.repository,
         event.text,
       );
     case "status-change": {
