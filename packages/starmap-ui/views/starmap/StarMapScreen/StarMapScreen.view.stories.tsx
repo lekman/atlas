@@ -137,8 +137,9 @@ export const AClickOnTheMapOpensNothing: Story = {
 
 /**
  * A mouse drag on the map while the director has the camera holds the
- * camera where the reader left it, and the Fleet panel says so. Following
- * a ship hands the camera back, and the line goes.
+ * camera where the reader left it, and the Fleet panel says so. Camera on
+ * auto hands the camera back in one step, and the line goes; a second drag
+ * holds it again, and following a ship hands it back too.
  */
 export const MovingTheViewHoldsTheCamera: Story = {
   play: async ({ canvas }) => {
@@ -156,20 +157,34 @@ export const MovingTheViewHoldsTheCamera: Story = {
           cancelable: true,
         }),
       );
+    const drag = async () => {
+      fire("pointerdown", 200);
+      for (let x = 210; x <= 260; x += 10) {
+        fire("pointermove", x);
+        await new Promise((done) => requestAnimationFrame(() => done(null)));
+      }
+      fire("pointerup", 260);
+    };
     const fleet = within(canvas.getByRole("region", { name: "Fleet" }));
     await expect(fleet.queryByRole("status")).toBeNull();
-    fire("pointerdown", 200);
-    for (let x = 210; x <= 260; x += 10) {
-      fire("pointermove", x);
-      await new Promise((done) => requestAnimationFrame(() => done(null)));
-    }
-    fire("pointerup", 260);
+    await drag();
     await waitFor(() =>
       expect(fleet.getByRole("status")).toHaveTextContent(
         "Camera held where you moved it.",
       ),
     );
     await expect((store.load() as StarMapSettings).camera).toBe("free");
+    await userEvent.click(
+      fleet.getByRole("button", { name: "Camera on auto" }),
+    );
+    await waitFor(() =>
+      expect((store.load() as StarMapSettings).camera).toBe("auto"),
+    );
+    await expect(fleet.queryByRole("status")).toBeNull();
+    await drag();
+    await waitFor(() =>
+      expect((store.load() as StarMapSettings).camera).toBe("free"),
+    );
     const [follow] = fleet.getAllByRole("button", { name: /^Follow / });
     await userEvent.click(follow!);
     await waitFor(() =>

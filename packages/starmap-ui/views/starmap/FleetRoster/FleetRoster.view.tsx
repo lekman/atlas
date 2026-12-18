@@ -1,6 +1,7 @@
 import type { StatusPalette } from "@atlas/starmap-scene";
 import type { CSSProperties } from "react";
 
+import { CameraHeld } from "../CameraHeld";
 import { FleetRow, ROW } from "../FleetRow";
 import { Roster, type RosterRow } from "../roster";
 import { HudShape } from "../hud";
@@ -29,6 +30,8 @@ export type FleetRosterProps = Readonly<{
   hidden?: number;
   /** The reader moved the camera, so it stays where they left it until they follow a ship. */
   held?: boolean;
+  /** Called to hand a held camera back to the director; without it the held line has no button. */
+  onAuto?(): void;
 }>;
 
 /** The list's box: it scrolls past the height `Roster.height` gives it. */
@@ -68,17 +71,14 @@ const heading: CSSProperties = {
  * ship, and Open agent opens its agent. Rows and headings keep one line each, at a fixed height, so the
  * list shows exactly five ships, with the headings above them when grouped;
  * a longer fleet scrolls inside it, so the panel keeps its size. While the
- * reader holds the camera, a line above the list says so, and how to let
- * it move again: here, by following a ship.
+ * reader holds the camera, a line above the list says so, beside Camera on
+ * auto, which hands it back to the director in one step.
  */
 export function FleetRoster(props: FleetRosterProps) {
   if (!props.held) return <FleetList {...props} />;
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      <p role="status" style={{ margin: 0, ...HudShape.quiet }}>
-        Camera held where you moved it. Follow a ship, then stop following, to
-        let it roam again.
-      </p>
+      <CameraHeld {...(props.onAuto ? { onAuto: props.onAuto } : {})} />
       <FleetList {...props} />
     </div>
   );

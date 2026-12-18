@@ -64,6 +64,10 @@ describe("Screen", () => {
     expect(Screen.hold(Screen.follow(auto, "a"))).toBeNull();
     const free = Screen.hold(auto)!;
     expect(Screen.hold(free)).toBeNull();
+    expect(Screen.follow(free, null)).toMatchObject({
+      camera: "auto",
+      pinned: null,
+    });
     expect(Screen.follow(free, "a")).toMatchObject({ camera: "pinned" });
     expect(Screen.follow(Screen.follow(free, "a"), null)).toMatchObject({
       camera: "auto",

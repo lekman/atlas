@@ -24,7 +24,7 @@ import type { StarMapScreenProps } from "./types";
  * to a pill. Open agent in the roster opens a ship's agent; a click on the
  * map itself does nothing, and a drag moves its view. Moving the view
  * while the director has the camera holds it there, and the Fleet panel
- * says so, until the reader follows a ship. The fleet
+ * says so, until the reader presses Camera on auto or follows a ship. The fleet
  * keeps to the system in scope, as the map does; its "…" options group it
  * by status and hide docked ships, from the roster only. Beams leaves out
  * beams cleared by hand and those older than its age limit. The view,
@@ -90,6 +90,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
           palette={palette}
           following={settings.pinned}
           held={settings.camera === "free"}
+          onAuto={() => change(Screen.follow(settings, null))}
           onFollow={(id) => change(Screen.follow(settings, id))}
           onOpen={props.onOpenAgent}
         />
