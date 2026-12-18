@@ -54,17 +54,17 @@ export const Ship: Story = {
   },
 };
 
-/** A ship that named itself: the agent's name still leads, with the ship's name on hover, and the status line is unchanged. */
+/** A ship that named itself: the agent's name leads, and the ship's name opens the status line, as the map's captions use it. */
 export const NamedShip: Story = {
   name: "Named Ship",
   args: { row: { ...row, ship: "Measure Twice, Merge Once" } },
   play: async ({ canvas, args }) => {
     await expect(canvas.getByText(row.name)).toBeVisible();
-    await expect(canvas.getByText(row.name)).toHaveAttribute(
-      "title",
-      "Measure Twice, Merge Once",
-    );
-    await expect(canvas.getByText(`${row.word} · ${row.system}`)).toBeVisible();
+    await expect(
+      canvas.getByText(
+        `Measure Twice, Merge Once · ${row.word} · ${row.system}`,
+      ),
+    ).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: `Follow ${row.name}` }),
     );

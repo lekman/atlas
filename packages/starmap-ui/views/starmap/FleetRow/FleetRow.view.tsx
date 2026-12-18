@@ -26,7 +26,8 @@ export type FleetRowProps = Readonly<{
  * ship's agent in Agents on its live terminal. Both keep their plain words
  * in every world. A long name ends in an ellipsis, so every row is the
  * same height. The first line is always the agent's name, so the fleet reads
- * as the agents you know; a name the ship chose for itself shows on hover.
+ * as the agents you know. A name the ship chose for itself leads the second
+ * line, since the map's captions use it; the whole line shows on hover.
  */
 export function FleetRow({
   row,
@@ -56,7 +57,6 @@ export function FleetRow({
       />
       <span style={{ minWidth: 0 }}>
         <span
-          title={row.ship}
           style={{
             display: "block",
             overflow: "hidden",
@@ -67,6 +67,7 @@ export function FleetRow({
           {row.name}
         </span>
         <small
+          title={[row.ship, row.word, row.system].filter(Boolean).join(" · ")}
           style={{
             ...HudShape.dense,
             display: "block",
@@ -75,6 +76,7 @@ export function FleetRow({
             whiteSpace: "nowrap",
           }}
         >
+          {row.ship ? `${row.ship} · ` : null}
           {row.word} · {row.system}
         </small>
       </span>
