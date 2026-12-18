@@ -62,6 +62,10 @@ describe("Settings", () => {
     ]);
   });
 
+  it("opens a held camera on auto, since the view it held is not kept", () => {
+    expect(Settings.parse({ camera: "free" }).camera).toBe("auto");
+  });
+
   it("drops a pin with no ship", () => {
     expect(Settings.parse({ camera: "pinned", pinned: null }).camera).toBe(
       "auto",

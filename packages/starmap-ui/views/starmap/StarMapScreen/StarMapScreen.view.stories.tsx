@@ -139,7 +139,8 @@ export const AClickOnTheMapOpensNothing: Story = {
  * A mouse drag on the map while the director has the camera holds the
  * camera where the reader left it, and the Fleet panel says so. Camera on
  * auto hands the camera back in one step, and the line goes; a second drag
- * holds it again, and following a ship hands it back too.
+ * holds it again, and following a ship hands it back too. Chart view ends
+ * a hold, so the line shows only in 3D view.
  */
 export const MovingTheViewHoldsTheCamera: Story = {
   play: async ({ canvas }) => {
@@ -151,6 +152,7 @@ export const MovingTheViewHoldsTheCamera: Story = {
           pointerId: 1,
           pointerType: "mouse",
           button: 0,
+          buttons: type === "pointerup" ? 0 : 1,
           clientX: box.left + x,
           clientY: box.top + 200,
           bubbles: true,
@@ -189,6 +191,18 @@ export const MovingTheViewHoldsTheCamera: Story = {
     await userEvent.click(follow!);
     await waitFor(() =>
       expect((store.load() as StarMapSettings).camera).toBe("pinned"),
+    );
+    await expect(fleet.queryByRole("status")).toBeNull();
+    await userEvent.click(
+      fleet.getAllByRole("button", { name: /^Stop following / })[0]!,
+    );
+    await drag();
+    await waitFor(() =>
+      expect((store.load() as StarMapSettings).camera).toBe("free"),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Chart view" }));
+    await waitFor(() =>
+      expect(store.load()).toMatchObject({ view: "chart", camera: "auto" }),
     );
     await expect(fleet.queryByRole("status")).toBeNull();
   },

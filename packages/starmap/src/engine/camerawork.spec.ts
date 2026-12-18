@@ -158,16 +158,6 @@ describe("Camerawork", () => {
       );
     });
 
-    it("comes back from Chart view to the held view", () => {
-      const { camerawork, moved } = held();
-      camerawork.pose(1, 1, false, stage, free, shot(b!));
-      const chart = { ...free, view: "chart" } as const;
-      camerawork.pose(2, 1, false, stage, chart, shot(b!));
-      expect(camerawork.pose(3, 1, false, stage, free, shot(b!))).toEqual(
-        moved,
-      );
-    });
-
     it("hands back to the director when the camera is auto again, blending from the held view", () => {
       const { camerawork, moved } = held();
       camerawork.pose(1, 1, false, stage, free, shot(b!));
@@ -178,16 +168,44 @@ describe("Camerawork", () => {
       expect(later.position).not.toEqual(moved.position);
     });
 
-    it("asks the director once for a view to hold when nothing was shown yet", () => {
+    it("follows the director on a free camera nobody moved, as after a reload", () => {
       let asked = 0;
       const camerawork = new Camerawork();
-      const first = () => {
+      const next = () => {
         asked++;
         return shot(a!)();
       };
-      const pose = camerawork.pose(0, 1, true, stage, free, first);
-      expect(camerawork.pose(10, 1, true, stage, free, first)).toEqual(pose);
-      expect(asked).toBe(1);
+      camerawork.pose(0, 1, true, stage, free, next);
+      camerawork.pose(10, 1, true, stage, free, next);
+      expect(asked).toBe(2);
+    });
+
+    it("lets the director frame another scope, and holds no more until the reader moves again", () => {
+      const { camerawork, moved } = held();
+      camerawork.pose(1, 1, false, stage, free, shot(b!));
+      let asked = 0;
+      const elsewhere = { ...free, scope: "halcyon" };
+      const next = () => {
+        asked++;
+        return shot(b!)();
+      };
+      const start = camerawork.pose(2, 1, false, stage, elsewhere, next);
+      expect(start).toEqual(moved);
+      const later = camerawork.pose(30, 1, false, stage, elsewhere, next);
+      expect(later.position).not.toEqual(moved.position);
+      expect(asked).toBe(2);
+    });
+
+    it("ends the hold in Chart view, so 3D view after it follows the director", () => {
+      const { camerawork, moved } = held();
+      camerawork.pose(1, 1, false, stage, free, shot(b!));
+      const chart = { ...free, view: "chart" } as const;
+      camerawork.pose(2, 1, true, stage, chart, shot(b!));
+      const back = camerawork.pose(3, 1, true, stage, free, shot(b!));
+      expect(back).not.toEqual(moved);
+      expect(back).toEqual(
+        new Camerawork().pose(3, 1, true, stage, auto, shot(b!)),
+      );
     });
   });
 });

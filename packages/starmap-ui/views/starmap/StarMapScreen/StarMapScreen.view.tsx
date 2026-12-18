@@ -1,5 +1,5 @@
 import type { StarMapSettings } from "@atlas/starmap";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { BeamOptions } from "../BeamOptions";
 import { FleetOptions } from "../FleetOptions";
@@ -46,6 +46,11 @@ export function StarMapScreen(props: StarMapScreenProps) {
   );
   const shown = Roster.shown(rows, settings.hideIdle);
   const still = Motion.reduced();
+  // Saves the settings, when they change.
+  const maybe = (next: StarMapSettings | null) => void (next && change(next));
+  // A held camera's place is gone with another scope or layout: back on auto.
+  const release = () => maybe(Screen.release(settings));
+  useEffect(release, [scope]);
   type Id = StarMapSettings["collapsed"][number];
   // One panel's place and state: collapsed as kept, toggled by its close button or pill.
   const slot = (id: Id, label: string, corner: Corner) => ({
@@ -62,10 +67,8 @@ export function StarMapScreen(props: StarMapScreenProps) {
         dataset={dataset}
         palette={palette}
         settings={viewing}
-        onMove={() => {
-          const held = Screen.hold(settings);
-          if (held) change(held);
-        }}
+        onRelayout={release}
+        onMove={() => maybe(Screen.hold(settings))}
         captionRaised={Boolean(props.beams && (desk.listOpen || desk.open))}
         onUnavailable={props.onUnavailable}
         onMeter={setReading}
@@ -89,7 +92,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
           hidden={rows.length - shown.length}
           palette={palette}
           following={settings.pinned}
-          held={settings.camera === "free"}
+          held={settings.camera === "free" && settings.view === "3d"}
           onAuto={() => change(Screen.follow(settings, null))}
           onFollow={(id) => change(Screen.follow(settings, id))}
           onOpen={props.onOpenAgent}
@@ -103,7 +106,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
           reading={reading}
           scope={scope}
           systems={props.systems}
-          onView={(view) => change({ ...settings, view })}
+          onView={(view) => change(Screen.view(settings, view))}
           onDetail={(detail) => change({ ...settings, detail })}
           onPace={(pace) => change({ ...settings, pace })}
           onScope={props.onScope}
@@ -126,10 +129,7 @@ export function StarMapScreen(props: StarMapScreenProps) {
               onClearAfter={beamsPanel.clearAfter}
             />
           }
-          onFollow={(ship) => {
-            const next = Screen.followBeam(settings, ship);
-            if (next) change(next);
-          }}
+          onFollow={(ship) => maybe(Screen.followBeam(settings, ship))}
         />
       ) : null}
     </div>

@@ -100,6 +100,7 @@ export function StarMapView(props: StarMapViewProps) {
       carriers,
     });
     if (next.rebuilt) made.setGalaxy(next.live.engine.galaxy);
+    if (next.rebuilt && live.current) latest.current.onRelayout?.();
     live.current = next.live;
   }, [dataset, settings, designs, companies, carriers]);
 

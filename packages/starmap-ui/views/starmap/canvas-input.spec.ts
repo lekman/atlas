@@ -42,6 +42,7 @@ const pointer = (
   clientY: number,
   pointerType = "touch",
   button = 0,
+  buttons = type === "pointerup" ? 0 : 1,
 ) =>
   Object.assign(new Event(type, { cancelable: true }), {
     pointerId,
@@ -49,6 +50,7 @@ const pointer = (
     clientX,
     clientY,
     button,
+    buttons,
   });
 
 const wheel = (deltaY: number, ctrlKey = false) =>
@@ -128,6 +130,24 @@ describe("CanvasInput with the mouse", () => {
     frames.run();
     expect(nudges).toHaveLength(0);
     expect(canvas.held).toEqual([]);
+  });
+
+  it("ends a drag whose button came up outside the window, at its next move", () => {
+    const { canvas, frames, nudges } = mouseDown();
+    canvas.dispatchEvent(pointer("pointermove", 1, 300, 600, "mouse", 0, 0));
+    expect(canvas.style.cursor).toBe("grab");
+    canvas.dispatchEvent(pointer("pointermove", 1, 400, 700, "mouse"));
+    frames.run();
+    expect(nudges).toHaveLength(0);
+  });
+
+  it("ends a drag when the canvas loses the pointer", () => {
+    const { canvas, frames, nudges } = mouseDown();
+    canvas.dispatchEvent(pointer("lostpointercapture", 1, 210, 414, "mouse"));
+    expect(canvas.style.cursor).toBe("grab");
+    canvas.dispatchEvent(pointer("pointermove", 1, 400, 700, "mouse"));
+    frames.run();
+    expect(nudges).toHaveLength(0);
   });
 
   it("zooms on the wheel, and keeps the page from scrolling or zooming", () => {

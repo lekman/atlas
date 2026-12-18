@@ -4,6 +4,7 @@ import {
   type Panel,
   Settings,
   type StarMapSettings,
+  type View,
 } from "@atlas/starmap";
 import type { StatusPalette } from "@atlas/starmap-scene";
 
@@ -46,6 +47,21 @@ export class Screen {
   static hold(settings: StarMapSettings): StarMapSettings | null {
     if (settings.view !== "3d" || settings.camera !== "auto") return null;
     return { ...settings, camera: "free" };
+  }
+
+  /**
+   * The settings once the place a held camera froze on is gone, as when
+   * the scope or the galaxy's layout changes: back on auto, so the
+   * director frames the new place. Null when the camera was not held.
+   */
+  static release(settings: StarMapSettings): StarMapSettings | null {
+    return settings.camera === "free" ? { ...settings, camera: "auto" } : null;
+  }
+
+  /** The settings in another view. Leaving the 3D view ends a hold on its camera. */
+  static view(settings: StarMapSettings, view: View): StarMapSettings {
+    if (view === settings.view) return settings;
+    return { ...(Screen.release(settings) ?? settings), view };
   }
 
   /**

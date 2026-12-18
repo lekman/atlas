@@ -56,7 +56,11 @@ export class Settings {
     return structuredClone(DEFAULTS);
   }
 
-  /** Saved settings, field by field, with defaults for anything missing or wrong. */
+  /**
+   * Saved settings, field by field, with defaults for anything missing or
+   * wrong. A pin with no ship, and a held camera, whose view is not kept,
+   * open on auto.
+   */
   static parse(saved: unknown): StarMapSettings {
     const source =
       typeof saved === "object" && saved !== null
@@ -68,6 +72,7 @@ export class Settings {
       if (read.success) out[key] = read.data;
     }
     const settings = out as unknown as StarMapSettings;
+    if (settings.camera === "free") settings.camera = "auto";
     if (settings.camera === "pinned" && !settings.pinned)
       settings.camera = "auto";
     return settings;

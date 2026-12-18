@@ -73,4 +73,16 @@ describe("Screen", () => {
       camera: "auto",
     });
   });
+  it("puts a held camera back on auto when its place or its view is gone", () => {
+    const free = Screen.hold(Settings.defaults())!;
+    expect(Screen.release(free)).toMatchObject({ camera: "auto" });
+    expect(Screen.release(Settings.defaults())).toBeNull();
+    expect(Screen.view(free, "chart")).toMatchObject({
+      view: "chart",
+      camera: "auto",
+    });
+    expect(Screen.view(free, "3d")).toBe(free);
+    const pinned = Screen.follow(Settings.defaults(), "a");
+    expect(Screen.view(pinned, "chart")).toMatchObject({ camera: "pinned" });
+  });
 });

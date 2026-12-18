@@ -9,6 +9,7 @@ import { PlanetDesigns } from "../designs";
 import { Blend, type Shot } from "../director";
 import type { StarMapSettings } from "../settings";
 import { Vectors } from "../vectors";
+import { CameraHold } from "./hold";
 
 /** A shot's starting angle, fixed by its subject so the same shot frames the same way. */
 const phase = (subject: string) =>
@@ -24,10 +25,9 @@ const HELD = "held";
  * 3D view the reader's mouse, fingers and wheel turn, tilt and zoom the
  * shot around what it looks at; that adjustment lasts as long as the shot,
  * so a pinned ship keeps it and the director's next shot starts from its
- * own framing. With the camera "free", the reader has taken it over: the
- * view freezes where it is, the director is not asked for shots, and the
- * reader's adjustment turns, tilts and zooms around that frozen view until
- * the camera is "auto" or "pinned" again.
+ * own framing. While the reader holds the view (see `CameraHold`), it
+ * stays frozen, the director is not asked for shots, and the reader turns,
+ * tilts and zooms around the frozen view.
  */
 export class Camerawork {
   private shown: {
@@ -42,8 +42,7 @@ export class Camerawork {
     blend: 0,
   };
   private last: Pose | null = null;
-  /** The view frozen when the camera went free; null while it is not. */
-  private held: Pose | null = null;
+  private readonly held = new CameraHold();
   /** The current shot's own pose, before the reader's adjustment; null in Chart view. */
   private base: Pose | null = null;
   private readonly offset = new CameraOffset();
@@ -55,7 +54,9 @@ export class Camerawork {
 
   /** Adds a nudge from the reader's mouse, fingers or wheel to the current 3D shot; in Chart view it changes nothing. */
   nudge(delta: CameraNudge): void {
-    if (this.base) this.offset.nudge(delta, this.base);
+    if (!this.base) return;
+    this.offset.nudge(delta, this.base);
+    this.held.grab();
   }
 
   /** The pose for `now`. `direct` asks the director for its shot, only when the view needs one. */
@@ -67,6 +68,8 @@ export class Camerawork {
     settings: StarMapSettings,
     direct: () => Shot | null,
   ): Pose {
+    // When the hold ends, the next shot blends in from the frozen view.
+    if (this.held.check(settings)) this.shown.shot = null;
     if (settings.view === "chart") {
       this.base = null;
       return (this.last = CameraRig.chart(
@@ -77,10 +80,9 @@ export class Camerawork {
         aspect,
       ));
     }
-    const free = settings.camera === "free";
-    if (free && this.held) return this.hold(this.held);
-    // Leaving the hold, the next shot blends in from the frozen view.
-    if (this.held) this.shown.shot = this.held = null;
+    const free = this.held.wants(settings);
+    const frozen = this.held.pose;
+    if (free && frozen) return this.hold(frozen, settings.scope);
     const shot: Shot | null =
       settings.camera === "pinned" && settings.pinned
         ? { kind: "ship-working", subject: settings.pinned, systems: [] }
@@ -129,20 +131,17 @@ export class Camerawork {
             Blend.ease(elapsed, this.shown.blend),
           )
         : pose;
-    return free ? this.hold(this.last) : this.last;
+    return free ? this.hold(this.last, settings.scope) : this.last;
   }
 
   /**
-   * The frozen view `held`, with the reader's adjustment around it. The
+   * The frozen view `pose`, with the reader's adjustment around it. The
    * first time, it freezes the pose shown now, which already holds any
    * adjustment, so the adjustment starts again from nothing.
    */
-  private hold(held: Pose): Pose {
-    if (this.held !== held) {
-      this.held = held;
-      this.offset.follow(HELD);
-    }
-    this.base = held;
-    return (this.last = this.offset.apply(held));
+  private hold(pose: Pose, scope: string | null): Pose {
+    if (this.held.freeze(pose, scope)) this.offset.follow(HELD);
+    this.base = pose;
+    return (this.last = this.offset.apply(pose));
   }
 }

@@ -20,6 +20,10 @@ export interface Listening {
 
 type Listener = [string, (event: never) => void, AddEventListenerOptions?];
 
+/** A mouse or pen event with its main button up; a finger always counts as down. */
+const buttonUp = (event: PointerEvent) =>
+  event.pointerType !== "touch" && (event.buttons & 1) === 0;
+
 /**
  * The reader's hands on the Star Map's canvas move its 3D view. A mouse or
  * pen dragged with its main button, or one finger, orbits and tilts it.
@@ -27,9 +31,11 @@ type Listener = [string, (event: never) => void, AddEventListenerOptions?];
  * trackpad pinch, zoom. All of one frame goes to `onNudge` as one nudge,
  * and nothing carries on after the reader lets go. A drag holds its
  * pointer, so it keeps turning the view outside the canvas, and the cursor
- * shows it grabbing. A click asks nothing. The page neither scrolls nor
- * zooms over the canvas: the wheel and Safari's own pinch events are
- * cancelled, and `touch-action: none` on the canvas stops the rest.
+ * shows it grabbing. It ends when the button comes up, when the canvas
+ * loses the pointer, or at a move that shows the button already up. A
+ * click asks nothing. The page neither scrolls nor zooms over the canvas:
+ * the wheel and Safari's own pinch events are cancelled, and
+ * `touch-action: none` on the canvas stops the rest.
  */
 export class CanvasInput {
   /** Listens on `canvas` until stopped. */
@@ -69,9 +75,6 @@ export class CanvasInput {
       canvas.setPointerCapture(event.pointerId);
       canvas.style.cursor = "grabbing";
     };
-    const move = (event: PointerEvent) => {
-      if (pointers.move(sample(event))) later();
-    };
     // A pointer that lifts applies the movement still waiting for its
     // frame; one the browser takes back throws that movement away.
     const release = (apply: boolean) => (event: PointerEvent) => {
@@ -81,6 +84,13 @@ export class CanvasInput {
       }
       if (pointers.holds(event.pointerId)) canvas.style.cursor = resting;
       pointers.up(event.pointerId);
+    };
+    // A mouse or pen whose main button came up out of sight, such as
+    // outside the window, ends its drag at its next move.
+    const move = (event: PointerEvent) => {
+      if (pointers.holds(event.pointerId) && buttonUp(event))
+        return release(true)(event);
+      if (pointers.move(sample(event))) later();
     };
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
@@ -93,6 +103,7 @@ export class CanvasInput {
       ["pointermove", move],
       ["pointerup", release(true)],
       ["pointercancel", release(false)],
+      ["lostpointercapture", release(true)],
       ["wheel", wheel, { passive: false }],
       ["gesturestart", hold],
       ["gesturechange", hold],
