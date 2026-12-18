@@ -57,10 +57,8 @@ describe("Beams", () => {
     ).toBe("Halcyon Labs · still working");
   });
 
-  it("finds a ship's beam, and steps through the list without passing its ends", () => {
+  it("steps through the list without passing its ends", () => {
     const list = [beam("a", null), beam("b", null, "ship-b"), beam("c", null)];
-    expect(Beams.ofShip(list, "ship-b")).toBe("b");
-    expect(Beams.ofShip(list, "nobody")).toBeNull();
     expect(Beams.position(list, "b")).toEqual({ at: 2, of: 3 });
     expect(Beams.step(list, "b", 1)).toBe("c");
     expect(Beams.step(list, "c", 1)).toBeNull();

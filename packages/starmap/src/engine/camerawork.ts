@@ -18,8 +18,8 @@ const phase = (subject: string) =>
  * Where the camera is at each moment: the Chart spin, a pinned ship, or the
  * director's shot, blended from the last pose whenever the shot changes.
  * Under reduced motion it jumps instead of blending, and holds still. In
- * 3D view the reader's fingers turn, tilt and zoom the shot around what it
- * looks at; that adjustment lasts as long as the shot, so a pinned ship
+ * 3D view the reader's mouse, fingers and wheel turn, tilt and zoom the
+ * shot around what it looks at; that adjustment lasts as long as the shot, so a pinned ship
  * keeps it and the director's next shot starts from its own framing.
  */
 export class Camerawork {
@@ -44,7 +44,7 @@ export class Camerawork {
     return this.offset.state;
   }
 
-  /** Adds a nudge from the reader's fingers to the current 3D shot; in Chart view it changes nothing. */
+  /** Adds a nudge from the reader's mouse, fingers or wheel to the current 3D shot; in Chart view it changes nothing. */
   nudge(delta: CameraNudge): void {
     if (this.base) this.offset.nudge(delta, this.base);
   }

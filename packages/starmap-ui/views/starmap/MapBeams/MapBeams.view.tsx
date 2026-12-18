@@ -13,7 +13,7 @@ import { useHeight } from "../useHeight";
 /** Props of the Map's Beams panel and its details window. */
 export type MapBeamsProps = Readonly<{
   feed: BeamFeed;
-  /** The panel's state, which the screen holds so a click on a ship can open a beam. */
+  /** The panel's state, which the screen holds so the centre caption can move out of its way. */
   desk: BeamDeskState;
   /** Called with a change to the panel's state. */
   onDesk(change: (desk: BeamDeskState) => BeamDeskState): void;

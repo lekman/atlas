@@ -123,6 +123,18 @@ export const OpenAgent: Story = {
   },
 };
 
+/** A click on the map opens nothing and follows nothing: the Fleet panel does that. */
+export const AClickOnTheMapOpensNothing: Story = {
+  name: "A Click on the Map Opens Nothing",
+  play: async ({ canvas, args }) => {
+    const picture = canvas.getByRole("img", { name: /Star map/ });
+    await userEvent.click(picture);
+    await userEvent.dblClick(picture);
+    await expect(args.onOpenAgent).not.toHaveBeenCalled();
+    await expect((store.load() as StarMapSettings).pinned).toBeNull();
+  },
+};
+
 /** Storage that throws on every call: the screen opens on the defaults and works. */
 export const BlockedStorage: Story = {
   decorators: [

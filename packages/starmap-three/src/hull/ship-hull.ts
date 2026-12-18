@@ -9,8 +9,7 @@ import { HullClasses } from "./hull-classes";
 export interface BuiltHull {
   /**
    * An unseen box the size of the hull, in metres, placed and scaled as
-   * the hull draws: picking hits it, and `FleetHulls` draws the hull at
-   * its transform.
+   * the hull draws: `FleetHulls` draws the hull at its transform.
    */
   hull: Mesh;
   aft: number;

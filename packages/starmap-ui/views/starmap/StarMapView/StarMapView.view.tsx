@@ -11,7 +11,7 @@ import { FrameMeter } from "../meter";
 import { Motion } from "../motion";
 import { StarMapCanvas } from "../StarMapCanvas";
 import { StarMapScenes } from "../scenes";
-import { useCanvasTouch } from "../useCanvasTouch";
+import { useCanvasInput } from "../useCanvasInput";
 import type { Overlay, StarMapViewProps } from "./types";
 
 /** Nothing over the canvas yet. */
@@ -20,11 +20,13 @@ const EMPTY: Overlay = { labels: [], caption: null };
 /**
  * The Star Map: a canvas that runs the engine on Atlas's data and hands each
  * frame to the app's renderer. A new reading moves ships by its status
- * changes, or lays the galaxy out again when its shape changed. Two fingers
- * on the canvas turn, tilt and zoom the 3D view around what it shows.
+ * changes, or lays the galaxy out again when its shape changed. A drag on
+ * the canvas, with the mouse or one finger, turns and tilts the 3D view
+ * around what it shows; two fingers and the wheel zoom it. A click on the
+ * canvas does nothing: the Fleet panel follows and opens agents.
  */
 export function StarMapView(props: StarMapViewProps) {
-  const { dataset, palette, settings, onPick } = props;
+  const { dataset, palette, settings } = props;
   const makeScene = useContext(StarMapScenes);
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef<Live | null>(null);
@@ -37,7 +39,7 @@ export function StarMapView(props: StarMapViewProps) {
   const latest = useRef(props);
   latest.current = props;
   const applied = useRef(-1);
-  const gestured = useCanvasTouch(canvas, live);
+  useCanvasInput(canvas, live);
 
   useEffect(() => {
     if (!canvas.current) return;
@@ -118,11 +120,6 @@ export function StarMapView(props: StarMapViewProps) {
       <StarMapCanvas
         canvasRef={canvas}
         label={props.label ?? "Star map of agents and their work"}
-        onPoint={(x, y) => {
-          if (gestured()) return;
-          const ship = scene.current?.pick(x, y);
-          if (ship) onPick?.(ship);
-        }}
       />
       <LabelOverlay labels={overlay.labels} />
       <CaptionBanner frame={overlay.caption} raised={props.captionRaised} />

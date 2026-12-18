@@ -18,7 +18,7 @@ import { RingTexture } from "./ring-texture";
 /** The parts of a ship the renderer moves and lights each frame. */
 export interface ShipParts {
   group: Group;
-  /** The hull as the group holds it: unseen, for picking and for where `FleetHulls` draws it. */
+  /** The hull as the group holds it: unseen, and where `FleetHulls` draws it. */
   hull: Mesh;
   /** The hull class this ship flies. */
   kind: ShipKind;
@@ -39,7 +39,7 @@ export interface ShipParts {
  * that pulses while it needs the reader.
  */
 export class ShipModel {
-  /** A ship of the given size and kind, its name on every part for picking. */
+  /** A ship of the given size and kind, its id the name of every part. */
   static build(id: string, scale: number, kind: ShipKind = "agent"): ShipParts {
     const group = new Group();
     const { hull, aft, seed } = ShipHull.make(id, kind);

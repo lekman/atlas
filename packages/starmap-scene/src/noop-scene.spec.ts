@@ -22,7 +22,5 @@ describe("NoopScene", () => {
       "dispose",
     ]);
     expect(scene.size).toEqual([800, 600, 2]);
-    expect(scene.pick(0, 0)).toBe(scene.frame!.ships[0]!.id);
-    expect(scene.pick(5, 5)).toBeNull();
   });
 });

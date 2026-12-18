@@ -110,9 +110,9 @@ const framing = (pose: Pose) => {
   };
 };
 
-/** Where the pinned ship's shot looks: the ship, or part way to the rock it works. */
-const shipTarget = (id: string) => {
-  const ship = touchScene.frame?.ships.find((s) => s.id === id);
+/** Where the pinned ship's shot looks in the renderer's last frame: the ship, or part way to the rock it works. */
+const shipTarget = (scene: NoopScene, id: string) => {
+  const ship = scene.frame?.ships.find((s) => s.id === id);
   if (!ship) return null;
   return ship.laser
     ? ship.position.map((p, i) => p + (ship.laser![i]! - p) * 0.4)
@@ -185,7 +185,80 @@ export const TwoFingersMoveTheView: Story = {
     const bearing = after.azimuth - before.azimuth;
     const across = Math.atan2(Math.sin(bearing), Math.cos(bearing));
     await expect(across).toBeGreaterThan(turned);
-    const target = shipTarget("roll-call");
+    const target = shipTarget(touchScene, "roll-call");
+    await expect(target).not.toBeNull();
+    for (const [i, value] of camera.target.entries())
+      await expect(value).toBeCloseTo(target![i]!, 6);
+  },
+};
+
+/** A renderer of its own for the mouse story, so it reads only the frames that story makes. */
+const mouseScene = new NoopScene();
+
+/**
+ * The mouse grabs the canvas while it follows a ship: a drag down and to
+ * the right raises and turns the camera, and the wheel scrolled up brings
+ * it nearer. The ship's shot stays in the middle, and the page under the
+ * canvas does not scroll.
+ */
+export const TheMouseMovesTheView: Story = {
+  args: {
+    settings: { ...Settings.defaults(), camera: "pinned", pinned: "roll-call" },
+  },
+  decorators: [
+    (Story) => (
+      <StarMapScenes.Provider value={() => mouseScene}>
+        <Story />
+      </StarMapScenes.Provider>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const picture = canvas.getByRole("img", { name: /Star map/ });
+    mouseScene.frame = null;
+    await waitFor(() => expect(mouseScene.frame?.camera).toBeTruthy());
+    const before = framing(mouseScene.frame!.camera);
+    const box = picture.getBoundingClientRect();
+    const fire = (type: string, x: number, y: number) =>
+      picture.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: 1,
+          pointerType: "mouse",
+          button: 0,
+          buttons: type === "pointerup" ? 0 : 1,
+          clientX: box.left + x,
+          clientY: box.top + y,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    fire("pointerdown", 320, 180);
+    await expect(getComputedStyle(picture).cursor).toBe("grabbing");
+    for (let i = 1; i <= 10; i++) {
+      fire("pointermove", 320 + 5 * i, 180 + 5 * i);
+      await nextFrame();
+    }
+    fire("pointerup", 370, 230);
+    await expect(getComputedStyle(picture).cursor).toBe("grab");
+    const scroll = new WheelEvent("wheel", {
+      deltaY: -300,
+      bubbles: true,
+      cancelable: true,
+    });
+    picture.dispatchEvent(scroll);
+    await expect(scroll.defaultPrevented).toBe(true);
+    await nextFrame();
+    await nextFrame();
+    const camera = mouseScene.frame!.camera;
+    const after = framing(camera);
+    // 50 pixels down and 50 across, less the dead zone, at half a turn across the shorter side.
+    const turned = (40 * Math.PI) / Math.min(box.width, box.height);
+    await expect(after.elevation - before.elevation).toBeGreaterThan(turned);
+    const bearing = after.azimuth - before.azimuth;
+    await expect(
+      Math.atan2(Math.sin(bearing), Math.cos(bearing)),
+    ).toBeGreaterThan(turned);
+    await expect(after.distance).toBeLessThan(before.distance * 0.7);
+    const target = shipTarget(mouseScene, "roll-call");
     await expect(target).not.toBeNull();
     for (const [i, value] of camera.target.entries())
       await expect(value).toBeCloseTo(target![i]!, 6);

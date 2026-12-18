@@ -55,16 +55,6 @@ export class BeamDesk {
     return { ...desk, open: key };
   }
 
-  /** A ship clicked on the map: its beam opens with the list, or null when it raised none. */
-  static pickShip(
-    desk: BeamDeskState,
-    beams: readonly MapBeam[],
-    ship: string,
-  ): BeamDeskState | null {
-    const key = Beams.ofShip(Beams.waiting(beams, desk.sent), ship);
-    return key ? { ...desk, listOpen: true, open: key } : null;
-  }
-
   /** The window's X: with comms on, the beam is skipped for now and the next opens. */
   static close(desk: BeamDeskState, beams: readonly MapBeam[]): BeamDeskState {
     const skipped =

@@ -21,8 +21,8 @@ import type { StarMapScreenProps } from "./types";
 /**
  * The Star Map with its panels: the fleet roster top left, the controls top
  * right, Beams bottom left and the legend bottom right, each collapsing
- * to a pill. A click on a ship with an open beam opens the beam; any other
- * click on a ship, or Open agent in the roster, opens its agent. The fleet
+ * to a pill. Open agent in the roster opens a ship's agent; a click on the
+ * map itself does nothing, and a drag moves its view. The fleet
  * keeps to the system in scope, as the map does; its "…" options group it
  * by status and hide docked ships, from the roster only. Beams leaves out
  * beams cleared by hand and those older than its age limit. The view,
@@ -60,9 +60,6 @@ export function StarMapScreen(props: StarMapScreenProps) {
         dataset={dataset}
         palette={palette}
         settings={viewing}
-        onPick={(ship) => {
-          if (!beamsPanel.pick(ship)) props.onOpenAgent(ship);
-        }}
         captionRaised={Boolean(props.beams && (desk.listOpen || desk.open))}
         onUnavailable={props.onUnavailable}
         onMeter={setReading}

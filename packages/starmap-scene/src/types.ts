@@ -12,7 +12,7 @@ export type StatusPalette = Readonly<Record<AgentStatus, string>>;
 
 /**
  * What a renderer does: draws the galaxy it is given, one frame at a time,
- * at a size and detail level, and says what is under a point on screen.
+ * at a size and detail level, and says where a point in the world shows.
  * The app chooses the renderer at start-up; the rules never see it.
  */
 export interface Scene {
@@ -26,8 +26,6 @@ export interface Scene {
   resize(width: number, height: number, pixelRatio: number): void;
   /** Draws one frame. */
   draw(frame: SceneFrame): void;
-  /** The ship under a point in CSS pixels, or null. */
-  pick(x: number, y: number): string | null;
   /** Where a point in the world shows on the canvas, in pixels from its top left, or null when it is off screen or behind the camera. */
   project(position: Vector): { x: number; y: number } | null;
   /** Frees everything the renderer holds. */

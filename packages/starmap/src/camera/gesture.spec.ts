@@ -85,7 +85,6 @@ describe("TouchGesture", () => {
     gesture.down(1, { x: 0, y: 0 });
     gesture.move(1, { x: 200, y: 300 });
     expect(gesture.step(SIZE)).toBeNull();
-    expect(gesture.gestured).toBe(false);
   });
 
   it("zooms in as the fingers spread, by the ratio of their spacing", () => {
@@ -150,15 +149,6 @@ describe("TouchGesture", () => {
     expect(nudge?.zoom).toBeLessThan(1);
   });
 
-  it("says a touch used two fingers until the next touch begins", () => {
-    const gesture = landed();
-    gesture.up(1);
-    gesture.up(2);
-    expect(gesture.gestured).toBe(true);
-    gesture.down(3, { x: 0, y: 0 });
-    expect(gesture.gestured).toBe(false);
-  });
-
   it("ends the gesture when a finger lifts, and ignores a third", () => {
     const gesture = landed();
     gesture.down(3, { x: 0, y: 0 });
@@ -172,7 +162,6 @@ describe("TouchGesture", () => {
   it("forgets everything when a mouse takes over", () => {
     const gesture = landed();
     gesture.cancel();
-    expect(gesture.gestured).toBe(false);
     gesture.move(1, { x: 0, y: 900 });
     expect(gesture.step(SIZE)).toBeNull();
   });

@@ -2,10 +2,8 @@ import type { DetailLevel, Galaxy, SceneFrame, Vector } from "@atlas/starmap";
 import type { Scene, StatusPalette } from "@atlas/starmap-scene";
 import {
   PerspectiveCamera,
-  Raycaster,
   type Texture,
   Scene as ThreeWorld,
-  Vector2,
   Vector3,
 } from "three";
 
@@ -116,21 +114,6 @@ export class ThreeScene implements Scene {
       x: (point.x * 0.5 + 0.5) * this.size.width,
       y: (-point.y * 0.5 + 0.5) * this.size.height,
     };
-  }
-
-  pick(x: number, y: number): string | null {
-    const ray = new Raycaster();
-    ray.setFromCamera(
-      new Vector2(
-        (x / this.size.width) * 2 - 1,
-        -(y / this.size.height) * 2 + 1,
-      ),
-      this.camera,
-    );
-    ray.params.Mesh = { threshold: 2 } as never;
-    return (
-      ray.intersectObjects(this.ships.hulls(), true)[0]?.object.name ?? null
-    );
   }
 
   /** The environment map baked from the sky, for lighting planets and ships from it, or null before the first frame. */

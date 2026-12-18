@@ -4,7 +4,7 @@ import { Mesh } from "three";
 import { ShipModel } from "./ship-model";
 
 describe("ShipModel", () => {
-  it("builds an unseen hull for picking, with glow, plume, beacon and ring, all named for picking", () => {
+  it("builds an unseen hull, with glow, plume, beacon and ring, all named for the ship", () => {
     const parts = ShipModel.build("a", 1.3, "commander");
     let meshes = 0;
     parts.group.traverse((o) => {

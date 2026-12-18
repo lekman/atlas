@@ -48,7 +48,6 @@ describe("ThreeScene", () => {
     engine.settings = { ...engine.settings, view: "chart" };
     scene.draw(engine.frame(1, 800 / 600, false));
     expect(recorder.bloom).toEqual([0.85, 0.45]);
-    expect(scene.pick(-10_000, -10_000)).toBeNull();
     // Without a WebGL renderer the sky is never baked, so there is no environment map.
     expect(scene.environment()).toBeNull();
     let freed = 0;

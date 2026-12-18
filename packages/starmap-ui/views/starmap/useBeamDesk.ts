@@ -34,12 +34,6 @@ export function useBeamDesk(
     setDesk,
     /** The feed without the beams left out, or undefined with no feed. */
     feed: shown,
-    /** Opens the beam a ship raised, with the list; false when it raised none the panel shows. */
-    pick: (ship: string) => {
-      const picked = BeamDesk.pickShip(desk, shown?.beams ?? [], ship);
-      if (picked) setDesk(picked);
-      return picked !== null;
-    },
     /** Clears the beam with this key from the panel. */
     clear: (key: string) => {
       const beam = feed?.beams.find((b) => b.key === key);
