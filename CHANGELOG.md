@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.52.0](https://github.com/lekman/atlas/compare/v0.51.1...v0.52.0) (2026-12-18)
+
+
+### Features
+
+* **server:** raise a needs-you signal when the backup fails ([#389](https://github.com/lekman/atlas/issues/389)) ([b2fdf24](https://github.com/lekman/atlas/commit/b2fdf241966dcefd603a046482393e1fe688c3d9))
+
 ## [0.51.1](https://github.com/lekman/atlas/compare/v0.51.0...v0.51.1) (2026-12-18)
 
 
