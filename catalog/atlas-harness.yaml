@@ -1,0 +1,320 @@
+# Atlas, and the harness inside it. The harness is code with no screen of its
+# own. A component with lifecycle planned is on the roadmap in .github/wbs
+# and does not exist yet.
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: atlas
+  description: >-
+    The console and the harness for the agent platform. The harness is the
+    code that keeps sessions, questions and status. The interfaces show it to
+    the owner.
+  links:
+    - url: https://github.com/lekman/atlas
+      title: Atlas
+    - url: https://github.com/lekman/atlas/blob/main/docs/architecture.md
+      title: Architecture
+spec:
+  owner: atlas-agent
+  domain: agent-work
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-server
+  description: >-
+    The harness today. It serves the HTTP API and the MCP tools for agents,
+    keeps questions, status and Done messages, and serves the built pages of
+    the interfaces.
+  tags: [harness, launchd]
+  links:
+    - url: https://github.com/lekman/atlas/tree/main/apps/server
+      title: Server source
+spec:
+  type: service
+  lifecycle: production
+  owner: atlas-agent
+  system: atlas
+  dependsOn:
+    - resource:mac-mini
+    - resource:atlas-database
+    - resource:task-database
+    - component:herdr
+    - resource:github
+    - resource:monday
+    - resource:microsoft-365
+    - resource:pushover
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-collector
+  description: Reads the sessions on a machine and reports them to the Atlas server.
+  tags: [harness, launchd]
+  links:
+    - url: https://github.com/lekman/atlas/tree/main/apps/collector
+      title: Collector source
+spec:
+  type: service
+  lifecycle: production
+  owner: atlas-agent
+  system: atlas
+  dependsOn:
+    - resource:mac-mini
+    - component:atlas-server
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-plugin
+  description: >-
+    The Claude Code plugin whose hooks report subagents, prompts and the
+    closing To do list of a turn to the Atlas server.
+  tags: [harness, claude-code]
+  links:
+    - url: https://github.com/lekman/atlas/tree/main/apps/plugin
+      title: Plugin source
+spec:
+  type: library
+  lifecycle: production
+  owner: atlas-agent
+  system: atlas
+  dependsOn:
+    - component:atlas-server
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-dashboard-host
+  description: >-
+    The MCP server the sidebar calls over stdio for local files and commands.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/tree/main/apps/dashboard-host
+      title: Dashboard host source
+spec:
+  type: service
+  lifecycle: production
+  owner: atlas-agent
+  system: atlas
+  dependsOn:
+    - resource:mac-mini
+    - resource:jira
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-backup
+  description: Copies both databases every hour, and one copy a day off the machine.
+  tags: [harness, launchd]
+  links:
+    - url: https://github.com/lekman/atlas/tree/main/apps/backup
+      title: Backup source
+spec:
+  type: service
+  lifecycle: production
+  owner: atlas-agent
+  system: atlas
+  dependsOn:
+    - resource:mac-mini
+    - resource:atlas-database
+    - resource:task-database
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-demo
+  description: >-
+    A second server on the invented dataset, for demonstrations and
+    screenshots.
+  tags: [harness, launchd]
+  links:
+    - url: https://github.com/lekman/atlas/tree/main/packages/fixtures
+      title: Invented dataset
+spec:
+  type: service
+  lifecycle: production
+  owner: atlas-agent
+  system: atlas
+  dependsOn:
+    - resource:mac-mini
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: session-registry
+  description: >-
+    One record of every session with its client, account, machine, address and
+    state, and the supervisor that starts, restarts and closes a session.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.github/wbs/README.md
+      title: Roadmap
+spec:
+  type: harness-component
+  lifecycle: planned
+  owner: atlas-agent
+  system: atlas
+  subcomponentOf: atlas-server
+  dependsOn:
+    - component:herdr
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: account-pool
+  description: >-
+    The usage meter for each Claude account and the policy that moves work to
+    the account with more room.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.github/wbs/README.md
+      title: Roadmap
+spec:
+  type: harness-component
+  lifecycle: planned
+  owner: atlas-agent
+  system: atlas
+  subcomponentOf: atlas-server
+  dependsOn:
+    - component:session-registry
+    - resource:anthropic
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: dispatch-ledger
+  description: >-
+    Queues a brief until its session is idle, delivers it through Herdr, reads
+    the reply, and keeps every handoff with a file export.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.github/wbs/README.md
+      title: Roadmap
+spec:
+  type: harness-component
+  lifecycle: planned
+  owner: atlas-agent
+  system: atlas
+  subcomponentOf: atlas-server
+  dependsOn:
+    - component:session-registry
+    - component:herdr
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: budgets
+  description: >-
+    A budget for each client and each agent, and the brake that stops a
+    session that loops.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.github/wbs/README.md
+      title: Roadmap
+spec:
+  type: harness-component
+  lifecycle: planned
+  owner: atlas-agent
+  system: atlas
+  subcomponentOf: atlas-server
+  dependsOn:
+    - component:account-pool
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: scheduler
+  description: Runs the routines and the nudges on a schedule.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.github/wbs/README.md
+      title: Roadmap
+spec:
+  type: harness-component
+  lifecycle: planned
+  owner: atlas-agent
+  system: atlas
+  subcomponentOf: atlas-server
+  dependsOn:
+    - component:session-registry
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: emergency-stop
+  description: Pauses every session on every machine with one action.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.github/wbs/README.md
+      title: Roadmap
+spec:
+  type: harness-component
+  lifecycle: planned
+  owner: atlas-agent
+  system: atlas
+  subcomponentOf: atlas-server
+  dependsOn:
+    - component:session-registry
+    - component:herdr
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: intake
+  description: Brings tickets and GitHub events into Atlas as work to choose from.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.github/wbs/README.md
+      title: Roadmap
+spec:
+  type: harness-component
+  lifecycle: planned
+  owner: atlas-agent
+  system: atlas
+  subcomponentOf: atlas-server
+  dependsOn:
+    - resource:github
+    - resource:monday
+    - resource:jira
+    - component:gh-events
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: factory-read-model
+  description: >-
+    Holds the stage, risk class and evidence of each item, and the baseline
+    size of each repository.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.github/wbs/README.md
+      title: Roadmap
+spec:
+  type: harness-component
+  lifecycle: planned
+  owner: atlas-agent
+  system: atlas
+  subcomponentOf: atlas-server
+  dependsOn:
+    - resource:github
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: learning-loop
+  description: >-
+    Turns the day's corrections into proposed memory notes and skill patches,
+    as one pull request.
+  tags: [harness]
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.github/wbs/README.md
+      title: Roadmap
+spec:
+  type: harness-component
+  lifecycle: planned
+  owner: atlas-agent
+  system: atlas
+  subcomponentOf: atlas-server
+  dependsOn:
+    - resource:github

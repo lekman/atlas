@@ -1,0 +1,40 @@
+# Where things run. A session or a service names its machine in dependsOn.
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: mac-mini
+  description: The server. macOS, with the services under launchd and most of the sessions.
+spec:
+  type: machine
+  owner: user:lekman
+  system: agent-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: macbook
+  description: The owner's laptop. Holds the sessions that need the owner beside them.
+spec:
+  type: machine
+  owner: user:lekman
+  system: agent-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: runner-machine
+  description: The machine that runs the self-hosted CI runners in Docker.
+spec:
+  type: machine
+  owner: user:lekman
+  system: agent-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: client-laptop
+  description: A laptop a client issued. Its sessions use a separate Claude account and a separate vault sync.
+spec:
+  type: machine
+  owner: user:lekman
+  system: agent-platform

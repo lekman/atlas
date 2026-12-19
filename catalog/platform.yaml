@@ -1,0 +1,55 @@
+# The platform as one system, and the two data stores inside it.
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: agent-work
+  description: Work that one person does across several clients with AI agents.
+spec:
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: agent-platform
+  description: >-
+    Claude Code sessions on four machines, their plugins, the services that
+    launchd keeps running, the task database and the Herdr links between the
+    machines. They plan, hand out and do the work.
+  links:
+    - url: https://github.com/lekman/atlas
+      title: Atlas
+    - url: https://github.com/lekman/ai-toolkit
+      title: ai-toolkit
+spec:
+  owner: user:lekman
+  domain: agent-work
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: task-database
+  description: Tasks, claims, logs and the messages between sessions. Postgres, read and written through tasks-mcp.
+  links:
+    - url: https://github.com/lekman/ai-toolkit/tree/main/packages/tasks-mcp
+      title: tasks-mcp
+spec:
+  type: database
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: atlas-database
+  description: Agents, questions, status and events. SQLite, owned by the Atlas server.
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/docs/architecture.md
+      title: Architecture
+spec:
+  type: database
+  owner: atlas-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini

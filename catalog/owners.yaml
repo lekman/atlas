@@ -1,0 +1,76 @@
+# Who answers for each entity. The person owns the accounts and the machines.
+# Each group is the agent session that looks after a part of the platform.
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: lekman
+  description: The person who owns the platform, its accounts and its machines.
+  links:
+    - url: https://github.com/lekman
+      title: GitHub profile
+spec:
+  memberOf: [platform]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform
+  description: The owner and the agent sessions that look after the platform.
+spec:
+  type: organisation
+  children:
+    - commander-agent
+    - atlas-agent
+    - ai-productivity-agent
+    - github-runners-agent
+    - client-delivery-agents
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: commander-agent
+  description: The Commander session, which plans the day and hands work to the other sessions.
+spec:
+  type: agent-session
+  parent: platform
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: atlas-agent
+  description: The Atlas session, which builds and deploys Atlas.
+spec:
+  type: agent-session
+  parent: platform
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: ai-productivity-agent
+  description: The AI Productivity session, which looks after ai-toolkit and the services on the Mac mini.
+spec:
+  type: agent-session
+  parent: platform
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: github-runners-agent
+  description: The GitHub Runners session, which looks after the CI runners.
+spec:
+  type: agent-session
+  parent: platform
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: client-delivery-agents
+  description: The sessions that do client work. The catalog names no client.
+spec:
+  type: agent-session
+  parent: platform
+  children: []

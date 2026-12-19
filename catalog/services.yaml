@@ -1,0 +1,287 @@
+# The services outside Atlas. launchd keeps most of them running on the
+# Mac mini.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: tasks-mcp
+  description: >-
+    The MCP server of the task database. It also carries the messages between
+    sessions.
+  tags: [launchd]
+  links:
+    - url: https://github.com/lekman/ai-toolkit/tree/main/packages/tasks-mcp
+      title: tasks-mcp source
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - resource:task-database
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gh-events
+  description: Moves a task when a pull request event arrives from GitHub.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - resource:github
+    - component:tasks-mcp
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: commander-bridge
+  description: >-
+    Passes requests from the dashboard to Commander. It listens on the private
+    network only.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - component:commander
+    - resource:tailscale
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: commander-archive
+  description: Serves the brief and wrap pages.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - resource:tailscale
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: commander-brief
+  description: Builds the morning page and refreshes it when the plan changes.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - component:tasks-mcp
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: share-site
+  description: Serves shared pages, sites and files on the private network.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - resource:tailscale
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: rag
+  description: >-
+    Indexes the notes vault and answers search over MCP. It runs as a server,
+    a scan and a watch.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - resource:obsidian-vault
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: watchdog
+  description: Restarts stopped services every two minutes and sends alerts.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - resource:pushover
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: sessions-restore
+  description: Brings the sessions back after the machine restarts.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - component:herdr
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orphan-reaper
+  description: Stops processes that a closed session left behind.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: claude-reminders
+  description: Sends scheduled reminders.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: netwatch
+  description: Scans the home network.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cloudflared
+  description: The tunnel to Cloudflare.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - resource:cloudflare
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: runner-launcher
+  description: Starts the self-hosted CI runners and checks their health.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: github-runners-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - resource:github
+    - component:docker-runners
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: client-product-service
+  description: The API of a product built for a client, and its backups.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: client-delivery-agents
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: client-routines
+  description: >-
+    Scheduled routines for one client, such as a morning brief, security
+    checks, releases, approvals and a daily record.
+  tags: [launchd]
+spec:
+  type: service
+  lifecycle: production
+  owner: client-delivery-agents
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - component:tasks-mcp
+    - resource:github
+    - resource:aws
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: docker-runners
+  description: The self-hosted CI runners. They run jobs in Docker.
+  tags: [docker]
+spec:
+  type: service
+  lifecycle: production
+  owner: github-runners-agent
+  system: agent-platform
+  dependsOn:
+    - resource:runner-machine
+    - resource:github
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: herdr
+  description: >-
+    Links the terminals on all four machines. Its hc command sends to, reads
+    from and runs commands in a session.
+spec:
+  type: service
+  lifecycle: production
+  owner: ai-productivity-agent
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - resource:macbook
+    - resource:runner-machine
+    - resource:client-laptop
+    - resource:tailscale

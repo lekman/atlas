@@ -72,6 +72,9 @@ the client-content check over the history.
 - On the Mac mini, `deploy.sh` checks out `origin/main` in the service
   checkout, builds the sidebar and the console with the machine's
   configuration, and restarts the server, the demo and the collector.
+  The roadmap moves this to a local `release` branch, so a deploy does not
+  wait for a merged pull request. See
+  [Atlas Roadmap as a Work Breakdown](.github/wbs/README.md).
 - The console test artifact is republished from the same build, with the
   capabilities listed in the README's Claude desktop section plus the
   Cloudflare D1 connector for the phone inbox and `db` for the stored copy.
