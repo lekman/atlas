@@ -1,7 +1,9 @@
-import { sampleDataset } from "@atlas/fixtures";
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 
-import { openMcp, type McpHarness } from "../tests/fixtures/mcp-client";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
+
+import { type McpHarness, openMcp } from "../tests/fixtures/mcp-client";
 import { byUrgency } from "./mcp-work-tool";
 
 let mcp: McpHarness;

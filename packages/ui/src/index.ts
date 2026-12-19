@@ -1,9 +1,9 @@
 import "./atlas.css";
 
 export {
-  AtlasShell,
   type AtlasControl,
   type AtlasMode,
+  AtlasShell,
   type AtlasShellProps,
 } from "./components/AtlasShell";
 export { DayList, type DayListProps } from "./components/DayList";
@@ -18,18 +18,18 @@ export {
 } from "./components/EffortValuePicker";
 export { HudReadout, type HudReadoutProps } from "./components/HudReadout";
 export {
+  ImportReport,
+  type ImportReportProps,
+} from "./components/ImportReport";
+export {
   Inspector,
   type InspectorAction,
   type InspectorProps,
 } from "./components/Inspector";
-export {
-  ImportReport,
-  type ImportReportProps,
-} from "./components/ImportReport";
 export { KeyPanel, type KeyPanelProps } from "./components/KeyPanel";
 export {
-  LogPanel,
   type LogDrawer,
+  LogPanel,
   type LogPanelProps,
   type LogSubject,
 } from "./components/LogPanel";
@@ -44,19 +44,19 @@ export { describeEvent } from "./describe";
 export { logClock, logWindowMilliseconds, withinLogWindow } from "./logWindow";
 export {
   isAbout,
-  recordedEntries,
-  recordLogLines,
-  whoOf,
   type LogLine,
   type RecordedEvent,
   type RecordLogInput,
+  recordedEntries,
+  recordLogLines,
+  whoOf,
 } from "./recordLog";
 export { worldStyle } from "./theme";
 export {
+  type AtlasMap,
   cueFor,
   datasetAfter,
-  useAtlasMap,
-  type AtlasMap,
   type LogEntry,
   type ScriptStep,
+  useAtlasMap,
 } from "./useAtlasMap";

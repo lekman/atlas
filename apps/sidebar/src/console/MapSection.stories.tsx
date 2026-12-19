@@ -1,17 +1,16 @@
+import type { ToolHandler } from "@atlas/runtime";
 import { NoopScene } from "@atlas/starmap-scene";
 import { StarMapScenes } from "@atlas/starmap-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
-import type { ToolHandler } from "@atlas/runtime";
-
 import { MapSection } from "./MapSection";
-import { mapAnswering, storyMapStats } from "./stories/story-map-stats";
 import {
   consoleArgTypes,
   fromConsole,
   StoryConsole,
 } from "./stories/StoryConsole";
+import { mapAnswering, storyMapStats } from "./stories/story-map-stats";
 
 /** The Map in the console, over the stories' runtime with `tools` answering in place of its own. */
 function renderMap(tools?: Record<string, ToolHandler>) {

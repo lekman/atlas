@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import type { Lighting, Palette, WorldLook } from "./types";
 
 /** What the reader chose: follow the device, or always day, or always night. */

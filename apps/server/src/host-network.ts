@@ -23,13 +23,13 @@ import { HostReports, type NetworkReport } from "./host-reports";
 import { sidebarDocuments } from "./schema";
 import type { TailscaleDevice } from "./tailscale-devices";
 
-export { NetworkReport, HostReports } from "./host-reports";
+export { HostReports, NetworkReport } from "./host-reports";
 export {
   devicesFromStatus,
   serveUrlsFromStatus,
   shortName,
-  tailscaleDevices,
   type TailscaleDevice,
+  tailscaleDevices,
 } from "./tailscale-devices";
 
 /** One host for Shields: its latest report and its Tailscale device. */

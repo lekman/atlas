@@ -4,7 +4,7 @@ import type { Configuration } from "../configuration";
 import type { AtlasDatabase } from "../database";
 import { StatsSettingsReader } from "../stats/settings";
 import { DayReaders } from "./day-reader";
-import { DayRoutes, type DayRoute } from "./day-route";
+import { type DayRoute, DayRoutes } from "./day-route";
 import { DaySettingsReader } from "./day-settings";
 
 /** What the server gives the day report when it starts. */

@@ -1,20 +1,21 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import type { JSX } from "react";
 
 import { formatAgo } from "../../sidebar/format";
 import {
   HOST_LINES,
   HOST_METRICS,
+  type HostStat,
   seenText,
   sparkPoints,
-  type HostStat,
 } from "../../sidebar/hosts/model";
 import { HostLineChart } from "../HostLineChart";
-import { relayWords, type RelayState } from "../layout";
+import { type RelayState, relayWords } from "../layout";
 import type { HostNetwork } from "../network";
 import {
-  shieldStateNames,
   type IntegrationInput,
   type ShieldRow,
+  shieldStateNames,
 } from "../shields";
 
 export interface ShieldDetailProps {

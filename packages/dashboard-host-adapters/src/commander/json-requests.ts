@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/no-requests: baseline in architecture.json
 /** What a server answered: its status, its headers with names in lower case, and its body. */
 export interface Reply {
   status: number;

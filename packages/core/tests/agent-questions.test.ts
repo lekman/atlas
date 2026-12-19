@@ -1,7 +1,9 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import {
   AgentQuestion,
+  type AgentQuestionInput,
   AtlasEvent,
   answerAgentQuestion,
   applyEvent,
@@ -11,7 +13,6 @@ import {
   markDelivered,
   newAgentQuestion,
   sessionAddress,
-  type AgentQuestionInput,
 } from "../src";
 
 const now = new Date("2026-03-12T09:00:00.000Z");

@@ -1,9 +1,11 @@
+// biome-ignore-all lint/nursery/noFloatingPromises: baseline in architecture.json
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import {
-  detailsKey,
-  isDetailsPage,
   type DetailsCopy,
   type DetailsState,
+  detailsKey,
+  isDetailsPage,
   type WorkItem,
 } from "@atlas/ui/sidebar";
 import { useEffect, useRef, useState } from "react";
@@ -80,7 +82,6 @@ export function useDetails(
     return () => {
       gone = true;
     };
-    // biome-ignore lint/correctness/useExhaustiveDependencies: the page follows the item's path, not each render of it.
   }, [runtime, item?.ref, path]);
   return item ? state : { state: "loading" };
 }
@@ -132,6 +133,5 @@ export function useDetailsCopies(
     })().catch((error: unknown) =>
       console.warn("details: copying pages stopped", Failure.code(error)),
     );
-    // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per live read.
   }, [runtime, liveAt]);
 }

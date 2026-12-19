@@ -1,8 +1,8 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Camera } from "@atlas/worlds";
 import { type RefObject, useEffect, useState } from "react";
-
-import { ShellLayout } from "./shell-layout";
 import { ShellSavedView } from "./saved-view";
+import { ShellLayout } from "./shell-layout";
 import type { AtlasMode, AtlasShellProps, SavedView } from "./types";
 
 /** A request to zoom the full view in to one client. */

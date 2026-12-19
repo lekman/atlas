@@ -1,7 +1,6 @@
+import { sampleSlashCommands } from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { sampleSlashCommands } from "@atlas/fixtures";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { SlashMenu } from "./SlashMenu";

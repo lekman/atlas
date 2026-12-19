@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
-
-import { HostCard } from ".";
 import { STORY_NOW } from "../stories/examples";
 import {
   buildServer,
@@ -13,6 +11,7 @@ import {
   serverCritical,
 } from "../stories/hosts";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { HostCard } from ".";
 
 const meta = {
   title: "Sidebar/Hosts/Host Card",

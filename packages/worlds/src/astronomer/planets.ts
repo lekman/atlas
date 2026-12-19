@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * How each workstream's planet looks round a client's star: its colour, its
  * size and whether it wears a ring. Each look comes from a hash of the

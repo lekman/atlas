@@ -1,5 +1,5 @@
-import type { PullRequest } from "../../sidebar/details/pulls";
 import { ticketLabel } from "../../sidebar/details/model";
+import type { PullRequest } from "../../sidebar/details/pulls";
 import { formatAgo } from "../../sidebar/format";
 import { safeUrl } from "../../sidebar/trackers/model";
 import { TaskDetailRules } from "./task-detail";

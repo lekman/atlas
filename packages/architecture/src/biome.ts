@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+
 import type { Finding } from "./types";
 
 /** The rule name at the end of a GritQL rule's message: `(atlas: name)` or `(architecture/name: link)`. */
@@ -12,7 +14,7 @@ interface Diagnostic {
 
 /**
  * Biome's part of the check: the GritQL rules from `@lekman/biome-config`,
- * run over the files the rule applies to, with the root `biome.json`.
+ * run over the files the rule applies to, with the root `biome.jsonc`.
  */
 export class Biome {
   /** The command that lints these files, as JSON. */
@@ -53,6 +55,23 @@ export class Biome {
       });
   }
 
+  /** The file laid out as Biome's formatter and import order would leave it, or null when Biome cannot. */
+  static layOut(root: string, path: string, text: string): string | null {
+    const binary = `${root}/node_modules/.bin/biome`;
+    if (!existsSync(binary)) return null;
+    const run = Bun.spawnSync(
+      [
+        binary,
+        "check",
+        "--write",
+        "--linter-enabled=false",
+        `--stdin-file-path=${path}`,
+      ],
+      { cwd: root, stdin: Buffer.from(text) },
+    );
+    return run.exitCode === 0 ? run.stdout.toString() : null;
+  }
+
   /** Runs Biome from the repository root on the files, and returns its findings. */
   static run(root: string, files: readonly string[]): Finding[] {
     const code = files.filter((f) => /\.tsx?$/.test(f));
@@ -66,7 +85,7 @@ export class Biome {
     if (run.exitCode === 0) return [];
     return [
       {
-        path: "biome.json",
+        path: "biome.jsonc",
         rule: "biome-failed",
         message: `Biome stopped before checking: ${run.stderr.toString().trim().slice(0, 300)}`,
       },

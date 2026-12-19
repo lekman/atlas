@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { PythonJson } from "../../core/python-json";
 import { PythonText } from "../../core/python-text";
 import { Times } from "../../core/times";
@@ -8,7 +9,8 @@ const OPEN = ["open", "draft"];
 /** A pull request from GitHub's GraphQL answer, in the shape the console draws. */
 export class PullRequests {
   /** The fields asked of each pull request. */
-  static readonly FIELDS = `number title url state isDraft createdAt updatedAt mergedAt closedAt additions deletions changedFiles
+  static readonly FIELDS =
+    `number title url state isDraft createdAt updatedAt mergedAt closedAt additions deletions changedFiles
   author { login } repository { nameWithOwner } mergeable mergeStateStatus reviewDecision
   commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
   reviewThreads(first: 100) { nodes { isResolved comments(last: 1) { nodes { author { login } } } } }`;

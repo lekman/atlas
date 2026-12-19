@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { FinancePack } from "./finance-pack";
 import { Fast } from "../../core/tests/fast";
+import { FinancePack } from "./finance-pack";
 
 describe("FinancePack.parse", () => {
   test("reads JSON text, or the first json block of a note", () => {

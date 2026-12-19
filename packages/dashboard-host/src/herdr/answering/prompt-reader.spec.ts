@@ -7,8 +7,7 @@ import { HerdrPromptReader } from "./prompt-reader";
 import { FakeTerminals, type HcRunner } from "./tests/fake-terminal";
 import { PERMISSION } from "./tests/herdr-screens";
 import { MULTI } from "./tests/newer-screens";
-import { SINGLE } from "./tests/older-screens";
-import { PERMISSION as AMENDABLE } from "./tests/older-screens";
+import { PERMISSION as AMENDABLE, SINGLE } from "./tests/older-screens";
 
 const reader = (runner: HcRunner) =>
   new HerdrPromptReader(FakeTerminals.of(runner).terminals);

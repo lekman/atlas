@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The buildings of the district: each hospital's grounds, main block and
  * helipad, its wings out to its departments, its ambulance bay, car park and
@@ -21,9 +23,9 @@ import {
   driveWidth,
   hospitalReach,
   outwardOf,
-  streetPlan,
   type Rectangle,
   type Spoke,
+  streetPlan,
   type Tree,
 } from "./streets";
 

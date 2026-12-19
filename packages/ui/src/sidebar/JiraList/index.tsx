@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { formatAgo, formatDay, formatTime } from "../format";
 import { GroupHeader } from "../GroupHeader";
 import { Note } from "../Note";
@@ -5,11 +7,11 @@ import { Panel } from "../Panel";
 import { TaskRow } from "../TaskRow";
 import {
   JIRA_GROUPS,
+  type JiraDoc,
   jiraErrorText,
   jiraGroup,
   jiraPriority,
   sortJira,
-  type JiraDoc,
 } from "../trackers/jira";
 import { safeUrl } from "../trackers/model";
 

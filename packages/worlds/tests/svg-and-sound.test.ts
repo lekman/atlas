@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import { applyEvent } from "@atlas/core";
@@ -7,8 +8,8 @@ import {
   createSoundPlayer,
   defaultSoundSettings,
   renderSnapshot,
-  worlds,
   type Synthesiser,
+  worlds,
 } from "../src";
 
 describe("still map", () => {

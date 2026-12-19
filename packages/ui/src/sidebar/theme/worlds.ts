@@ -1,13 +1,15 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The sidebar in a world's look: its colour tokens from the world's palette
  * (day, or its night where it has one), its faces, and a background drawn
  * after the full page's. Only the worlds the sidebar offers are here.
  */
 import {
-  paletteFor,
-  worldLooks as worlds,
   type Lighting,
   type Palette,
+  paletteFor,
+  worldLooks as worlds,
 } from "@atlas/worlds/looks";
 import type { CSSProperties } from "react";
 

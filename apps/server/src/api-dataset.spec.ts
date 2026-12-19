@@ -1,10 +1,10 @@
+import { beforeEach, describe, expect, test } from "bun:test";
 import type { Dataset } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { beforeEach, describe, expect, test } from "bun:test";
 
 import { createAgentActivity } from "./agent-activity";
 import { mergedNow, servedDataset, taskOverlay } from "./api-dataset";
-import { openDatabase, type AtlasDatabase } from "./database";
+import { type AtlasDatabase, openDatabase } from "./database";
 import type { IdleWatcher } from "./idle-with-work";
 import { seedDataset } from "./store";
 import { noTaskSource, type TaskCache } from "./task-cache";

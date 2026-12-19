@@ -5,7 +5,8 @@ import { ScreenPace } from "./screen-pace";
 
 /** How one read of the screen went. */
 export type ScreenResult =
-  { ok: true; value: unknown } | { ok: false; error: RuntimeError };
+  | { ok: true; value: unknown }
+  | { ok: false; error: RuntimeError };
 
 /**
  * How the poller waits between reads: a timer it can set and clear,

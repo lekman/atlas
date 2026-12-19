@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 export interface DetailsPlaceholderProps {
   /** The page's heading: what the tab is waiting for, or what went wrong. */

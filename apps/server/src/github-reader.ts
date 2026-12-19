@@ -22,7 +22,7 @@ import type { Dataset } from "@atlas/core";
 
 import { resolveGithub, withGithubDevelopment } from "./github-matching";
 import { closeFile } from "./github-reader-files";
-import { readerHealth, type GithubHealth } from "./github-reader-health";
+import { type GithubHealth, readerHealth } from "./github-reader-health";
 import { factsOf } from "./github-reader-memory";
 import { readRegistry, sweepAlerts } from "./github-reader-registry";
 import {
@@ -34,12 +34,12 @@ import {
 import { readEvents } from "./github-reader-tail";
 import {
   stopWatching,
-  watchFolder,
   type Watching,
+  watchFolder,
 } from "./github-reader-watch";
 import { failureName } from "./task-cache";
 
-export { noGithubSource, type GithubHealth } from "./github-reader-health";
+export { type GithubHealth, noGithubSource } from "./github-reader-health";
 export type {
   GithubConnection,
   GithubReaderOptions,

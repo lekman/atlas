@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Coastlines. Each island's outline is a wobbly circle seeded from its id,
  * so it keeps its shape across reloads and devices.

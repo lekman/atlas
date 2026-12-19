@@ -2,9 +2,9 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 import { pullRequest, registryItem } from "../tests/fixtures/github";
 import {
+  type ReaderHarness,
   readerHarness,
   registryText,
-  type ReaderHarness,
 } from "../tests/fixtures/github-reader";
 import {
   readRegistry,

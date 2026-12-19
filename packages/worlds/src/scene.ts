@@ -1,30 +1,32 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The live state of a map: the dataset, where everything is, how agents are
  * moving, and the effects events have set off. A world's painter reads a
  * scene; it never changes one.
  */
 import {
+  type Agent,
+  type AtlasEvent,
   applyEvent,
   attentionStatuses,
   clientOfAgent,
-  isVessel,
-  type Agent,
-  type AtlasEvent,
   type Dataset,
   type ExternalSource,
+  isVessel,
 } from "@atlas/core";
 
 import type { Point } from "./camera";
 import {
   computeLayout,
   itemStep,
-  polar,
-  rings,
-  taskPlace,
-  watchRadius,
   type Layout,
   type Orientation,
+  polar,
+  rings,
   type TaskPlace,
+  taskPlace,
+  watchRadius,
 } from "./layout";
 
 export interface Motion {

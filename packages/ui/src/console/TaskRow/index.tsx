@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { ticketLabel, trackerSystem } from "../../sidebar/details/model";
 import { LOGOS } from "../../sidebar/icons";
 import { quadrantOf, type WorkItem } from "../../sidebar/worklist/model";

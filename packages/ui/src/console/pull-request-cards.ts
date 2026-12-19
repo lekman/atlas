@@ -5,8 +5,8 @@
  * finder, as in most stories, every reference stays plain text.
  */
 import {
-  type PullRequestLookup,
   PullRequestLookup as Lookup,
+  type PullRequestLookup,
   PullRequestMentions,
 } from "@atlas/core";
 import { createContext } from "react";

@@ -1,5 +1,5 @@
-import { sampleTodoCalls } from "@atlas/fixtures";
 import { describe, expect, it } from "bun:test";
+import { sampleTodoCalls } from "@atlas/fixtures";
 
 import { TodoCalls } from "./todo-calls";
 

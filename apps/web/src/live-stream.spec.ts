@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, test } from "bun:test";
 
 import { FakeStream } from "../tests/live-harness";

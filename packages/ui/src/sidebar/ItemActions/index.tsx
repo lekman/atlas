@@ -1,3 +1,5 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { useState } from "react";
 
 import { Icon } from "../Icon";

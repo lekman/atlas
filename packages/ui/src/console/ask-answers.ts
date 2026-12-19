@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { AskPicks } from "./ask-picks";
 import type { AskedOption, AskedQuestion } from "./ask-questions";
 

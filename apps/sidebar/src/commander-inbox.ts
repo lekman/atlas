@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import type { CommanderRequest } from "@atlas/ui/sidebar";
 

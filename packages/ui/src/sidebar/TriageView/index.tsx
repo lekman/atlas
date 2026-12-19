@@ -1,14 +1,17 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 
 import { Icon } from "../Icon";
 import {
   byPriority,
   EFFORTS,
-  VALUES,
-  VALUE_TEXT,
-  whenOf,
   type Sizing,
+  VALUE_TEXT,
+  VALUES,
   type WorkItem,
+  whenOf,
 } from "../worklist/model";
 
 export interface TriageGrade {

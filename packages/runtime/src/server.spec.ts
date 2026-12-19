@@ -2,9 +2,9 @@ import { describe, expect, it } from "bun:test";
 
 import {
   createServerRuntime,
-  serverRuntimeFor,
   ServerRuntimes,
   type ServerStream,
+  serverRuntimeFor,
 } from "./server";
 
 const page = (content: string | null) => ({

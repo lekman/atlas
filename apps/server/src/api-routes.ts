@@ -28,7 +28,6 @@ import { agentList } from "./api-agents";
 import type { ApiContext } from "./api-context";
 import { eventsAfter, itemLog, itemLogPath, postEvent } from "./api-events";
 import { health } from "./api-health";
-import { OfflineScript } from "./offline/offline-script";
 import { hostNetworkRoute } from "./api-network";
 import { pullRequestRoute } from "./api-pull-requests";
 import {
@@ -39,6 +38,7 @@ import {
 } from "./api-questions";
 import { json, problem, sequenceHeader } from "./api-reply";
 import type { Caller } from "./identity";
+import { OfflineScript } from "./offline/offline-script";
 import type { SidebarRoutes } from "./sidebar-routes";
 import { readSnapshot } from "./store";
 

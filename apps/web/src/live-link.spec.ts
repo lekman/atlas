@@ -1,6 +1,9 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/style/useImportType: baseline in architecture.json
+
+import { describe, expect, test } from "bun:test";
 import type { AtlasEvent } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { describe, expect, test } from "bun:test";
 
 import { FakeStream, harness, statusChange } from "../tests/live-harness";
 import { canonical, createLiveLink } from "./live-link";

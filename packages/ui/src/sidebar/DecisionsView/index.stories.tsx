@@ -1,12 +1,13 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noThenProperty: baseline in architecture.json
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { DecisionsView } from ".";
 import type { DecisionRule } from "../decisions/model";
 import { guards, repeatedAsks, rules } from "../stories/decisions";
 import { STORY_NOW } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { DecisionsView } from ".";
 
 const meta = {
   title: "Sidebar/Teach Commander",

@@ -1,8 +1,9 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import {
+  type AssessChange,
   isWorklistDoc,
   skippedText,
-  type AssessChange,
   type TriageGrade,
   type WorkItem,
   type WorklistDoc,

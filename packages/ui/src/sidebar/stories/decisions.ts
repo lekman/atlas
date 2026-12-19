@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noThenProperty: baseline in architecture.json
 /** Invented repeated asks, rules and guards for the Teach Commander stories. */
 import type { DecisionRule, Guard, RepeatedAsk } from "../decisions/model";
 

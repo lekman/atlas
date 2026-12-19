@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { formatToday } from "../format";
-import { syncLabel, type SyncState } from "../sync";
+import { type SyncState, syncLabel } from "../sync";
 
 export interface SidebarHeaderProps {
   now: Date;

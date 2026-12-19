@@ -1,9 +1,11 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { describe, expect, it } from "bun:test";
 import {
   samplePendingQuestion,
   sampleQuestionsCall,
   sampleWaitingQuestion,
 } from "@atlas/fixtures";
-import { describe, expect, it } from "bun:test";
 
 import { AskQuestions } from "./ask-questions";
 

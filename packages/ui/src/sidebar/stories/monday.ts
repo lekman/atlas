@@ -1,5 +1,5 @@
 /** An invented Monday board page for the stories. */
-import { mondayPage, type MondayColumns } from "../trackers/monday";
+import { type MondayColumns, mondayPage } from "../trackers/monday";
 import { STORY_NOW } from "./examples";
 
 export const mondayColumns: MondayColumns = {

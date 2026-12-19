@@ -1,8 +1,8 @@
 /** What the transcripts say about an account's usage limit. */
 import {
   readTail,
-  usageLimitIsActive,
   type UsageLimit,
+  usageLimitIsActive,
 } from "@atlas/collector";
 
 /** One session record in an account folder, with the end of its transcript. */

@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/useIterableCallbackReturn: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Background sound: three dark, slow ambiences synthesised in the browser,
  * so no audio file needs a licence and nothing is fetched. Off until the

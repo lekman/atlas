@@ -1,10 +1,10 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  type PullRequest,
   pullCounts,
   pullFacts,
   readPulls,
-  type PullRequest,
 } from "../src/sidebar";
 
 const pr = (more: Partial<PullRequest>): PullRequest => ({

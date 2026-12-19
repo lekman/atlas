@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The night garden's lights: paper lanterns on posts along the gravel paths
  * and at each bed's entrance, the moon's edge on the hedge, fireflies over

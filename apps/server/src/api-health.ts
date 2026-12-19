@@ -6,7 +6,7 @@
 import type { Dataset } from "@atlas/core";
 
 import { BackupHealth } from "./backup-health";
-import { noGithubSource, type GithubReader } from "./github-reader";
+import { type GithubReader, noGithubSource } from "./github-reader";
 import type { HerdrWaitingReader } from "./herdr-waiting";
 import { noSessionSource, type SessionReader } from "./session-source";
 import { noTaskSource, type TaskCache } from "./task-cache";

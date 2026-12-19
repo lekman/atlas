@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { TagText } from "./tag-text";
 
 /** A step in the user's turn that was not written by the person: a short label, and the rest to fold away. */

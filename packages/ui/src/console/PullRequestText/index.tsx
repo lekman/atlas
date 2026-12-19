@@ -1,11 +1,10 @@
 import { type PullRequestLookup, PullRequestMentions } from "@atlas/core";
 import { Fragment, useContext, useEffect, useState } from "react";
-
+import { PullRequestLink } from "../PullRequestLink";
 import {
   PullRequestCards,
   type PullRequestFinder,
 } from "../pull-request-cards";
-import { PullRequestLink } from "../PullRequestLink";
 
 /** What a piece of text with pull request references shows. */
 export interface PullRequestTextProps {
@@ -24,7 +23,6 @@ export function PullRequestText({ text }: PullRequestTextProps) {
   if (parts.length === 1 && typeof parts[0] === "string") return text;
   return parts.map((part, i) =>
     typeof part === "string" ? (
-      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one text keep their order
       <Fragment key={i}>{part}</Fragment>
     ) : (
       <PullRequestReference key={`${i}:${part.text}`} text={part.text} />

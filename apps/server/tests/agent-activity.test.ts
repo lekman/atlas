@@ -1,5 +1,7 @@
-import { sampleDataset } from "@atlas/fixtures";
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
 import { describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
 import { ACTIVITY_FRESH_MS, createAgentActivity } from "../src";
 

@@ -1,3 +1,6 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import {
   isWorklistDoc,
@@ -6,7 +9,7 @@ import {
 } from "@atlas/ui/sidebar";
 import { useCallback, useState } from "react";
 
-import { requestId, type Commander } from "./useCommander";
+import { type Commander, requestId } from "./useCommander";
 
 export type TaskTool = "task_done" | "task_move" | "task_state" | "task_assess";
 

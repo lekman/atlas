@@ -1,9 +1,9 @@
 // Ported from test_herdr_ask.py (Permission, the reading half): a permission prompt's rows, a wrapped
 // label, and the row that takes your own words.
 import { describe, expect, test } from "bun:test";
-import { PERMISSION, SINGLE } from "./tests/older-screens";
 import { PermissionScreen } from "./permission-screen";
 import { PERMISSION as OLDER_PERMISSION } from "./tests/herdr-screens";
+import { PERMISSION, SINGLE } from "./tests/older-screens";
 
 describe("PermissionScreen", () => {
   test("reads the rows with a wrapped label and the row for own words", () => {

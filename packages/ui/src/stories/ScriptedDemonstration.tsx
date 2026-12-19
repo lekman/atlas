@@ -2,12 +2,12 @@
  * The live map alone, replaying a script of events in a loop, for world
  * stories that need several events in order: a launch, the work, a return.
  */
-import { sampleDataset, type ScriptStep } from "@atlas/fixtures";
+import { type ScriptStep, sampleDataset } from "@atlas/fixtures";
 import {
   defaultSoundSettings,
-  worlds,
   type Lighting,
   type WorldId,
+  worlds,
 } from "@atlas/worlds";
 import { useState } from "react";
 

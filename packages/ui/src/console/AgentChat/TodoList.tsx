@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useId, useState } from "react";
 
 import { TodoCalls, type TodoItem, type TodoState } from "../todo-calls";
@@ -70,12 +71,7 @@ export function TodoList({
           ) : null}
           <ul className="console-chat-todos" hidden={todos.length === 0}>
             {todos.map((todo, i) => (
-              <li
-                // biome-ignore lint/suspicious/noArrayIndexKey: one call's list never moves.
-                key={i}
-                className="console-chat-todo"
-                data-state={todo.state}
-              >
+              <li key={i} className="console-chat-todo" data-state={todo.state}>
                 <span className="console-chat-todo-mark" aria-hidden="true">
                   {STATE[todo.state].mark}
                 </span>

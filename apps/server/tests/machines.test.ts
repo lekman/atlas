@@ -1,9 +1,12 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { beforeEach, describe, expect, test } from "bun:test";
 import { sampleDataset } from "@atlas/fixtures";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { beforeEach, describe, expect, test } from "bun:test";
 
 import {
+  type AtlasDatabase,
   callerAddress,
   canSee,
   createApi,
@@ -13,11 +16,10 @@ import {
   issueMachineToken,
   listMachines,
   machineForToken,
+  type NodeLookup,
   openDatabase,
   revokeMachine,
   seedDataset,
-  type AtlasDatabase,
-  type NodeLookup,
 } from "../src";
 
 /** Two machines on the test tailnet, and a stranger with no node. */

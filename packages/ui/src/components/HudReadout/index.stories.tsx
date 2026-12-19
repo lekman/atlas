@@ -1,15 +1,15 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { sampleDataset } from "@atlas/fixtures";
 import { worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { HudReadout } from ".";
-import { Inspector } from "../Inspector";
 import {
   storyLighting,
   storyWorld,
   WorldFrame,
 } from "../../stories/WorldFrame";
+import { Inspector } from "../Inspector";
+import { HudReadout } from ".";
 
 const meta = {
   title: "Components/HUD Readout",

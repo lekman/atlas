@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noConfusingVoidType: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Attachments } from "../attachments";
@@ -50,7 +53,6 @@ export function SessionInput({
     setText(value);
     setCaret((n) => n + 1);
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new key alone puts the draft again.
   useEffect(() => {
     if (draft) put(draft.text);
   }, [draft?.key]);

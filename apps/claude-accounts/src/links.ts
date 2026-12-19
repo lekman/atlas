@@ -89,7 +89,9 @@ export function claudeMarkdownImports(text: string): string[] {
 
 /** What is at a path in the account folder now. */
 export type Observed =
-  { kind: "missing" } | { kind: "link"; target: string } | { kind: "other" };
+  | { kind: "missing" }
+  | { kind: "link"; target: string }
+  | { kind: "other" };
 
 /** What to do with one shared item. */
 export type LinkAction = "create" | "keep" | "refuse";

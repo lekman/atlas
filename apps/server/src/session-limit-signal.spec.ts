@@ -1,9 +1,9 @@
+import { describe, expect, test } from "bun:test";
 import type { UsageLimit } from "@atlas/collector";
 import type { AtlasEvent } from "@atlas/core";
-import { describe, expect, test } from "bun:test";
 
 import { readDataset } from "./index";
-import { reportLimit, type LimitedSession } from "./session-limit-signal";
+import { type LimitedSession, reportLimit } from "./session-limit-signal";
 import {
   liveSession,
   seededDatabase,

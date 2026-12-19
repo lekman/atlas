@@ -7,7 +7,7 @@
  * the reserved `.example` domain so none of them can lead anywhere. See
  * .claude/rules/client-content.md.
  */
-import { DayPlan, ImportReport, type BacklogItem } from "@atlas/core";
+import { type BacklogItem, DayPlan, ImportReport } from "@atlas/core";
 
 const own = { classification: "internal", boundary: "home-server" } as const;
 const confidential = {

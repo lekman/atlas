@@ -3,9 +3,9 @@ import { describe, expect, it } from "bun:test";
 import {
   readTail,
   reportFor,
+  type UsageLimit,
   usageLimitIsActive,
   usageLimitNote,
-  type UsageLimit,
 } from "../src";
 
 const line = (o: object) => JSON.stringify(o);

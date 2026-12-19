@@ -1,14 +1,14 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  type AtlasAgent,
+  type HookInput,
   matchAgent,
   plan,
   readHookInput,
   safeName,
   vesselId,
   WAITING_NOTE,
-  type AtlasAgent,
-  type HookInput,
 } from "../src/plan";
 
 const agents: AtlasAgent[] = [

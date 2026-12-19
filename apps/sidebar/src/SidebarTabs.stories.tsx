@@ -1,9 +1,8 @@
 import { TabPanel } from "@atlas/ui/sidebar";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-
-import { SidebarStory, trackerConfig } from "./stories/SidebarStory";
 import { SidebarTabs } from "./SidebarTabs";
+import { SidebarStory, trackerConfig } from "./stories/SidebarStory";
 import type { SidebarState } from "./useSidebar";
 
 /** The tabs with an empty panel for each, as the tabs control them. */

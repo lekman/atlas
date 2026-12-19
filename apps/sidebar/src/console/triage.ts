@@ -1,8 +1,8 @@
 import type { TriageButtonState, TriageRow } from "@atlas/ui/console";
 import {
+  type CommanderRequest,
   OPEN_STATES,
   quadrantOf,
-  type CommanderRequest,
   type WorkItem,
 } from "@atlas/ui/sidebar";
 

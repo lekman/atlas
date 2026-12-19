@@ -1,11 +1,12 @@
-import { inlineText, type Block } from "@atlas/core/markdown";
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+import { type Block, inlineText } from "@atlas/core/markdown";
 
 import type { PullRequest } from "../../sidebar/details/pulls";
 import type { WorkItem } from "../../sidebar/worklist/model";
 import {
   DATABASE_STATE_WORDS,
-  PREVIEW_CHARACTERS,
   type DatabaseState,
+  PREVIEW_CHARACTERS,
 } from "./types";
 
 /** The rules behind one task in full: its state, ticket and page preview. */

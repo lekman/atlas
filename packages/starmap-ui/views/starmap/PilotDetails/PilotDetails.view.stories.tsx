@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-
+import { StoryTheme } from "../../stories/StoryTheme";
 import {
   STORY_STATS,
   STORY_STATS_ESTIMATED,
   STORY_STATS_NEW,
 } from "../../stories/storyStats";
-import { StoryTheme } from "../../stories/StoryTheme";
 import { PilotDetails } from "./PilotDetails.view";
 
 const meta = {

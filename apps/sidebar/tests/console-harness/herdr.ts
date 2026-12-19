@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { backIfSingle, type Check, openSection, shows } from "./page";
 
 /**

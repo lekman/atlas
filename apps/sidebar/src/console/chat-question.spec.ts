@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 import { beamKey, type HerdrAnswer, HerdrAskForms } from "@atlas/ui/console";
 import type { WaitingItem } from "@atlas/ui/sidebar";

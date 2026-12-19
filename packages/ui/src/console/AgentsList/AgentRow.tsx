@@ -1,8 +1,9 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { formatAgo } from "../../sidebar/format";
 import type { AgentRecord } from "../agent-state";
 import { ConsoleMenu, type MenuItem } from "../ConsoleMenu";
-import { agentNote, agentWord, herdrLive, herdrWaitLine } from "../herdr";
 import { HerdrChip, OrchestratorBadge } from "../HerdrChip";
+import { agentNote, agentWord, herdrLive, herdrWaitLine } from "../herdr";
 
 /** What one row of the agents list shows and does. */
 export interface AgentRowProps {

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import { MacroBake } from "./macro-bake";

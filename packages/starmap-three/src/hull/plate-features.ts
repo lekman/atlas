@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Plate } from "./plating";
 
 /** Where a texel sits on its plate: its distance to each edge, in tile units. */

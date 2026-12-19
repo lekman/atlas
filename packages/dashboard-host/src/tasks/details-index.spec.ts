@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { Fast } from "../core/tests/fast";
 import type { Clock } from "../core/types";
 import { DetailsIndex } from "./details-index";
 import type { VaultFiles } from "./types";
-import { Fast } from "../core/tests/fast";
 
 const clockAt = (seconds: { now: number }): Clock => ({
   now: () => new Date(seconds.now * 1000),

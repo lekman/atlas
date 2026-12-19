@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The worklist as the local server's `worklist` tool sends it, and stores
  * at `board/tasks`: Dashboard.md and the task database merged, one item

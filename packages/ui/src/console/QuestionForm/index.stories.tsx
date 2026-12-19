@@ -1,6 +1,7 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import {
-  samplePermissionPrompt,
   samplePendingQuestion,
+  samplePermissionPrompt,
   sampleWaitingCallDetail,
 } from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";

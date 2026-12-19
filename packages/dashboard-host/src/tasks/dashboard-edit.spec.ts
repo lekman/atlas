@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { DashboardEdit } from "./dashboard-edit";
 import { DashboardLines } from "./dashboard-lines";
-import { DASHBOARD, FakeClock, MemoryFiles } from "./tests/fakes";
 import cases from "./tests/edit-cases.json" with { type: "json" };
+import { DASHBOARD, FakeClock, MemoryFiles } from "./tests/fakes";
 
 const DASHBOARD_PATH = "/vault/Dashboard.md";
 const SNAPSHOTS = "/home/.claude/dashboard-snapshots";

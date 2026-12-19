@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-
-import { NextUp } from ".";
 import { ClientPill } from "../ClientPill";
 import { exampleClients } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { NextUp } from ".";
 
 const meta = {
   title: "Sidebar/Frame/Next Up",

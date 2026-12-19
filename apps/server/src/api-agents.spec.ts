@@ -1,6 +1,8 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { beforeEach, describe, expect, test } from "bun:test";
 import type { AgentQuestionInput, Dataset } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { beforeEach, describe, expect, test } from "bun:test";
 
 import { createAgentActivity } from "./agent-activity";
 import { createQuestionService, type QuestionService } from "./agent-questions";

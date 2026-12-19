@@ -1,8 +1,9 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { sampleSlashCommands } from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-
-import { sampleSlashCommands } from "@atlas/fixtures";
 
 import { SessionInput } from "../AgentSession/SessionInput";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";

@@ -1,19 +1,20 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import type { StarMapSettings } from "@atlas/starmap";
 import { useEffect, useMemo, useState } from "react";
 
 import { BeamOptions } from "../BeamOptions";
 import { FleetOptions } from "../FleetOptions";
 import { FleetRoster } from "../FleetRoster";
-import { MapControls } from "../MapControls";
 import { MapBeams } from "../MapBeams";
+import { MapControls } from "../MapControls";
 import { MapLegend } from "../MapLegend";
-import { MapStats } from "../MapStats";
 import { type Corner, MapPanel } from "../MapPanel";
+import { MapStats } from "../MapStats";
 import type { FrameReading } from "../meter";
 import { Motion } from "../motion";
 import { Roster } from "../roster";
-import { Screen } from "../screen";
 import { StarMapView } from "../StarMapView";
+import { Screen } from "../screen";
 import { useBeamDesk } from "../useBeamDesk";
 import { useStarMapSettings } from "../useStarMapSettings";
 import type { StarMapScreenProps } from "./types";

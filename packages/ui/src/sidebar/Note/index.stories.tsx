@@ -1,8 +1,8 @@
+// biome-ignore-all lint/suspicious/noShadowRestrictedNames: baseline in architecture.json
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { Note } from ".";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { Note } from ".";
 
 const meta = {
   title: "Sidebar/Frame/Note",

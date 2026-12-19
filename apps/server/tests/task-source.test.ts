@@ -1,28 +1,30 @@
-import { findBrokenReferences, type Dataset } from "@atlas/core";
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { beforeEach, describe, expect, test } from "bun:test";
+import { type Dataset, findBrokenReferences } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { beforeEach, describe, expect, test } from "bun:test";
 
 import {
+  type AtlasDatabase,
   appendEvent,
+  type ClientRow,
   claimantOf,
   createApi,
   createTaskCache,
   failureName,
+  type ItemRow,
   mapTaskRows,
   mergeTasks,
   onlyClients,
   openDatabase,
-  passwordFromCommand,
   PasswordCommandFailed,
+  passwordFromCommand,
   readConfiguration,
   readDataset,
   seedDataset,
   splitCommand,
-  type AtlasDatabase,
-  type ClientRow,
-  type ItemRow,
   type TaskRecords,
   type TaskRows,
   type TaskSource,

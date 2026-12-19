@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The ground the Woodsman's map is printed on: clearings, the hills around
  * them, rivers, trails and the trees between. Every shape comes from a fixed
@@ -5,8 +7,8 @@
  * and each is worked out once per layout and kept.
  */
 import type { Point } from "../camera";
+import { type Layout, rings } from "../layout";
 import { curveBetween } from "../paint";
-import { rings, type Layout } from "../layout";
 import { hashString, seededRandom } from "../random";
 
 /** A client's clearing, and Base Camp's, which holds the tents. */

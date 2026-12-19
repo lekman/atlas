@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Invented AskUserQuestion calls, as the dashboard host's `herdr_thread`
  * tool reads them with `detail`, in the same Kestrel Freight session as

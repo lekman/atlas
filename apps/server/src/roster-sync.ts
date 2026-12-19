@@ -9,7 +9,7 @@ import { eq } from "drizzle-orm";
 
 import type { AtlasDatabase } from "./database";
 import { hostName, type Roster, type RosterMachines } from "./roster-file";
-import { wantedAgents, type WantedAgent } from "./roster-wanted";
+import { type WantedAgent, wantedAgents } from "./roster-wanted";
 import * as schema from "./schema";
 
 /** What one pass over the roster changed. */

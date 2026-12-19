@@ -1,19 +1,20 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
+  type Api,
+  type AtlasDatabase,
   createApi,
   createDashboardHost,
+  type DashboardHost,
   dashboardTools,
   markPage,
   openDatabase,
   sidebarPageFile,
   stdioConnector,
-  type Api,
-  type AtlasDatabase,
-  type DashboardHost,
 } from "../src";
 
 let database: AtlasDatabase;

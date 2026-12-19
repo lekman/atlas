@@ -13,7 +13,7 @@ import { registerActivityTool } from "./mcp-activity-tool";
 import { registerAgentTools } from "./mcp-agent-tools";
 import { registerAnswerTool } from "./mcp-answer-tool";
 import { registerAskTools } from "./mcp-ask-tools";
-import { mcpContext, type McpOptions } from "./mcp-context";
+import { type McpOptions, mcpContext } from "./mcp-context";
 import { registerOpenQuestionsTool } from "./mcp-open-questions-tool";
 import { registerShipTool } from "./mcp-ship-tool";
 import { registerVesselTools } from "./mcp-vessel-tools";

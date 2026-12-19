@@ -6,7 +6,8 @@ import type { MiseLookup, SyncProcesses, SyncScriptPaths } from "./types";
 
 /** One part of the sync: its document, or why there is none. */
 export type SyncPart =
-  { ok: true; doc: unknown } | { ok: false; error: string };
+  | { ok: true; doc: unknown }
+  | { ok: false; error: string };
 
 /** What the Refresh sync needs. */
 export interface SyncPorts {

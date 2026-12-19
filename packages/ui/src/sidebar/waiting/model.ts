@@ -1,3 +1,6 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noShadowRestrictedNames: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * What waits on the operator, as the local server's `waiting_on_you` tool
  * sends it: blocked tasks whose waitingFor starts with the operator's name,

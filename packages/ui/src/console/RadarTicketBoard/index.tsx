@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { TRACKER_NAME } from "../../sidebar/details/model";
 import { safeUrl } from "../../sidebar/trackers/model";
 import type { RadarTicket } from "../radar";

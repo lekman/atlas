@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * Turns what the GitHub reader read into Atlas events. Every new line is
  * recorded as a `signal` event, matched or not, and a line that matches a
@@ -15,8 +16,8 @@ import { keyKnown, reviewRequested } from "./github-reader-store";
 import {
   fromAlertLine,
   fromEventLine,
-  signalOf,
   type Happening,
+  signalOf,
 } from "./github-signals";
 import * as schema from "./schema";
 

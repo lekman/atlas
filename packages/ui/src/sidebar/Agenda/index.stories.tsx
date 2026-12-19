@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-
-import { Agenda } from ".";
 import { agendaDays } from "../calendar/model";
 import { Note } from "../Note";
 import { weekDays, weekEvents } from "../stories/calendar";
 import { exampleClients, STORY_NOW } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { Agenda } from ".";
 
 const clientOf = (key: string) =>
   exampleClients.find((c) => c.key === key) ?? {

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /** One choice of a question the agent asks. */
 export interface AskedOption {
   /** The label as the agent wrote it, which is how the terminal lists it: "depot-new (Recommended)". */
@@ -88,7 +89,6 @@ export class AskQuestions {
     let data: unknown;
     try {
       data = JSON.parse(input);
-      // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: the host cuts a long input short, and the chat then shows it as any other tool call
     } catch {
       return null;
     }

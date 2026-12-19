@@ -1,16 +1,17 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { sampleDataset } from "@atlas/fixtures";
 import type { StarMapSettings } from "@atlas/starmap";
 import { MemorySettingsStore, NoopScene } from "@atlas/starmap-scene";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-
+import { StoryTheme } from "../../stories/StoryTheme";
 import {
   STORY_BEAMS,
   STORY_NOW,
   STORY_OLD_BEAM,
 } from "../../stories/storyBeams";
 import { STORY_STATS } from "../../stories/storyStats";
-import { StoryTheme } from "../../stories/StoryTheme";
 import type { BeamFeed } from "../beams";
 import { StarMapSettingsStore } from "../designs";
 import { StarMapScenes } from "../scenes";

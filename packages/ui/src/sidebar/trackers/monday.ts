@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Monday items as the monday.com connector's get_board_items_page sends
  * them, read into the sidebar's rows. Which columns hold the status, the

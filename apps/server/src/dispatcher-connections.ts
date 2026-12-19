@@ -14,7 +14,7 @@ export {
   commanderWaker,
   withoutTrailingSlashes,
 } from "./commander-waker";
-export { githubCommandLineMerger, type CommandRunner } from "./github-merger";
+export { type CommandRunner, githubCommandLineMerger } from "./github-merger";
 export { callTool, type HttpConnection } from "./tasks-tool-call";
 
 /** The task states that count as open: not `done` and not `dropped`. */

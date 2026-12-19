@@ -20,12 +20,12 @@ import { ServerDocs } from "./server/docs";
 import { DocFollowers } from "./server/follow";
 import { ServerMcp } from "./server/mcp";
 import { ServerRequests } from "./server/request";
-import { SERVER_MARKER } from "./server/types";
 import type { ServerRuntimeOptions, ServerStream } from "./server/types";
+import { SERVER_MARKER } from "./server/types";
 import type { ClaudeRuntime } from "./types";
 
-export { DASHBOARD_SERVER, SERVER_MARKER } from "./server/types";
 export type { ServerRuntimeOptions, ServerStream } from "./server/types";
+export { DASHBOARD_SERVER, SERVER_MARKER } from "./server/types";
 
 /** Builds the runtime that reaches the Atlas server. */
 export class ServerRuntimes {

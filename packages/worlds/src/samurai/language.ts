@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import type { Phrases, Readout, ReadoutInput, StillMap } from "../types";
 import { castleSvg, dayCastle, nightCastle } from "./castle";
 import { crestFor, traceCrest } from "./crest";

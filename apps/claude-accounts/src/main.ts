@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+// biome-ignore-all lint/suspicious/noImplicitAnyLet: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * claude-accounts: registers each Claude subscription in its own
  * `CLAUDE_CONFIG_DIR` folder, and writes the accounts file the Atlas server

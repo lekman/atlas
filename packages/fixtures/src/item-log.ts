@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Invented item log entries for a few items in the sample dataset, as the
  * task database's `item_log` holds them, newest first. They never join the

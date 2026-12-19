@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * The account-switch rule: when a Claude Code session hits a subscription
  * usage limit, restart it under another configured account and resume its

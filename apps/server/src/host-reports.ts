@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noUnsafeDeclarationMerging: baseline in architecture.json
 import { z } from "zod/v4";
 
 const short = (max: number) => z.string().trim().min(1).max(max);

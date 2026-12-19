@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/no-requests: baseline in architecture.json
 import type { JiraPage } from "@atlas/dashboard-host";
 
 /** Jira's pages fetched over HTTPS, with failures named as Python's urllib named them. */

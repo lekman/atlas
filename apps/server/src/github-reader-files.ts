@@ -8,7 +8,7 @@
 import { closeSync, fstatSync, openSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { report, type OpenFile, type ReaderState } from "./github-reader-state";
+import { type OpenFile, type ReaderState, report } from "./github-reader-state";
 import { failureName } from "./task-cache";
 
 /** `events.jsonl`, opened, or `undefined` when it is missing or cannot be opened. */

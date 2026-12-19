@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import { type InstancedBufferAttribute, Matrix4, Vector3 } from "three";

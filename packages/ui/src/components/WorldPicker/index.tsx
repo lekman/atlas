@@ -1,11 +1,12 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import {
   describeNight,
+  type LightingPreference,
   lightingPreferences,
   plannedWorlds,
+  type WorldId,
   worldIds,
   worldLooks as worlds,
-  type LightingPreference,
-  type WorldId,
 } from "@atlas/worlds/looks";
 
 export interface WorldPickerProps {

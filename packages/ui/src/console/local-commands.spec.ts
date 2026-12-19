@@ -1,5 +1,7 @@
-import { sampleCommandError, sampleLocalCommand } from "@atlas/fixtures";
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
 import { describe, expect, it } from "bun:test";
+import { sampleCommandError, sampleLocalCommand } from "@atlas/fixtures";
 
 import { LocalCommands } from "./local-commands";
 

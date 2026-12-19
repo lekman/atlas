@@ -1,3 +1,4 @@
+// biome-ignore-all lint/complexity/useMathMinMax: baseline in architecture.json
 import type { DialogKind, DialogRow, MoveOn } from "./types";
 
 /** One reading of the question dialog on a terminal's screen (Python's `herdr_ask.Dialog`). */

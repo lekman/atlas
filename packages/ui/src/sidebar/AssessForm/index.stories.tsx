@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { AssessForm } from ".";
 import { detailsItem } from "../stories/details";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { AssessForm } from ".";
 
 const meta = {
   title: "Sidebar/Planning/Assess Form",

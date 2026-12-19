@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Icon, Logo } from "../Icon";
-import { ICONS, LOGOS, type IconName, type LogoName } from "../icons";
+import { ICONS, type IconName, LOGOS, type LogoName } from "../icons";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
 
 function Icons() {

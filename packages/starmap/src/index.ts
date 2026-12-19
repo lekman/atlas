@@ -24,6 +24,8 @@ export {
   type CaptionFrame,
   Captions,
 } from "./captions";
+export { DatasetChanges } from "./changes";
+export { PlanetDesigns } from "./designs";
 export {
   Blend,
   CameraDirector,
@@ -36,8 +38,29 @@ export {
   type Shot,
   type ShotKind,
 } from "./director";
-export { DatasetChanges } from "./changes";
-export { PlanetDesigns } from "./designs";
+export {
+  BEAM_LIFE,
+  type BeamDraw,
+  type BeamEnd,
+  type BeamKind,
+  type Bearing,
+  Camerawork,
+  Draw,
+  Heading,
+  LABEL_REACH,
+  type LabelDraw,
+  Labels,
+  LiveBeams,
+  Mining,
+  OUTSIDE_BEAMS,
+  type Places,
+  type PlanetDraw,
+  type SceneFrame,
+  type ShipDraw,
+  Stages,
+  StarMapEngine,
+  type TaskDraw,
+} from "./engine";
 export {
   Fleet,
   type Happening,
@@ -51,48 +74,25 @@ export {
   ShipPlaces,
   type Target,
 } from "./fleet";
-export {
-  BEAM_LIFE,
-  type BeamDraw,
-  type BeamEnd,
-  type BeamKind,
-  type Bearing,
-  LiveBeams,
-  OUTSIDE_BEAMS,
-  type Places,
-  Heading,
-  type LabelDraw,
-  LABEL_REACH,
-  Labels,
-  type PlanetDraw,
-  Camerawork,
-  Draw,
-  Mining,
-  type SceneFrame,
-  type ShipDraw,
-  Stages,
-  StarMapEngine,
-  type TaskDraw,
-} from "./engine";
 export { GalaxyLayout } from "./layout";
 export {
   Hues,
   LIGHTS,
-  type Look,
   LOOKS,
+  type Look,
   MARKS,
   MINERAL_LOOKS,
+  MINERALS,
   type Mineral,
   type MineralLook,
-  MINERALS,
   Minerals,
   type OreForm,
   PLANET_COLOURS,
   type PlanetColours,
   RAMPS,
+  STARS,
   STATUS_HUES,
   STATUS_LIKE,
-  STARS,
   type StarLook,
   type Stop,
   SURFACE,
@@ -101,12 +101,12 @@ export { Narration } from "./narration";
 export {
   BEAM_AGES,
   type BeamAge,
-  MESSAGE_BEAM_MINUTES,
-  type MessageBeamMinutes,
   type CameraMode,
   DETAIL_LEVELS,
   type Detail,
   type DetailLevel,
+  MESSAGE_BEAM_MINUTES,
+  type MessageBeamMinutes,
   PACE,
   PANELS,
   type Panel,
@@ -115,7 +115,6 @@ export {
   type View,
 } from "./settings";
 export { Travel } from "./travel";
-export { Vectors } from "./vectors";
 export type {
   Design,
   Galaxy,
@@ -130,12 +129,13 @@ export {
   ACCELERATION,
   BELT,
   DESIGNS,
+  LOCAL_LIMIT,
   PLANET_ORBITS,
   PLANET_RADIUS,
-  SYSTEM_SPACING,
-  LOCAL_LIMIT,
   SHORTEST_TRIP,
   STAR_CLEARANCE,
   STAR_LIMIT,
   STAR_RADIUS,
+  SYSTEM_SPACING,
 } from "./types";
+export { Vectors } from "./vectors";

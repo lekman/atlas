@@ -48,10 +48,8 @@ export function PermissionAnswer({ answering }: PermissionAnswerProps) {
 }
 
 /** What an AskUserQuestion call in the chat shows. */
-export interface QuestionCardsProps extends Pick<
-  QuestionCall,
-  "questions" | "answers" | "state" | "input"
-> {
+export interface QuestionCardsProps
+  extends Pick<QuestionCall, "questions" | "answers" | "state" | "input"> {
   /** Given when the terminal waits on a question: the call it waits on shows the answer form. */
   answering?: ChatAnswering | null;
 }

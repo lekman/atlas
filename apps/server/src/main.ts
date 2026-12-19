@@ -4,8 +4,8 @@
  */
 import {
   SampleCommanderDay,
-  sampleDataset,
   SampleStats,
+  sampleDataset,
 } from "@atlas/fixtures";
 import webApp from "@atlas/web/index.html";
 

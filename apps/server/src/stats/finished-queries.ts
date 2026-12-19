@@ -1,6 +1,5 @@
-import type { SQL } from "bun";
-
 import type { BusinessValue, Effort, FinishedTask } from "@atlas/core";
+import type { SQL } from "bun";
 
 /** Finished tasks grouped by day, client, size and value. */
 interface FinishedRow {

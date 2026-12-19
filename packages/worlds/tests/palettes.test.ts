@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Every palette a world draws with, day and night, held to the same rules:
  * the shared status hue families, and WCAG AA contrast for everything that
@@ -7,11 +8,11 @@ import { describe, expect, it } from "bun:test";
 
 import {
   describeNight,
+  type Palette,
   paletteFor,
   resolveLighting,
-  worlds,
-  type Palette,
   type World,
+  worlds,
 } from "../src";
 
 type Rgb = [number, number, number];

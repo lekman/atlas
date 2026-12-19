@@ -3,10 +3,10 @@ import { describe, expect, it } from "bun:test";
 import {
   createFakeRuntime,
   describeError,
+  type FeedState,
   Runtime,
   toolData,
   toRuntimeError,
-  type FeedState,
 } from "../src";
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));

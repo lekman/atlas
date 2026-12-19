@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The `status` and `doctor` commands. Both read every account and print a
  * line each, and both exit 1 when something needs the owner.
@@ -6,13 +7,13 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+  type AccountStatus,
   accountUsageLimit,
   duplicateAccounts,
+  type Identity,
   linkAction,
   statusLine,
   statusReport,
-  type AccountStatus,
-  type Identity,
 } from "./accounts";
 import { authStatus, identityOf } from "./claude";
 import { requireAccounts } from "./files";

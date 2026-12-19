@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The redesigned Radar inside the console at a fixed screen size, with
  * invented data, for the design review. It holds what a real page would:
@@ -10,13 +11,13 @@ import "../console.css";
 import "../fonts";
 
 import { ConsoleFrame } from "../ConsoleFrame";
-import type { CalendarSpan, RadarArea, RadarMeeting } from "../radar-day";
 import { RadarCalendar } from "../RadarCalendar";
 import { RadarDashboard } from "../RadarDashboard";
 import { RadarDayPanel } from "../RadarDayPanel";
 import { RadarFinancePanel } from "../RadarFinancePanel";
 import { RadarMeetingDetail } from "../RadarMeetingDetail";
 import { RadarTicketBoard } from "../RadarTicketBoard";
+import type { CalendarSpan, RadarArea, RadarMeeting } from "../radar-day";
 import { storyFleets } from "./ConsoleStoryFrame";
 import {
   STORY_NOW,

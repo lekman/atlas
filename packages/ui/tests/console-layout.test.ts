@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from "bun:test";
 import {
   defaultRailSide,
   layoutFor,
+  relayWords,
   rememberedRailSide,
   rememberRailSide,
-  relayWords,
 } from "../src/console/layout";
 
 describe("console layout", () => {

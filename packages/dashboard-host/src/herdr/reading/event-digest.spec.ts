@@ -1,3 +1,4 @@
+// biome-ignore-all lint/correctness/noUnsafeOptionalChaining: baseline in architecture.json
 import { describe, expect, test } from "bun:test";
 import { EventDigest } from "./event-digest";
 import type { JsonObject } from "./python-value";

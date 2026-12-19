@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noShadowRestrictedNames: baseline in architecture.json
 /**
  * What the sidebar knows about the operator's clients and trackers, and
  * the rules that read it. The configuration is read from
@@ -7,14 +8,14 @@
 import type { SidebarConfig } from "./sidebar-config/types";
 
 export type {
-  SidebarClient,
-  MondayBoard,
-  SidebarTracker,
-  HostFilter,
-  ConnectedCalendar,
   CalendarConfig,
+  ConnectedCalendar,
+  HostFilter,
   InboxConfig,
+  MondayBoard,
+  SidebarClient,
   SidebarConfig,
+  SidebarTracker,
 } from "./sidebar-config/types";
 
 declare const __SIDEBAR_CONFIG__: SidebarConfig;

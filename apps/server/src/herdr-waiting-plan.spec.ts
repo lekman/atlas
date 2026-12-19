@@ -1,8 +1,9 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, test } from "bun:test";
 import type { Agent } from "@atlas/core";
 
 import type { HerdrFinding } from "./herdr-holds";
-import { HerdrWaitingPlan, type HerdrMemory } from "./herdr-waiting-plan";
+import { type HerdrMemory, HerdrWaitingPlan } from "./herdr-waiting-plan";
 
 const NOTE = "Waiting on you: 2 items in its To do list";
 

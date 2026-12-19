@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Invented development tracking for items tracked on GitHub, so the
  * Tracking section of the details pane can be tried on a real dataset

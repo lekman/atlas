@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 
 import { CameraHeld } from "../CameraHeld";
 import { FleetRow, ROW } from "../FleetRow";
-import { Roster, type RosterRow } from "../roster";
 import { HudShape } from "../hud";
+import { Roster, type RosterRow } from "../roster";
 
 /** The rows the list shows before it scrolls. */
 const FLEET_SHOWN = 5;

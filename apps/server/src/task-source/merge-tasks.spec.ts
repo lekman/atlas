@@ -1,6 +1,6 @@
+import { describe, expect, test } from "bun:test";
 import { findBrokenReferences } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { describe, expect, test } from "bun:test";
 
 import { mergeTasks, TaskMerge } from "./merge-tasks";
 import { mapTaskRows } from "./rows/map-task-rows";

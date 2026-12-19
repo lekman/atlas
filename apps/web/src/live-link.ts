@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The page's live link to the server: the events the stream brings, and the
  * events this page sends back.
@@ -6,7 +7,7 @@
  * comes back on the stream like every other event. The echo is recognised
  * and skipped, so the log shows it once.
  */
-import { applyEvent, AtlasEvent, type Dataset } from "@atlas/core";
+import { AtlasEvent, applyEvent, type Dataset } from "@atlas/core";
 
 import type { Fetcher, Snapshot } from "./live";
 import { followStream } from "./live-stream";

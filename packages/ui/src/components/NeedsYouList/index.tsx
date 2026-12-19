@@ -1,4 +1,5 @@
-import { needsYou, type Dataset } from "@atlas/core";
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+import { type Dataset, needsYou } from "@atlas/core";
 import type { World } from "@atlas/worlds";
 import type { ReactNode } from "react";
 

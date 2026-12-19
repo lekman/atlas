@@ -1,9 +1,10 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import {
-  resolveLighting,
-  worldLooks as worlds,
   type LightingPreference,
+  resolveLighting,
   type SoundCue,
   type SoundSettings,
+  worldLooks as worlds,
 } from "@atlas/worlds/looks";
 import { useEffect, useId, useRef } from "react";
 

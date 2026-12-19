@@ -8,10 +8,8 @@ export type {
 } from "./types";
 
 /** Props of the Connections group in the console's settings. */
-export interface ConnectorSettingsProps extends Pick<
-  ConnectorFormProps,
-  "onConnect" | "onCancel" | "onDisconnect"
-> {
+export interface ConnectorSettingsProps
+  extends Pick<ConnectorFormProps, "onConnect" | "onCancel" | "onDisconnect"> {
   /** The services the server can sign in to. */
   connectors: ConnectorChoice[];
   /** Whether the server's list could not be read. */

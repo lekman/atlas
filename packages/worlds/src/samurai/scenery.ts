@@ -1,3 +1,6 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The landscape of the scroll: a few ranges of brushed mountains in the
  * empty country between the clans, pines at their feet, bands of mist, and

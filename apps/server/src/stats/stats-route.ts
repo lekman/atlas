@@ -1,10 +1,10 @@
 import type { AtlasDatabase } from "../database";
 import {
+  type Caller,
   CallerRefused,
   identify,
-  tailscaleNodeLookup,
-  type Caller,
   type NodeLookup,
+  tailscaleNodeLookup,
 } from "../identity";
 import { everyClient } from "../machines";
 import type { StatsService } from "./stats-service";

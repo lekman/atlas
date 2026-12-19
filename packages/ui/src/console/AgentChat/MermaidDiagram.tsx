@@ -1,3 +1,5 @@
+// biome-ignore-all lint/nursery/noFloatingPromises: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useEffect, useId, useRef, useState } from "react";
 
 import { FencedPictures } from "../fenced-pictures";

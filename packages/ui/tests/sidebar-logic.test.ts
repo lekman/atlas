@@ -3,9 +3,9 @@ import { describe, expect, it } from "bun:test";
 import {
   formatAgo,
   formatDuration,
+  type SidebarView,
   syncLabel,
   visibleViews,
-  type SidebarView,
 } from "../src/sidebar";
 
 const views: SidebarView[] = [

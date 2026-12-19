@@ -1,4 +1,7 @@
-import { useId, useState, type CSSProperties } from "react";
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+import { type CSSProperties, useId, useState } from "react";
 
 import { ActionMenu } from "../ActionMenu";
 
@@ -7,8 +10,8 @@ import { Icon } from "../Icon";
 import {
   askText,
   failedSources,
-  waitingSource,
   type WaitingItem,
+  waitingSource,
 } from "../waiting/model";
 
 export interface WaitingRow {

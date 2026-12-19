@@ -1,6 +1,9 @@
+// biome-ignore-all lint/a11y/noNoninteractiveTabindex: baseline in architecture.json
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import {
-  bands,
   type Band,
+  bands,
   type Client,
   type ImportReport as ImportReportRecord,
 } from "@atlas/core";

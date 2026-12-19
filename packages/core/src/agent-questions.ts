@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Questions agents ask the person: the record, and the rules that move it
  * from open to answered to delivered.
@@ -146,7 +148,8 @@ export interface QuestionRefusal {
 }
 
 export type QuestionChange =
-  { question: AgentQuestion } | { refusal: QuestionRefusal };
+  | { question: AgentQuestion }
+  | { refusal: QuestionRefusal };
 
 function invalid(message: string): { refusal: QuestionRefusal } {
   return { refusal: { reason: "invalid", message } };

@@ -1,4 +1,4 @@
-import { ICONS, LOGOS, type IconName, type LogoName } from "../icons";
+import { ICONS, type IconName, LOGOS, type LogoName } from "../icons";
 
 /**
  * A line icon. Decorative: the text beside it, or the control's label,

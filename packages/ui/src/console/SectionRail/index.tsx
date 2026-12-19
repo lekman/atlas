@@ -1,6 +1,7 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { ConsoleIcon } from "../ConsoleIcon";
 import type { RailSide } from "../layout";
-import { railSections, sectionNames, type Section } from "../sections";
+import { railSections, type Section, sectionNames } from "../sections";
 
 /** What the menu shows and reports. */
 export interface SectionRailProps {

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Invented stats for the Star Map's cards: finished tasks and a day log
  * for the sample clients, counted back from any day. Stories use
@@ -5,15 +6,15 @@
  * `SampleStats.input`, so `task server` shows cards that move with the date.
  */
 import {
-  efforts,
-  MapStatsBuilder,
-  StatCalendar,
-  StatPoints,
   type BusinessValue,
   type CapacityDay,
+  efforts,
   type FinishedTask,
   type MapStats,
+  MapStatsBuilder,
   type MapStatsInput,
+  StatCalendar,
+  StatPoints,
 } from "@atlas/core";
 
 import { sampleToday } from "./day-plan";

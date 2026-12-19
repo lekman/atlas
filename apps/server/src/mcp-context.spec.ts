@@ -1,5 +1,5 @@
-import { sampleDataset } from "@atlas/fixtures";
 import { describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
 import { openDatabase } from "./database";
 import type { Machine } from "./machines";

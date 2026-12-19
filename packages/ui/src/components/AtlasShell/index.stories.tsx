@@ -2,9 +2,8 @@ import { sampleDataset } from "@atlas/fixtures";
 import { worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-
-import { AtlasShell, type AtlasShellProps } from ".";
 import { storyLighting, storyWorld } from "../../stories/WorldFrame";
+import { AtlasShell, type AtlasShellProps } from ".";
 
 const meta = {
   title: "Components/Atlas Shell",

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "bun:test";
 
 import {
-  applyEvent,
-  AtlasEvent,
-  Dataset,
   type AccountSwitchEvent,
+  AtlasEvent,
+  applyEvent,
+  Dataset,
   type SignalEvent,
 } from "../src";
 

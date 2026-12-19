@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import {
@@ -6,9 +7,9 @@ import {
   envStates,
   envText,
   isReleaseDoc,
+  type ReleaseDoc,
   releaseCount,
   releaseLevel,
-  type ReleaseDoc,
 } from "../src/sidebar";
 
 const doc = (drifted: ReleaseDoc["drifted"]): ReleaseDoc => ({

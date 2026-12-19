@@ -5,10 +5,9 @@
 import { Identifier } from "@atlas/core";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod/v4";
-
+import { canSee } from "./machines";
 import type { McpContext } from "./mcp-context";
 import { attempt, refuse, reply } from "./mcp-reply";
-import { canSee } from "./machines";
 
 /** Registers launch_vessel and return_vessel. */
 export function registerVesselTools(server: McpServer, context: McpContext) {

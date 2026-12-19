@@ -1,3 +1,4 @@
+// biome-ignore-all lint/correctness/noUnsafeOptionalChaining: baseline in architecture.json
 import { afterEach, describe, expect, test } from "bun:test";
 import { ToolAnswers, ToolDispatch, ToolList } from "@atlas/dashboard-host";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -46,9 +47,10 @@ describe("DashboardMcpServer", () => {
   });
 
   test("answers a call with the tool's content and structured content", async () => {
-    const got = await (
-      await connect()
-    ).callTool({ name: "worklist", arguments: { a: 1 } });
+    const got = await (await connect()).callTool({
+      name: "worklist",
+      arguments: { a: 1 },
+    });
     expect(got).toEqual({
       content: [{ type: "text", text: '{"items": 0}' }],
       structuredContent: { items: [], args: { a: 1 } },

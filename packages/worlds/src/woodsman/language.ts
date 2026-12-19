@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import type { Phrases, Readout, ReadoutInput, StillMap } from "../types";
 import { clearingRadius, homeClearingRadius, outlinePath } from "./terrain";
 

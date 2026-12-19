@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Dates as the day plan writes them. Plans are kept as ISO days, so they
  * are read at noon UTC: no time zone can move one onto the day before.

@@ -1,13 +1,13 @@
-import { ShipName } from "@atlas/core";
 import type { AgentStatus, AtlasEvent, Dataset } from "@atlas/core";
+import { ShipName } from "@atlas/core";
 
 import { Travel } from "../travel";
 import type { Galaxy, Vector } from "../types";
 import { FleetEvents } from "./events";
 import { ShipPlaces } from "./places";
 import { ShipKinds } from "./ship-kind";
-import { HOLD } from "./types";
 import type { Happening, Ship, ShipMode, Target } from "./types";
+import { HOLD } from "./types";
 
 /**
  * The ships and where they are. Events change them through FleetEvents;

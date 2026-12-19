@@ -1,20 +1,19 @@
 import {
   defaultSoundSettings,
   isWorldId,
-  lightingPreferences,
-  resolveLighting,
-  worldIds,
-  worlds,
   type Lighting,
   type LightingPreference,
+  lightingPreferences,
+  resolveLighting,
   type SoundSettings,
   type World,
   type WorldId,
+  worldIds,
+  worlds,
 } from "@atlas/worlds";
 import { useEffect, useState } from "react";
-
-import { ShellHooks } from "./shell-hooks";
 import { ShellPreferences } from "./preferences";
+import { ShellHooks } from "./shell-hooks";
 import type { AtlasShellProps } from "./types";
 
 const darkQuery = "(prefers-color-scheme: dark)";

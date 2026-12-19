@@ -1,3 +1,7 @@
+// biome-ignore-all lint/a11y/noNoninteractiveElementToInteractiveRole: baseline in architecture.json
+// biome-ignore-all lint/a11y/noStaticElementInteractions: baseline in architecture.json
+// biome-ignore-all lint/a11y/useFocusableInteractive: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { useEffect, useId, useRef, useState } from "react";
 
 import { type SlashCommand, SlashCommands } from "../slash-commands";

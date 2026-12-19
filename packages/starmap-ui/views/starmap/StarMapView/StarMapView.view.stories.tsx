@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { sampleDataset } from "@atlas/fixtures";
 import { type Pose, Settings, Vectors } from "@atlas/starmap";
 import { NoopScene } from "@atlas/starmap-scene";
@@ -6,8 +7,8 @@ import type React from "react";
 import { expect, waitFor } from "storybook/test";
 
 import { StarMapScenes } from "../scenes";
-import type { MapEvent } from "./types";
 import { StarMapView } from "./StarMapView.view";
+import type { MapEvent } from "./types";
 
 const scene = new NoopScene();
 const palette = {

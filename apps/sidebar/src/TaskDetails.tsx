@@ -1,9 +1,10 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import {
   AssessForm,
   DetailsView,
-  pullCounts,
   PullRequests,
+  pullCounts,
   type WaitingItem,
   type WorkItem,
 } from "@atlas/ui/sidebar";

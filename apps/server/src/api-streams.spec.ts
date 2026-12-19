@@ -1,9 +1,11 @@
-import { sampleDataset, sampleScript } from "@atlas/fixtures";
-import type { AtlasEvent } from "@atlas/core";
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
 import { beforeEach, describe, expect, test } from "bun:test";
+import type { AtlasEvent } from "@atlas/core";
+import { sampleDataset, sampleScript } from "@atlas/fixtures";
 
 import { createStreams, refreshFrame, streamFrame } from "./api-streams";
-import { openDatabase, type AtlasDatabase } from "./database";
+import { type AtlasDatabase, openDatabase } from "./database";
 import { appendEvent, seedDataset } from "./store";
 
 const events = sampleScript.filter(

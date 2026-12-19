@@ -14,7 +14,7 @@ import {
 } from "./github-contract";
 import { referenceKey } from "./github-matching";
 import { handle } from "./github-reader-lines";
-import { report, type ReaderState } from "./github-reader-state";
+import { type ReaderState, report } from "./github-reader-state";
 import { keyKnown, storePullRequests } from "./github-reader-store";
 import { alertKeyPrefix, checksPassed, sweptAlert } from "./github-signals";
 import { failureName } from "./task-cache";

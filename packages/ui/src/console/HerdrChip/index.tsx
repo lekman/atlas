@@ -1,4 +1,4 @@
-import { herdrStatusWord, type HerdrTerminal } from "../herdr";
+import { type HerdrTerminal, herdrStatusWord } from "../herdr";
 
 /** What a Herdr chip shows. */
 export interface HerdrChipProps {

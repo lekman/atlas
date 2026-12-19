@@ -3,16 +3,16 @@
  * finished then, with its client, size and value and no title. An import
  * replaces the whole table; the stats read the rows before the cutover.
  */
-import { lt, sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import {
-  businessValues,
-  efforts,
   type BusinessValue,
+  businessValues,
   type Effort,
+  efforts,
   type FinishedTask,
 } from "@atlas/core";
+import { lt, sql } from "drizzle-orm";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import type { AtlasDatabase } from "../database";
 

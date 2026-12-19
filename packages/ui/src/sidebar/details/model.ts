@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * A task's details page, as the local server's `details_read` reads it
  * from the vault, and as the sidebar copies it into the store

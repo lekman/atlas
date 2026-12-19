@@ -51,7 +51,6 @@ export function useRadar(
           client: dayClient(t.clientId),
         })),
       ),
-    // biome-ignore lint/correctness/useExhaustiveDependencies: dayClient follows the day's answer, which planned follows too.
     [items, planned],
   );
   const meetings = useMemo(

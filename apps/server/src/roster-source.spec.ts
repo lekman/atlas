@@ -1,8 +1,10 @@
-import { sampleDataset } from "@atlas/fixtures";
+// biome-ignore-all lint/correctness/noUnsafeOptionalChaining: baseline in architecture.json
+
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { sampleDataset } from "@atlas/fixtures";
 
 import { openDatabase, seedDataset } from "./index";
 import type { Roster, RosterMachines } from "./roster-file";

@@ -1,5 +1,8 @@
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { PlanetColours } from "@atlas/starmap";
 import {
+  BackSide,
   BoxGeometry,
   CylinderGeometry,
   Group,
@@ -7,7 +10,6 @@ import {
   Mesh,
   MeshStandardMaterial,
   RingGeometry,
-  BackSide,
   TorusGeometry,
 } from "three";
 

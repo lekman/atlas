@@ -1,5 +1,5 @@
 import { EFFORTS } from "../../sidebar/worklist/model";
-import { minutesWords, type DayScope } from "../missions";
+import { type DayScope, minutesWords } from "../missions";
 
 export interface DayScopePanelProps {
   /** What the range holds. */

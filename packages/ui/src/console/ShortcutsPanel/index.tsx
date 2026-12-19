@@ -1,7 +1,6 @@
 import { useId } from "react";
-
-import type { SlashCommand } from "../slash-commands";
 import { type Shortcut, Shortcuts } from "../shortcuts";
+import type { SlashCommand } from "../slash-commands";
 
 /** What the Shortcuts panel lists and does. */
 export interface ShortcutsPanelProps {

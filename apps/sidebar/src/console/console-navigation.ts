@@ -1,4 +1,5 @@
-import { taskKey, type Range, type Section } from "@atlas/ui/console";
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+import { type Range, type Section, taskKey } from "@atlas/ui/console";
 import type { WorkItem } from "@atlas/ui/sidebar";
 
 import { TaskMenu } from "./task-menu";

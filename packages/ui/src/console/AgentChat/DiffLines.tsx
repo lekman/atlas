@@ -27,12 +27,10 @@ export function DiffLines({ rows }: DiffLinesProps) {
     >
       {rows.map((row, i) =>
         row.kind === "skipped" ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the rows of one diff never move.
           <span key={i} className="console-chat-diff-line" data-kind="skipped">
             {`⋯ ${row.count} unchanged ${row.count === 1 ? "line" : "lines"}`}
           </span>
         ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the rows of one diff never move.
           <span key={i} className="console-chat-diff-line" data-kind={row.kind}>
             <span className="console-chat-diff-mark">{MARK[row.kind]}</span>
             {row.text}

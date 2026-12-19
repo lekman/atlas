@@ -2,12 +2,12 @@ import type { Fleet, Ship } from "../fleet";
 import { ShipPlaces } from "../fleet";
 import { GalaxyLayout } from "../layout";
 import { Minerals } from "../looks";
+import type { Galaxy, Vector } from "../types";
 import { Heading } from "./heading";
 import { Mining } from "./mining";
-import type { Galaxy, Vector } from "../types";
 import {
-  type BeamDraw,
   BEAM_LIFE,
+  type BeamDraw,
   type PlanetDraw,
   type ShipDraw,
   type TaskDraw,

@@ -1,7 +1,7 @@
 import type { Runtime } from "@atlas/runtime";
 import { isWaitingDoc, type WaitingDoc } from "@atlas/ui/sidebar";
 
-import { useFeed, type Feed } from "./useFeed";
+import { type Feed, useFeed } from "./useFeed";
 
 /**
  * What waits on the operator, live from the local server every five

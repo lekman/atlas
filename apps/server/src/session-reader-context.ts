@@ -8,10 +8,10 @@ import { dirname, join } from "node:path";
 import type { AtlasEvent, Dataset } from "@atlas/core";
 
 import type { AtlasDatabase } from "./database";
+import { processIsAlive } from "./session-directory";
 import { notReadYet, type SessionHealth } from "./session-health";
 import type { LimitedSession } from "./session-limit-signal";
 import type { SessionFolder } from "./session-live";
-import { processIsAlive } from "./session-directory";
 import type { AgentSessionState } from "./session-state";
 import { createLimitReader, type LimitReader } from "./session-transcript";
 

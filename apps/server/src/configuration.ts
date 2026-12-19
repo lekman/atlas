@@ -21,33 +21,36 @@ import {
   readEndpoint,
 } from "./configuration-endpoint";
 import {
-  type PullRequestConfiguration,
-  PullRequestConfigurations,
-} from "./configuration-pull-requests";
-import {
   type MachineConfiguration,
   readMachineConfiguration,
 } from "./configuration-machine";
+import {
+  type PullRequestConfiguration,
+  PullRequestConfigurations,
+} from "./configuration-pull-requests";
 import {
   readSessions,
   type SessionsConfiguration,
 } from "./configuration-sessions";
 
-export type { Seed, TaskDatabaseConfiguration } from "./configuration-data";
 export {
-  parseAccountsFile,
   type AccountsConfiguration,
+  parseAccountsFile,
 } from "./configuration-accounts";
+export type { Seed, TaskDatabaseConfiguration } from "./configuration-data";
+
 import { LocalAddress, type LocalAddressSettings } from "./local-address";
-export { parseDispatcherFile } from "./configuration-dispatcher-file";
+
 export type { DispatcherConfiguration } from "./configuration-dispatcher";
+export { parseDispatcherFile } from "./configuration-dispatcher-file";
 export type { EndpointConfiguration } from "./configuration-endpoint";
 export type { MachineConfiguration } from "./configuration-machine";
 export type { SessionsConfiguration } from "./configuration-sessions";
 
 /** Every server setting, as `readConfiguration` reads them from the environment. */
 export interface Configuration
-  extends MachineConfiguration, PullRequestConfiguration {
+  extends MachineConfiguration,
+    PullRequestConfiguration {
   /** Where the SQLite file lives. */
   databasePath: string;
   hostname: string;

@@ -1,6 +1,6 @@
 /** The editor host's own features, read without making the page wait. */
 import { toRuntimeError } from "../errors";
-import { readHost, type Host } from "../host";
+import { type Host, readHost } from "../host";
 import type { ClaudeRuntime } from "../types";
 
 /** Finds the editor host behind a runtime. */

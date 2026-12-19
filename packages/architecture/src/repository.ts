@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { Biome } from "./biome";
+import { Reformatted } from "./reformatted";
 import { SettingsFile } from "./settings";
 import type { Repository, Role, Workspace } from "./types";
 
@@ -34,7 +36,10 @@ export class GitRepository {
     return GitRepository.git(root, "merge-base", "HEAD", base)[0] ?? null;
   }
 
-  /** Files changed since the branch left main, staged or not, with deleted files left out; null without a base. */
+  /**
+   * Files changed since the branch left main, staged or not, with deleted
+   * files and files changed only in layout left out; null without a base.
+   */
   static changed(root: string): string[] | null {
     const fork = GitRepository.fork(root);
     if (!fork) return null;
@@ -51,7 +56,22 @@ export class GitRepository {
       "--others",
       "--exclude-standard",
     );
-    return [...new Set([...since, ...untracked])];
+    const read = (path: string) =>
+      existsSync(join(root, path))
+        ? readFileSync(join(root, path), "utf8")
+        : null;
+    const main = (path: string) => {
+      const show = Bun.spawnSync(["git", "show", `${fork}:${path}`], {
+        cwd: root,
+      });
+      return show.exitCode === 0 ? show.stdout.toString() : null;
+    };
+    return Reformatted.touched(
+      [...new Set([...since, ...untracked])],
+      main,
+      read,
+      (path, text) => Biome.layOut(root, path, text),
+    );
   }
 
   /** architecture.json as it was where this branch left main, or null. */

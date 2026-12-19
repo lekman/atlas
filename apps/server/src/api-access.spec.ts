@@ -1,9 +1,9 @@
-import { sampleDataset } from "@atlas/fixtures";
 import { beforeEach, describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
 import { admit, seesEverything } from "./api-access";
 import { createApiContext } from "./api-context";
-import { openDatabase, type AtlasDatabase } from "./database";
+import { type AtlasDatabase, openDatabase } from "./database";
 import type { NodeLookup } from "./identity";
 import { issueMachineToken } from "./machines";
 import { seedDataset } from "./store";

@@ -1,5 +1,7 @@
-import { sampleDataset } from "@atlas/fixtures";
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
 import { describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
 import { WorkingOn } from "./working-on";
 

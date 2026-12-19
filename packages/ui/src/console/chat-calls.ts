@@ -62,7 +62,11 @@ export interface TodoCall extends CallOutcome {
 
 /** Any tool call, as the chat draws it. */
 export type ChatCall =
-  QuestionCall | ToolCallLine | FileEditCall | FileWriteCall | TodoCall;
+  | QuestionCall
+  | ToolCallLine
+  | FileEditCall
+  | FileWriteCall
+  | TodoCall;
 
 /**
  * A tool call and its result as one line of the chat. An AskUserQuestion

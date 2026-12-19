@@ -1,15 +1,17 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The drawing order every world shares, the hit targets it leaves behind for
  * pointer input, and the small helpers painters use.
  */
 import {
-  clientOfAgent,
-  isVessel,
   type Agent,
   type BacklogItem,
+  clientOfAgent,
+  isVessel,
 } from "@atlas/core";
 
-import { worldToScreen, type Point } from "./camera";
+import { type Point, worldToScreen } from "./camera";
 import { decisionPosition, itemPosition, questionPosition } from "./layout";
 import { paletteFor } from "./lighting";
 import { vesselScale } from "./scene";

@@ -1,9 +1,9 @@
 import type { PlanetColours } from "@atlas/starmap";
 import {
   AdditiveBlending,
-  DoubleSide,
   Color,
   DataTexture,
+  DoubleSide,
   LinearFilter,
   LinearMipmapLinearFilter,
   Mesh,

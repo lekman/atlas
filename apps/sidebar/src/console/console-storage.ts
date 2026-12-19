@@ -55,7 +55,6 @@ export class ConsoleStorage {
   static readFlag(key: string, storage?: ConsoleStore | null): boolean {
     try {
       return storeOf(storage)?.getItem(key) === "1";
-      // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: blocked storage reads as the switch off, and the console works without it
     } catch {
       return false;
     }

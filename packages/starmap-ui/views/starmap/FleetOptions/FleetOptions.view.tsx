@@ -1,8 +1,8 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { StarMapSettings } from "@atlas/starmap";
 import type { CSSProperties } from "react";
-
-import { useMenu } from "../useMenu";
 import { HudControls } from "../hud-controls";
+import { useMenu } from "../useMenu";
 
 /** Props of the Fleet panel's options menu. */
 export type FleetOptionsProps = Readonly<{

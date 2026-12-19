@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { statusLine, statusReport, type AccountStatus } from "./status";
+import { type AccountStatus, statusLine, statusReport } from "./status";
 
 const home = "/Users/example";
 

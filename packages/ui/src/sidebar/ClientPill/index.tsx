@@ -1,10 +1,11 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import {
+  type CSSProperties,
+  type KeyboardEvent,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
-  type KeyboardEvent,
 } from "react";
 
 export interface ClientChoice {

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Release status as the local server's `release_status` tool sends it: the
  * repositories that have drifted from the release, with each environment's

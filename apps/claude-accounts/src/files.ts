@@ -3,6 +3,8 @@
  * and a folder's JSON settings. Every write goes through a temporary file
  * and a rename, readable by its owner only.
  */
+
+import { randomUUID } from "node:crypto";
 import {
   chmodSync,
   mkdirSync,
@@ -10,7 +12,6 @@ import {
   renameSync,
   writeFileSync,
 } from "node:fs";
-import { randomUUID } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 
 import { expandFolder, readAccountsFile } from "./accounts";

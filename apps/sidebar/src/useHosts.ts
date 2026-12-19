@@ -1,7 +1,7 @@
 import type { Runtime } from "@atlas/runtime";
-import { isHostsDoc, type HostsDoc } from "@atlas/ui/sidebar";
+import { type HostsDoc, isHostsDoc } from "@atlas/ui/sidebar";
 
-import { useFeed, type Feed } from "./useFeed";
+import { type Feed, useFeed } from "./useFeed";
 
 /**
  * Host statistics, live from the local server every five minutes, with the

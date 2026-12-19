@@ -3,9 +3,8 @@ import "@atlas/ui/console/fonts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent } from "storybook/test";
-
-import { ConnectorClient, Connectors } from "./connector-client";
 import { ConnectorPanel } from "./ConnectorPanel";
+import { ConnectorClient, Connectors } from "./connector-client";
 
 /** A client over an invented server that keeps in memory whether monday.com is connected. */
 function inventedClient() {

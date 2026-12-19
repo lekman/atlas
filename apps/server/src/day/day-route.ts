@@ -1,11 +1,11 @@
-import { StatCalendar, type CommanderDay } from "@atlas/core";
+import { type CommanderDay, StatCalendar } from "@atlas/core";
 
 import type { AtlasDatabase } from "../database";
 import {
   CallerRefused,
   identify,
-  tailscaleNodeLookup,
   type NodeLookup,
+  tailscaleNodeLookup,
 } from "../identity";
 import { StatsRoutes } from "../stats/stats-route";
 

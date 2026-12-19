@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { WaitingRules } from "./waiting-rules";
 import { Fast } from "../../core/tests/fast";
+import { WaitingRules } from "./waiting-rules";
 
 describe("WaitingRules", () => {
   test("a task waits on Tobias when his name, or you, comes first", () => {

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/complexity/useOptionalChain: baseline in architecture.json
 import { HerdrError } from "../errors";
 import type { HerdrTerminals } from "../terminals";
 import type { PermissionDetail, PromptReader, WaitingQuestion } from "../types";

@@ -3,14 +3,14 @@ import {
   AgentMessageForm,
   AgentMessages,
   AgentPlan,
+  type AgentRecord,
   AgentSession,
   AgentWorkspace,
-  type AgentRecord,
   herdrLive,
   LiveMap,
   SessionState,
-  ShortcutsPanel,
   SHOW_LIVE_RADIAL,
+  ShortcutsPanel,
 } from "@atlas/ui/console";
 
 import { AgentLinks } from "./agent-links";

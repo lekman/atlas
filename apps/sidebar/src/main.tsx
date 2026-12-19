@@ -1,3 +1,4 @@
+// biome-ignore-all lint/nursery/noFloatingPromises: baseline in architecture.json
 import "@atlas/ui/sidebar/fonts";
 // The full page's styles, for its settings panel on the settings screen.
 import "@atlas/ui/atlas.css";

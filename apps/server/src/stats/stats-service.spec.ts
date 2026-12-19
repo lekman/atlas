@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { MapStats, type FinishedTask } from "@atlas/core";
+import { type FinishedTask, MapStats } from "@atlas/core";
 
 import { openDatabase } from "../database";
 import { BackfillStore } from "./backfill-store";

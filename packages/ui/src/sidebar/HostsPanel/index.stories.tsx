@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-
-import { HostsPanel } from ".";
 import { STORY_NOW } from "../stories/examples";
 import { clientOfHost, hostsDoc } from "../stories/hosts";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { HostsPanel } from ".";
 
 const meta = {
   title: "Sidebar/Hosts/Hosts Panel",

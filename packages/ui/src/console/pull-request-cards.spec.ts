@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useThrowOnlyError: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import { PullRequestFinders } from "./pull-request-cards";

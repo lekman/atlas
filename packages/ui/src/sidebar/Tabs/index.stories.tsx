@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { TabPanel, Tabs } from ".";
 import { exampleTabs, exampleViews } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
 import { visibleViews } from "../views";
+import { TabPanel, Tabs } from ".";
 
 const all = visibleViews(exampleViews, "all", "worklist");
 

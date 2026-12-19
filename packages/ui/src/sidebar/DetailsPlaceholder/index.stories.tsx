@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-
-import { DetailsPlaceholder } from ".";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { DetailsPlaceholder } from ".";
 
 const meta = {
   title: "Sidebar/Details/Details Placeholder",

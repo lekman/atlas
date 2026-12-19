@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 export interface SegmentedSwitchProps<Value extends string> {
   /** What the group switches, for screen readers: "Range", "View". */
   label: string;

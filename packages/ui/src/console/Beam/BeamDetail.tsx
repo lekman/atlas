@@ -1,10 +1,11 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useId } from "react";
 
 import { formatAgo } from "../../sidebar/format";
 import { askText, waitingSource } from "../../sidebar/waiting/model";
 import { PullRequestText } from "../PullRequestText";
-import { BeamAsks } from "./beam-asks";
 import { BeamForm } from "./BeamForm";
+import { BeamAsks } from "./beam-asks";
 import { HerdrAskNote } from "./HerdrAskNote";
 import type { BeamDetailProps } from "./types";
 

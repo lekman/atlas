@@ -1,12 +1,13 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { DETAIL_LEVELS } from "@atlas/starmap";
 import { useContext, useEffect, useRef, useState } from "react";
-
-import { StarMapCarriers, StarMapCompanies, StarMapDesigns } from "../designs";
 import { CaptionBanner } from "../CaptionBanner";
+import { StarMapCarriers, StarMapCompanies, StarMapDesigns } from "../designs";
+import { CanvasFit } from "../fit";
 import { LabelOverlay } from "../LabelOverlay";
 import { LabelPlaces } from "../labels";
 import { type Live, LiveEngine } from "../live";
-import { CanvasFit } from "../fit";
 import { FrameMeter } from "../meter";
 import { Motion } from "../motion";
 import { StarMapCanvas } from "../StarMapCanvas";

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  type HerdrTerminal,
   herdrReason,
   herdrStatusWord,
   readHerdr,
-  type HerdrTerminal,
 } from "./herdr-terminal";
 
 const terminal = (over: Partial<HerdrTerminal> = {}): HerdrTerminal => ({

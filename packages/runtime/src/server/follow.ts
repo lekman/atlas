@@ -1,3 +1,5 @@
+// biome-ignore-all lint/correctness/noVoidTypeReturn: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
 /**
  * Who follows each stored document, and how the page learns that one
  * changed: the server's event stream says so; without a stream the page

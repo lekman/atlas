@@ -1,3 +1,6 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The sample dataset with one client grown busy: Halcyon Labs carries about
  * a hundred backlog items over six workstreams, as a real client does after
@@ -8,7 +11,7 @@
  * same titles, states, priorities and days. Every title is invented and
  * generic. See .claude/rules/client-content.md.
  */
-import { Dataset, type BacklogItem, type Workstream } from "@atlas/core";
+import { type BacklogItem, Dataset, type Workstream } from "@atlas/core";
 
 import { sampleDataset } from "./dataset";
 import { sampleToday } from "./day-plan";

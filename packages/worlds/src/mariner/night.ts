@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * What comes on at night on the Mariner's chart: lamps, beams, lanterns,
  * harbour windows and the moon on the water. Every light is warm white or

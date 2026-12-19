@@ -8,10 +8,10 @@ export {
 } from "./task-detail";
 export {
   DATABASE_STATE_WORDS,
-  EFFORT_CHOICES,
-  PREVIEW_CHARACTERS,
-  VALUE_CHOICES,
   type DatabaseState,
+  EFFORT_CHOICES,
   type GradeChange,
+  PREVIEW_CHARACTERS,
   type TaskDetailProps,
+  VALUE_CHOICES,
 } from "./types";

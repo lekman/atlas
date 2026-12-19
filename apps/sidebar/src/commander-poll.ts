@@ -1,7 +1,7 @@
 import {
+  type CommanderRequest,
   OPEN_STATES,
   pickUpdate,
-  type CommanderRequest,
 } from "@atlas/ui/sidebar";
 
 import { type CommanderDeps, CommanderInbox } from "./commander-inbox";

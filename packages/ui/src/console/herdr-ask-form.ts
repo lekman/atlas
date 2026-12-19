@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { AskAnswer } from "../sidebar/AskForm";
 import { type AskedQuestion, AskQuestions } from "./ask-questions";
 import type { AskReply } from "./ask-reply";

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noConfusingVoidType: baseline in architecture.json
 import type { SlashCommand } from "../slash-commands";
 import type { Turn } from "../turn-stats";
 

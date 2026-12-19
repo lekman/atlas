@@ -1,3 +1,5 @@
+// biome-ignore-all lint/complexity/useOptionalChain: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noShadowRestrictedNames: baseline in architecture.json
 /**
  * Puts the bundle's scripts and stylesheets into the HTML file, so the build
  * is one file. The claude.ai artifact publishes a single HTML file, and the

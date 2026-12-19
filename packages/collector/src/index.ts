@@ -1,3 +1,6 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/barrel-only-reexports: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The collector's pure half: what a Claude Code session on this machine is
  * doing, read from its session record and the tail of its transcript, as
@@ -8,9 +11,9 @@
  * The approach follows Agent-Quest (github.com/FulAppiOS/Agent-Quest, MIT):
  * read the local logs instead of asking agents to report.
  */
-import { activities, type Activity, type AgentStatus } from "@atlas/core";
+import { type Activity, type AgentStatus, activities } from "@atlas/core";
 
-export { activities, type Activity };
+export { type Activity, activities };
 
 /** The session record fields the collector keeps, from ~/.claude/sessions/<pid>.json. */
 export interface SessionRecord {
@@ -242,7 +245,8 @@ export function readTail(lines: readonly string[]): TranscriptTail {
       else if (d.isApiErrorMessage !== true) tail.usageLimit = null;
     }
     const m = d.message as
-      { content?: unknown; usage?: Record<string, unknown> } | undefined;
+      | { content?: unknown; usage?: Record<string, unknown> }
+      | undefined;
     const u = m?.usage;
     if (u) {
       const n = [

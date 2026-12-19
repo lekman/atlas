@@ -1,5 +1,5 @@
-import type { AgentStatus } from "@atlas/core";
 import type { SessionReport } from "@atlas/collector";
+import type { AgentStatus } from "@atlas/core";
 
 /** An agent as list_agents returns it. */
 export interface AtlasAgent {

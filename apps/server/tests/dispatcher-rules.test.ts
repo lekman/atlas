@@ -1,14 +1,14 @@
-import type { GithubSignalEvent } from "@atlas/core";
 import { describe, expect, test } from "bun:test";
+import type { GithubSignalEvent } from "@atlas/core";
 
 import {
+  type DispatcherSettings,
   decide,
   defaultDispatcherSettings,
   effectiveSeverity,
   mergeMethodFor,
-  subjectOf,
-  type DispatcherSettings,
   type SignalContext,
+  subjectOf,
 } from "../src";
 import type { RegistryItem } from "../src/github-contract";
 

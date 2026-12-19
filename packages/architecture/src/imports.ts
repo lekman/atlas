@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { ImportUse } from "./types";
 
 const DYNAMIC = /\b(?:import|require)\(\s*["']([^"']+)["']\s*\)/g;

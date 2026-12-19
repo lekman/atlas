@@ -1,5 +1,5 @@
 import { formatAgo } from "../format";
-import { requestTone, type CommanderRequest } from "../requests/model";
+import { type CommanderRequest, requestTone } from "../requests/model";
 
 export interface RequestLineProps {
   request: CommanderRequest | null;

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { formatAgo } from "../../sidebar/format";
 import { askText, type WaitingItem } from "../../sidebar/waiting/model";
 import { BeamAsks } from "./beam-asks";

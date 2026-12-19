@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Host, Runtime } from "@atlas/runtime";
 import { nextEvent, visibleViews, type WorkItem } from "@atlas/ui/sidebar";
 import { useMemo } from "react";

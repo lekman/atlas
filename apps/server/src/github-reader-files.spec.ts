@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { fstatSync } from "node:fs";
 
 import {
-  readerHarness,
   type ReaderHarness,
+  readerHarness,
 } from "../tests/fixtures/github-reader";
 import { closeFile, openEvents, openRotated } from "./github-reader-files";
 

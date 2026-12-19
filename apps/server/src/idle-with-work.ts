@@ -1,3 +1,6 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * Agents that hold open work and are not working. An agent should be
  * working when it holds a claimed task in `todo` or `doing` that is not
@@ -24,12 +27,12 @@
  * The log holds counts and failure names only, never an agent or a task.
  */
 import {
-  isVessel,
   type AgentDispatchEvent,
   type AtlasEvent,
   type BacklogItem,
   type Dataset,
   type IdleWithWorkSignalEvent,
+  isVessel,
 } from "@atlas/core";
 
 import type { AtlasDatabase } from "./database";

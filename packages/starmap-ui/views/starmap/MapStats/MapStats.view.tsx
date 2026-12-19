@@ -3,9 +3,9 @@ import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 
 import { Motion } from "../motion";
 import { PilotCard } from "../PilotCard";
+import { SystemCard } from "../SystemCard";
 import { type MapStatsView, StatsWords } from "../stats";
 import { StatsPlace, type StatsSpot } from "../stats-place";
-import { SystemCard } from "../SystemCard";
 
 /** Props of the map's stats cards. */
 export type MapStatsProps = Readonly<{

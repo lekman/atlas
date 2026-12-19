@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Plants, drawn the way a planting plan draws them: from above, a soft
  * canopy wash with the leaves inked over it. A backlog item grows through

@@ -1,19 +1,21 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noNonNullAssertedOptionalChain: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import {
+  type AgentRecord,
   agentNote,
   agentState,
   agentWord,
-  herdrWaits,
-  isOrchestrator,
   HERDR_SYSTEM,
+  type HerdrTerminal,
   herdrLive,
   herdrStatusWord,
   herdrWaitLine,
+  herdrWaits,
+  isOrchestrator,
   readHerdr,
   withHerdr,
-  type AgentRecord,
-  type HerdrTerminal,
 } from "../src/console";
 
 const agent = (over: Partial<AgentRecord>): AgentRecord => ({

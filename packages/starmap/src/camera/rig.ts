@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { SHIP_ORBIT, type Shot } from "../director";
 import type { Vector } from "../types";
 import { Vectors } from "../vectors";

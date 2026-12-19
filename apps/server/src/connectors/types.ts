@@ -1,6 +1,10 @@
 /** The services Atlas signs in to itself. */
 export type ConnectorId =
-  "github" | "github-second" | "jira" | "microsoft-365" | "monday";
+  | "github"
+  | "github-second"
+  | "jira"
+  | "microsoft-365"
+  | "monday";
 
 /** What a connector signs in with, by field name. It never leaves the server once saved. */
 export type Credential = Record<string, string>;

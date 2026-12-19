@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useImportType: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import { InstancedMesh, Matrix4 } from "three";

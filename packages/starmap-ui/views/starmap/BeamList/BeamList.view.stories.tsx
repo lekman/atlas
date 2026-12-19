@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent } from "storybook/test";
-
+import { StoryTheme } from "../../stories/StoryTheme";
 import {
   STORY_BEAMS,
   STORY_NOW,
   STORY_WAITING,
 } from "../../stories/storyBeams";
-import { StoryTheme } from "../../stories/StoryTheme";
 import { Beams } from "../beams";
 import { BeamList } from "./BeamList.view";
 

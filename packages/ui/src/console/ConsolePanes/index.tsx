@@ -1,3 +1,6 @@
+// biome-ignore-all lint/a11y/noNoninteractiveTabindex: baseline in architecture.json
+// biome-ignore-all lint/nursery/noMisusedPromises: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { ReactNode } from "react";
 
 import { ConsoleIcon } from "../ConsoleIcon";

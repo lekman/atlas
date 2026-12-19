@@ -6,15 +6,14 @@ import type { AtlasEvent } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 import {
   defaultSoundSettings,
-  worlds,
   type Lighting,
   type WorldId,
+  worlds,
 } from "@atlas/worlds";
 import { useEffect, useState } from "react";
-
+import { WorldCanvas } from "../components/WorldCanvas";
 import { worldStyle } from "../theme";
 import { useAtlasMap } from "../useAtlasMap";
-import { WorldCanvas } from "../components/WorldCanvas";
 
 export function WorldDemonstration({
   world,

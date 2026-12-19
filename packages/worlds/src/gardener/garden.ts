@@ -1,3 +1,6 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The ground of the plan: lawn inside a clipped hedge, gravel paths from the
  * Homestead out to each bed, corner trees and, where there is room, a pond.
@@ -11,11 +14,11 @@ import { seededRandom } from "../random";
 import type { PaintContext } from "../types";
 import { bedRadius, bedSize, yardSize } from "./beds";
 import {
+  type Lantern,
   lanternBody,
   lanternPool,
   moonInWater,
   moonlitRims,
-  type Lantern,
 } from "./night";
 import { gardenLook } from "./palette";
 

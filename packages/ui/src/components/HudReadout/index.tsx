@@ -1,13 +1,14 @@
-import { needsYou, type Dataset } from "@atlas/core";
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+import { type Dataset, needsYou } from "@atlas/core";
 import type { Camera, World } from "@atlas/worlds";
 import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
   useEffect,
   useId,
   useRef,
   useState,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
 } from "react";
 
 import { NeedsYouList } from "../NeedsYouList";

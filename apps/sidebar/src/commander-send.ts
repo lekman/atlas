@@ -1,6 +1,7 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import {
-  pickUpdate,
   type CommanderRequest,
+  pickUpdate,
   type RequestAction,
 } from "@atlas/ui/sidebar";
 

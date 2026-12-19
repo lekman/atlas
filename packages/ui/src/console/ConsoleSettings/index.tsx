@@ -1,10 +1,10 @@
-import type { SoundCue, SoundSettings as Sound } from "@atlas/worlds/looks";
+import type { SoundSettings as Sound, SoundCue } from "@atlas/worlds/looks";
 
 import type { FocusRing, RailSide } from "../layout";
 import { MenuSettings } from "../MenuSettings";
 import { SectionHeading } from "../SectionHeading";
-import type { Section } from "../sections";
 import { SoundSettings } from "../SoundSettings";
+import type { Section } from "../sections";
 
 /** What the settings screen shows and reports. */
 export interface ConsoleSettingsProps {

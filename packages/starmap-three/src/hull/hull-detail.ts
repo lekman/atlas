@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /** A hull's detail level: 0 has every part, 1 the larger parts, 2 the silhouette. */
 export type HullLevel = 0 | 1 | 2;
 

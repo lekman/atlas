@@ -8,7 +8,7 @@ import type { AgentActivity } from "./agent-activity";
 import type { QuestionService } from "./agent-questions";
 import type { AtlasDatabase } from "./database";
 import { canSee, type Machine } from "./machines";
-import { readDataset, type Overlay, type StoredEvent } from "./store";
+import { type Overlay, readDataset, type StoredEvent } from "./store";
 import type { UnknownClaim } from "./task-source";
 
 /** What the MCP endpoint needs from the server. */

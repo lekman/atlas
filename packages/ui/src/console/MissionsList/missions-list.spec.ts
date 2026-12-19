@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import type { WorkItem } from "../../sidebar/worklist/model";
-import { matchesQuery, MissionsListRules, taskKey } from "./missions-list";
+import { MissionsListRules, matchesQuery, taskKey } from "./missions-list";
 
 let n = 0;
 const task = (more: Partial<WorkItem> = {}): WorkItem => ({

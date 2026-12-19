@@ -1,7 +1,7 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
-
-import { SkyFrames } from "./sky-frame";
 import { Seeded } from "../random";
+import { SkyFrames } from "./sky-frame";
 import { Starfield } from "./starfield";
 
 describe("Starfield", () => {

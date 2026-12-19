@@ -1,3 +1,4 @@
+// biome-ignore-all lint/performance/noDynamicNamespaceImportAccess: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import * as herdr from "./herdr";

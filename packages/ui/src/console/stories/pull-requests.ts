@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /** Invented pull requests for the stories, and a finder that knows them. */
 import type { PullRequestCard, PullRequestLookup } from "@atlas/core";
 

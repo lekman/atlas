@@ -2,13 +2,13 @@
  * The question routes: list agents' questions, answer or close one, and
  * the digest that puts open questions first.
  */
-import { z } from "zod/v4";
 
 import {
-  agentQuestionStates,
   type AgentQuestion,
   type AgentQuestionState,
+  agentQuestionStates,
 } from "@atlas/core";
+import { z } from "zod/v4";
 
 import type { QuestionService } from "./agent-questions";
 import { json, jsonBody, problem } from "./api-reply";

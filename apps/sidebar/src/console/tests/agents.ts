@@ -1,11 +1,12 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Invented agents and Herdr terminals for the console's specs, in the
  * fixtures' world: Kestrel Freight's depot work, and one Herdr space no
  * Atlas agent is named after.
  */
 import {
-  HERDR_SYSTEM,
   type AgentRecord,
+  HERDR_SYSTEM,
   type HerdrTerminal,
 } from "@atlas/ui/console";
 

@@ -1,8 +1,8 @@
-import type { UsageLimit } from "@atlas/collector";
 import { describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { UsageLimit } from "@atlas/collector";
 
 import { readFolders } from "./session-live";
 import { sessionFile } from "./tests/session-fixtures";

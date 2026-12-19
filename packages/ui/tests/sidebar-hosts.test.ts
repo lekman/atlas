@@ -1,13 +1,14 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import {
+  HOST_LINES,
+  type HostStat,
   hostLevel,
   hostsTab,
   isHostsDoc,
   seenText,
   sparkline,
-  HOST_LINES,
-  type HostStat,
 } from "../src/sidebar";
 
 const now = new Date("2026-03-12T09:40:00Z");

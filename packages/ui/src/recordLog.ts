@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The log for one record: the map events about it, and for a backlog item
  * the entries agents wrote in the task database's item log, merged newest
@@ -5,10 +6,10 @@
  * browser.
  */
 import {
-  externalSourceNames,
-  findRecord,
   type AtlasEvent,
   type Dataset,
+  externalSourceNames,
+  findRecord,
   type ItemLogEntry,
   type ItemLogStatus,
 } from "@atlas/core";

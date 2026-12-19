@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/no-requests: baseline in architecture.json
 import {
   type TaskDatabase,
   type TasksConfiguration,

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { Times } from "../core/times";
 import { ToolAnswers } from "../core/tool-answers";
 import type { ToolHandler } from "../core/types";

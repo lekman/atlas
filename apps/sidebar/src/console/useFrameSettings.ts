@@ -1,10 +1,10 @@
 import {
+  type FocusRing,
+  type RailSide,
   rememberedFocusRing,
   rememberedRailSide,
   rememberFocusRing,
   rememberRailSide,
-  type FocusRing,
-  type RailSide,
   type Section,
 } from "@atlas/ui/console";
 import { RailHidden } from "@atlas/ui/console/rail-hidden";

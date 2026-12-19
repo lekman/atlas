@@ -1,8 +1,11 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { beforeEach, describe, expect, test } from "bun:test";
 import { BacklogItem, Dataset, DevelopmentTracking } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { beforeEach, describe, expect, test } from "bun:test";
 
 import {
+  type AtlasDatabase,
   createApi,
   inventDevelopment,
   openDatabase,
@@ -11,7 +14,6 @@ import {
   seedDataset,
   shortSlug,
   withFakeDevelopment,
-  type AtlasDatabase,
 } from "../src";
 
 const governed = {

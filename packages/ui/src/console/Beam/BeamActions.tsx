@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 /** Whether the answer can go, and the other actions on the ask. */
 export interface BeamActionsProps {
   /** The answer is complete. */

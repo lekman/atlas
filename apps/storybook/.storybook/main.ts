@@ -1,7 +1,6 @@
-import type { StorybookConfig } from "@storybook/react-vite";
-
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { StorybookConfig } from "@storybook/react-vite";
 
 // Resolve addon package paths absolutely. In a Bun workspace the packages
 // hoist to the repository root node_modules, where Storybook's relative

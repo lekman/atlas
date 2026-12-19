@@ -1,3 +1,4 @@
+// biome-ignore-all lint/nursery/noFloatingPromises: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 import {
   type AskedQuestion,

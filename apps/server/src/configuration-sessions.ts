@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs";
-
-import { MAX_POLL_SECONDS } from "./configuration-data";
 import {
   type AccountsConfiguration,
   parseAccountsFile,
 } from "./configuration-accounts";
+import { MAX_POLL_SECONDS } from "./configuration-data";
 
 /**
  * Claude Code's session files on this machine. Set `ATLAS_SESSIONS_DIR`

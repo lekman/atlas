@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The live map. Draws a scene with a world's painter on every animation
  * frame, and turns pointer input into pan, zoom, pinch and taps.
@@ -6,21 +8,21 @@
  * anywhere asks the parent to open the full view on whatever was tapped.
  */
 import {
+  type Bounds,
+  type Camera,
   clampScale,
   fitCamera,
   fitCentredOn,
   focusOn,
+  type HitTarget,
   hitTest,
   interpolateCamera,
-  paintScene,
-  smallestOrbit,
-  zoomAt,
-  type Bounds,
-  type Camera,
-  type HitTarget,
   type Lighting,
+  paintScene,
   type Scene,
+  smallestOrbit,
   type World,
+  zoomAt,
 } from "@atlas/worlds";
 import { useEffect, useRef } from "react";
 

@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs";
-
-import { SQL } from "bun";
-
 import type { MapStatsInput } from "@atlas/core";
+import { SQL } from "bun";
 
 import type {
   Configuration,
@@ -19,7 +17,7 @@ import {
   type FinishedRead,
 } from "./finished-queries";
 import { StatsSettingsReader } from "./settings";
-import { StatsRoutes, type StatsRoute } from "./stats-route";
+import { type StatsRoute, StatsRoutes } from "./stats-route";
 import { StatsServices } from "./stats-service";
 
 /** What the server gives the stats when it starts. */

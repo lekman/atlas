@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The Homestead, seen from above: a fenced yard, a cottage with a hipped
  * terracotta roof and a weathervane on the ridge, a kitchen garden, a well,

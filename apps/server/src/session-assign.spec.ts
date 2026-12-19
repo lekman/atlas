@@ -1,5 +1,5 @@
-import type { AtlasEvent } from "@atlas/core";
 import { describe, expect, test } from "bun:test";
+import type { AtlasEvent } from "@atlas/core";
 
 import { readDataset } from "./index";
 import { applyRead } from "./session-assign";

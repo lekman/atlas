@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { type SoundCue, type WorldId, worlds } from "@atlas/worlds";
 import { useState } from "react";
 
@@ -9,9 +10,9 @@ import { ShellHooks } from "./shell-hooks";
 import type { ShellSelectionState } from "./shell-selection";
 import type { ShellSettingsState } from "./shell-settings";
 import {
-  allControls,
   type AtlasControl,
   type AtlasShellProps,
+  allControls,
   type Popover,
 } from "./types";
 

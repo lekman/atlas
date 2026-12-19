@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Invented data for the sidebar stories. This Storybook is public, so the
  * clients are the fixtures' invented consultancy and its four clients.

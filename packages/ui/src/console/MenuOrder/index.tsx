@@ -1,7 +1,9 @@
+// biome-ignore-all lint/a11y/useAriaPropsForRole: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { ConsoleIcon } from "../ConsoleIcon";
 import { RailHidden } from "../rail-hidden";
 import { RailOrder } from "../rail-order";
-import { sectionNames, type Section } from "../sections";
+import { type Section, sectionNames } from "../sections";
 
 /** What the order list shows and reports. */
 export interface MenuOrderProps {

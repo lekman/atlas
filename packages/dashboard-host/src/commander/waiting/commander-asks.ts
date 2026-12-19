@@ -1,3 +1,4 @@
+// biome-ignore-all lint/complexity/useMathMinMax: baseline in architecture.json
 import { PythonText } from "../../core/python-text";
 import { CommanderRecords } from "../commander-records";
 import { type PythonDict, PythonValues } from "../python-values";

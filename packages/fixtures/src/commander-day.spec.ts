@@ -1,7 +1,6 @@
 import { describe, expect, it } from "bun:test";
-
-import { sampleDataset } from "./dataset";
 import { SampleCommanderDay } from "./commander-day";
+import { sampleDataset } from "./dataset";
 
 describe("SampleCommanderDay", () => {
   it("has a brief and a stand-up in the morning, and no wrap", () => {

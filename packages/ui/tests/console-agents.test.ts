@@ -1,11 +1,12 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import {
-  agentsBySystem,
+  type AgentRecord,
   agentState,
+  agentsBySystem,
   isClosed,
   readAgents,
-  type AgentRecord,
 } from "../src/console";
 
 const agent = (over: Partial<AgentRecord>): AgentRecord => ({

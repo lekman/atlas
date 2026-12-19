@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { ReactNode } from "react";
 
 import { formatAgo, formatTime } from "../format";
@@ -7,10 +8,10 @@ import { Panel } from "../Panel";
 import { TaskRow } from "../TaskRow";
 import { priorityOf } from "../trackers/model";
 import {
-  mondayGroups,
-  mondayStatusColour,
   type MondayItem,
   type MondayPage,
+  mondayGroups,
+  mondayStatusColour,
 } from "../trackers/monday";
 
 export interface MondayListProps {

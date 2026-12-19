@@ -15,8 +15,6 @@ export * from "./python-loose-values";
 export * from "./question-keys";
 export * from "./review-screen";
 export * from "./screen-match";
-export * from "./waiting-questions";
-export { ANSWER_MAX, SEND_MAX, SEND_STATES } from "./types";
 export type {
   AnswerInput,
   DialogAnswerer,
@@ -27,3 +25,5 @@ export type {
   PermissionPrompt,
   PermissionRow,
 } from "./types";
+export { ANSWER_MAX, SEND_MAX, SEND_STATES } from "./types";
+export * from "./waiting-questions";

@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: baseline in architecture.json */
 /*
  * The console: the full-page Atlas in the Astronomer look, always dark.
  * Everything is scoped to `.atlas-console`, so it never reaches the sidebar
@@ -82,7 +83,7 @@
   min-height: 0;
   background: var(--ground);
   color: var(--text);
-  font: 400 13px/1.45 var(--face-body);
+  font: 400 13px / 1.45 var(--face-body);
   overflow: hidden;
 }
 
@@ -127,7 +128,7 @@
 }
 
 .console-label {
-  font: 500 11px/1.2 var(--face-label);
+  font: 500 11px / 1.2 var(--face-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--label);
@@ -174,7 +175,7 @@
   align-items: center;
   gap: 6px;
   color: var(--amber);
-  font: 600 15px/1 var(--face-heading);
+  font: 600 15px / 1 var(--face-heading);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -199,7 +200,7 @@
   border: 0;
   background: transparent;
   color: var(--secondary);
-  font: 500 12px/1 var(--face-heading);
+  font: 500 12px / 1 var(--face-heading);
   letter-spacing: 0.04em;
 }
 
@@ -242,7 +243,7 @@
 }
 
 .console-score-value {
-  font: 600 15px/1 var(--face-heading);
+  font: 600 15px / 1 var(--face-heading);
   color: var(--amber);
 }
 
@@ -250,7 +251,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 500 11px/1 var(--face-label);
+  font: 500 11px / 1 var(--face-label);
   color: var(--secondary);
   white-space: nowrap;
 }
@@ -346,7 +347,7 @@
 }
 
 .console-rail-word {
-  font: 500 10px/1 var(--face-heading);
+  font: 500 10px / 1 var(--face-heading);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -361,7 +362,7 @@
   border-radius: 9px;
   background: var(--blue);
   color: var(--ground);
-  font: 600 10px/17px var(--face-label);
+  font: 600 10px / 17px var(--face-label);
   text-align: center;
 }
 
@@ -492,7 +493,7 @@
   border-radius: 8px;
   background: transparent;
   color: var(--secondary);
-  font: 500 13px/1 var(--face-heading);
+  font: 500 13px / 1 var(--face-heading);
 }
 
 .console-back:hover {
@@ -517,7 +518,7 @@
 
 .console-heading h1 {
   margin: 0 auto 0 0;
-  font: 600 18px/1.2 var(--face-heading);
+  font: 600 18px / 1.2 var(--face-heading);
   letter-spacing: 0.04em;
 }
 
@@ -542,7 +543,7 @@
   border-radius: 22px;
   background: var(--card);
   color: var(--secondary);
-  font: 500 11px/1 var(--face-label);
+  font: 500 11px / 1 var(--face-label);
   letter-spacing: 0.04em;
 }
 
@@ -575,7 +576,7 @@
   border: 0;
   background: transparent;
   color: var(--secondary);
-  font: 500 12px/1 var(--face-heading);
+  font: 500 12px / 1 var(--face-heading);
   letter-spacing: 0.04em;
 }
 
@@ -623,7 +624,7 @@
 
 .console-scope dt,
 .console-summary dt {
-  font: 500 11px/1.6 var(--face-label);
+  font: 500 11px / 1.6 var(--face-label);
   color: var(--label);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -645,14 +646,14 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 6px;
-  font: 600 13px/1.3 var(--face-heading);
+  font: 600 13px / 1.3 var(--face-heading);
   letter-spacing: 0.04em;
   color: var(--secondary);
 }
 
 .console-group-count {
   margin-left: auto;
-  font: 500 11px/1 var(--face-label);
+  font: 500 11px / 1 var(--face-label);
   color: var(--label);
 }
 
@@ -699,7 +700,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  font: 400 11px/1.4 var(--face-label);
+  font: 400 11px / 1.4 var(--face-label);
   color: var(--label);
 }
 
@@ -803,7 +804,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 4px;
   color: var(--amber);
-  font: 500 11px/1.3 var(--face-label);
+  font: 500 11px / 1.3 var(--face-label);
 }
 
 .console-task-move {
@@ -814,7 +815,7 @@
   border-left: 1px solid var(--line);
   background: transparent;
   color: var(--secondary);
-  font: 500 11px/1 var(--face-label);
+  font: 500 11px / 1 var(--face-label);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -862,12 +863,12 @@
   border-radius: 14px 14px 0 0;
   background: var(--panel);
   color: var(--text);
-  font: 400 13px/1.45 var(--face-body);
+  font: 400 13px / 1.45 var(--face-body);
 }
 
 .console-sheet-title {
   margin: 0 0 4px;
-  font: 600 15px/1.3 var(--face-heading);
+  font: 600 15px / 1.3 var(--face-heading);
 }
 
 .console-sheet-note {
@@ -884,7 +885,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--card);
-  font: 500 13px/1 var(--face-heading);
+  font: 500 13px / 1 var(--face-heading);
   letter-spacing: 0.04em;
 }
 
@@ -909,7 +910,7 @@
 
 .console-summary h2 {
   margin: 0 0 12px;
-  font: 600 17px/1.3 var(--face-heading);
+  font: 600 17px / 1.3 var(--face-heading);
 }
 
 .console-actions {
@@ -997,7 +998,7 @@
 
 .console-line figcaption {
   margin-bottom: 2px;
-  font: 400 11px/1.4 var(--face-label);
+  font: 400 11px / 1.4 var(--face-label);
   color: var(--secondary);
 }
 
@@ -1049,7 +1050,7 @@
   border-radius: 4px;
   background: var(--panel);
   color: var(--text);
-  font: 500 12px/1.4 var(--face-label);
+  font: 500 12px / 1.4 var(--face-label);
   white-space: nowrap;
   transform: translateX(-50%);
   pointer-events: none;
@@ -1089,7 +1090,7 @@
   border-radius: 8px;
   background: var(--card);
   color: var(--secondary);
-  font: 500 11px/1 var(--face-label);
+  font: 500 11px / 1 var(--face-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1130,7 +1131,7 @@
   background: transparent;
   color: var(--text);
   text-align: left;
-  font: 400 13px/1.3 var(--face-body);
+  font: 400 13px / 1.3 var(--face-body);
 }
 
 .console-menu button:hover,
@@ -1151,7 +1152,7 @@
 .console-menu-footer {
   margin: 6px 10px 4px;
   color: var(--label);
-  font: 400 11px/1.4 var(--face-label);
+  font: 400 11px / 1.4 var(--face-label);
 }
 
 /* Search and filter */
@@ -1171,7 +1172,7 @@
   border-radius: 8px;
   background: var(--card);
   color: var(--text);
-  font: 400 13px/1 var(--face-body);
+  font: 400 13px / 1 var(--face-body);
 }
 
 .console-search-input::placeholder {
@@ -1181,7 +1182,7 @@
 .console-hidden-note {
   margin: -4px 0 10px;
   color: var(--label);
-  font: 400 11px/1.4 var(--face-label);
+  font: 400 11px / 1.4 var(--face-label);
 }
 
 .console-group-toggle {
@@ -1214,7 +1215,7 @@
 .console-detail-head h2 {
   flex: 1 1 280px;
   margin: 0;
-  font: 600 17px/1.3 var(--face-heading);
+  font: 600 17px / 1.3 var(--face-heading);
 }
 
 /*
@@ -1243,7 +1244,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--secondary);
-  font: 500 12px/1 var(--face-heading);
+  font: 500 12px / 1 var(--face-heading);
   letter-spacing: 0.04em;
   text-transform: none;
   white-space: nowrap;
@@ -1275,7 +1276,7 @@
   border-radius: 6px;
   background: var(--mint);
   color: var(--ground);
-  font: 600 12px/1.3 var(--face-heading);
+  font: 600 12px / 1.3 var(--face-heading);
 }
 
 .console-request {
@@ -1299,7 +1300,7 @@
 }
 
 .console-facts dt {
-  font: 500 11px/1.6 var(--face-label);
+  font: 500 11px / 1.6 var(--face-label);
   color: var(--label);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1318,13 +1319,13 @@
   border: 1px solid var(--state);
   border-radius: 6px;
   background:
-    linear-gradient(45deg, transparent 50%, var(--state) 50%) right 14px
-      center / 5px 5px no-repeat,
-    linear-gradient(-45deg, transparent 50%, var(--state) 50%) right 9px
-      center / 5px 5px no-repeat,
+    linear-gradient(45deg, transparent 50%, var(--state) 50%) right 14px center
+    / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--state) 50%) right 9px center
+    / 5px 5px no-repeat,
     var(--card);
   color: var(--state);
-  font: 500 13px/1.4 var(--face-body);
+  font: 500 13px / 1.4 var(--face-body);
   cursor: pointer;
 }
 
@@ -1442,7 +1443,7 @@
   border: 1px solid var(--tone);
   border-radius: 4px;
   color: var(--tone);
-  font: 500 12px/1.5 var(--face-body);
+  font: 500 12px / 1.5 var(--face-body);
   white-space: nowrap;
 }
 
@@ -1477,7 +1478,7 @@
 }
 
 .console-pull-state {
-  font: 500 11px/1.6 var(--face-label);
+  font: 500 11px / 1.6 var(--face-label);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--secondary);
@@ -1499,7 +1500,7 @@
 .console-settings-sync {
   margin: 0 0 8px;
   color: var(--secondary);
-  font: 400 12px/1.4 var(--face-label);
+  font: 400 12px / 1.4 var(--face-label);
 }
 
 .console-settings-sync[data-tone="err"] {
@@ -1565,7 +1566,7 @@
   gap: 6px;
   margin-top: 8px;
   color: var(--secondary);
-  font: 400 13px/1.4 var(--face-label);
+  font: 400 13px / 1.4 var(--face-label);
 }
 
 .console-connector-field input {
@@ -1575,12 +1576,12 @@
   border-radius: 8px;
   background: var(--ground);
   color: var(--text);
-  font: 400 16px/1.4 var(--face-label);
+  font: 400 16px / 1.4 var(--face-label);
 }
 
 .console-connector code {
   color: var(--text);
-  font: 600 20px/1.4 var(--face-label);
+  font: 600 20px / 1.4 var(--face-label);
   letter-spacing: 0.08em;
   user-select: all;
 }
@@ -1645,7 +1646,7 @@
 .console-menu-order-note {
   margin: 0;
   color: var(--secondary);
-  font: 400 12px/1.4 var(--face-label);
+  font: 400 12px / 1.4 var(--face-label);
 }
 
 .console-menu-order-reset {
@@ -1683,7 +1684,7 @@
 }
 
 .console-choice strong {
-  font: 500 13px/1.3 var(--face-heading);
+  font: 500 13px / 1.3 var(--face-heading);
 }
 
 .console-choice em {
@@ -1874,12 +1875,12 @@
 .console-beam-source {
   margin: 4px 0 12px;
   color: var(--secondary);
-  font: 400 12px/1.4 var(--face-label);
+  font: 400 12px / 1.4 var(--face-label);
 }
 
 .console-beam-ask-text {
   margin: 0 0 10px;
-  font: 500 15px/1.45 var(--face-body);
+  font: 500 15px / 1.45 var(--face-body);
 }
 
 .console-beam-context {
@@ -1963,7 +1964,7 @@
 
 .console-log-points {
   color: var(--amber);
-  font: 500 12px/1 var(--face-label);
+  font: 500 12px / 1 var(--face-label);
 }
 
 .console-radar-meeting .console-task-side {
@@ -1988,7 +1989,7 @@
   border: 0;
   background: transparent;
   color: var(--amber);
-  font: 500 11px/1.4 var(--face-label);
+  font: 500 11px / 1.4 var(--face-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -2002,12 +2003,12 @@
   min-height: 52px;
   background:
     linear-gradient(
-        100deg,
-        transparent 20%,
-        rgb(255 255 255 / 5%) 50%,
-        transparent 80%
-      )
-      0 0 / 200% 100% no-repeat,
+      100deg,
+      transparent 20%,
+      rgb(255 255 255 / 5%) 50%,
+      transparent 80%
+    )
+    0 0 / 200% 100% no-repeat,
     var(--card);
   animation: console-shimmer 1.4s linear infinite;
 }
@@ -2031,7 +2032,7 @@
 .console-pull-facts {
   display: block;
   margin-top: 2px;
-  font: 400 11px/1.4 var(--face-label);
+  font: 400 11px / 1.4 var(--face-label);
   color: var(--label);
 }
 
@@ -2049,7 +2050,7 @@
 .console-md h5,
 .console-md h6 {
   margin: 18px 0 6px;
-  font: 600 15px/1.3 var(--face-heading);
+  font: 600 15px / 1.3 var(--face-heading);
 }
 
 .console-md p,
@@ -2067,7 +2068,7 @@
   padding: 1px 4px;
   border-radius: 4px;
   background: var(--card);
-  font: 400 12px/1.4 var(--face-label);
+  font: 400 12px / 1.4 var(--face-label);
 }
 
 .console-md pre {
@@ -2132,7 +2133,7 @@
 }
 
 .console-mono {
-  font: 400 12px/1.4 var(--face-label);
+  font: 400 12px / 1.4 var(--face-label);
   overflow-wrap: anywhere;
 }
 
@@ -2144,7 +2145,7 @@
 .console-list-note {
   margin-left: auto;
   color: var(--label);
-  font: 400 11px/1.4 var(--face-label);
+  font: 400 11px / 1.4 var(--face-label);
 }
 
 .console-job-state {
@@ -2367,7 +2368,7 @@
   align-items: center;
   gap: 4px 12px;
   color: var(--label);
-  font: 400 11px/1.4 var(--face-label);
+  font: 400 11px / 1.4 var(--face-label);
 }
 
 .console-label-row {
@@ -2440,7 +2441,7 @@
 
 .console-pager-count {
   color: var(--label);
-  font: 400 11px/1.4 var(--face-label);
+  font: 400 11px / 1.4 var(--face-label);
 }
 
 .console-pager [aria-disabled] {
@@ -2544,7 +2545,7 @@
 /* Beam: a question of several parts shows each part above its choices. */
 .console-beam-part {
   margin: 0 0 8px;
-  font: 500 14px/1.45 var(--face-body);
+  font: 500 14px / 1.45 var(--face-body);
 }
 
 .console-beam-own {
@@ -2598,7 +2599,7 @@
   border-radius: 6px;
   background: color-mix(in srgb, var(--panel) 85%, transparent);
   color: var(--secondary);
-  font: 400 11px/1.5 var(--face-label);
+  font: 400 11px / 1.5 var(--face-label);
   pointer-events: none;
 }
 
@@ -2654,7 +2655,7 @@
 
 .console-map-card-head h2 {
   margin: 0;
-  font: 600 16px/1.3 var(--face-heading);
+  font: 600 16px / 1.3 var(--face-heading);
   overflow-wrap: anywhere;
 }
 
@@ -2730,7 +2731,7 @@
 
 .console-agent-head h2 {
   margin: 0;
-  font: 600 17px/1.3 var(--face-heading);
+  font: 600 17px / 1.3 var(--face-heading);
 }
 
 .console-agent-head-status {
@@ -2750,7 +2751,7 @@
 .console-agent-workspace .console-facts dt,
 .console-agent-workspace .console-segments > button,
 .console-session-state {
-  font: 400 11px/1.6 var(--face-label);
+  font: 400 11px / 1.6 var(--face-label);
   letter-spacing: var(--hud-tracking);
   text-transform: uppercase;
 }
@@ -2828,7 +2829,7 @@
 
 .console-session-address {
   color: var(--secondary);
-  font: 400 12px/1.4 var(--face-label);
+  font: 400 12px / 1.4 var(--face-label);
 }
 
 .console-session-state {
@@ -2865,7 +2866,7 @@
   overscroll-behavior: contain;
   background-color: var(--map-ground);
   color: var(--text);
-  font: 400 12.5px/1.45 var(--face-label);
+  font: 400 12.5px / 1.45 var(--face-label);
   white-space: pre;
   tab-size: 8;
 }
@@ -2891,7 +2892,7 @@
   align-self: start;
   padding-top: 12px;
   color: var(--label);
-  font: 400 13px/1 var(--face-label);
+  font: 400 13px / 1 var(--face-label);
 }
 
 /* Grows with its text (set in code) up to five lines of 1.4, then scrolls. */
@@ -2903,7 +2904,7 @@
   border: 0;
   background: transparent;
   color: var(--text);
-  font: 400 13px/1.4 var(--face-label);
+  font: 400 13px / 1.4 var(--face-label);
   resize: none;
   overflow-y: auto;
 }
@@ -2931,7 +2932,7 @@
   border: var(--hud-stroke-width) solid var(--hud-faint);
   background: transparent;
   color: var(--label);
-  font: 400 16px/1 var(--face-label);
+  font: 400 16px / 1 var(--face-label);
   cursor: pointer;
 }
 
@@ -2967,7 +2968,7 @@
   min-height: 1.4em;
   margin: 4px 0 0;
   color: var(--label);
-  font: 400 12px/1.4 var(--face-label);
+  font: 400 12px / 1.4 var(--face-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3013,7 +3014,7 @@
   padding-left: 8px;
   border: var(--hud-stroke-width) solid var(--hud-faint);
   color: var(--text);
-  font: 400 12px/1.4 var(--face-label);
+  font: 400 12px / 1.4 var(--face-label);
 }
 
 .console-attached-name {
@@ -3066,7 +3067,7 @@
   border-bottom: var(--hud-stroke-width) solid var(--hud-faint);
   background: transparent;
   color: var(--text);
-  font: 400 13px/1.4 var(--face-label);
+  font: 400 13px / 1.4 var(--face-label);
 }
 
 .console-slash-filter::placeholder {
@@ -3105,7 +3106,7 @@
 
 .console-slash-name {
   color: var(--text);
-  font: 400 13px/1.4 var(--face-label);
+  font: 400 13px / 1.4 var(--face-label);
 }
 
 .console-slash-description {
@@ -3253,13 +3254,13 @@
 }
 
 .console-shortcut-label {
-  font: 400 13px/1.3 var(--face-body);
+  font: 400 13px / 1.3 var(--face-body);
 }
 
 .console-shortcut-command {
   overflow: hidden;
   color: var(--label);
-  font: 400 11px/1.3 var(--face-label);
+  font: 400 11px / 1.3 var(--face-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3325,7 +3326,7 @@
   overscroll-behavior: contain;
   background-color: var(--map-ground);
   color: var(--hud-text);
-  font: 400 13.5px/1.55 var(--face-body);
+  font: 400 13.5px / 1.55 var(--face-body);
 }
 
 .console-chat > .console-note {
@@ -3366,7 +3367,7 @@
   gap: 10px;
   margin: 0 0 4px;
   color: var(--hud-label);
-  font: 400 11px/1.6 var(--face-label);
+  font: 400 11px / 1.6 var(--face-label);
   letter-spacing: var(--hud-tracking);
   text-transform: uppercase;
 }
@@ -3401,7 +3402,7 @@
 .console-chat-markdown :is(h1, h2, h3, h4, h5, h6) {
   margin: 14px 0 6px;
   color: var(--hud-text);
-  font: 600 14px/1.35 var(--face-heading);
+  font: 600 14px / 1.35 var(--face-heading);
 }
 
 .console-chat-markdown :is(h1, h2) {
@@ -3427,7 +3428,7 @@
   padding: 0 4px;
   border: var(--hud-stroke-width) solid var(--hud-faint);
   background: var(--hud-selected);
-  font: 400 0.9em/1.4 var(--face-label);
+  font: 400 0.9em / 1.4 var(--face-label);
 }
 
 .console-chat-markdown blockquote {
@@ -3470,7 +3471,7 @@
   overflow-x: auto;
   border: var(--hud-stroke-width) solid var(--hud-faint);
   color: var(--hud-text);
-  font: 400 12.5px/1.5 var(--face-label);
+  font: 400 12.5px / 1.5 var(--face-label);
   white-space: pre;
   tab-size: 4;
 }
@@ -3567,7 +3568,7 @@
   border: 0;
   background: transparent;
   color: var(--secondary);
-  font: 400 12px/1.6 var(--face-label);
+  font: 400 12px / 1.6 var(--face-label);
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3587,9 +3588,9 @@
 }
 
 :is(
-    .console-chat-tool-line,
-    .console-chat-fold-line
-  )[aria-expanded="true"]::before {
+  .console-chat-tool-line,
+  .console-chat-fold-line
+)[aria-expanded="true"]::before {
   transform: rotate(45deg);
 }
 
@@ -3620,7 +3621,7 @@
 .console-chat-tool-label {
   margin: 6px 0 2px;
   color: var(--hud-label);
-  font: 400 10.5px/1.4 var(--face-label);
+  font: 400 10.5px / 1.4 var(--face-label);
   letter-spacing: var(--hud-tracking);
   text-transform: uppercase;
 }
@@ -3631,7 +3632,7 @@
   overflow-x: auto;
   border: var(--hud-stroke-width) solid var(--hud-faint);
   color: var(--hud-text);
-  font: 400 12px/1.45 var(--face-label);
+  font: 400 12px / 1.45 var(--face-label);
   white-space: pre;
 }
 
@@ -3643,12 +3644,12 @@ p.console-chat-fold {
   margin: 0;
   padding: 4px 6px 4px 22px;
   color: var(--secondary);
-  font: 400 12px/1.6 var(--face-label);
+  font: 400 12px / 1.6 var(--face-label);
 }
 
 .console-chat-fold-text {
   color: var(--secondary);
-  font: 400 12.5px/1.5 var(--face-body);
+  font: 400 12.5px / 1.5 var(--face-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -3666,7 +3667,7 @@ p.console-chat-fold {
   border: var(--hud-stroke-width) solid var(--hud-hairline);
   background: var(--hud-selected);
   color: var(--hud-text);
-  font: 400 12px/1.6 var(--face-label);
+  font: 400 12px / 1.6 var(--face-label);
   overflow-wrap: anywhere;
 }
 
@@ -3681,7 +3682,7 @@ p.console-chat-fold {
 }
 
 .console-chat-command-output .console-chat-markdown {
-  font: 400 12px/1.5 var(--face-label);
+  font: 400 12px / 1.5 var(--face-label);
 }
 
 .console-chat-command-output[data-stream="stderr"] > .console-chat-tool-label {
@@ -3703,7 +3704,7 @@ p.console-chat-fold {
   overflow-x: auto;
   border: var(--hud-stroke-width) solid var(--hud-faint);
   color: var(--hud-text);
-  font: 400 12px/1.5 var(--face-label);
+  font: 400 12px / 1.5 var(--face-label);
   white-space: pre;
   tab-size: 4;
 }
@@ -3767,13 +3768,13 @@ p.console-chat-fold {
   grid-template-columns: 2ch 11ch minmax(0, 1fr);
   align-items: baseline;
   gap: 6px;
-  font: 400 13px/1.5 var(--face-body);
+  font: 400 13px / 1.5 var(--face-body);
 }
 
 .console-chat-todo-mark,
 .console-chat-todo-word {
   color: var(--hud-label);
-  font: 400 11px/1.6 var(--face-label);
+  font: 400 11px / 1.6 var(--face-label);
 }
 
 .console-chat-todo:is([data-state="completed"], [data-state="in_progress"])
@@ -3829,7 +3830,7 @@ p.console-chat-fold {
   padding: 1px 7px;
   border: var(--hud-stroke-width) solid var(--hud-hairline);
   color: var(--hud-text);
-  font: 400 11px/1.6 var(--face-label);
+  font: 400 11px / 1.6 var(--face-label);
   letter-spacing: var(--hud-tracking);
 }
 
@@ -3859,7 +3860,7 @@ p.console-chat-fold {
   border: var(--hud-stroke-width) solid var(--hud-faint);
   background: transparent;
   color: var(--hud-text);
-  font: 400 13px/1.45 var(--face-body);
+  font: 400 13px / 1.45 var(--face-body);
   text-align: left;
 }
 
@@ -3906,7 +3907,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
 
 .console-chat-ask-own-label {
   color: var(--hud-label);
-  font: 400 11px/1.6 var(--face-label);
+  font: 400 11px / 1.6 var(--face-label);
 }
 
 .console-chat-ask-own-row {
@@ -3922,7 +3923,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   border: var(--hud-stroke-width) solid var(--hud-hairline);
   background: var(--hud-field);
   color: var(--hud-text);
-  font: 400 13px/1.4 var(--face-body);
+  font: 400 13px / 1.4 var(--face-body);
 }
 
 .console-chat-ask-answer {
@@ -3932,7 +3933,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
 
 .console-chat-ask-answer-label {
   color: var(--hud-label);
-  font: 400 11px/1.6 var(--face-label);
+  font: 400 11px / 1.6 var(--face-label);
   letter-spacing: var(--hud-tracking);
   text-transform: uppercase;
 }
@@ -3980,7 +3981,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
 .console-question-form-question {
   flex-basis: 100%;
   color: var(--hud-text);
-  font: 400 13.5px/1.45 var(--face-body);
+  font: 400 13.5px / 1.45 var(--face-body);
 }
 
 .console-question-form-row,
@@ -3992,7 +3993,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   padding: 6px 10px;
   border: var(--hud-stroke-width) solid var(--hud-faint);
   color: var(--hud-text);
-  font: 400 13px/1.45 var(--face-body);
+  font: 400 13px / 1.45 var(--face-body);
   cursor: pointer;
 }
 
@@ -4030,7 +4031,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
 
 .console-question-form-other > span {
   color: var(--hud-label);
-  font: 400 11px/1.6 var(--face-label);
+  font: 400 11px / 1.6 var(--face-label);
 }
 
 .console-question-form-other input {
@@ -4041,7 +4042,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   border: var(--hud-stroke-width) solid var(--hud-hairline);
   background: var(--hud-field);
   color: var(--hud-text);
-  font: 400 13px/1.4 var(--face-body);
+  font: 400 13px / 1.4 var(--face-body);
 }
 
 .console-question-form-actions {
@@ -4069,7 +4070,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   border: var(--hud-stroke-width) solid var(--hud-faint);
   background: transparent;
   color: var(--label);
-  font: 400 11px/1.6 var(--face-label);
+  font: 400 11px / 1.6 var(--face-label);
   letter-spacing: var(--hud-tracking);
   text-transform: uppercase;
 }
@@ -4119,7 +4120,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--secondary);
-  font: 500 13px/1 var(--face-heading);
+  font: 500 13px / 1 var(--face-heading);
   letter-spacing: 0.04em;
 }
 
@@ -4167,14 +4168,14 @@ button.console-chat-ask-option:hover:not(:disabled) {
   justify-content: space-between;
   gap: 8px;
   margin: 0;
-  font: 600 14px/1.3 var(--face-heading);
+  font: 600 14px / 1.3 var(--face-heading);
   letter-spacing: 0.04em;
 }
 
 .console-radar-card h3 {
   margin: 4px 0 0;
   color: var(--label);
-  font: 500 12px/1.3 var(--face-label);
+  font: 500 12px / 1.3 var(--face-label);
   text-transform: uppercase;
 }
 
@@ -4184,7 +4185,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
 }
 
 .console-radar-figure {
-  font: 600 20px/1.2 var(--face-heading);
+  font: 600 20px / 1.2 var(--face-heading);
 }
 
 .console-radar-title {
@@ -4351,7 +4352,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
 
 .console-radar-facts dt {
   color: var(--label);
-  font: 500 12px/1.3 var(--face-label);
+  font: 500 12px / 1.3 var(--face-label);
 }
 
 .console-radar-facts dd {
@@ -4379,7 +4380,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   margin: 0;
   padding: 6px 4px;
   color: var(--secondary);
-  font: 500 12px/1.3 var(--face-heading);
+  font: 500 12px / 1.3 var(--face-heading);
   text-align: center;
 }
 
@@ -4390,7 +4391,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
 .console-radar-hour,
 .console-radar-hours li {
   color: var(--label);
-  font: 400 11px/1 var(--face-label);
+  font: 400 11px / 1 var(--face-label);
 }
 
 .console-radar-all-day {
@@ -4482,7 +4483,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   border-radius: 4px;
   background: var(--card);
   color: var(--text);
-  font: 400 12px/1.25 var(--face-body);
+  font: 400 12px / 1.25 var(--face-body);
   text-align: left;
 }
 
@@ -4647,7 +4648,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 400 11px/1.3 var(--face-label);
+  font: 400 11px / 1.3 var(--face-label);
   text-align: center;
 }
 
@@ -4687,7 +4688,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font: 600 14px/1.3 var(--face-heading);
+  font: 600 14px / 1.3 var(--face-heading);
   letter-spacing: 0.04em;
 }
 
@@ -4720,7 +4721,7 @@ button.console-chat-ask-option:hover:not(:disabled) {
   background: var(--panel);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   color: var(--secondary);
-  font: 400 13px/1.45 var(--face-body);
+  font: 400 13px / 1.45 var(--face-body);
   white-space: normal;
   text-align: left;
 }

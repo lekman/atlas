@@ -73,7 +73,9 @@ export class Runtime {
   /** The editor's own features, or null where there are none; see `EditorHost.find`. */
   async host({
     timeout = 1000,
-  }: { timeout?: number } = {}): Promise<Host | null> {
+  }: {
+    timeout?: number;
+  } = {}): Promise<Host | null> {
     if (!this.#host) return null;
     return EditorHost.find(this.#host, timeout);
   }

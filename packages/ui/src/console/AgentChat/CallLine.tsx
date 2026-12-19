@@ -47,7 +47,6 @@ export function CallLine({
       {[summary, detail].map((words, i) =>
         words ? (
           // The separator is text between the spans, so the accessible name keeps its spaces.
-          // biome-ignore lint/suspicious/noArrayIndexKey: two fixed places.
           <Fragment key={i}>
             {" · "}
             <span className="console-chat-tool-summary">{words}</span>

@@ -1,5 +1,7 @@
-import { sampleFileCalls } from "@atlas/fixtures";
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
 import { describe, expect, it } from "bun:test";
+import { sampleFileCalls } from "@atlas/fixtures";
 
 import { FileCalls } from "./file-calls";
 

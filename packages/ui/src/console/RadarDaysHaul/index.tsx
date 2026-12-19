@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { DayView } from "@atlas/starmap-ui";
 import { DayWords } from "@atlas/starmap-ui";
 

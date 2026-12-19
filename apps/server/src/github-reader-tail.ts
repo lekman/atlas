@@ -1,17 +1,18 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * Tails `events.jsonl` by the contract's rule: whole lines only, following
  * the file's inode, from offset 0 when a new file appears, and
  * de-duplicated by `key`. The cursor (inode, offset) is kept in SQLite, so
  * a restart neither replays a line nor skips one.
  */
-import { fstatSync, readSync, closeSync } from "node:fs";
+import { closeSync, fstatSync, readSync } from "node:fs";
 
 import type { Dataset } from "@atlas/core";
 
 import { closeFile, openEvents, openRotated } from "./github-reader-files";
 import { handle, readLine } from "./github-reader-lines";
 import { finishedEvents } from "./github-reader-memory";
-import { report, type ReaderState } from "./github-reader-state";
+import { type ReaderState, report } from "./github-reader-state";
 import { pruneKeys, saveCursor } from "./github-reader-store";
 
 /** The most of `events.jsonl` read in one go. A poll reads chunks until it is caught up. */

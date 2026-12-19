@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { BufferGeometry } from "three";
 
 /** What a hull spec checks: its size, its triangles, and how much of it glows. */

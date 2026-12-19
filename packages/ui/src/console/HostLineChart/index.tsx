@@ -1,16 +1,20 @@
+// biome-ignore-all lint/a11y/noNoninteractiveTabindex: baseline in architecture.json
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
+// biome-ignore-all lint/complexity/useOptionalChain: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import {
+  type KeyboardEvent,
+  type PointerEvent,
   useEffect,
   useRef,
   useState,
-  type KeyboardEvent,
-  type PointerEvent,
 } from "react";
 
 import {
   HOST_METRICS,
+  type HostLine,
   nearestPoint,
   SPARK,
-  type HostLine,
   type SparkPoint,
 } from "../../sidebar/hosts/model";
 

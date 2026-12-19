@@ -1,4 +1,4 @@
-import { consoleIcons, type ConsoleIconName } from "../sections";
+import { type ConsoleIconName, consoleIcons } from "../sections";
 
 export interface ConsoleIconProps {
   /** Which line icon to draw. */

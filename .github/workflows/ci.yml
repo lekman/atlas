@@ -37,6 +37,12 @@ jobs:
       - name: Install (frozen lockfile)
         run: bun install --frozen-lockfile
 
+      # The whole @lekman/biome-config preset, formatting and import order,
+      # with every warning an error. The baseline in architecture.json lists
+      # what broke a rule when the preset was turned on.
+      - name: Biome
+        run: bun run biome
+
       # Every file the pull request touched inside a workspace is held to the
       # rule, so the check needs main to compare with.
       - name: Architecture rule
@@ -49,6 +55,15 @@ jobs:
 
       - name: Unit tests with coverage
         run: bun run test:coverage
+
+      # At least 80 % of lines across the repository. Bun's own
+      # coverageThreshold holds each file to it, which 217 files miss today.
+      - name: Coverage floor
+        run: |
+          awk -F: '/^LF:/{found+=$2} /^LH:/{hit+=$2} END {
+            printf "lines covered: %.1f %%\n", 100*hit/found
+            exit (hit/found < 0.8)
+          }' coverage/lcov.info
 
       - name: Keep the coverage report
         if: always()

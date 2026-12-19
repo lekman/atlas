@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { matchingData } from "../tests/fixtures/github";
 import {
   eventLine,
-  readerHarness,
   type ReaderHarness,
+  readerHarness,
 } from "../tests/fixtures/github-reader";
 import { closeFile } from "./github-reader-files";
 import { drain, readEvents } from "./github-reader-tail";

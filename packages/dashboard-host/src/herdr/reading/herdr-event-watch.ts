@@ -1,5 +1,5 @@
-import { ToolAnswers } from "../../core/tool-answers";
 import { Times } from "../../core/times";
+import { ToolAnswers } from "../../core/tool-answers";
 import type { Clock, Hc, Log } from "../../core/types";
 import { EventDigest } from "./event-digest";
 import { type JsonObject, PythonValue } from "./python-value";

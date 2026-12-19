@@ -46,7 +46,10 @@ function contextMoved(before: number | null, after: number | null): boolean {
 export function createAgentActivity({
   now = () => new Date(),
   freshFor = ACTIVITY_FRESH_MS,
-}: { now?: () => Date; freshFor?: number } = {}): AgentActivity {
+}: {
+  now?: () => Date;
+  freshFor?: number;
+} = {}): AgentActivity {
   const readings = new Map<string, ActivityReading & { at: number }>();
   const tallies = new Map<string, Partial<Record<Activity, number>>>();
   const fresh = (at: number) => now().getTime() - at < freshFor;

@@ -1,19 +1,20 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { parseMarkdown, splitFrontMatter } from "@atlas/core/markdown";
-import { useEffect, useId, useMemo, useRef, type ReactNode } from "react";
-
+import { type ReactNode, useEffect, useId, useMemo, useRef } from "react";
+import { MarkdownBlocks } from "../../markdown/MarkdownBlocks";
 import { Badge } from "../Badge";
 import {
+  type DetailsPage,
   field,
   liveStatus,
   pageRepos,
-  trackerSystem,
-  TRACKER_NAME,
-  type DetailsPage,
   type StatusKind,
+  TRACKER_NAME,
+  trackerSystem,
 } from "../details/model";
 import { formatAgo, formatDay, formatTime } from "../format";
 import { Icon, Logo } from "../Icon";
-import { MarkdownBlocks } from "../../markdown/MarkdownBlocks";
 import { safeUrl } from "../trackers/model";
 import {
   QUADRANTS,

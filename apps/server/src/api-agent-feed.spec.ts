@@ -1,10 +1,10 @@
-import { sampleDataset } from "@atlas/fixtures";
 import { beforeEach, describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
 import { createQuestionService, type QuestionService } from "./agent-questions";
 import { agentFeed, agentFeedPath } from "./api-agent-feed";
 import { everything } from "./api-questions";
-import { openDatabase, type AtlasDatabase } from "./database";
+import { type AtlasDatabase, openDatabase } from "./database";
 import { appendEvent, seedDataset } from "./store";
 
 let database: AtlasDatabase;

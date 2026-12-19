@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The Mariner's sea chart: an engraved chart with soundings, depth contours
  * and rhumb lines. Clients are islands, agents ships, open questions fog
@@ -9,9 +11,16 @@
  * masthead light, and Turtle Bay's windows and pier light are on. The night
  * inks are in `palette.ts`, the lights in `night.ts`.
  */
-import { externalSourceNames, isVessel, type AgentStatus } from "@atlas/core";
+import { type AgentStatus, externalSourceNames, isVessel } from "@atlas/core";
 
 import type { Point } from "../camera";
+import {
+  captionInset,
+  itemLabel,
+  labelAlign,
+  workstreamCaption,
+  workstreamCaptionRise,
+} from "../labels";
 import {
   decisionPosition,
   itemPosition,
@@ -35,23 +44,16 @@ import {
   showsAgentStatus,
   withAlpha,
 } from "../paint";
-import {
-  captionInset,
-  itemLabel,
-  labelAlign,
-  workstreamCaption,
-  workstreamCaptionRise,
-} from "../labels";
 import { seededRandom } from "../random";
 import type { Motion } from "../scene";
 import type { PaintContext, WorldPainter } from "../types";
 import { coastRadius, islandRadius, traceCoast } from "./coast";
 import { beam, beamAngle, glow, lantern, moonlight } from "./night";
 import {
+  type MarinerInks,
   marinerInks,
   marinerPaletteFor,
   marinerTypefaces as type,
-  type MarinerInks,
 } from "./palette";
 import { marinerStatusNames, marinerVocabulary } from "./vocabulary";
 

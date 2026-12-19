@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import type { Point } from "../camera";
 import type {
   Lighting,
@@ -7,7 +8,7 @@ import type {
   StillMap,
 } from "../types";
 import { helipadRadius, mainBlock, practiceBlock } from "./buildings";
-import { toneOf, type Tone } from "./palette";
+import { type Tone, toneOf } from "./palette";
 import {
   bayDistance,
   driveWidth,

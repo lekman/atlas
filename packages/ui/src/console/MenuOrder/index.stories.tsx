@@ -4,8 +4,8 @@ import { expect, fn, userEvent, within } from "storybook/test";
 
 import "../console.css";
 import "../fonts";
-import { MenuOrder } from ".";
 import { railSections, type Section } from "../sections";
+import { MenuOrder } from ".";
 
 const meta = {
   title: "Components/Console/Menu Order",

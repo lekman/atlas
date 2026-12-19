@@ -1,8 +1,11 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useState } from "react";
 
 import { formatAgo } from "../../sidebar/format";
+import { type AgentFeedItem, feedBadge, isClosed } from "../agent-state";
 import { ConsoleMenu } from "../ConsoleMenu";
-import { feedBadge, isClosed, type AgentFeedItem } from "../agent-state";
 
 export interface AgentMessagesProps {
   /** The agent's feed, newest first, or null before the host answered. */

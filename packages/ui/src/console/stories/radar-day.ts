@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Invented data for the redesigned Radar's stories: a week of meetings,
  * the trackers' tickets, the day report for the sample clients, and a
@@ -6,13 +7,12 @@
  */
 import { SampleCommanderDay } from "@atlas/fixtures";
 import type { DayStates, DayView } from "@atlas/starmap-ui";
-
+import { exampleClients, STORY_NOW } from "../../sidebar/stories/examples";
 import type { RadarTicket } from "../radar";
 import type { RadarMeeting } from "../radar-day";
-import { exampleClients, STORY_NOW } from "../../sidebar/stories/examples";
 
-export { STORY_NOW };
 export { storyFinance } from "./radar-finance";
+export { STORY_NOW };
 
 /** The story day, as YYYY-MM-DD. */
 export const STORY_DATE = "2026-03-12";

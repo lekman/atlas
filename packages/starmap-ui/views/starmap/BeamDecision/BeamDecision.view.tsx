@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 import { HudControls } from "../hud-controls";
 
 /** Props of a permission prompt's answer. */

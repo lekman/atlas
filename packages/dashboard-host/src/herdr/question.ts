@@ -1,3 +1,4 @@
+// biome-ignore-all lint/complexity/useOptionalChain: baseline in architecture.json
 import { PythonText } from "../core/python-text";
 
 /** The question Herdr reports a terminal waits on, and the choices it names. */

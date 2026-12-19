@@ -1,10 +1,11 @@
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
 import { afterEach, describe, expect, test } from "bun:test";
 
 import { matchingData, registryItem } from "../tests/fixtures/github";
 import {
+  type ReaderHarness,
   readerHarness,
   registryText,
-  type ReaderHarness,
 } from "../tests/fixtures/github-reader";
 import { noGithubSource, readerHealth } from "./github-reader-health";
 import { readRegistry } from "./github-reader-registry";

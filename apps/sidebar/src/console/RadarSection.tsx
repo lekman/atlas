@@ -1,11 +1,12 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import {
   RadarCalendar,
   RadarDashboard,
   RadarDayPanel,
   RadarFinancePanel,
   RadarMeetingDetail,
-  RadarTicketBoard,
   type RadarTicket,
+  RadarTicketBoard,
 } from "@atlas/ui/console";
 
 import { AskDone } from "./ask-done";

@@ -1,8 +1,11 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import {
-  applyEvent,
   AtlasEvent,
+  applyEvent,
+  type BoundaryPolicy,
+  type CardRequest,
   Dataset,
   exportCard,
   findBrokenReferences,
@@ -10,13 +13,11 @@ import {
   findRecord,
   homeOf,
   isVessel,
-  planLaunch,
+  type LaunchEvent,
   mayHold,
   needsYou,
+  planLaunch,
   workstreamsOfClient,
-  type BoundaryPolicy,
-  type CardRequest,
-  type LaunchEvent,
 } from "../src";
 
 const governed = {

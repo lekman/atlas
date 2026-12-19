@@ -1,8 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type { WorkItem } from "@atlas/ui/sidebar";
-
-import { defineSidebarConfig, fakeRuntime, probe } from "./console/tests/probe";
 import type { SidebarConfig } from "./config";
+import { defineSidebarConfig, fakeRuntime, probe } from "./console/tests/probe";
 
 defineSidebarConfig();
 const { useSidebar } = await import("./useSidebar");

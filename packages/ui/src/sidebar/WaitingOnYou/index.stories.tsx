@@ -1,10 +1,10 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { WaitingOnYou } from ".";
 import { exampleClients } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
 import { OPERATOR, waitingItems } from "../stories/waiting";
+import { WaitingOnYou } from ".";
 
 const colourOf = (key: string) =>
   exampleClients.find((c) => c.key === key) ?? {

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "bun:test";
 
 import {
-  ticketLabel,
   detailsKey,
   isDetailsPage,
   liveStatus,
   pageRepos,
+  ticketLabel,
   trackerSystem,
 } from "../src/sidebar";
 

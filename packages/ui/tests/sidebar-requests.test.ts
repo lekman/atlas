@@ -1,13 +1,14 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import {
+  type CommanderRequest,
   latestRequest,
   mergeStored,
   openRequest,
   pickUpdate,
   referenceText,
   toStore,
-  type CommanderRequest,
 } from "../src/sidebar";
 
 const req = (

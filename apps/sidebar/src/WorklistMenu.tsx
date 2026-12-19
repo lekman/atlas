@@ -1,11 +1,11 @@
 import {
   ActionMenu,
   isWaiting,
+  type MenuAction,
   quadrantOf,
   trimPlan,
-  whenOf,
-  type MenuAction,
   type WorkItem,
+  whenOf,
 } from "@atlas/ui/sidebar";
 
 import { dayKey } from "./day";

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The editor the page runs in, when it offers anything of its own. Only the
  * VS Code extension does: it can open a task's details as a tab in its
@@ -5,8 +6,9 @@
  * artifact, Storybook or a plain browser there is no host, and the page
  * shows details in the sidebar as it always has.
  */
-import type { HostApi, HostMode, RuntimeError } from "./types";
+
 import { toRuntimeError } from "./errors";
+import type { HostApi, HostMode, RuntimeError } from "./types";
 
 /** The host, checked: what the page may rely on. */
 export interface Host {
@@ -45,7 +47,8 @@ export function readHost(api: unknown): Host | null {
 
 /** Where a task's details were opened. */
 export type DetailsOpened =
-  { where: "host" } | { where: "here"; error?: RuntimeError };
+  | { where: "host" }
+  | { where: "here"; error?: RuntimeError };
 
 /**
  * Opens a task's details in the host's editor when there is a host and the

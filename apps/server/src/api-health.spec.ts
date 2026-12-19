@@ -1,5 +1,5 @@
-import { sampleDataset } from "@atlas/fixtures";
 import { describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
 import { health } from "./api-health";
 import { noGithubSource } from "./github-reader";

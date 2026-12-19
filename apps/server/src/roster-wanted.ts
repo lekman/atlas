@@ -5,10 +5,10 @@
  */
 import type { AtlasDatabase } from "./database";
 import {
-  rosterId,
   type Reach,
   type Roster,
   type RosterMachines,
+  rosterId,
 } from "./roster-file";
 import * as schema from "./schema";
 

@@ -10,9 +10,9 @@ import type { AtlasDatabase } from "./database";
 import { withFakeDevelopment } from "./fake-development";
 import type { GithubReader } from "./github-reader";
 import type { IdleWatcher } from "./idle-with-work";
-import { readDataset, type Overlay } from "./store";
+import { type Overlay, readDataset } from "./store";
 import type { TaskCache } from "./task-cache";
-import { mergeTasks, type MergedDataset } from "./task-source";
+import { type MergedDataset, mergeTasks } from "./task-source";
 
 /** The task database's records laid over SQLite, once there has been a good read. */
 export function taskOverlay(tasks?: TaskCache): Overlay | undefined {

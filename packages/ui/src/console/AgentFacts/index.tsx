@@ -1,13 +1,13 @@
 import { formatAgo } from "../../sidebar/format";
 import type { AgentRecord } from "../agent-state";
 import { ContextWords } from "../context-words";
+import { HerdrChip } from "../HerdrChip";
 import {
   agentWord,
+  type HerdrTerminal,
   herdrLive,
   isOrchestrator,
-  type HerdrTerminal,
 } from "../herdr";
-import { HerdrChip } from "../HerdrChip";
 
 /** What an agent's facts show. */
 export interface AgentFactsProps {

@@ -1,7 +1,7 @@
 import type { Runtime } from "@atlas/runtime";
-import { isHostNetworkDoc, type HostNetworkDoc } from "@atlas/ui/console";
+import { type HostNetworkDoc, isHostNetworkDoc } from "@atlas/ui/console";
 
-import { useFeed, type Feed } from "../useFeed";
+import { type Feed, useFeed } from "../useFeed";
 
 /**
  * Each host's network and Tailscale device, live from the dashboard server

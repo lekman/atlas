@@ -1,5 +1,5 @@
-import type { CommanderRequest } from "@atlas/ui/sidebar";
 import type { RelayState } from "@atlas/ui/console";
+import type { CommanderRequest } from "@atlas/ui/sidebar";
 
 /**
  * The relay state the top bar shows. Live while the worklist answered live

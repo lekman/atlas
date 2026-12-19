@@ -1,4 +1,4 @@
-import { callArrives, type Check, openSection, shows } from "./page";
+import { type Check, callArrives, openSection, shows } from "./page";
 
 /**
  * Radar: it opens on the day; on Meetings a meeting with a long place,

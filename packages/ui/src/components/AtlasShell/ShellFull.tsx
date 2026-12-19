@@ -1,10 +1,11 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Dataset, DetailsDocument } from "@atlas/core";
 import type { World } from "@atlas/worlds";
 
 import { DetailsPane } from "../DetailsPane";
 import { HudReadout } from "../HudReadout";
 import { Inspector, type InspectorAction } from "../Inspector";
-import { LogPanel, type LogDrawer } from "../LogPanel";
+import { type LogDrawer, LogPanel } from "../LogPanel";
 import type { ShellLogState } from "./shell-log";
 import type { ShellSelectionState } from "./shell-selection";
 

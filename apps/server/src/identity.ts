@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Who is calling. A machine proves itself twice: by the Tailscale node its
  * request comes from, and by the token Atlas issued to that node. A person
@@ -9,7 +10,7 @@
  * caller sent. That header is trusted only on a loopback connection.
  */
 import type { AtlasDatabase } from "./database";
-import { machineForToken, type Machine } from "./machines";
+import { type Machine, machineForToken } from "./machines";
 
 /** Looks up the stable id of the Tailscale node that owns an address. */
 export type NodeLookup = (address: string) => Promise<string | undefined>;

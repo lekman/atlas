@@ -1,9 +1,11 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import {
+  type CalendarEvent,
   googleEvents,
   mergeEvents,
   outlookEvents,
-  type CalendarEvent,
 } from "@atlas/ui/sidebar";
 import { useMemo } from "react";
 
@@ -102,7 +104,6 @@ export function useCalendar(
             calendar?.samples?.client,
           )
         : null,
-    // biome-ignore lint/correctness/useExhaustiveDependencies: placeholders follow the day, not each tick.
     [ready, google.data, outlook.data, fromFeeds, more, today],
   );
 

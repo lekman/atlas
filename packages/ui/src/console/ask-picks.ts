@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { AskedQuestion } from "./ask-questions";
 
 /** The words that name each option, its label and its title, and how far a run of parts may reach to match one. */
@@ -115,7 +116,7 @@ export class AskPicks {
     const whole = AskPicks.whole(parts.length, found);
     if (known.cut && !whole.length) return [];
     const picked: string[] = [];
-    for (let i = 0; i < parts.length;) {
+    for (let i = 0; i < parts.length; ) {
       const k = whole[i] ?? found[i]!.at(-1) ?? 0;
       if (k === 0) i++;
       else {

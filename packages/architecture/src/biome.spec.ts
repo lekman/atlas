@@ -15,7 +15,7 @@ const root = resolve(import.meta.dir, "../../..");
 const scratch = mkdtempSync(join(tmpdir(), "atlas-biome-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
-/** Lints files in a scratch repository that uses the real biome.json and @lekman/biome-config. */
+/** Lints files in a scratch repository that uses the real biome.jsonc and @lekman/biome-config. */
 async function lint(files: Record<string, string>): Promise<string[]> {
   mkdirSync(join(scratch, "node_modules/.bin"), { recursive: true });
   symlinkSync(
@@ -26,11 +26,11 @@ async function lint(files: Record<string, string>): Promise<string[]> {
     join(root, "node_modules/@lekman"),
     join(scratch, "node_modules/@lekman"),
   );
-  const config = (await Bun.file(join(root, "biome.json")).text()).replace(
+  const config = (await Bun.file(join(root, "biome.jsonc")).text()).replace(
     /"vcs": \{[^}]*\},/,
     "",
   );
-  writeFileSync(join(scratch, "biome.json"), config);
+  writeFileSync(join(scratch, "biome.jsonc"), config);
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(scratch, path)), { recursive: true });
     writeFileSync(join(scratch, path), text);
@@ -58,13 +58,13 @@ describe("Biome's rules", () => {
         "export class Kept { static add(a: number, b: number) { return a + b; } }\n",
       "packages/x/src/fallback.ts":
         "export class F { static p(t: string) { try { return JSON.parse(t); } catch { return null; } } }\n",
-      "packages/x/src/long.ts": `export class L { static f() {\n${"  let a = 1;\n".repeat(85)}  return 1;\n} }\n`,
+      "packages/x/src/long.ts": `export class L { static f() {\n  let a = 1;\n${"  a += 1;\n".repeat(85)}  return a;\n} }\n`,
     });
     expect(found.sort()).toEqual([
       "packages/x/src/clock.ts logic-takes-now",
       "packages/x/src/fallback.ts catch-returns-fallback",
       "packages/x/src/index.ts barrel-only-reexports",
-      "packages/x/src/long.ts noExcessiveLinesPerFunction",
+      "packages/x/src/long.ts function-length",
       "packages/x/src/loose.ts logic-static-classes",
       "packages/x/src/request.ts no-requests",
       "packages/x/src/types.ts types-hold-types",

@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  matchingData as data,
   dataset,
   facts,
-  matchingData as data,
   matchingItems,
   pullRequest,
   registryItem,

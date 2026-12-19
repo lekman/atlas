@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { DetailsView } from ".";
 import { ItemActions } from "../ItemActions";
 import { RequestLine } from "../RequestLine";
 import { detailsItem, detailsPage } from "../stories/details";
 import { STORY_NOW } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { DetailsView } from ".";
 
 const meta = {
   title: "Sidebar/Details/Details View",

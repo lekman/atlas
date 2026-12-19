@@ -1,3 +1,6 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { Baseline } from "./baseline";
 import { Paths } from "./paths";
 import { type Finding, LINE_CAP } from "./types";
 
@@ -28,9 +31,9 @@ export class FileRules {
     ];
   }
 
-  /** A logic or view file has fewer lines than the cap. */
+  /** A logic or view file has fewer lines than the cap, not counting its baseline lines. */
   static lineCap(path: string, text: string): Finding[] {
-    const lines = text.replace(/\n$/, "").split("\n").length;
+    const lines = Baseline.strip(text).replace(/\n$/, "").split("\n").length;
     return lines < LINE_CAP
       ? []
       : [

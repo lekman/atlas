@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /** One line of a diff: in both texts, only in the new one, or only in the old one. */
 export interface DiffLine {
   kind: "same" | "added" | "removed";

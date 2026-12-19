@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import { formatDay, formatTime } from "./format";
 
 export interface SyncState {

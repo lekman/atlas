@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import { isWorklistDoc } from "@atlas/ui/sidebar";
 import { useEffect, useState } from "react";

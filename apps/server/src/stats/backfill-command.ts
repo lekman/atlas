@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 
 import { readConfiguration } from "../configuration";
-import { openDatabase, type AtlasDatabase } from "../database";
+import { type AtlasDatabase, openDatabase } from "../database";
 import { BackfillImport } from "./backfill-import";
 import { BackfillStore } from "./backfill-store";
 

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { AgentRecord } from "@atlas/ui/console";
 
 import type { BeamRow } from "./beam-rows";

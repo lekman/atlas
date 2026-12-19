@@ -4,8 +4,8 @@ import { createElement } from "react";
 import type { WaitingItem } from "../sidebar/waiting/model";
 import { beamKey } from "./Beam";
 import type { HerdrAskForm } from "./herdr-ask-form";
-import type { MapBeamSource } from "./map-beams";
 import { MapBeamForm } from "./MapBeamForm";
+import type { MapBeamSource } from "./map-beams";
 
 /**
  * How the Map's beams get a terminal's own answer form. A beam whose ask

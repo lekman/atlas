@@ -1,10 +1,6 @@
 import "@atlas/ui/console/fonts";
 
 import { Runtime } from "@atlas/runtime";
-import {
-  PullRequestCards,
-  PullRequestFinders,
-} from "@atlas/ui/console/pull-requests";
 import { ThreeScene, WebGlPipeline } from "@atlas/starmap-three";
 import {
   type PlanetDesign,
@@ -13,13 +9,17 @@ import {
   StarMapDesigns,
   StarMapScenes,
 } from "@atlas/starmap-ui";
+import {
+  PullRequestCards,
+  PullRequestFinders,
+} from "@atlas/ui/console/pull-requests";
 import { createRoot } from "react-dom/client";
 
 import { config, withoutConnectors } from "../config";
-import { ConnectorClient, Connectors } from "./connector-client";
-import { PlanetChoices } from "./planets";
 import { ConsoleApp } from "./ConsoleApp";
+import { ConnectorClient, Connectors } from "./connector-client";
 import { EditorFrame } from "./editor-frame";
+import { PlanetChoices } from "./planets";
 
 const root = document.getElementById("console");
 if (root) {

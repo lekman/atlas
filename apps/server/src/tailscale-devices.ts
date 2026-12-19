@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * What this machine's Tailscale knows about every device on the tailnet,
  * read from `tailscale status --json` and `tailscale serve status --json`.

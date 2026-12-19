@@ -1,6 +1,7 @@
+// biome-ignore-all lint/suspicious/noShadowRestrictedNames: baseline in architecture.json
 import {
-  createAmbiencePlayer,
   type AmbiencePlayer,
+  createAmbiencePlayer,
   type SoundSettings,
   type World,
 } from "@atlas/worlds";

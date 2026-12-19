@@ -2,10 +2,10 @@
 // still matches the question asked, and another question does not.
 import { describe, expect, test } from "bun:test";
 import { PythonText } from "../../core/python-text";
+import { Fast } from "../../core/tests/fast";
 import { DialogScreen } from "./dialog-screen";
 import { ScreenMatch } from "./screen-match";
 import { ASKED, SCREEN } from "./tests/match-screens";
-import { Fast } from "../../core/tests/fast";
 
 describe("ScreenText", () => {
   test("bars and markers go and the lines join", () => {

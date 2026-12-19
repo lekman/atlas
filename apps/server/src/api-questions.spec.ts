@@ -1,6 +1,8 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { beforeEach, describe, expect, test } from "bun:test";
 import type { AgentQuestionInput } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { beforeEach, describe, expect, test } from "bun:test";
 
 import { createQuestionService, type QuestionService } from "./agent-questions";
 import {
@@ -10,8 +12,8 @@ import {
   questionAction,
   questionDigestEntry,
 } from "./api-questions";
-import { openDatabase } from "./database";
 import type { BackupWatcher } from "./backup-watcher";
+import { openDatabase } from "./database";
 import type { Dispatcher } from "./dispatcher";
 import type { Caller } from "./identity";
 import { appendEvent, seedDataset } from "./store";

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
 import {
@@ -5,8 +6,8 @@ import {
   dayScope,
   groupBySystem,
   minutesWords,
-  scopeChoices,
   movesFor,
+  scopeChoices,
   taskStateOf,
   tasksIn,
   ungradedCount,

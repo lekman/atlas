@@ -1,5 +1,5 @@
-import type { UsageLimitSignalEvent } from "@atlas/core";
-import { sampleDataset } from "@atlas/fixtures";
+// biome-ignore-all lint/correctness/noUnsafeOptionalChaining: baseline in architecture.json
+
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
   appendFileSync,
@@ -10,18 +10,20 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { UsageLimitSignalEvent } from "@atlas/core";
+import { sampleDataset } from "@atlas/fixtures";
 
 import {
+  type Api,
+  type AtlasDatabase,
   createApi,
   createSessionReader,
+  type LimitedSession,
   listEvents,
   openDatabase,
   readDataset,
-  seedDataset,
-  type Api,
-  type AtlasDatabase,
-  type LimitedSession,
   type SessionReader,
+  seedDataset,
 } from "../src";
 
 const cwd = "/Users/example/work/sample-app";

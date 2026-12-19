@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * The console at a fixed screen size, with invented data, for stories. It
  * holds the state a real page would: the section, the selected item, the
@@ -5,8 +7,9 @@
  * until their step is built.
  */
 import { useState } from "react";
-
-import { exampleClients } from "../../sidebar/stories/examples";
+import { detailsPage } from "../../sidebar/stories/details";
+import { exampleClients, STORY_NOW } from "../../sidebar/stories/examples";
+import { pullsDoc } from "../../sidebar/stories/pulls";
 import {
   STORY_TODAY,
   STORY_TOMORROW,
@@ -14,28 +17,25 @@ import {
 } from "../../sidebar/stories/worklist";
 import type { WorkItem } from "../../sidebar/worklist/model";
 import { ConsoleFrame } from "../ConsoleFrame";
+import type { MenuItem } from "../ConsoleMenu";
 import type { RailSide, RelayState } from "../layout";
+import type { MissionsFilter } from "../MissionsList";
 import { MissionsList, taskKey } from "../MissionsList";
 import {
-  movesFor,
-  scopeChoices,
   type MissionsView,
+  movesFor,
   type Range,
+  scopeChoices,
 } from "../missions";
 import { ScopeSheet } from "../ScopeSheet";
 import { SectionHeading } from "../SectionHeading";
 import { ShieldDetail } from "../ShieldDetail";
-import { shieldRows, ShieldsList } from "../ShieldsList";
-import { shieldAlerts, type ShieldRow } from "../shields";
-import { storyHosts, storyIntegrations, storyNetwork } from "./shields";
-import { STORY_NOW } from "../../sidebar/stories/examples";
-import { sectionNames, sectionPurposes, type Section } from "../sections";
+import { ShieldsList, shieldRows } from "../ShieldsList";
+import { type Section, sectionNames, sectionPurposes } from "../sections";
+import { type ShieldRow, shieldAlerts } from "../shields";
 import { TaskDetail } from "../TaskDetail";
-import type { MenuItem } from "../ConsoleMenu";
-import type { MissionsFilter } from "../MissionsList";
-import { detailsPage } from "../../sidebar/stories/details";
-import { pullsDoc } from "../../sidebar/stories/pulls";
 import type { Fleet } from "../TopBar";
+import { storyHosts, storyIntegrations, storyNetwork } from "./shields";
 
 /** Two invented fleets: the reader's work account and a personal one. */
 export const storyFleets: Fleet[] = [

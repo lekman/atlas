@@ -1,105 +1,85 @@
+export * from "./Agents";
+export {
+  BeamDetail,
+  type BeamDetailProps,
+  BeamList,
+  type BeamListProps,
+  type BeamRow,
+  beamKey,
+  matchesAsk,
+} from "./Beam";
 export { ConsoleFrame, type ConsoleFrameProps } from "./ConsoleFrame";
 export { ConsoleIcon, type ConsoleIconProps } from "./ConsoleIcon";
-export {
-  defaultRailSide,
-  railSides,
-  rememberedRailSide,
-  rememberRailSide,
-  focusRings,
-  rememberedFocusRing,
-  rememberFocusRing,
-  layoutFor,
-  layouts,
-  relayWords,
-  SPLIT_FROM,
-  WIDE_FROM,
-  type ConsoleLayout,
-  type FocusRing,
-  type RailSide,
-  type RelayState,
-} from "./layout";
-export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";
-export { SectionRail, type SectionRailProps } from "./SectionRail";
-export {
-  consoleIcons,
-  sectionNames,
-  sectionPurposes,
-  railSections,
-  sections,
-  type ConsoleIconName,
-  type Section,
-} from "./sections";
-export { TopBar, type Fleet, type TopBarProps } from "./TopBar";
-export { DayScopePanel, type DayScopePanelProps } from "./DayScopePanel";
-export {
-  byQuadrant,
-  dayScope,
-  gridCells,
-  groupBySystem,
-  minutesWords,
-  movesFor,
-  rangeNames,
-  ranges,
-  scopeChoices,
-  taskStateNames,
-  taskStateOf,
-  tasksIn,
-  ungradedCount,
-  type DayScope,
-  type MissionsView,
-  type Range,
-  type SystemGroup,
-  type TaskState,
-} from "./missions";
 export {
   ConsoleMenu,
   type ConsoleMenuProps,
   type MenuItem,
 } from "./ConsoleMenu";
-export {
-  matchesQuery,
-  MissionsList,
-  taskKey,
-  type TriageButtonState,
-  type MissionsFilter,
-  type MissionsListProps,
-} from "./MissionsList";
-export { SegmentedSwitch, type SegmentedSwitchProps } from "./SegmentedSwitch";
 export { ConsoleSettings, type ConsoleSettingsProps } from "./ConsoleSettings";
-export * from "./Agents";
-export * from "./ShieldsSection";
-export {
-  BeamDetail,
-  beamKey,
-  BeamList,
-  matchesAsk,
-  type BeamDetailProps,
-  type BeamListProps,
-  type BeamRow,
-} from "./Beam";
+export { DayScopePanel, type DayScopePanelProps } from "./DayScopePanel";
 export { LogList, type LogListProps } from "./LogList";
+export {
+  type ConsoleLayout,
+  defaultRailSide,
+  type FocusRing,
+  focusRings,
+  layoutFor,
+  layouts,
+  type RailSide,
+  type RelayState,
+  railSides,
+  relayWords,
+  rememberedFocusRing,
+  rememberedRailSide,
+  rememberFocusRing,
+  rememberRailSide,
+  SPLIT_FROM,
+  WIDE_FROM,
+} from "./layout";
 export {
   EFFORT_POINTS,
   isoWeek,
-  logDays,
-  logWeeks,
-  pointsOf,
-  readLog,
   type LogDoc,
   type LogItem,
   type LogPeriod,
   type LogView,
+  logDays,
+  logWeeks,
+  pointsOf,
+  readLog,
 } from "./log";
-export { CalendarDays, FinanceWords } from "./radar-day";
-export type * from "./radar-day/types";
+export { MapView, type MapViewProps } from "./MapView";
+export {
+  type MissionsFilter,
+  MissionsList,
+  type MissionsListProps,
+  matchesQuery,
+  type TriageButtonState,
+  taskKey,
+} from "./MissionsList";
+export {
+  byQuadrant,
+  type DayScope,
+  dayScope,
+  gridCells,
+  groupBySystem,
+  type MissionsView,
+  minutesWords,
+  movesFor,
+  type Range,
+  rangeNames,
+  ranges,
+  type SystemGroup,
+  scopeChoices,
+  type TaskState,
+  taskStateNames,
+  taskStateOf,
+  tasksIn,
+  ungradedCount,
+} from "./missions";
 export { RadarCalendar, type RadarCalendarProps } from "./RadarCalendar";
 export { RadarDashboard, type RadarDashboardProps } from "./RadarDashboard";
 export { RadarDayPanel, type RadarDayPanelProps } from "./RadarDayPanel";
-export {
-  RadarWaiting,
-  type RadarAsk,
-  type RadarWaitingProps,
-} from "./RadarWaiting";
 export {
   RadarFinancePanel,
   type RadarFinancePanelProps,
@@ -113,37 +93,57 @@ export {
   type RadarTicketBoardProps,
 } from "./RadarTicketBoard";
 export {
-  radarTickets,
-  ticketGroups,
+  type RadarAsk,
+  RadarWaiting,
+  type RadarWaitingProps,
+} from "./RadarWaiting";
+export {
   type RadarInput,
   type RadarSystem,
   type RadarTicket,
   type RadarView,
+  radarTickets,
+  ticketGroups,
 } from "./radar";
-export { dueWords, TaskRow, type TaskRowProps } from "./TaskRow";
+export { CalendarDays, FinanceWords } from "./radar-day";
+export type * from "./radar-day/types";
 export {
-  DATABASE_STATE_WORDS,
-  databaseStateOf,
-  PREVIEW_CHARACTERS,
-  previewBlocks,
-  EFFORT_CHOICES,
-  type GradeChange,
-  VALUE_CHOICES,
-  TaskDetail,
-  ticketStatusOf,
-  ticketTone,
-  type DatabaseState,
-  type TaskDetailProps,
-} from "./TaskDetail";
-export {
-  ScopeSheet,
   type ScopeChoice,
+  ScopeSheet,
   type ScopeSheetProps,
 } from "./ScopeSheet";
+export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";
+export { SectionRail, type SectionRailProps } from "./SectionRail";
+export { SegmentedSwitch, type SegmentedSwitchProps } from "./SegmentedSwitch";
+export * from "./ShieldsSection";
 export {
-  TriagePanel,
+  type ConsoleIconName,
+  consoleIcons,
+  railSections,
+  type Section,
+  sectionNames,
+  sectionPurposes,
+  sections,
+} from "./sections";
+export {
+  DATABASE_STATE_WORDS,
+  type DatabaseState,
+  databaseStateOf,
+  EFFORT_CHOICES,
+  type GradeChange,
+  PREVIEW_CHARACTERS,
+  previewBlocks,
+  TaskDetail,
+  type TaskDetailProps,
+  ticketStatusOf,
+  ticketTone,
+  VALUE_CHOICES,
+} from "./TaskDetail";
+export { dueWords, TaskRow, type TaskRowProps } from "./TaskRow";
+export { type Fleet, TopBar, type TopBarProps } from "./TopBar";
+export {
   type TriageGrade as ConsoleTriageGrade,
+  TriagePanel,
   type TriagePanelProps,
   type TriageRow,
 } from "./TriagePanel";
-export { MapView, type MapViewProps } from "./MapView";

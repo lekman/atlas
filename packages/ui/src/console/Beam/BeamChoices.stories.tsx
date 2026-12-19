@@ -3,8 +3,8 @@ import { expect, fn, userEvent, within } from "storybook/test";
 
 import { YES_NO_OPTIONS } from "../../sidebar/waiting/model";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
-import { BeamAnswers } from "./beam-answers";
 import { BeamChoices } from "./BeamChoices";
+import { BeamAnswers } from "./beam-answers";
 
 const meta = {
   title: "Components/Console/Beam/Choices",

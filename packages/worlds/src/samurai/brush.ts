@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Brush strokes, simulated: a stroke is a filled outline whose width follows
  * the pressure of a brush (a firm press, then a lift to a fine tip). Laying

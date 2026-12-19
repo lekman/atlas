@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Open issues as the GitHub connector's list_issues sends them, read into
  * the sidebar's rows, and grouped by their first label.

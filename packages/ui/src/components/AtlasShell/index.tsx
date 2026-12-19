@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * The whole Atlas view. Compact by default: a sidebar-width pane with a small
  * live map, the needs-you list and the latest log lines. Expand fills the
@@ -14,6 +15,11 @@
 import { useRef } from "react";
 
 import { worldStyle } from "../../theme";
+import { ShellBar } from "./ShellBar";
+import { ShellCompact } from "./ShellCompact";
+import { ShellFull } from "./ShellFull";
+import { ShellMap } from "./ShellMap";
+import { ShellPopover } from "./ShellPopover";
 import { ShellControls } from "./shell-controls";
 import { ShellHooks } from "./shell-hooks";
 import { ShellLayout } from "./shell-layout";
@@ -21,11 +27,6 @@ import { ShellLog } from "./shell-log";
 import { ShellRecords } from "./shell-records";
 import { ShellSelection } from "./shell-selection";
 import { ShellSettings } from "./shell-settings";
-import { ShellBar } from "./ShellBar";
-import { ShellCompact } from "./ShellCompact";
-import { ShellFull } from "./ShellFull";
-import { ShellMap } from "./ShellMap";
-import { ShellPopover } from "./ShellPopover";
 import type { AtlasShellProps } from "./types";
 
 export type { AtlasControl, AtlasMode, AtlasShellProps } from "./types";

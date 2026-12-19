@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * What a path is, by its name and place: spec, story, barrel, types file,
  * logic or view. The rules ask these questions of every file they check.

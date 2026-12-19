@@ -3,7 +3,7 @@
  * needs it, then check that it landed on the address asked for and on an
  * account no other folder uses. A login that fails the check is undone.
  */
-import { checkIdentity, readAccountId, type Identity } from "./accounts";
+import { checkIdentity, type Identity, readAccountId } from "./accounts";
 import { authStatus, folderFile, identityOf, interactive } from "./claude";
 import { Stop } from "./stop";
 

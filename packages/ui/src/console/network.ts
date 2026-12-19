@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Each host's network as the Atlas server serves it (`host_network` on the
  * dashboard server, `GET /api/hosts/network` on the Atlas server): the

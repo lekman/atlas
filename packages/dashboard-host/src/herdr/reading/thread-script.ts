@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: baseline in architecture.json
 /**
  * Finds the session record for a process and prints the session id, the
  * transcript path and its size in bytes, then the transcript from byte

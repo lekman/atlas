@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { AskedQuestion } from "./ask-questions";
 
 /** One question's answer, as the answer form holds it and `herdr_answer` takes it. */

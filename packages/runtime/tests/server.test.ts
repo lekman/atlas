@@ -2,10 +2,10 @@ import { describe, expect, it } from "bun:test";
 
 import {
   createServerRuntime,
-  Runtime,
-  serverRuntimeFor,
   type DocSnapshot,
+  Runtime,
   type ServerStream,
+  serverRuntimeFor,
 } from "../src";
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -21,9 +21,7 @@ interface Sent {
 
 /** A stand-in for the Atlas server's sidebar routes, in memory. */
 function fakeServer(
-  options: {
-    tools?: Record<string, (args: unknown) => Response>;
-  } = {},
+  options: { tools?: Record<string, (args: unknown) => Response> } = {},
 ) {
   const sent: Sent[] = [];
   const docs = new Map<string, { data: unknown; version: number }>();

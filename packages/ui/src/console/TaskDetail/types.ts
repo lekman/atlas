@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noConfusingVoidType: baseline in architecture.json
 import type { DetailsState } from "../../sidebar/DetailsView";
 import type { TrackerSystem } from "../../sidebar/details/model";
 import type { PullRequest, PullsDoc } from "../../sidebar/details/pulls";
@@ -25,7 +26,13 @@ export type GradeChange = {
 
 /** A task's state in the task database. */
 export type DatabaseState =
-  "todo" | "doing" | "review" | "approved" | "merged" | "done" | "dropped";
+  | "todo"
+  | "doing"
+  | "review"
+  | "approved"
+  | "merged"
+  | "done"
+  | "dropped";
 
 /** Each database state in the words the Status dropdown shows. */
 export const DATABASE_STATE_WORDS: Record<DatabaseState, string> = {

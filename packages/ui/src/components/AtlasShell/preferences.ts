@@ -2,8 +2,8 @@ import {
   defaultSoundSettings,
   isBackgroundChoice,
   isWorldId,
-  lightingPreferences,
   type LightingPreference,
+  lightingPreferences,
   type SoundSettings,
 } from "@atlas/worlds";
 

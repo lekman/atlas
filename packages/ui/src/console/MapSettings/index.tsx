@@ -1,3 +1,5 @@
+// biome-ignore-all lint/a11y/useAriaPropsForRole: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import {
   BEAM_AGES,
   MESSAGE_BEAM_MINUTES,
