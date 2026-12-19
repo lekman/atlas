@@ -1,7 +1,7 @@
 # The Claude Code sessions. Each is Claude Code with the ai-toolkit plugins,
-# the ai-toolkit standards and a memory per project. Every session calls
-# tasks-mcp and the Atlas server over MCP, and reaches the others through
-# Herdr.
+# the ai-toolkit standards and a memory per project. Most sessions call
+# tasks-mcp and the Atlas server over MCP, and each entry lists what it
+# calls. Every session reaches the others through Herdr.
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:

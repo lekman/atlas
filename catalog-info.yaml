@@ -7,7 +7,6 @@ metadata:
   name: agent-platform-catalog
   description: The systems, machines, sessions and services of the agent platform.
 spec:
-  type: file
   targets:
     - ./catalog/owners.yaml
     - ./catalog/platform.yaml
