@@ -25,8 +25,8 @@ view in the console (F-24).
 
 | File           | Holds                                                               |
 | -------------- | ------------------------------------------------------------------- |
-| `sources.yaml` | The 24 numbered statements the roadmap must satisfy, with origins   |
-| `tree.yaml`    | The tree: 8 epics, 31 features, 66 stories and 13 tasks (118 nodes) |
+| `sources.yaml` | The 26 numbered statements the roadmap must satisfy, with origins   |
+| `tree.yaml`    | The tree: 8 epics, 30 features, 67 stories and 17 tasks (122 nodes) |
 | `shape.md`     | The tree as a page to read. A script writes it, so do not edit it   |
 
 ## How the Tree Is Cut
@@ -36,79 +36,94 @@ separate parts of Atlas. The harness is the code that keeps sessions,
 handoffs, usage and state. It has no screen of its own. An interface shows
 what the harness holds and has no mechanics of its own.
 
-| Epic | Branch                  | What it delivers                                              |
-| ---- | ----------------------- | ------------------------------------------------------------- |
-| E-1  | Harness                 | Session registry, restart, emergency stop, the leaf gate      |
-| E-2  | Harness                 | Usage records, account switching, budgets and the run brake   |
-| E-3  | Harness                 | Questions, the handoff ledger, dispatch, the scheduler        |
-| E-4  | Harness                 | Jira tickets, search, the catalog, factory state, goals       |
-| E-5  | Harness                 | Deploys from a local branch, and work while Atlas is down     |
-| E-6  | Web UI                  | The Usage, Roadmap and Factory views, the roster, a Jira list |
-| E-7  | VS Code extension       | The same views in a VS Code view, and the extension package   |
-| E-8  | Claude artifact console | The artifact built here and published on each deploy          |
+| Epic | Branch                  | What it delivers                                             |
+| ---- | ----------------------- | ------------------------------------------------------------ |
+| E-1  | Harness                 | Session registry, restart, emergency stop, the leaf gate     |
+| E-2  | Harness                 | Usage records, account switching, budgets and the run brake  |
+| E-3  | Harness                 | Questions, the ledger, dispatch, the scheduler, the tasks    |
+| E-4  | Harness                 | Search, the catalog, factory state, goals, the learning loop |
+| E-5  | Harness                 | Deploys from a local branch, and work while Atlas is down    |
+| E-6  | Web UI                  | The Usage, Roadmap and Factory views, and the roster         |
+| E-7  | VS Code extension       | The same views in a VS Code view, and the extension package  |
+| E-8  | Claude artifact console | The artifact built here and published on each deploy         |
 
 The [system catalog](../../catalog/README.md) lists the same parts as
 entities, with the planned harness components marked as planned.
 
 ## Where the Tree Stands
 
-The tree is a draft at stage 5 of the practice. The owner has not approved
-its shape.
+The owner approved the shape on 19 December 2026, and `tree.yaml` records
+that as its baseline. From then on the issues are the source of truth.
 
-- **Scripted checks pass.** `wbs-gate check` reports no failure on the 118
-  nodes and 24 source items.
-- **No grader has scored it.** The practice asks three graders to score each
-  of the 39 parent groups. That has not been run, so `shape.md` shows every
-  epic as not graded.
-- **One writer wrote every branch.** The practice asks for one writer per
-  epic.
-- **It has no baseline and no issues.** The practice creates the issues only
-  after the owner approves the shape, because detail written on a wrong
-  structure is wasted. Task T-7 creates them.
+- **Every node has a GitHub issue.** An epic holds its features as
+  sub-issues, and a feature holds its stories and tasks. `tree.yaml` records
+  each issue number.
+- **The issues hold no build detail yet.** Acceptance criteria, done-when
+  lines, test plans and risk classes say "Not written yet", and every issue
+  keeps the `needs-ready-check` label. The builder writes the detail before
+  work starts on an item, and the owner approves it.
+- **No grader scored the tree.** The owner chose to approve it without the
+  grading pass of the practice. One writer wrote every branch. The scripted
+  checks pass on the 122 nodes and 26 source items.
+- **No issue has a milestone,** because the order of the roadmap is not
+  decided.
 - **The gate reports and does not block.** `.github/workflows/wbs.yml` runs
-  in report mode. Task T-8 turns it to block.
+  in report mode. Task T-11 turns it to block.
+- **The repository has no issue forms and no issue types.** The issues were
+  written in the shape of the ai-toolkit forms. A personal account has no
+  issue types, so the labels carry the type.
 
-## Choices Made in the Tree
+## Decisions of 19 December 2026
 
-- **The Atlas services deploy from a local branch named `release`.** The
-  deploy moves `release` to a chosen commit and restarts the services on it,
-  so a deploy does not wait for a merged pull request. The deploy refuses a
+The owner decided these when he approved the shape.
+
+| About      | Decision                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| The tree   | The shape is approved with no grading pass                                                        |
+| E-7        | The code of the VS Code extension moves into this repository (T-16)                               |
+| E-7, E-8   | These branches hold the same views and their packaging, and nothing more                          |
+| F-5        | A switch starts at 80 percent of the limit on the first account and at 90 percent on the second   |
+| F-5        | No client is held to one account, and the owner confirms that the provider's terms allow a switch |
+| F-6        | At the limit of a budget, Atlas starts no more subagents and the owner steps in                   |
+| E-3        | The task database merges into Atlas (F-11)                                                        |
+| F-15       | Jira needs no new work in the server. It was missing from the catalog, which now lists it         |
+| F-15       | The owners in the catalog stand for now                                                           |
+| F-16, F-25 | Factory state shows first the items that need attention, which are mostly weak requirements       |
+| F-18       | A memory note may be applied without approval. A skill patch still needs a pull request           |
+| F-20       | The Atlas services deploy from a local branch named `release`                                     |
+| F-21       | While Atlas is down, agents save data as notes in the vault, and the server reconciles them later |
+
+Three more choices follow from the owner's words on the same day.
+
+- **A deploy does not wait for a merged pull request.** The deploy moves
+  `release` to a chosen commit and restarts the services on it. It refuses a
   `release` that lacks a commit of `main`. Today the deploy script still
   checks out `origin/main`, and feature F-20 changes that. Merging a pull
   request keeps the repository's rules.
 - **The search index reads this folder and the issues directly.** GitHub
   events feed it, through the same intake that moves tasks today. Nothing is
   copied into a notes vault (F-14).
-- **Work already done is not in the tree.** Moving the sessions to the
-  Mac mini and adopting the whole Biome preset are roadmap items that are
-  finished or under way outside this repository's feature work.
-- **No client is named.** The roadmap says "a client's Jira" where the
-  source names the client, because this repository is public.
+- **No client is named.** The roadmap says "a client" where the source names
+  one, because this repository is public.
+
+Work already done is not in the tree. Moving the sessions to the Mac mini
+and adopting the whole Biome preset were finished or under way before the
+tree was written.
 
 ## Open Questions
 
-Each question blocks the leaf or feature it names from being ready. The
-owner decides every one unless the line says otherwise.
+None of these blocks the tree. Each has a research task, or waits for a
+measurement. The owner decides every one.
 
-| About    | Question                                                                                        |
-| -------- | ----------------------------------------------------------------------------------------------- |
-| The tree | Is the shape approved, and should the graders score it first?                                   |
-| E-7      | The extension's code is in ai-toolkit. Does it move to this repository, or do issues go there?  |
-| E-7, E-8 | Do these branches hold anything beyond the same views and their packaging?                      |
-| F-4      | Does Claude Code give a script a usage figure, and how often should it be read? (T-2 finds out) |
-| F-5      | What threshold triggers a switch, and which clients may never change account?                   |
-| F-5      | Do the provider's terms allow one person to rotate two subscriptions?                           |
-| F-6      | Is a budget a share of usage or an amount of money, and what happens at the limit?              |
-| F-8      | Is the Atlas database the source with file exports, or are the files the source?                |
-| E-3      | Does the task database merge into Atlas or stay separate? The tree assumes separate             |
-| F-13     | What does the server lack for Jira today? The sidebar reads Jira through the dashboard host     |
-| F-14     | How does the search index take a repository file and an issue? (T-9 finds out)                  |
-| F-15     | Are the owners in the catalog right? They follow each session's stated role                     |
-| F-16     | Which factory stages does Atlas show first?                                                     |
-| F-17     | How do goals overlap with GitHub epics and project boards?                                      |
-| F-18     | May a memory note be applied without approval, and how is client material kept out?             |
-| F-20     | Is `release` the branch to deploy from?                                                         |
-| E-5      | What must still work when Atlas is down, beyond handoffs through Herdr?                         |
+| About | Question                                                                     | Found out by  |
+| ----- | ---------------------------------------------------------------------------- | ------------- |
+| F-4   | Which usage figure can a script read from Claude Code, and how often?        | T-2           |
+| F-6   | Is a budget a share of usage or an amount of money?                          | T-2, then F-4 |
+| F-8   | Is the Atlas database the source with file exports, or are the files?        | T-3           |
+| F-11  | How do the tasks and their history move into the Atlas database?             | T-4           |
+| F-14  | How does the search index take a repository file and an issue?               | T-12          |
+| F-17  | What counts as a goal, and how does it overlap with GitHub epics?            | The owner     |
+| F-18  | How is client material kept out of a public repository in the learning loop? | The owner     |
 
 ## Working With the Tree
 
@@ -121,6 +136,5 @@ $WBS check ../atlas/.github/wbs   # the scripted shape rules
 $WBS view ../atlas/.github/wbs    # writes shape.md
 ```
 
-A node id such as S-12 is stable and never changes when the node moves. Once
-the issues exist, tests, commits and pull requests use the issue number and
-not the node id.
+A node id such as S-12 is stable and never changes when the node moves.
+Tests, commits and pull requests use the issue number and not the node id.

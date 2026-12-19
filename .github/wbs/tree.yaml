@@ -1,10 +1,14 @@
-# The Atlas roadmap as a work breakdown tree. The shape is not approved yet,
-# so the tree has no baseline and no issue numbers. README.md says how it
-# was made and what is still open.
+# The Atlas roadmap as a work breakdown tree. The owner approved the shape,
+# so the tree is the baseline and each node names its GitHub issue. The
+# issues are the source of truth from here on. README.md says more.
 delivery: Atlas harness and interfaces
 version: 1
+baseline:
+  approved_on: "2026-12-19"
+  approved_by: Tobias Lekman
 nodes:
   - id: E-1
+    issue: 394
     type: epic
     title: "Harness: sessions are known, supervised and stoppable"
     outcome: >-
@@ -30,6 +34,7 @@ nodes:
       target: "100 percent"
       read_on: "30 days after the first feature of this epic is released"
   - id: F-1
+    issue: 395
     type: feature
     title: "Session registry"
     outcome: "The owner reads one list of every session with its client, account, machine, address and state."
@@ -42,6 +47,7 @@ nodes:
       - "Showing the list in an interface"
     depends_on: []
   - id: S-1
+    issue: 396
     type: story
     title: "List every session with its client, account, machine, address and state"
     outcome: >-
@@ -51,6 +57,7 @@ nodes:
     depends_on: []
     size: M
   - id: S-2
+    issue: 397
     type: story
     title: "Record who each session reports to"
     outcome: "A session's entry names the coordinator it reports to, and dispatch and nudge read that name."
@@ -58,6 +65,7 @@ nodes:
     depends_on: []
     size: S
   - id: T-1
+    issue: 398
     type: task
     title: "Report the start and the end of a session from the plugin hooks"
     outcome: "The registry gains an entry when a session starts and marks it closed when the session ends."
@@ -65,6 +73,7 @@ nodes:
     depends_on: []
     size: S
   - id: F-2
+    issue: 399
     type: feature
     title: "Restart with handover"
     outcome: "The owner restarts a session from Atlas and it resumes with its handover note."
@@ -76,6 +85,7 @@ nodes:
     depends_on:
       - F-1
   - id: S-3
+    issue: 400
     type: story
     title: "Restart a session with its handover note"
     outcome: "A restarted session opens resumed, with the handover note of the session it replaces."
@@ -83,6 +93,7 @@ nodes:
     depends_on: []
     size: M
   - id: S-4
+    issue: 401
     type: story
     title: "Start a session under a chosen account profile"
     outcome: "A session the owner starts from Atlas runs under the account profile the owner picked."
@@ -90,6 +101,7 @@ nodes:
     depends_on: []
     size: S
   - id: F-3
+    issue: 402
     type: feature
     title: "Emergency stop and watchdogs"
     outcome: "The owner pauses every session at once, and learns of work that has stalled."
@@ -101,6 +113,7 @@ nodes:
     depends_on:
       - F-1
   - id: S-5
+    issue: 403
     type: story
     title: "Pause every session on every machine with one action"
     outcome: "One action in Atlas stops every session on every machine from taking a new turn."
@@ -108,6 +121,7 @@ nodes:
     depends_on: []
     size: M
   - id: S-6
+    issue: 404
     type: story
     title: "Resume the paused sessions"
     outcome: "One action lets every paused session take turns again."
@@ -116,6 +130,7 @@ nodes:
       - S-5
     size: S
   - id: S-7
+    issue: 405
     type: story
     title: "Flag a task that is claimed but idle"
     outcome: "A task that a session claimed and then left idle shows as needing the owner."
@@ -123,6 +138,7 @@ nodes:
     depends_on: []
     size: S
   - id: F-19
+    issue: 408
     type: feature
     title: "Work starts from an approved leaf"
     outcome: "A task session runs only for work that an approved tree names."
@@ -133,15 +149,17 @@ nodes:
       - "A tree for a repository whose client keeps its own tracker"
     depends_on:
       - F-1
-      - F-12
-  - id: S-41
+      - F-13
+  - id: S-43
+    issue: 409
     type: story
     title: "Refuse a task session whose work names no approved leaf"
     outcome: "A request to start a task session without an approved leaf is refused with the reason."
     parent: F-19
     depends_on: []
     size: M
-  - id: S-42
+  - id: S-44
+    issue: 410
     type: story
     title: "Start an exploration or an incident session with a recorded exception"
     outcome: "An exploration or an incident session starts without a leaf and its exception is recorded."
@@ -149,6 +167,7 @@ nodes:
     depends_on: []
     size: S
   - id: E-2
+    issue: 411
     type: epic
     title: "Harness: usage is measured and work continues across accounts"
     outcome: >-
@@ -173,6 +192,7 @@ nodes:
       target: "100 percent"
       read_on: "30 days after the first feature of this epic is released"
   - id: F-4
+    issue: 412
     type: feature
     title: "Usage records"
     outcome: "The harness holds the usage of each account, session and client."
@@ -184,6 +204,7 @@ nodes:
       - "A budget or a limit"
     depends_on: []
   - id: T-2
+    issue: 413
     type: task
     title: "Find which usage figure Claude Code gives to a script"
     outcome: >-
@@ -194,6 +215,7 @@ nodes:
     size: S
     pipeline: exploration
   - id: S-8
+    issue: 414
     type: story
     title: "Record usage for each account and session"
     outcome: "The harness stores a usage reading for each account and session at a set interval."
@@ -202,6 +224,7 @@ nodes:
       - T-2
     size: M
   - id: S-9
+    issue: 415
     type: story
     title: "Attribute usage to a client"
     outcome: "Each usage reading carries the client of the session that made it."
@@ -210,6 +233,7 @@ nodes:
       - S-8
     size: S
   - id: F-5
+    issue: 416
     type: feature
     title: "Account switching"
     outcome: "Work moves to the account with more room before a limit stops it."
@@ -222,6 +246,7 @@ nodes:
       - F-4
       - F-2
   - id: S-10
+    issue: 417
     type: story
     title: "Start a new session on the account with more room"
     outcome: "A session started without a chosen account runs on the account with the lower usage."
@@ -229,29 +254,23 @@ nodes:
     depends_on: []
     size: S
   - id: S-11
+    issue: 418
     type: story
     title: "Restart idle sessions on the other account past a threshold"
-    outcome: >-
-      When an account passes the set share of its limit, its idle sessions restart on the other
-      account.
+    outcome: "When an account passes its own threshold, its idle sessions restart on the other account."
     parent: F-5
     depends_on: []
     size: M
   - id: S-12
+    issue: 419
     type: story
     title: "Report when work can resume if every account is spent"
     outcome: "When no account has room, Atlas shows the time at which work can resume."
     parent: F-5
     depends_on: []
     size: S
-  - id: S-13
-    type: story
-    title: "Pin a client to one account"
-    outcome: "A session for a pinned client never starts or restarts on another account."
-    parent: F-5
-    depends_on: []
-    size: S
   - id: F-6
+    issue: 420
     type: feature
     title: "Budgets and run brake"
     outcome: "The owner sets a budget for a client or an agent, and a runaway session is stopped."
@@ -262,21 +281,34 @@ nodes:
       - "Money amounts taken from invoices"
     depends_on:
       - F-4
-  - id: S-14
+  - id: S-13
+    issue: 421
     type: story
     title: "Set a budget for a client and for an agent"
     outcome: "The harness stores a budget for a client or an agent, with its window."
     parent: F-6
     depends_on: []
     size: M
-  - id: S-15
+  - id: S-14
+    issue: 422
     type: story
     title: "Warn when a budget reaches a set share"
     outcome: "The owner gets one warning when a budget passes its warning share."
     parent: F-6
     depends_on: []
     size: S
+  - id: S-15
+    issue: 423
+    type: story
+    title: "Start no subagent once a budget is spent"
+    outcome: >-
+      When a budget is spent, Atlas starts no subagent for that client or agent and shows it as
+      needing the owner.
+    parent: F-6
+    depends_on: []
+    size: M
   - id: S-16
+    issue: 424
     type: story
     title: "Stop a session that loops"
     outcome: >-
@@ -286,6 +318,7 @@ nodes:
     depends_on: []
     size: M
   - id: E-3
+    issue: 425
     type: epic
     title: "Harness: handoffs, questions and routines run through Atlas"
     outcome: >-
@@ -298,9 +331,9 @@ nodes:
       - SRC-13
       - SRC-14
       - SRC-15
+      - SRC-25
     non_goals:
       - "Replacing Commander with code"
-      - "Merging the task database into Atlas"
       - "Carrying the content of a client laptop's sessions"
     value_measure:
       measure: "Handoffs delivered and closed with no skill or script outside Atlas"
@@ -312,6 +345,7 @@ nodes:
       target: "100 percent"
       read_on: "30 days after the first feature of this epic is released"
   - id: F-7
+    issue: 426
     type: feature
     title: "Questions fully in Atlas"
     outcome: >-
@@ -324,6 +358,7 @@ nodes:
       - "Changing how Beam shows a question"
     depends_on: []
   - id: S-17
+    issue: 427
     type: story
     title: "Keep every question a session asks as an Atlas record"
     outcome: "A question asked through the commander skills exists in Atlas and in no file of the skill."
@@ -331,6 +366,7 @@ nodes:
     depends_on: []
     size: S
   - id: S-18
+    issue: 428
     type: story
     title: "Wake the asking session with the answer and its question id"
     outcome: "The session that asked receives the answer with the id of its question, also when it was idle."
@@ -338,6 +374,7 @@ nodes:
     depends_on: []
     size: S
   - id: F-8
+    issue: 429
     type: feature
     title: "Handoff ledger"
     outcome: "The owner and Commander read every handoff and its state from Atlas."
@@ -349,6 +386,7 @@ nodes:
     depends_on:
       - F-7
   - id: S-19
+    issue: 430
     type: story
     title: "Record each handoff with its id and state"
     outcome: "Each handoff Commander sends has an Atlas record with its id, its session and its state."
@@ -356,6 +394,7 @@ nodes:
     depends_on: []
     size: M
   - id: S-20
+    issue: 431
     type: story
     title: "Read the open handoffs for the roll-call from Atlas"
     outcome: "The roll-call lists the open handoffs from Atlas and not from a file."
@@ -363,13 +402,24 @@ nodes:
     depends_on: []
     size: S
   - id: S-21
+    issue: 432
     type: story
     title: "Write the ledger file on every change"
     outcome: "The ledger file matches the Atlas records after every change to a handoff."
     parent: F-8
     depends_on: []
     size: S
+  - id: T-3
+    issue: 433
+    type: task
+    title: "Find whether the database or the files are the source of the ledger"
+    outcome: "A note records which of the two is the source, what the other is for and what a restart loses."
+    parent: F-8
+    depends_on: []
+    size: S
+    pipeline: exploration
   - id: F-9
+    issue: 434
     type: feature
     title: "Dispatch"
     outcome: "A brief reaches its session when the session is free, and its reply closes the handoff."
@@ -382,6 +432,7 @@ nodes:
       - F-8
       - F-1
   - id: S-22
+    issue: 435
     type: story
     title: "Queue a brief until its session is idle, then deliver it"
     outcome: "A brief for a busy session waits in Atlas and arrives when that session is idle."
@@ -389,6 +440,7 @@ nodes:
     depends_on: []
     size: M
   - id: S-23
+    issue: 436
     type: story
     title: "Close a handoff from its reply"
     outcome: "A reply that says done, blocked or decision sets the state of its handoff."
@@ -396,6 +448,7 @@ nodes:
     depends_on: []
     size: S
   - id: S-24
+    issue: 437
     type: story
     title: "Pass a dashboard request to Commander without the bridge"
     outcome: "A request the owner makes in the console reaches Commander through the harness."
@@ -403,6 +456,7 @@ nodes:
     depends_on: []
     size: S
   - id: F-10
+    issue: 438
     type: feature
     title: "Scheduler"
     outcome: "Routines and nudges run on a schedule that Atlas keeps."
@@ -414,6 +468,7 @@ nodes:
     depends_on:
       - F-1
   - id: S-25
+    issue: 439
     type: story
     title: "Run a routine on a schedule"
     outcome: "A routine the owner scheduled starts at its time and its run shows in Atlas."
@@ -421,6 +476,7 @@ nodes:
     depends_on: []
     size: M
   - id: S-26
+    issue: 440
     type: story
     title: "State what happens to an overlapping or a missed run"
     outcome: >-
@@ -430,6 +486,7 @@ nodes:
     depends_on: []
     size: S
   - id: S-27
+    issue: 441
     type: story
     title: "Nudge an idle session that has open work"
     outcome: "A session that is idle with open work gets one message to continue."
@@ -437,6 +494,47 @@ nodes:
     depends_on: []
     size: S
   - id: F-11
+    issue: 442
+    type: feature
+    title: "Tasks in the Atlas database"
+    outcome: "Tasks, claims and the messages between sessions live in the Atlas database."
+    parent: E-3
+    covers:
+      - SRC-25
+    non_goals:
+      - "Changing what a task is or how it is scored"
+    depends_on: []
+  - id: T-4
+    issue: 443
+    type: task
+    title: "Find how the tasks and their history move into the Atlas database"
+    outcome: >-
+      A note records the steps to move the tasks with their history, and what each reader must
+      change.
+    parent: F-11
+    depends_on: []
+    size: S
+    pipeline: exploration
+  - id: S-28
+    issue: 444
+    type: story
+    title: "Serve the task tools from Atlas"
+    outcome: "A session uses the same task tools as today, and Atlas answers them."
+    parent: F-11
+    depends_on:
+      - T-4
+    size: M
+  - id: S-29
+    issue: 445
+    type: story
+    title: "Move the tasks and their history into the Atlas database"
+    outcome: "Every task, claim, log line and message of the old database is in the Atlas database."
+    parent: F-11
+    depends_on:
+      - S-28
+    size: M
+  - id: F-12
+    issue: 446
     type: feature
     title: "Retire the old pieces"
     outcome: "The platform runs with no service or file that Atlas has replaced."
@@ -444,44 +542,58 @@ nodes:
     covers:
       - SRC-13
     non_goals:
-      - "Retiring Herdr, the task database or the notes vault"
+      - "Retiring Herdr or the notes vault"
     depends_on:
       - F-9
       - F-10
-  - id: T-3
-    type: task
-    title: "Retire the dashboard bridge"
-    outcome: "The bridge service is removed and no request depends on it."
-    parent: F-11
-    depends_on: []
-    size: S
-  - id: T-4
-    type: task
-    title: "Retire the session restore job and the restart script"
-    outcome: "The restore job and the restart script are removed and the registry restarts sessions."
-    parent: F-11
-    depends_on: []
-    size: S
+      - F-11
   - id: T-5
+    issue: 447
     type: task
-    title: "Retire the brief jobs and the briefs folder"
-    outcome: "The brief jobs and the briefs folder are removed and the scheduler runs the brief."
-    parent: F-11
+    title: "Retire the separate task server"
+    outcome: "The task server is removed and every session reaches its tasks through Atlas."
+    parent: F-12
     depends_on: []
     size: S
   - id: T-6
+    issue: 448
+    type: task
+    title: "Retire the dashboard bridge"
+    outcome: "The bridge service is removed and no request depends on it."
+    parent: F-12
+    depends_on: []
+    size: S
+  - id: T-7
+    issue: 449
+    type: task
+    title: "Retire the session restore job and the restart script"
+    outcome: "The restore job and the restart script are removed and the registry restarts sessions."
+    parent: F-12
+    depends_on: []
+    size: S
+  - id: T-8
+    issue: 450
+    type: task
+    title: "Retire the brief jobs and the briefs folder"
+    outcome: "The brief jobs and the briefs folder are removed and the scheduler runs the brief."
+    parent: F-12
+    depends_on: []
+    size: S
+  - id: T-9
+    issue: 451
     type: task
     title: "Retire the roster file kept by hand"
     outcome: "The roster file is removed and every reader uses the registry."
-    parent: F-11
+    parent: F-12
     depends_on: []
     size: S
   - id: E-4
+    issue: 406
     type: epic
-    title: "Harness: tickets, goals, the roadmap and factory state are held in one place"
+    title: "Harness: goals, the roadmap, the catalog and factory state are in one place"
     outcome: >-
-      The owner finds a client ticket, a goal, a roadmap item and its factory stage through Atlas
-      and through search.
+      The owner finds a goal, a roadmap item, its factory stage and a system of the platform through
+      Atlas and through search.
     parent: null
     covers:
       - SRC-6
@@ -504,7 +616,8 @@ nodes:
       measure: "Pull requests in this repository that close a leaf of the tree"
       target: "90 percent"
       read_on: "30 days after the first feature of this epic is released"
-  - id: F-12
+  - id: F-13
+    issue: 407
     type: feature
     title: "Feature work from the work breakdown"
     outcome: >-
@@ -517,50 +630,27 @@ nodes:
       - "Questions, Beam and personal tasks, which stay in Atlas"
       - "A tree for a client's repository"
     depends_on: []
-  - id: T-7
+  - id: T-10
+    issue: 452
     type: task
     title: "Create the issues from the approved tree and record the baseline"
     outcome: >-
       Every node of the approved tree has a GitHub issue and the tree records who approved it and
       when.
-    parent: F-12
+    parent: F-13
     depends_on: []
     size: M
-  - id: T-8
+  - id: T-11
+    issue: 453
     type: task
     title: "Turn the work breakdown gate from report to block"
     outcome: "A pull request that closes no leaf of the tree fails its required check."
-    parent: F-12
-    depends_on:
-      - T-7
-    size: S
-  - id: F-13
-    type: feature
-    title: "Jira tickets through the server"
-    outcome: "The harness reads a client's Jira tickets with its own sign-in."
-    parent: E-4
-    covers:
-      - SRC-19
-    non_goals:
-      - "Writing to Jira"
-      - "Showing the tickets in an interface"
-    depends_on: []
-  - id: S-28
-    type: story
-    title: "Read Jira tickets with the server's own sign-in"
-    outcome: "A request to the harness returns the open Jira tickets assigned to the owner."
-    parent: F-13
-    depends_on: []
-    size: M
-  - id: S-29
-    type: story
-    title: "Turn a Jira ticket into a mission that keeps its link"
-    outcome: "A mission made from a Jira ticket keeps the ticket's key and link."
     parent: F-13
     depends_on:
-      - S-28
+      - T-10
     size: S
   - id: F-14
+    issue: 454
     type: feature
     title: "Search over the work breakdown and the issues"
     outcome: "The owner finds a roadmap item or an issue by search soon after it changes."
@@ -570,7 +660,8 @@ nodes:
     non_goals:
       - "A copy of the tree or the issues in the notes vault"
     depends_on: []
-  - id: T-9
+  - id: T-12
+    issue: 455
     type: task
     title: "Find how the search index takes repository files and issues"
     outcome: >-
@@ -581,40 +672,48 @@ nodes:
     size: S
     pipeline: exploration
   - id: S-30
+    issue: 456
     type: story
     title: "Find a work breakdown node by search after a push"
     outcome: "A node changed in a push to main is found by search with its new text."
     parent: F-14
     depends_on:
-      - T-9
+      - T-12
     size: M
   - id: S-31
+    issue: 457
     type: story
     title: "Find an issue by search after it changes"
     outcome: "An issue that is opened, edited or closed is found by search in its new state."
     parent: F-14
     depends_on:
-      - T-9
+      - T-12
     size: M
   - id: F-15
+    issue: 458
     type: feature
     title: "System catalog"
-    outcome: "Atlas and the search index read the catalog of the platform's systems."
+    outcome: >-
+      Atlas and the search index read the catalog of the platform's systems, with Jira beside
+      monday.com.
     parent: E-4
     covers:
+      - SRC-19
       - SRC-22
     non_goals:
       - "A Backstage installation"
       - "A catalog of a client's systems"
     depends_on: []
   - id: S-32
+    issue: 459
     type: story
     title: "Serve the catalog's entities from the Atlas API"
     outcome: "A request to the harness returns each catalog entity with its owner, its machine and its links."
     parent: F-15
     depends_on: []
     size: M
-  - id: T-10
+  - id: T-13
+    issue: 460
     type: task
     title: "Check the catalog's references in CI"
     outcome: "A pull request that leaves a catalog reference with no target fails its check."
@@ -622,6 +721,7 @@ nodes:
     depends_on: []
     size: S
   - id: S-33
+    issue: 461
     type: story
     title: "Find a catalog entry by search"
     outcome: "A catalog entry changed in a push to main is found by search with its owner and its machine."
@@ -630,6 +730,7 @@ nodes:
       - S-30
     size: S
   - id: F-16
+    issue: 462
     type: feature
     title: "Factory read model"
     outcome: "The harness holds where each item stands in the factory."
@@ -641,6 +742,7 @@ nodes:
       - "A view of the state"
     depends_on: []
   - id: S-34
+    issue: 463
     type: story
     title: "Hold the stage and the risk class of each item"
     outcome: "A request to the harness returns the factory stage and the risk class of an item."
@@ -648,6 +750,7 @@ nodes:
     depends_on: []
     size: M
   - id: S-35
+    issue: 464
     type: story
     title: "Hold the evidence card of each item"
     outcome: "A request to the harness returns the evidence recorded for an item."
@@ -655,13 +758,23 @@ nodes:
     depends_on: []
     size: M
   - id: S-36
+    issue: 465
     type: story
     title: "Hold the baseline size of each repository"
     outcome: "A request to the harness returns how many baseline entries each repository still has."
     parent: F-16
     depends_on: []
     size: S
+  - id: S-37
+    issue: 466
+    type: story
+    title: "Hold whether the requirements of each item are ready"
+    outcome: "A request to the harness says whether the requirements of an item are ready to build."
+    parent: F-16
+    depends_on: []
+    size: S
   - id: F-17
+    issue: 467
     type: feature
     title: "Goals above tasks"
     outcome: "The owner sees which goal a task serves and how far each goal has come."
@@ -671,22 +784,25 @@ nodes:
     non_goals:
       - "Replacing GitHub epics or project boards"
     depends_on: []
-  - id: S-37
+  - id: S-38
+    issue: 468
     type: story
     title: "Link a task to a goal"
     outcome: "A task records the goal it serves, and the goal lists its tasks."
     parent: F-17
     depends_on: []
     size: S
-  - id: S-38
+  - id: S-39
+    issue: 469
     type: story
     title: "Report progress against each goal in the brief and the wrap"
     outcome: "The brief and the wrap list each goal with its open and finished tasks."
     parent: F-17
     depends_on:
-      - S-37
+      - S-38
     size: M
   - id: F-18
+    issue: 470
     type: feature
     title: "Learning loop"
     outcome: "The day's corrections become proposed improvements that the owner approves."
@@ -694,27 +810,39 @@ nodes:
     covers:
       - SRC-6
     non_goals:
-      - "Applying a memory note or a skill patch without approval"
+      - "Applying a skill patch without approval"
       - "Client material in a public repository"
     depends_on: []
-  - id: S-39
+  - id: S-40
+    issue: 471
     type: story
     title: "Collect the day's corrections at the wrap"
     outcome: "The wrap lists each correction the owner gave that day with the session that received it."
     parent: F-18
     depends_on: []
     size: M
-  - id: S-40
+  - id: S-41
+    issue: 472
     type: story
-    title: "Open one pull request with the proposed memory notes and skill patches"
+    title: "Apply a proposed memory note and list it in the wrap"
+    outcome: "A memory note proposed from a correction is saved at once, and the wrap lists it."
+    parent: F-18
+    depends_on:
+      - S-40
+    size: S
+  - id: S-42
+    issue: 473
+    type: story
+    title: "Open one pull request with the proposed skill patches"
     outcome: >-
-      The owner receives one pull request that holds the notes and patches proposed from the day's
+      The owner receives one pull request that holds the skill patches proposed from the day's
       corrections.
     parent: F-18
     depends_on:
-      - S-39
+      - S-40
     size: M
   - id: E-5
+    issue: 474
     type: epic
     title: "Harness: Atlas is safe to depend on"
     outcome: "The owner deploys the harness in one local step, and dispatch goes on while Atlas is down."
@@ -737,6 +865,7 @@ nodes:
       target: "100 percent"
       read_on: "30 days after the first feature of this epic is released"
   - id: F-20
+    issue: 475
     type: feature
     title: "Deploy from a local release branch"
     outcome: >-
@@ -748,7 +877,8 @@ nodes:
     non_goals:
       - "Skipping the checks of a pull request before it merges"
     depends_on: []
-  - id: S-43
+  - id: S-45
+    issue: 476
     type: story
     title: "Deploy the local release branch with one command"
     outcome: >-
@@ -757,49 +887,56 @@ nodes:
     parent: F-20
     depends_on: []
     size: S
-  - id: S-44
+  - id: S-46
+    issue: 477
     type: story
     title: "Refuse a release branch that does not contain main"
     outcome: "A deploy of a release branch that lacks a commit of main stops before it restarts a service."
     parent: F-20
     depends_on:
-      - S-43
+      - S-45
     size: S
-  - id: S-45
+  - id: S-47
+    issue: 478
     type: story
     title: "Show the deployed commit and whether main holds it"
     outcome: "The health answer names the deployed commit and says whether main contains it."
     parent: F-20
     depends_on:
-      - S-43
+      - S-45
     size: S
   - id: F-21
+    issue: 479
     type: feature
     title: "Work goes on while Atlas is down"
-    outcome: "A handoff still reaches its session and nothing is lost when Atlas is down."
+    outcome: "Agents keep working while Atlas is down, and nothing they record is lost."
     parent: E-5
     covers:
       - SRC-17
     non_goals:
       - "Running the interfaces without the harness"
     depends_on: []
-  - id: S-46
-    type: story
-    title: "Send and close a handoff with Herdr alone"
-    outcome: >-
-      A handoff sent and answered while Atlas is down appears in Atlas with its state after Atlas
-      returns.
-    parent: F-21
-    depends_on: []
-    size: M
-  - id: S-47
-    type: story
-    title: "Rebuild sessions and handoffs from the state files"
-    outcome: "After its database is lost, Atlas holds the same sessions and handoffs as the state files."
-    parent: F-21
-    depends_on: []
-    size: M
   - id: S-48
+    issue: 480
+    type: story
+    title: "Save a handoff or a question as a vault note while Atlas is down"
+    outcome: >-
+      An agent that cannot reach Atlas saves its handoff or question as a note in the vault with one
+      command.
+    parent: F-21
+    depends_on: []
+    size: M
+  - id: S-49
+    issue: 481
+    type: story
+    title: "Reconcile the vault notes into the database when Atlas returns"
+    outcome: "After Atlas returns, each saved note is in the database once and is marked as reconciled."
+    parent: F-21
+    depends_on:
+      - S-48
+    size: M
+  - id: S-50
+    issue: 482
     type: story
     title: "Alert the owner's phone when Atlas stops answering"
     outcome: "The owner gets one phone alert when the harness has not answered for a set time."
@@ -807,6 +944,7 @@ nodes:
     depends_on: []
     size: S
   - id: F-22
+    issue: 483
     type: feature
     title: "Harness apart from the interfaces"
     outcome: >-
@@ -816,16 +954,18 @@ nodes:
     covers:
       - SRC-24
     non_goals:
-      - "Moving the VS Code extension into this repository"
+      - "A fourth interface"
     depends_on: []
-  - id: T-11
+  - id: T-14
+    issue: 484
     type: task
     title: "Refuse an interface import of harness code in the architecture check"
     outcome: "A pull request in which an interface imports harness code fails the architecture check."
     parent: F-22
     depends_on: []
     size: S
-  - id: T-12
+  - id: T-15
+    issue: 485
     type: task
     title: "Show the harness and each interface as containers in the architecture document"
     outcome: >-
@@ -835,16 +975,16 @@ nodes:
     depends_on: []
     size: S
   - id: E-6
+    issue: 486
     type: epic
     title: "Web UI: the console shows what the harness holds"
     outcome: >-
-      The owner reads usage, the roadmap, factory state, the roster and Jira tickets in a browser on
-      a phone or a laptop.
+      The owner reads usage, the roadmap, factory state and the roster in a browser on a phone or a
+      laptop.
     parent: null
     covers:
       - SRC-11
       - SRC-16
-      - SRC-19
     non_goals:
       - "Mechanics such as dispatch or account switching, which the harness does"
       - "A view that only one interface can show"
@@ -858,6 +998,7 @@ nodes:
       target: "5 of 7"
       read_on: "30 days after the first feature of this epic is released"
   - id: F-23
+    issue: 487
     type: feature
     title: "Usage and budgets view"
     outcome: "The owner reads usage and budgets in the console."
@@ -869,14 +1010,16 @@ nodes:
     depends_on:
       - F-4
       - F-6
-  - id: S-49
+  - id: S-51
+    issue: 488
     type: story
     title: "Show usage for each account, session and client"
     outcome: "The Usage view lists each account, session and client with its usage in the chosen window."
     parent: F-23
     depends_on: []
     size: M
-  - id: S-50
+  - id: S-52
+    issue: 489
     type: story
     title: "Show each budget and how much of it is used"
     outcome: "The Usage view lists each budget with the share used and its state."
@@ -884,6 +1027,7 @@ nodes:
     depends_on: []
     size: S
   - id: F-24
+    issue: 490
     type: feature
     title: "Roadmap view"
     outcome: "The owner reads the roadmap tree and the state of its issues in the console."
@@ -893,23 +1037,26 @@ nodes:
     non_goals:
       - "Editing the tree from the console"
     depends_on:
-      - F-12
-  - id: S-51
+      - F-13
+  - id: S-53
+    issue: 491
     type: story
     title: "Show the tree with the state of each node's issue"
     outcome: "The Roadmap view lists epics, features and leaves with the state of each issue."
     parent: F-24
     depends_on: []
     size: M
-  - id: S-52
+  - id: S-54
+    issue: 492
     type: story
     title: "Open a leaf's issue from the roadmap"
     outcome: "A leaf in the Roadmap view opens its GitHub issue."
     parent: F-24
     depends_on:
-      - S-51
+      - S-53
     size: S
   - id: F-25
+    issue: 493
     type: feature
     title: "Factory view"
     outcome: "The owner reads where each item stands in the factory."
@@ -920,21 +1067,32 @@ nodes:
       - "Changing a stage from the console"
     depends_on:
       - F-16
-  - id: S-53
+  - id: S-55
+    issue: 494
     type: story
     title: "Show the stage, risk class and evidence of each item"
     outcome: "The Factory view lists each item with its stage, its risk class and its evidence."
     parent: F-25
     depends_on: []
     size: M
-  - id: S-54
+  - id: S-56
+    issue: 495
     type: story
     title: "Show the baseline size of each repository"
     outcome: "The Factory view lists each repository with its number of baseline entries."
     parent: F-25
     depends_on: []
     size: S
+  - id: S-57
+    issue: 496
+    type: story
+    title: "List first the items whose requirements are weak"
+    outcome: "The Factory view opens on the items that need attention, with weak requirements first."
+    parent: F-25
+    depends_on: []
+    size: S
   - id: F-26
+    issue: 497
     type: feature
     title: "Roster, brief and wrap views"
     outcome: "The owner reads the roster, the morning brief and the wrap in the console."
@@ -946,54 +1104,32 @@ nodes:
     depends_on:
       - F-1
       - F-10
-  - id: S-55
+  - id: S-58
+    issue: 498
     type: story
     title: "Show the roster from the session registry"
     outcome: "The Agents section lists the roster with who each session reports to."
     parent: F-26
     depends_on: []
     size: S
-  - id: S-56
+  - id: S-59
+    issue: 499
     type: story
     title: "Show the morning brief as a view"
     outcome: "The owner opens the day's brief in the console."
     parent: F-26
     depends_on: []
     size: M
-  - id: S-57
+  - id: S-60
+    issue: 500
     type: story
     title: "Show the wrap as a view"
     outcome: "The owner opens the day's wrap in the console."
     parent: F-26
     depends_on: []
     size: M
-  - id: F-27
-    type: feature
-    title: "Jira panel in Radar"
-    outcome: "The owner reads a client's Jira tickets in Radar beside the monday.com items."
-    parent: E-6
-    covers:
-      - SRC-19
-    non_goals:
-      - "Editing a Jira ticket"
-    depends_on:
-      - F-13
-  - id: S-58
-    type: story
-    title: "Show Jira tickets in Radar beside the monday.com items"
-    outcome: "Radar lists the open Jira tickets in a panel of their own."
-    parent: F-27
-    depends_on: []
-    size: M
-  - id: S-59
-    type: story
-    title: "Take a Jira ticket from Radar as a mission"
-    outcome: "A Jira ticket the owner takes in Radar appears in Missions with its key."
-    parent: F-27
-    depends_on:
-      - S-58
-    size: S
   - id: E-7
+    issue: 501
     type: epic
     title: "VS Code extension: the console in the editor"
     outcome: >-
@@ -1003,6 +1139,7 @@ nodes:
     covers:
       - SRC-16
       - SRC-24
+      - SRC-26
     non_goals:
       - "A view the web UI does not have"
       - "Editing code from Atlas"
@@ -1015,7 +1152,8 @@ nodes:
       measure: "Machines with VS Code that run the current extension"
       target: "100 percent"
       read_on: "30 days after the first feature of this epic is released"
-  - id: F-28
+  - id: F-27
+    issue: 502
     type: feature
     title: "Console views in VS Code"
     outcome: "The new console views work inside a VS Code view."
@@ -1025,47 +1163,65 @@ nodes:
     non_goals:
       - "A layout made only for VS Code"
     depends_on: []
-  - id: S-60
+  - id: S-61
+    issue: 503
     type: story
     title: "Show the new views under the content policy of VS Code"
     outcome: "The Usage, Roadmap and Factory views load and work in the VS Code view."
-    parent: F-28
+    parent: F-27
     depends_on: []
     size: M
-  - id: S-61
+  - id: S-62
+    issue: 504
     type: story
     title: "Open a roadmap leaf's issue or tree file in the editor"
     outcome: "A leaf in the Roadmap view opens its issue or its line of the tree file in VS Code."
-    parent: F-28
+    parent: F-27
     depends_on:
-      - S-60
+      - S-61
     size: S
-  - id: F-29
+  - id: F-28
+    issue: 505
     type: feature
     title: "Extension package"
-    outcome: "The owner installs one extension file that matches the server."
+    outcome: >-
+      The extension is built in this repository, and the owner installs one file that matches the
+      server.
     parent: E-7
     covers:
       - SRC-24
+      - SRC-26
     non_goals:
       - "Publishing to the public marketplace"
     depends_on: []
-  - id: S-62
-    type: story
-    title: "Build the extension file from an Atlas release"
-    outcome: "Each Atlas release produces one extension file with the release version."
-    parent: F-29
+  - id: T-16
+    issue: 506
+    type: task
+    title: "Move the code of the extension into this repository"
+    outcome: "The extension builds and passes its tests from this repository, and its old folder is removed."
+    parent: F-28
     depends_on: []
     size: M
   - id: S-63
+    issue: 507
+    type: story
+    title: "Build the extension file from an Atlas release"
+    outcome: "Each Atlas release produces one extension file with the release version."
+    parent: F-28
+    depends_on:
+      - T-16
+    size: M
+  - id: S-64
+    issue: 508
     type: story
     title: "Tell the owner when the installed extension is behind the server"
     outcome: "The VS Code view shows a notice when the extension is older than the server."
-    parent: F-29
+    parent: F-28
     depends_on:
-      - S-62
+      - S-63
     size: S
   - id: E-8
+    issue: 509
     type: epic
     title: "Claude artifact console: the console beside a chat"
     outcome: >-
@@ -1087,7 +1243,8 @@ nodes:
       measure: "Days in a week on which the artifact console is opened"
       target: "3 of 7"
       read_on: "30 days after the first feature of this epic is released"
-  - id: F-30
+  - id: F-29
+    issue: 510
     type: feature
     title: "Artifact build"
     outcome: "The artifact console is built in this repository from the same views as the web UI."
@@ -1098,21 +1255,24 @@ nodes:
     non_goals:
       - "A second set of components for the artifact"
     depends_on: []
-  - id: S-64
+  - id: S-65
+    issue: 511
     type: story
     title: "Build the artifact console from the views of the web UI"
     outcome: "One build command writes the artifact page with the Usage, Roadmap and Factory views."
-    parent: F-30
+    parent: F-29
     depends_on: []
     size: M
-  - id: T-13
+  - id: T-17
+    issue: 512
     type: task
     title: "Declare the capabilities the artifact needs in the repository"
     outcome: "The repository holds the list of capabilities the artifact is published with."
-    parent: F-30
+    parent: F-29
     depends_on: []
     size: S
-  - id: F-31
+  - id: F-30
+    issue: 513
     type: feature
     title: "Publish on deploy"
     outcome: "The artifact matches the server after every deploy."
@@ -1122,19 +1282,21 @@ nodes:
     non_goals:
       - "Changing who can see the artifact"
     depends_on: []
-  - id: S-65
+  - id: S-66
+    issue: 514
     type: story
     title: "Publish the artifact as a step of the deploy"
     outcome: "A deploy publishes the artifact page it built, and the artifact shows the deployed version."
-    parent: F-31
+    parent: F-30
     depends_on:
-      - S-64
+      - S-65
     size: M
-  - id: S-66
+  - id: S-67
+    issue: 515
     type: story
     title: "Show in Shields whether the artifact matches the server"
     outcome: "Shields names the version of the artifact and of the server and marks a difference."
-    parent: F-31
+    parent: F-30
     depends_on:
-      - S-65
+      - S-66
     size: S

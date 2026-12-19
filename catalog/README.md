@@ -56,9 +56,9 @@ Backstage itself uses the lifecycle values `experimental`, `production` and
 - The sessions and their machines follow a diagram of the platform dated
   19 December 2026. Sessions were moving from the MacBook to the Mac mini
   on that day.
-- The owners follow each session's stated role. The person who owns the
-  platform has not confirmed them entry by entry.
+- The owners follow each session's stated role. The owner of the platform
+  accepted them for now on 19 December 2026.
 - A service whose source is not in a public repository has no link.
 - No check in CI reads the catalog. A script checked by hand that every
-  reference names an entry that exists, and task T-10 of the roadmap makes
+  reference names an entry that exists, and task T-13 of the roadmap makes
   that a check in CI.

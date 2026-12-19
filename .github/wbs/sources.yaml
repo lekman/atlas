@@ -20,13 +20,15 @@ sources:
       sessions start on the emptier one.
     from: "Agent platform C4 model, 19 December 2026, Roadmap, R2"
   - id: SRC-5
-    text: "Each client and each agent has a budget, and a run brake stops a runaway loop."
-    from: "Agent platform C4 model, 19 December 2026, Roadmap, R3a"
+    text: >-
+      Each client and each agent has a budget, a run brake stops a runaway loop, and at the limit
+      Atlas starts no more subagents until the owner steps in.
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R3a, and the owner, 19 December 2026"
   - id: SRC-6
     text: >-
-      At the wrap, the day's corrections become proposed memory notes and skill patches in a pull
-      request for the owner to approve.
-    from: "Agent platform C4 model, 19 December 2026, Roadmap, R3b"
+      At the wrap, the day's corrections become memory notes, which may be applied at once, and
+      skill patches in a pull request for the owner to approve.
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R3b, and the owner, 19 December 2026"
   - id: SRC-7
     text: "Each task links to a goal, and the brief and the wrap show progress against goals."
     from: "Agent platform C4 model, 19 December 2026, Roadmap, R4a"
@@ -60,15 +62,17 @@ sources:
     text: "Every interface shows the console with three new views: Factory, Usage and budgets, and Roadmap."
     from: "Agent platform C4 model, 19 December 2026, Target: Atlas as harness, Atlas console"
   - id: SRC-17
-    text: "Herdr and the state files keep dispatch working while Atlas is down."
-    from: "Agent platform C4 model, 19 December 2026, Roadmap, the risk line"
+    text: >-
+      While Atlas is down, agents save their data as notes in the vault with little manual work, and
+      the server reconciles the notes into its database later.
+    from: "The owner, 19 December 2026"
   - id: SRC-18
     text: >-
       Atlas keeps questions, Beam and personal tasks, and feature work for this repository lives in
       the work breakdown and in GitHub issues.
     from: "The owner, 19 December 2026"
   - id: SRC-19
-    text: "Tickets from a client's Jira show in Atlas beside the tickets from monday.com."
+    text: "Jira is listed beside monday.com as an outside system in the system catalog."
     from: "The owner, 19 December 2026"
   - id: SRC-20
     text: >-
@@ -94,4 +98,10 @@ sources:
     text: >-
       Atlas keeps the harness apart from its interfaces, and the web UI, the VS Code extension and
       the Claude artifact console are each a container of their own.
+    from: "The owner, 19 December 2026"
+  - id: SRC-25
+    text: "The task database merges into Atlas."
+    from: "The owner, 19 December 2026"
+  - id: SRC-26
+    text: "The code of the VS Code extension moves into this repository."
     from: "The owner, 19 December 2026"
