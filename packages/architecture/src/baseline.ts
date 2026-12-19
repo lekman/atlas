@@ -9,8 +9,21 @@ interface Suppression {
   reason: string;
 }
 
-const LINE =
-  /^\s*(?:\/\/|\/\*)\s*biome-ignore-all\s+lint\/(\S+?):\s*(.*?)\s*(?:\*\/)?\s*$/;
+const MARK = "biome-ignore-all lint/";
+
+/** The suppression on one line, read without a regular expression that can backtrack. */
+function parse(line: string): Suppression | null {
+  const start = line.trimStart();
+  if (!start.startsWith("//") && !start.startsWith("/*")) return null;
+  const body = start.slice(2).trimStart();
+  if (!body.startsWith(MARK)) return null;
+  const rest = body.slice(MARK.length);
+  const colon = rest.indexOf(":");
+  if (colon < 1) return null;
+  let reason = rest.slice(colon + 1).trim();
+  if (reason.endsWith("*/")) reason = reason.slice(0, -2).trimEnd();
+  return { rule: rest.slice(0, colon), reason };
+}
 
 /**
  * The Biome findings that existed when the full preset was turned on. Biome
@@ -28,8 +41,8 @@ export class Baseline {
   /** The `biome-ignore-all` lines in a file. */
   static suppressions(text: string): Suppression[] {
     return text.split("\n").flatMap((line) => {
-      const match = LINE.exec(line);
-      return match ? [{ rule: match[1] ?? "", reason: match[2] ?? "" }] : [];
+      const found = parse(line);
+      return found ? [found] : [];
     });
   }
 
@@ -37,10 +50,7 @@ export class Baseline {
   static strip(text: string): string {
     return text
       .split("\n")
-      .filter((line) => {
-        const match = LINE.exec(line);
-        return !(match && match[2] === Baseline.REASON);
-      })
+      .filter((line) => parse(line)?.reason !== Baseline.REASON)
       .join("\n");
   }
 
