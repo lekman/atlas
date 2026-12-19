@@ -1,3 +1,6 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The sample dataset with one client grown busy: Halcyon Labs carries about
  * a hundred backlog items over six workstreams, as a real client does after

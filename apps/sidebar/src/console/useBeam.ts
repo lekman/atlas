@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import { beamKey, type AgentRecord, type HerdrDoc } from "@atlas/ui/console";
 import { askKey, DISMISS_CHOICE, type WaitingItem } from "@atlas/ui/sidebar";

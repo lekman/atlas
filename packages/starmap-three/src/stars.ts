@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
 import type { StarLook, SystemPlace } from "@atlas/starmap";
 import {
   Color,

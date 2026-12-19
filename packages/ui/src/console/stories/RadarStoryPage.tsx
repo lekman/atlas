@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The redesigned Radar inside the console at a fixed screen size, with
  * invented data, for the design review. It holds what a real page would:

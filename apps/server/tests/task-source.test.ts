@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { findBrokenReferences, type Dataset } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";

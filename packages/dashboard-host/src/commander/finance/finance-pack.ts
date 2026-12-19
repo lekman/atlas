@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { MarkdownScan } from "../../core/markdown-scan";
 import { type PythonDict, PythonValues } from "../python-values";
 

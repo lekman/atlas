@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { ReactNode } from "react";
 
 import type { WorkItem } from "../../sidebar/worklist/model";

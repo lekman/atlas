@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * The Astronomer's workstream planets: a colour that stays with its
  * workstream, spread across the palette, never repeated in one system

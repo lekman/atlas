@@ -13,6 +13,8 @@ bash scripts/check-no-client-content.sh --staged
 . ./.husky/ensure-toolchain.sh
 
 bash scripts/trunk-check.sh
+# Biome with the whole shared preset, every warning an error. Under a second.
+bun run biome
 # The architecture rule: roles and dependencies, and every file this branch
 # touched inside a workspace (.claude/rules/architecture.md).
 bun run architecture --changed

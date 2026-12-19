@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /** Invented hosts for the stories: a build server, a runner pool, a laptop. */
 import type { HostSample, HostStat, HostsDoc } from "../hosts/model";
 import { exampleClients, STORY_NOW } from "./examples";

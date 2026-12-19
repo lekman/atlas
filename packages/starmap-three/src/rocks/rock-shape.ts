@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { type BufferGeometry, IcosahedronGeometry, Vector3 } from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 

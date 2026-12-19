@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * The console at a fixed screen size, with invented data, for stories. It
  * holds the state a real page would: the section, the selected item, the

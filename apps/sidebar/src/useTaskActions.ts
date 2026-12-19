@@ -1,3 +1,6 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import {
   isWorklistDoc,

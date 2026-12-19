@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
 /** The fake's data store: documents in memory, and every listener told about each write. */
 import type { DbApi, DocSnapshot } from "../types";
 

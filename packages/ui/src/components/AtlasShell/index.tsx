@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * The whole Atlas view. Compact by default: a sidebar-width pane with a small
  * live map, the needs-you list and the latest log lines. Expand fills the

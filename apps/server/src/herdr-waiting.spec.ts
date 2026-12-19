@@ -1,3 +1,4 @@
+// biome-ignore-all lint/complexity/noCommaOperator: baseline in architecture.json
 import { describe, expect, test } from "bun:test";
 import type { AtlasEvent, Dataset } from "@atlas/core";
 

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Browser } from "playwright";
 
 import { wrapPage } from "../../scripts/harness-runtime";

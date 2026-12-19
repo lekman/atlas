@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noShadowRestrictedNames: baseline in architecture.json
 /**
  * What the sidebar knows about the operator's clients and trackers, and
  * the rules that read it. The configuration is read from

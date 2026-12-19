@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The light half of the worlds: names, palettes, typefaces, voices, lighting,
  * sound and ambience, without the painters or the @atlas/core model. A page

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/barrel-only-reexports: baseline in architecture.json
 import type { World } from "../types";
 import { woodsmanLook } from "./look";
 import { woodsmanPainter } from "./canvas";

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The Astronomer's star chart: a tactical display in the spirit of a ship's
  * navigation console. Clients are star systems, requirements planets,

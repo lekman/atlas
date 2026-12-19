@@ -1,3 +1,5 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useState } from "react";
 
 /** What the message form sends, and how the last message went. */

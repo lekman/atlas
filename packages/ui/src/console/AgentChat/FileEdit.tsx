@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useId, useState } from "react";
 
 import type { FileEditChange } from "../file-change";
@@ -65,7 +66,6 @@ export function FileEdit({
         <div className="console-chat-tool-detail" id={id}>
           {changes.map((change, i) =>
             folded.rows[i]?.length ? (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a call's changes never move.
               <div key={i} className="console-chat-diff-change">
                 {changes.length > 1 || change.everyMatch || change.cut ? (
                   <p className="console-chat-tool-label">

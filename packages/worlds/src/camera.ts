@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /** World units to screen pixels: `screen = world * scale + offset`. */
 export interface Camera {
   x: number;

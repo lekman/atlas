@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { formatAgo } from "../../sidebar/format";
 import { agentState, STATIONS, type AgentRecord } from "../agent-state";
 

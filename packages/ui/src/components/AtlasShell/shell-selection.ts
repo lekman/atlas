@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Camera } from "@atlas/worlds";
 import { type RefObject, useEffect, useState } from "react";
 

@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: baseline in architecture.json */
 /*
  * The console: the full-page Atlas in the Astronomer look, always dark.
  * Everything is scoped to `.atlas-console`, so it never reaches the sidebar

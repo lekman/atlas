@@ -82,12 +82,35 @@ Every workspace declares a role, and any file a pull request touches follows
 [Architecture: Roles, Small Files, Logic Apart From Views](.claude/rules/architecture.md).
 `bun run architecture --changed` checks it, as do the hooks and CI.
 
-Some rules are warnings until the files that break them are refactored:
-`logic-static-classes`, `barrel-only-reexports`, `noFloatingPromises` and
-`noMisusedPromises`. `warnings` in `architecture.json` lists each file that
-still breaks one and how many times. A listed file keeps that many as
-warnings, a file that is not listed fails on its first, and a count may only
-fall. When you fix one, lower its count or remove the file.
+## Biome and Its Baseline
+
+`biome.jsonc` extends the whole `@lekman/biome-config` preset
+(`configs/all`) with Biome's recommended rules, and `bun run biome` runs
+`biome ci` with every warning an error: lint, formatting and import order.
+The hooks and CI run it. Biome reads the indentation from `.editorconfig`.
+Biome owns the formatting of TypeScript, JSON and CSS; Prettier, through
+Trunk, keeps Markdown and YAML.
+
+`complexity/noStaticOnlyClass` is off, because it reports the static-only
+classes that `logic-static-classes` asks for.
+
+Code that broke a rule when the preset was turned on is in the baseline.
+`baseline` in `architecture.json` lists, for each rule, the files that may
+still break it, and each listed file opens with one line per rule:
+
+```ts
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+```
+
+The baseline may only shrink. A file that is not listed has no such line,
+and the architecture check fails a pair that main does not list. When you
+fix a file, Biome reports its line as unused: remove the line and the
+file's entry together. `biome-ignore-all` is kept for the baseline; to
+accept one finding, put `biome-ignore` with a reason on the line above it.
+
+A file changed only by Biome's layout or by baseline lines does not count
+as touched, so a reformat does not hold every file it reformats to the
+architecture rule.
 
 ## Designing a World
 

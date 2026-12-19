@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/useIterableCallbackReturn: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The Samurai's campaign scroll: sumi ink on rice paper, brushed mountains
  * and mist in the open country, gold leaf kept for a few accents. Clients are

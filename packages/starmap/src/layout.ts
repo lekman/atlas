@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Dataset } from "@atlas/core";
 
 import { PlanetDesigns } from "./designs";

@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  // The whole shared preset: silent failures and architecture.
+  "extends": ["@lekman/biome-config/configs/all"],
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true,
+  },
+  "files": {
+    // Markdown belongs to markdownlint and Prettier, through Trunk.
+    "includes": ["**", "!**/*.md"],
+  },
+  "formatter": {
+    "enabled": false,
+  },
+  "assist": {
+    "enabled": false,
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "complexity": {
+        // Clashes with logic-static-classes, which asks for exactly the
+        // static-only classes this rule reports. The architecture rule wins.
+        "noStaticOnlyClass": "off",
+      },
+    },
+  },
+  "overrides": [
+    {
+      // Release Please rewrites this file as compact JSON on every release.
+      "includes": ["release/.release-please-manifest.json"],
+      "formatter": { "enabled": false },
+    },
+  ],
+}

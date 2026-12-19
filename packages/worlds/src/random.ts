@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * A small seeded random generator (mulberry32). Stars, soundings and
  * coastlines come from fixed seeds, so the same map draws the same way on

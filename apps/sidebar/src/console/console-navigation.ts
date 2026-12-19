@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { taskKey, type Range, type Section } from "@atlas/ui/console";
 import type { WorkItem } from "@atlas/ui/sidebar";
 

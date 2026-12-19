@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Jira issues as the Mac's sync stores them at `board/jira`: the issues
  * assigned to the operator that aren't done, or why the sync failed.

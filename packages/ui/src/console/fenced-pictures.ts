@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /** What a fenced block in an agent's message draws as: a Mermaid diagram, an SVG image, or code. */
 export type PictureKind = "mermaid" | "svg" | null;
 

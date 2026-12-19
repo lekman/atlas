@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Clan crests, invented. Each is a simple geometric figure built from the
  * client's id: a ring, and inside it a motif repeated with rotational

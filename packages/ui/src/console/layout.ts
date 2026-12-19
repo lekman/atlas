@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * How the console lays itself out, decided from the width it is given, not
  * from the device. The same rules then serve the four places it opens in:

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/barrel-only-reexports: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import { paletteFor, type Lighting, type WorldLook } from "@atlas/worlds/looks";
 import type { CSSProperties } from "react";
 

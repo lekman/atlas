@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noEmptyBlockStatements: baseline in architecture.json
 import { expect, test } from "bun:test";
 
 import { Microsoft365 } from "./microsoft-365";

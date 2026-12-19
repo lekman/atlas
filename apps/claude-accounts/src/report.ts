@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The `status` and `doctor` commands. Both read every account and print a
  * line each, and both exit 1 when something needs the owner.

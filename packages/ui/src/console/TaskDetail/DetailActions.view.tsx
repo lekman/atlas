@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 import { ConsoleMenu } from "../ConsoleMenu";
 import { rangeNames } from "../missions";
 import type { TaskDetailProps } from "./types";

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The sidebar in a world's look: its colour tokens from the world's palette
  * (day, or its night where it has one), its faces, and a background drawn

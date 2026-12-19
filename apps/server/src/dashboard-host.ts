@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The dashboard MCP server, for the sidebar page the server serves. In the
  * Claude desktop app the sidebar reaches it as the local server

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The editor the page runs in, when it offers anything of its own. Only the
  * VS Code extension does: it can open a task's details as a tab in its

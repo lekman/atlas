@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * Runs the dispatcher's rules (`dispatcher-rules.ts`) on each new signal
  * and records every outcome as an Atlas `dispatch` event linked to the

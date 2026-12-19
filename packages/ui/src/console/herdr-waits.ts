@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import { AGENT_STATE_WORDS, agentState, type AgentRecord } from "./agent-state";
 import { herdrAsks, lastParagraph, type HerdrAsks } from "./herdr-asks";
 import {

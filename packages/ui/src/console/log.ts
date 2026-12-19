@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /** One finished task, as the dashboard host's `task_log` reads it. */
 export interface LogItem {
   ref: string;

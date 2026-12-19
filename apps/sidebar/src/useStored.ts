@@ -11,7 +11,6 @@ export function useStored<T>(
   read: (value: unknown) => T | null,
 ): T | null | undefined {
   const [doc, setDoc] = useState<T | null | undefined>(undefined);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `read` is fixed per call site.
   useEffect(
     () =>
       runtime.subscribe(

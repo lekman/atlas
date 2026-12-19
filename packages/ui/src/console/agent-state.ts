@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import { activities, type Activity } from "@atlas/core";
 
 import type { HerdrTerminal } from "./herdr";

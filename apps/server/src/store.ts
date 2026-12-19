@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * Reads and writes the dataset. Every change after seeding arrives as an
  * event: the event is added to the log and its effect is written in the same

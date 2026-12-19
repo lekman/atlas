@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { sampleDataset } from "@atlas/fixtures";
 import { NoopScene } from "@atlas/starmap-scene";
 import { type SceneMaker, StarMapScenes } from "@atlas/starmap-ui";

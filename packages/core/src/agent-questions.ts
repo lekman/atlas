@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Questions agents ask the person: the record, and the rules that move it
  * from open to answered to delivered.

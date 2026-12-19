@@ -1,3 +1,7 @@
+// biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noThenProperty: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useEffect, useId, useRef, useState } from "react";
 
 import {

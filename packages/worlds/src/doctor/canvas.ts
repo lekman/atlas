@@ -1,3 +1,7 @@
+// biome-ignore-all lint/suspicious/useIterableCallbackReturn: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The Doctor's district: a town plan at night seen from above. Clients are
  * hospitals on their own blocks, each with wings out to its departments, a

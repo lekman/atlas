@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Panel } from "@atlas/starmap";
 import type { CSSProperties, ReactNode, Ref } from "react";
 

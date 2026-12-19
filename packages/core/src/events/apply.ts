@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /** How an event changes the dataset. */
 import { isVessel, type Agent, type Dataset } from "../model";
 import { findRecord } from "../records";

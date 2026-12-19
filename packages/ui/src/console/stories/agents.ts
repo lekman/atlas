@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Invented agents and Herdr terminals for the console's component stories,
  * in the fixtures' world: Kestrel Freight's depot work. Nothing here is

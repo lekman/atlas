@@ -8,7 +8,16 @@ describe("SettingsFile", () => {
       adopted: [],
       known: {},
       warnings: {},
+      baseline: {},
     });
+  });
+
+  it("reads the baseline, and refuses one that is not lists of paths", () => {
+    const text = JSON.stringify({ baseline: { "style/x": ["a.ts"] } });
+    expect(SettingsFile.parse(text).baseline).toEqual({ "style/x": ["a.ts"] });
+    expect(() =>
+      SettingsFile.parse(JSON.stringify({ baseline: { "style/x": "a.ts" } })),
+    ).toThrow("baseline style/x must be a list of paths");
   });
 
   it("reads adopted folders and known counts", () => {

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/correctness/noUnsafeOptionalChaining: baseline in architecture.json
 import { sampleDataset } from "@atlas/fixtures";
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, writeFileSync } from "node:fs";

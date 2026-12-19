@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The event stream: server-sent events each open page reads. A new event
  * goes to every open stream, and a change in what views show sends a

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { Seeded } from "../random";
 import { PlateFeatures } from "./plate-features";
 import { type Plate, Plating } from "./plating";

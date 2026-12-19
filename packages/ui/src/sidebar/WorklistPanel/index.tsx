@@ -1,3 +1,6 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useState, type CSSProperties, type ReactNode } from "react";
 
 import { GroupHeader } from "../GroupHeader";

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Turns a tile's height into a tangent-space normal map, as Starfall's hull
  * bake does (MIT, e01.ai): a central difference of the height, wrapped at

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { Icon } from "../Icon";

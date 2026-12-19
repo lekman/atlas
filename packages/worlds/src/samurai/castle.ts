@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The Castle: a three-tier keep on a battered stone base, drawn in ink. The
  * outlines are described once, through a `Pen`, so the live map and the

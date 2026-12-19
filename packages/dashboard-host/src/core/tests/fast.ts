@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-takes-now: baseline in architecture.json
 import { expect } from "bun:test";
 
 /**

@@ -1,10 +1,10 @@
+// biome-ignore-all lint/suspicious/noControlCharactersInRegex: baseline in architecture.json
 import { describe, expect, test } from "bun:test";
 
 import { sampleTerminalAddress, sampleTerminalScreen } from "./terminal-screen";
 
 describe("sampleTerminalScreen", () => {
   test("is plain text, with no control characters but line breaks", () => {
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: the test looks for them.
     expect(
       /[\u0000-\u0009\u000b-\u001f\u007f]/.test(sampleTerminalScreen),
     ).toBe(false);

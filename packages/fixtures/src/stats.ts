@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Invented stats for the Star Map's cards: finished tasks and a day log
  * for the sample clients, counted back from any day. Stories use

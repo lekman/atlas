@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { needsYou, type Dataset } from "@atlas/core";
 import type { Camera, World } from "@atlas/worlds";
 import {

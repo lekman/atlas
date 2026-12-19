@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { StatusPalette } from "@atlas/starmap-scene";
 
 import type { RosterRow } from "../roster";

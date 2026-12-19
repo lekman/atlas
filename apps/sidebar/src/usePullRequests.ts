@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import type { PullsDoc, WorkItem } from "@atlas/ui/sidebar";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -33,7 +34,6 @@ export function usePullRequests(runtime: Runtime, item: WorkItem | null) {
       setBusy(false);
       setSettled(item.ref);
     }
-    // biome-ignore lint/correctness/useExhaustiveDependencies: follows the task's ref and linked list.
   }, [runtime, ref, linked]);
 
   useEffect(() => {
@@ -99,6 +99,5 @@ export function usePullsRefresh(
     })().catch((error: unknown) =>
       console.warn("pull requests: the refresh stopped", Failure.code(error)),
     );
-    // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per live read.
   }, [runtime, liveAt]);
 }

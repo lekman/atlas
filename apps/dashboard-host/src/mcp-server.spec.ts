@@ -1,3 +1,4 @@
+// biome-ignore-all lint/correctness/noUnsafeOptionalChaining: baseline in architecture.json
 import { afterEach, describe, expect, test } from "bun:test";
 import { ToolAnswers, ToolDispatch, ToolList } from "@atlas/dashboard-host";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";

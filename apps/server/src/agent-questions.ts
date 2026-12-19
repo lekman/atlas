@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * Questions agents ask the person, kept in SQLite, and the delivery of each
  * answer back to the session that asked.

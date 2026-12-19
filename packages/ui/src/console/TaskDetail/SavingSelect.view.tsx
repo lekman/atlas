@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noConfusingVoidType: baseline in architecture.json
 import { useState } from "react";
 
 /** One dropdown that saves its choice, and what it draws from. */

@@ -24,7 +24,6 @@ export function PullRequestText({ text }: PullRequestTextProps) {
   if (parts.length === 1 && typeof parts[0] === "string") return text;
   return parts.map((part, i) =>
     typeof part === "string" ? (
-      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one text keep their order
       <Fragment key={i}>{part}</Fragment>
     ) : (
       <PullRequestReference key={`${i}:${part.text}`} text={part.text} />

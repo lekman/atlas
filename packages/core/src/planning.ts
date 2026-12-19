@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The day plan's rules: how effort and value make a priority, which band a
  * task falls in, and the order tasks are read in. Pure functions, so the

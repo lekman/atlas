@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { MissionsList, taskKey } from "@atlas/ui/console";
 
 import type { ConsoleState } from "./useConsole";

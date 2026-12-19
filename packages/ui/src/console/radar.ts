@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import type { GitHubPage } from "../sidebar/trackers/github";
 import type { JiraDoc } from "../sidebar/trackers/jira";
 import type { MondayPage } from "../sidebar/trackers/monday";

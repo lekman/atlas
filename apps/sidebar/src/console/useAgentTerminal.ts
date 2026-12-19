@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import {
   type SessionScreen,
@@ -54,7 +56,6 @@ export function useAgentTerminal(
   const source: TerminalSource =
     wantScreen || (address !== null && missing === address) ? "screen" : "chat";
   // Forgotten when the view goes, or another terminal opens, so the next visit tries the transcript again.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the address is a trigger here, not a value read.
   useEffect(() => {
     if (!on) setMissing(null);
   }, [on, address]);

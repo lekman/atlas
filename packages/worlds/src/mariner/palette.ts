@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import type { Lighting, Palette, Typefaces } from "../types";
 
 /** An engraved chart: brown and blue ink on paper. Status inks are the same hues, deepened for paper. */

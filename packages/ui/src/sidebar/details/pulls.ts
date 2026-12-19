@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * A task's pull requests, as the local server's `task_prs` finds them on
  * GitHub (linked to the task, or found by its tracker key), and as the

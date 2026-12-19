@@ -1,3 +1,4 @@
+// biome-ignore-all lint/correctness/noUnsafeOptionalChaining: baseline in architecture.json
 import { Dataset } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";

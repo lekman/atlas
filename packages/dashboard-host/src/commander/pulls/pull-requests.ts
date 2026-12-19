@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { PythonJson } from "../../core/python-json";
 import { PythonText } from "../../core/python-text";
 import { Times } from "../../core/times";

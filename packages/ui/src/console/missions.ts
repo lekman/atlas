@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * What the Missions section shows, worked out from the worklist the
  * sidebar already reads. The rules are the sidebar's own: the same bands

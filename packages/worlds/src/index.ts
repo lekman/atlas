@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/barrel-only-reexports: baseline in architecture.json
 import { astronomer } from "./astronomer";
 import { doctor } from "./doctor";
 import { gardener } from "./gardener";

@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+import { Baseline } from "./baseline";
 import { Biome } from "./biome";
 import { ArchitectureCheck } from "./check";
 import { Known } from "./known";
@@ -9,7 +11,8 @@ import { type Split, Warnings } from "./warnings";
 
 /**
  * The command: `atlas-architecture [--changed] [--root <folder>]`. Prints one
- * line per finding and exits 1 when there is one. A finding that
+ * line per finding and exits 1 when there is one. The Biome baseline is
+ * checked against every file, so it can only shrink. A finding that
  * `architecture.json` allows as a warning is printed and does not fail.
  * `--changed` also holds every file this branch changed inside a workspace to
  * the rule.
@@ -50,7 +53,10 @@ export class Cli {
       subjects,
       (p) => present.has(p),
     );
-    const found = Known.apply(split.failing, settings.known);
+    const found = [
+      ...Known.apply(split.failing, settings.known),
+      ...Baseline.check(settings.baseline, repository.files, repository.read),
+    ];
     if (!changed) return { failing: found, warnings: split.warnings };
     return {
       failing: [...found, ...Cli.branch(repository, base, before)],
@@ -85,6 +91,10 @@ export class Cli {
     const first = !("warnings" in (JSON.parse(base) as object));
     return [
       ...Known.raised(before.known, settings.known),
+      // The branch that adds the baseline has nothing on main to compare.
+      ...("baseline" in (JSON.parse(base) as object)
+        ? Baseline.raised(before.baseline, settings.baseline)
+        : []),
       ...(first ? [] : Warnings.raised(before.warnings, settings.warnings)),
       ...(kept || first
         ? []

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { beforeEach, describe, expect, test } from "bun:test";
 
 import type { AgentDispatchEvent, AtlasEvent, Dataset } from "@atlas/core";

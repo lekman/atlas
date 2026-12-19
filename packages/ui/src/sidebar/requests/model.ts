@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-takes-now: baseline in architecture.json
 /**
  * Requests to Commander about a task: status, execute, plan, an answer to
  * an ask, and done or move when they go through the phone inbox. The local server forwards

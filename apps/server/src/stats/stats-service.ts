@@ -1,3 +1,4 @@
+// biome-ignore-all lint/complexity/useMathMinMax: baseline in architecture.json
 import {
   CapacityLog,
   MapStatsBuilder,

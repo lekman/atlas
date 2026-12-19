@@ -1,3 +1,4 @@
+// biome-ignore-all lint/complexity/useMathMinMax: baseline in architecture.json
 import { HerdrError } from "../errors";
 import { AnswerWords } from "./answer-words";
 import type { Dialog } from "./dialog";

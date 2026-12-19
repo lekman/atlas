@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { HullLevel } from "./hull-detail";
 import type { HullKit } from "./hull-kit";
 

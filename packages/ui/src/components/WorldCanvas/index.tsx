@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The live map. Draws a scene with a world's painter on every animation
  * frame, and turns pointer input into pan, zoom, pinch and taps.

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Host statistics as the local server's `host_stats` tool sends them, and
  * the rules the sidebar draws them by. The limits and breaches are the

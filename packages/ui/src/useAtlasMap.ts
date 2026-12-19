@@ -1,3 +1,6 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-takes-now: baseline in architecture.json
 /**
  * The live state behind an Atlas view: a scene the canvas draws, a log, and
  * the sound each event makes. Events come from a script in stories and from

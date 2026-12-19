@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * What the Shields section shows: the health of the reader's machines, the
  * relay to the Atlas server, and each integration that feeds Atlas. It is

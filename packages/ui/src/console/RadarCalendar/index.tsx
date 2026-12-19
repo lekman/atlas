@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { useLayoutEffect, useRef, useState } from "react";
 
 import {

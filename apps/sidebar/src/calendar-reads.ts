@@ -85,7 +85,6 @@ export class CalendarReads {
           mixed: config.calendar?.mixedFeeds ?? [],
           classify: cls,
         }),
-      // biome-ignore lint/correctness/useExhaustiveDependencies: the config is fixed for the page's life.
       [feedList],
     );
   }

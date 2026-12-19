@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
 import { openMcp, type McpHarness } from "./fixtures/mcp-client";

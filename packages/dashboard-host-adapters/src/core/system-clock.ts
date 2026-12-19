@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-takes-now: baseline in architecture.json
 import type { Clock } from "@atlas/dashboard-host";
 
 /** The machine's own clock. */

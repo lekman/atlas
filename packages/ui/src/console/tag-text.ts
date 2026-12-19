@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /** A piece of tagged text: plain text, an opening tag or a closing tag. */
 export type TagToken =
   { kind: "text"; text: string } | { kind: "open" | "close"; name: string };

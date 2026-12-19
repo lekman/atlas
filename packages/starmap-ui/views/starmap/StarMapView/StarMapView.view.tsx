@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { DETAIL_LEVELS } from "@atlas/starmap";
 import { useContext, useEffect, useRef, useState } from "react";
 

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { BeamAnswer } from "../BeamAnswer";

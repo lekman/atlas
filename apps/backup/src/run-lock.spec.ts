@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/promise-catch-fallback: baseline in architecture.json
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 

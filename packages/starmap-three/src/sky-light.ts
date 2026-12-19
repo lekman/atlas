@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/useIterableCallbackReturn: baseline in architecture.json
 import {
   type Material,
   MeshStandardMaterial,

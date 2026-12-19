@@ -1,3 +1,4 @@
+// biome-ignore-all lint/correctness/noUnsafeOptionalChaining: baseline in architecture.json
 import { describe, expect, test } from "bun:test";
 import { DashboardLines } from "./dashboard-lines";
 import { TaskToolsFixture } from "./tests/tools";

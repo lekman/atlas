@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Teaching Commander the operator's decisions: asks that come back again and
  * again, the rules that answer them, and the kinds of ask no rule may cover.

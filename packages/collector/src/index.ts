@@ -1,3 +1,6 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/barrel-only-reexports: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The collector's pure half: what a Claude Code session on this machine is
  * doing, read from its session record and the tail of its transcript, as

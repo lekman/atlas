@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Page } from "playwright";
 
 import type { Check } from "../console-harness/page";

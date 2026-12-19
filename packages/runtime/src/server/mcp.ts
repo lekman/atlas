@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /** The server runtime's `mcp`: dashboard tools through the Atlas server. */
 import type { McpApi, RuntimeError, ToolEvent, WatchOptions } from "../types";
 import { DASHBOARD_SERVER } from "./types";

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * The dispatcher's rules: what to do about one signal. Pure, so every rule
  * is tested without a network. `dispatcher.ts` runs what these decide.

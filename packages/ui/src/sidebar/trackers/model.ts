@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /** Helpers the tracker lists share. */
 
 /** A link the sidebar opens: only `https://`, anything else is dropped. */

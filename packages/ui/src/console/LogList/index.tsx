@@ -1,3 +1,7 @@
+// biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: baseline in architecture.json
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { trackerSystem, ticketLabel } from "../../sidebar/details/model";
 import { LOGOS } from "../../sidebar/icons";
 import { safeUrl } from "../../sidebar/trackers/model";

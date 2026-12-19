@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Invented prompts a Claude Code terminal waits on, as the dashboard
  * host's `herdr_agents` reports them in a terminal's `blocked` detail: a

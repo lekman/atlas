@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 import { CalendarDays, type CalendarSpan } from "../radar-day";
 import { SegmentedSwitch } from "../SegmentedSwitch";
 

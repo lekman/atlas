@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import { type RefObject, useEffect, useLayoutEffect, useState } from "react";
 
 import { ScreenFollow, type ScrollPlace } from "./screen-follow";

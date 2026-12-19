@@ -1,3 +1,6 @@
+// biome-ignore-all lint/a11y/useFocusableInteractive: baseline in architecture.json
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import type { CSSProperties } from "react";
 
 import { formatAgo, formatTime } from "../format";

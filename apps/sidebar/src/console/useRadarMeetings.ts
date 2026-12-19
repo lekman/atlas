@@ -41,7 +41,6 @@ export function useRadarMeetings(
       next.events || shown.events
         ? mergeEvents([next.events ?? [], shown.events ?? []], now)
         : null,
-    // biome-ignore lint/correctness/useExhaustiveDependencies: the merge follows the reads, not each tick.
     [next.events, shown.events],
   );
   return {

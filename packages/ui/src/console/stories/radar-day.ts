@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Invented data for the redesigned Radar's stories: a week of meetings,
  * the trackers' tickets, the day report for the sample clients, and a

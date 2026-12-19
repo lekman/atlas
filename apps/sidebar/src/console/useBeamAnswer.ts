@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import { beamKey, QuestionDrafts } from "@atlas/ui/console";
 import type { AskAnswer, WaitingItem } from "@atlas/ui/sidebar";

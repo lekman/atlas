@@ -17,7 +17,8 @@
   ],
   "scripts": {
     "build": "turbo build",
-    "lint": "bash scripts/trunk-check.sh && bun run architecture --changed",
+    "lint": "bash scripts/trunk-check.sh && bun run biome && bun run architecture --changed",
+    "biome": "biome ci --error-on-warnings .",
     "architecture": "bun packages/architecture/src/cli.ts",
     "format": "trunk fmt",
     "typecheck": "turbo typecheck",

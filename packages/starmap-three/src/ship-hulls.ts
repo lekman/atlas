@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { Frustum, Matrix4, Sphere, Vector3 } from "three";
 
 import { FleetHulls, type HullSlot } from "./hull/fleet-hulls";

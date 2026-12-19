@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /** Why a Herdr terminal waits, as the host read it with `hc get`. */
 export interface HerdrBlocked {
   /** "question" for a question to answer, "permission" for a permission prompt. */

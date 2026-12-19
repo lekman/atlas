@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import { HerdrAskReader, type HerdrAsks } from "@atlas/core";
 
 export type { HerdrAsks };

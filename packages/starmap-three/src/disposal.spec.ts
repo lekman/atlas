@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 import {
   BoxGeometry,

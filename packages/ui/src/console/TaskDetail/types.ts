@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noConfusingVoidType: baseline in architecture.json
 import type { DetailsState } from "../../sidebar/DetailsView";
 import type { TrackerSystem } from "../../sidebar/details/model";
 import type { PullRequest, PullsDoc } from "../../sidebar/details/pulls";

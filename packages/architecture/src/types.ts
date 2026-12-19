@@ -59,6 +59,8 @@ export interface Settings {
   known: Record<string, Record<string, number>>;
   /** Findings that stay warnings until the file is refactored, as counts by rule and path, which may only fall. */
   warnings: Record<string, Record<string, number>>;
+  /** The files that may still break each Biome rule, which may only shrink. See `Baseline`. */
+  baseline: Record<string, string[]>;
 }
 
 /** A logic or view file has fewer lines than this. */

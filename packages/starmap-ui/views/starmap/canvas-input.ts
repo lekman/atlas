@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { type CameraNudge, WheelZoom } from "@atlas/starmap";
 
 import { CanvasPointers, type PointerSample } from "./pointers";

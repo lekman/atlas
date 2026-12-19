@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describeError, type RuntimeError } from "@atlas/runtime";
 
 /** What a feed holds, as far as its words need: its data, its error in words, and the runtime's failure. */

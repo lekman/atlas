@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { type CameraNudge, TOUCH, type TouchPoint } from "./types";
 
 /** Two fingers, in the order they landed. */

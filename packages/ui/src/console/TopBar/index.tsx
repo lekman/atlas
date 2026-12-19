@@ -1,3 +1,5 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { ConsoleIcon } from "../ConsoleIcon";
 import { relayWords, type RelayState } from "../layout";
 

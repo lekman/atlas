@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noImplicitAnyLet: baseline in architecture.json
 /**
  * An account's own folder and its links into the shared folder, the
  * `~/.claude` folder Claude Code uses without `CLAUDE_CONFIG_DIR`. Every

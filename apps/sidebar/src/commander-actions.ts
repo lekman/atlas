@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { askKey } from "@atlas/ui/sidebar";
 
 import { CommanderArgs } from "./commander-args";

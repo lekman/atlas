@@ -1,3 +1,4 @@
+// biome-ignore-all lint/complexity/useOptionalChain: baseline in architecture.json
 import { PythonText } from "../../core/python-text";
 import type { Clock } from "../../core/types";
 import { HerdrError } from "../errors";

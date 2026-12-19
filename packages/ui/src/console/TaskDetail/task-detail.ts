@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { inlineText, type Block } from "@atlas/core/markdown";
 
 import type { PullRequest } from "../../sidebar/details/pulls";

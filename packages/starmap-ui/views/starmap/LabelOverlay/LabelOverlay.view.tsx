@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { HudShape } from "../hud";
 import type { PlacedLabel } from "../labels";
 import { LabelPlaces } from "../labels";

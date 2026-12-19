@@ -15,7 +15,6 @@ export function readAuthStatus(text: string): AuthStatus | null {
   let body: unknown;
   try {
     body = JSON.parse(text);
-    // biome-ignore lint/plugin/@lekman/biome-config/catch-returns-fallback: null is the "no answer" that status reports as status-failed and add and login stop on; a throw would end status for every account
   } catch {
     return null;
   }

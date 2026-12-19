@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { sampleFileCalls } from "@atlas/fixtures";
 import { describe, expect, it } from "bun:test";
 

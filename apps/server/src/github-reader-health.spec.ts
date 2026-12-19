@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
 import { afterEach, describe, expect, test } from "bun:test";
 
 import { matchingData, registryItem } from "../tests/fixtures/github";

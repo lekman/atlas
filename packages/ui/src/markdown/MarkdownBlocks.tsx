@@ -1,3 +1,7 @@
+// biome-ignore-all lint/a11y/noNoninteractiveTabindex: baseline in architecture.json
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
+// biome-ignore-all lint/suspicious/useIterableCallbackReturn: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 /**
  * Draws a parsed note (see `parseMarkdown` in `@atlas/core`) as React
  * elements. Nothing is ever set as HTML: a note's text, raw HTML and

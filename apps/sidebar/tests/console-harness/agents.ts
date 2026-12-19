@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noShadowRestrictedNames: baseline in architecture.json
 import {
   backIfSingle,
   callArrives,

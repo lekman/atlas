@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * The web app: the full Atlas view on the server's data, kept current by
  * the event stream. Served by the Atlas server from the same origin, so it

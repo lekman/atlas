@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter } from "three";
 
 /** Where the glow's opacity falls, from the centre (0) to the edge (1), as the first sketch drew it. */

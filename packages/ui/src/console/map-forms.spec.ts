@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it, mock } from "bun:test";
 import type { BeamFeed } from "@atlas/starmap-ui";
 import { isValidElement } from "react";

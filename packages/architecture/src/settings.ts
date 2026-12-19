@@ -1,11 +1,11 @@
 import type { Settings } from "./types";
 import { Warnings } from "./warnings";
 
-/** Reads `architecture.json`: the adopted folders, the known findings and the allowed warnings. */
+/** Reads `architecture.json`: the adopted folders, the known findings, the allowed warnings and the Biome baseline. */
 export class SettingsFile {
   /** The settings in the text, or the defaults when there is none. Throws on a malformed file. */
   static parse(text: string | null): Settings {
-    if (!text) return { adopted: [], known: {}, warnings: {} };
+    if (!text) return { adopted: [], known: {}, warnings: {}, baseline: {} };
     const raw = JSON.parse(text) as Partial<Settings>;
     if (raw.adopted !== undefined && !Array.isArray(raw.adopted))
       throw new Error(
@@ -23,7 +23,23 @@ export class SettingsFile {
         throw new Error(
           `architecture.json: warnings may hold ${Warnings.RULES.join(", ")}, not ${rule}`,
         );
-    return { adopted, known, warnings };
+    return {
+      adopted,
+      known,
+      warnings,
+      baseline: SettingsFile.baseline(raw.baseline),
+    };
+  }
+
+  /** The baseline: for each rule, a list of paths. Throws on any other shape. */
+  static baseline(raw: unknown): Record<string, string[]> {
+    const list = (raw ?? {}) as Record<string, unknown>;
+    for (const [rule, paths] of Object.entries(list))
+      if (!Array.isArray(paths) || !paths.every((p) => typeof p === "string"))
+        throw new Error(
+          `architecture.json: baseline ${rule} must be a list of paths`,
+        );
+    return list as Record<string, string[]>;
   }
 
   /** Counts by rule and path, each a whole number above 0. Throws on any other. */

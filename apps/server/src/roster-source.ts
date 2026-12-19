@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * Keeps Atlas's agents in step with Commander's roster
  * (`~/.claude/commander.json`). The seed copies the roster once, into an

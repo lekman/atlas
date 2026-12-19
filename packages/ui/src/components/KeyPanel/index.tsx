@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { agentStatuses } from "@atlas/core";
 import type { World } from "@atlas/worlds";
 

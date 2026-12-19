@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noImplicitAnyLet: baseline in architecture.json
 /**
  * Runs `claude` for one account folder, with `CLAUDE_CONFIG_DIR` set to it,
  * and reads who the folder is signed in as. The status output is parsed,

@@ -36,7 +36,6 @@ export const callArrives = async (
 
 /** Whether a locator shows within `timeout` milliseconds. */
 export const shows = (target: Locator, timeout = 5000): Promise<boolean> =>
-  // biome-ignore lint/plugin/@lekman/biome-config/promise-catch-fallback: an element that is missing or slow reads as not shown, and the check reports that as a problem
   target
     .waitFor({ timeout })
     .then(() => true)

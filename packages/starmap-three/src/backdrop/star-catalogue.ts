@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Seeded } from "../random";
 import { Blackbody } from "./blackbody";
 import { Magnitudes } from "./magnitudes";

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/suspicious/noExplicitAny: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 import { MARKS } from "@atlas/starmap";
 import { PerspectiveCamera, type Sprite } from "three";

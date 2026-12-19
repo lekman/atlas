@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { ShipKind } from "@atlas/starmap";
 import { Group, type InstancedMesh, type Matrix4 } from "three";
 

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { WorkItem } from "../../sidebar/worklist/model";
 import { DayScopePanel } from "../DayScopePanel";
 import { dayScope, groupBySystem, tasksIn, ungradedCount } from "../missions";

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The Mariner's sea chart: an engraved chart with soundings, depth contours
  * and rhumb lines. Clients are islands, agents ships, open questions fog

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { ActionMenu, type MenuAction, type WorkItem } from "@atlas/ui/sidebar";
 
 import { Failure } from "./failure";

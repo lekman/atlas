@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * Bed outlines. A bed is a rounded square (a superellipse) with a slight
  * hand-drawn wobble seeded from its id, so each bed keeps its shape across

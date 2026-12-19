@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 import { BEAM_AGES, type BeamAge } from "@atlas/starmap";
 import { type CSSProperties, useId } from "react";
 

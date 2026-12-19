@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { sampleDataset } from "@atlas/fixtures";
 import type { StarMapSettings } from "@atlas/starmap";
 import { MemorySettingsStore, NoopScene } from "@atlas/starmap-scene";

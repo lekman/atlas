@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noControlCharactersInRegex: baseline in architecture.json
 /**
  * Python's string rules, for code ported from the Python host. Python counts
  * and cuts text by code point and JavaScript by UTF-16 unit, so an emoji is

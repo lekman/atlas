@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The window the log reads through: the last 24 hours, every line stamped
  * with its time of day alone. Within one day a date adds nothing, so the

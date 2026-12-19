@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /** An invented Jira sync for the stories. */
 import { readJira } from "../trackers/jira";
 import { STORY_NOW } from "./examples";

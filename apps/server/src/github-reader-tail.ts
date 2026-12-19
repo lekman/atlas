@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * Tails `events.jsonl` by the contract's rule: whole lines only, following
  * the file's inode, from offset 0 when a new file appears, and

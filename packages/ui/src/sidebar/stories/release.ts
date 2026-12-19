@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /** An invented release check for the stories. */
 import type { ReleaseDoc } from "../release/model";
 import { STORY_NOW } from "./examples";

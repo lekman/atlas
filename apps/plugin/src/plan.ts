@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The plugin's pure half: which Atlas MCP calls one Claude Code hook event
  * makes. It reads only enums and ids from the event, so nothing an author

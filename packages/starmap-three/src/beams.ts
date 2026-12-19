@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { BeamDraw, Vector } from "@atlas/starmap";
 import {
   type BufferGeometry,

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * Who is calling. A machine proves itself twice: by the Tailscale node its
  * request comes from, and by the token Atlas issued to that node. A person

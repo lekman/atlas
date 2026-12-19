@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The documents the sidebar stores in SQLite, each with a version that
  * only rises. A write or a deletion tells every open page the new version.

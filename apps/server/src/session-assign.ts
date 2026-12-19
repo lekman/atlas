@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * Applies one read's live sessions to the agents: forgets docked agents that
  * have gone, docks unknown sessions, then moves every roster agent and every

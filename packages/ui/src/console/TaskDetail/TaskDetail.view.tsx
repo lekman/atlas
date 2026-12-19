@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { parseMarkdown, splitFrontMatter } from "@atlas/core/markdown";
 import { useMemo } from "react";
 

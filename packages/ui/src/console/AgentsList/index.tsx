@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { agentsBySystem, agentState, type AgentRecord } from "../agent-state";
 import { ConsoleMenu } from "../ConsoleMenu";
 import { isOrchestrator } from "../herdr";

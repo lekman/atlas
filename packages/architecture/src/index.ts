@@ -1,3 +1,5 @@
+export type { BaselineList } from "./baseline";
+export { Baseline } from "./baseline";
 export { Biome } from "./biome";
 export { ArchitectureCheck } from "./check";
 export { Cli } from "./cli";
@@ -6,6 +8,8 @@ export { Imports } from "./imports";
 export { Known } from "./known";
 export { Matrix } from "./matrix";
 export { Paths } from "./paths";
+export type { LayOut, ReadFile } from "./reformatted";
+export { Reformatted } from "./reformatted";
 export { GitRepository } from "./repository";
 export { SettingsFile } from "./settings";
 export type { Split } from "./warnings";

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { parseMarkdown, splitFrontMatter } from "@atlas/core/markdown";
 import { useEffect, useId, useMemo, useRef, type ReactNode } from "react";
 

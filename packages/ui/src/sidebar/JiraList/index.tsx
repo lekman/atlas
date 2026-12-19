@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { formatAgo, formatDay, formatTime } from "../format";
 import { GroupHeader } from "../GroupHeader";
 import { Note } from "../Note";

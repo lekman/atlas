@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The Atlas collector for one machine. Every 15 seconds (ATLAS_COLLECTOR_SECONDS)
  * it reads the Claude Code

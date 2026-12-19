@@ -1,3 +1,5 @@
+// biome-ignore-all lint/a11y/noStaticElementInteractions: baseline in architecture.json
+// biome-ignore-all lint/a11y/useKeyWithClickEvents: baseline in architecture.json
 import { useEffect, useRef } from "react";
 
 export interface ScopeChoice {

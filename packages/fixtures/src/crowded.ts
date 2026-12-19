@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * The busy dataset with a second client grown crowded: Kestrel Freight
  * carries eight workstreams and unsorted work, each with more items on the

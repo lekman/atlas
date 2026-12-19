@@ -1,3 +1,5 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The ground the Woodsman's map is printed on: clearings, the hills around
  * them, rivers, trails and the trees between. Every shape comes from a fixed

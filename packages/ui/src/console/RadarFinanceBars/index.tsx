@@ -1,3 +1,4 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { type MonthAmount, FinanceWords } from "../radar-day";
 
 /** What the RadarFinanceBars component draws from, and what it reports. */

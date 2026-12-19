@@ -1,3 +1,6 @@
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+// biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /**
  * The Gardener's planting plan: a top-down garden plan in watercolour and
  * ink on cream paper. Clients are beds edged with clipped box, requirements

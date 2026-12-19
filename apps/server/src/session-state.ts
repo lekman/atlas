@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 /**
  * An agent's session state: the row the reader stores for each agent that
  * follows a session, and the state `agentSessions` reports for it.

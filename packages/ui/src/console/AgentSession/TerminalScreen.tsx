@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 import { useRef } from "react";
 
 import { useEndFollow } from "../end-follow";
