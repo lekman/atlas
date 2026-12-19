@@ -1,12 +1,12 @@
-export {
-  PullRequestCards,
-  PullRequestFinders,
-  type PullRequestFinder,
-} from "../pull-request-cards";
 export { PullRequestLink, type PullRequestLinkProps } from "../PullRequestLink";
 export {
   PullRequestReference,
-  PullRequestText,
   type PullRequestReferenceProps,
+  PullRequestText,
   type PullRequestTextProps,
 } from "../PullRequestText";
+export {
+  PullRequestCards,
+  type PullRequestFinder,
+  PullRequestFinders,
+} from "../pull-request-cards";

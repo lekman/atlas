@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { TerminalRecords } from "./terminal-records";
 import { Fast } from "../../core/tests/fast";
+import { TerminalRecords } from "./terminal-records";
 
 // Ported from test_herdr.py TerminalRecord.
 describe("TerminalRecord", () => {

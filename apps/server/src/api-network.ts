@@ -3,7 +3,7 @@
  * its own with POST, named by its tailnet node; GET lists every host.
  */
 import { json, problem } from "./api-reply";
-import { NetworkReport, type HostNetworkStore } from "./host-network";
+import { type HostNetworkStore, NetworkReport } from "./host-network";
 import { callerAddress, type NodeNameLookup } from "./identity";
 
 /** The most a network report may weigh: a few hundred jobs and ports fit well under it. */

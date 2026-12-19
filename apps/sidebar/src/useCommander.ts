@@ -1,9 +1,9 @@
 import type { Runtime } from "@atlas/runtime";
 import {
-  latestRequest,
-  openRequest,
   type AskAnswer,
   type CommanderRequest,
+  latestRequest,
+  openRequest,
   type WaitingItem,
   type WorkItem,
 } from "@atlas/ui/sidebar";

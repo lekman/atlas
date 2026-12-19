@@ -2,8 +2,8 @@ import type { AgentStatus, Dataset } from "@atlas/core";
 import type { StatusPalette } from "@atlas/starmap-scene";
 
 import type { BeamFeed } from "../beams";
-import type { MapStatsView } from "../stats";
 import type { MapEvent } from "../StarMapView";
+import type { MapStatsView } from "../stats";
 
 /** Props of the Star Map screen. */
 export type StarMapScreenProps = Readonly<{

@@ -1,6 +1,6 @@
-import type { TaskDatabase } from "../core/types";
 import { PythonText } from "../core/python-text";
 import { ToolAnswers } from "../core/tool-answers";
+import type { TaskDatabase } from "../core/types";
 import { type PythonDict, PythonValues } from "./python-values";
 
 /** The task a Waiting on you answer was for. */

@@ -1,9 +1,8 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { ActionMenu } from ".";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { ActionMenu } from ".";
 
 const meta = {
   title: "Sidebar/Frame/Action Menu",

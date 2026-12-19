@@ -8,10 +8,9 @@ import {
 } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 import { worlds } from "@atlas/worlds";
-
-import { cueFor } from "../src/useAtlasMap";
 import { describeEvent } from "../src/describe";
 import { isAbout, whoOf } from "../src/recordLog";
+import { cueFor } from "../src/useAtlasMap";
 
 describe("log lines", () => {
   const message = {

@@ -4,8 +4,8 @@ import { AtlasCopy } from "./atlas-copy";
 import { RowCheck } from "./row-check";
 import { TasksCopy } from "./tasks-copy";
 import {
-  FILES,
   type Commands,
+  FILES,
   type Manifest,
   type TasksDatabase,
 } from "./types";

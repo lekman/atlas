@@ -1,19 +1,20 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { beforeEach, describe, expect, test } from "bun:test";
 import type { AgentQuestionInput, AtlasEvent } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { beforeEach, describe, expect, test } from "bun:test";
 
 import {
+  type AtlasDatabase,
   appendEvent,
   createApi,
   createQuestionService,
   listEvents,
+  type MessageApi,
   openDatabase,
+  type QuestionService,
   seedDataset,
   tasksMessages,
-  type AtlasDatabase,
-  type MessageApi,
-  type QuestionService,
 } from "../src";
 
 let database: AtlasDatabase;

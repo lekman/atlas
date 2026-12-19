@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
-
-import { Worklist } from ".";
 import { ActionMenu } from "../ActionMenu";
 import { RequestLine } from "../RequestLine";
 import { exampleClients } from "../stories/examples";
@@ -13,6 +11,7 @@ import {
   worklistItems,
 } from "../stories/worklist";
 import type { Band } from "../worklist/model";
+import { Worklist } from ".";
 
 const meta = {
   title: "Sidebar/Worklist/Worklist",

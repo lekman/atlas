@@ -18,19 +18,19 @@
 import { statSync } from "node:fs";
 
 import type { AtlasDatabase } from "./database";
-import { hostName, readRoster, type RosterMachines } from "./roster-file";
+import { hostName, type RosterMachines, readRoster } from "./roster-file";
 import { syncRoster } from "./roster-sync";
 
 export {
   hostName,
-  readMachines,
-  readRoster,
-  rosterId,
   type Roster,
   type RosterAgent,
   type RosterMachines,
+  readMachines,
+  readRoster,
+  rosterId,
 } from "./roster-file";
-export { syncRoster, type RosterSyncResult } from "./roster-sync";
+export { type RosterSyncResult, syncRoster } from "./roster-sync";
 
 /** Commander's roster, read on a timer and kept in step with Atlas's agents. */
 export interface RosterSource {

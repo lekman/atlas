@@ -7,7 +7,7 @@
  */
 import type { DashboardHost } from "./dashboard-host";
 import { HerdrHolds } from "./herdr-holds";
-import { HerdrWaitingPlan, type HerdrMemory } from "./herdr-waiting-plan";
+import { type HerdrMemory, HerdrWaitingPlan } from "./herdr-waiting-plan";
 import type { SessionConnection } from "./session-reader-context";
 
 /** How the last reads went. Counts only, so it is safe on the open health route. */

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { MarkdownSafety, type MarkdownNode } from "./markdown-safety";
+import { type MarkdownNode, MarkdownSafety } from "./markdown-safety";
 
 /** The Markdown as the chat draws it, as HTML. */
 const draw = (text: string) =>

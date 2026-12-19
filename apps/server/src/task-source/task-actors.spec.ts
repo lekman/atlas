@@ -1,6 +1,6 @@
+import { describe, expect, test } from "bun:test";
 import type { Agent } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { describe, expect, test } from "bun:test";
 
 import { TaskActors } from "./task-actors";
 

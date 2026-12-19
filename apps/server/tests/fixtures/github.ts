@@ -5,7 +5,7 @@
 import { BacklogItem, Dataset } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 
-import { noFacts, type GithubFacts, type RegistryItem } from "../../src";
+import { type GithubFacts, noFacts, type RegistryItem } from "../../src";
 
 /** The commit every invented pull request points at. */
 export const sha = "0123456789abcdef0123456789abcdef01234567";

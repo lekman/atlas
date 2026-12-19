@@ -2,10 +2,10 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import {
-  detailsKey,
-  isDetailsPage,
   type DetailsCopy,
   type DetailsState,
+  detailsKey,
+  isDetailsPage,
   type WorkItem,
 } from "@atlas/ui/sidebar";
 import { useEffect, useRef, useState } from "react";

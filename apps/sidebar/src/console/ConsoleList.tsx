@@ -1,8 +1,8 @@
 import {
   SectionHeading,
+  ShieldsList,
   sectionNames,
   sectionPurposes,
-  ShieldsList,
 } from "@atlas/ui/console";
 
 import { AgentsSection } from "./AgentsSection";

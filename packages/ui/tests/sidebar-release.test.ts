@@ -7,9 +7,9 @@ import {
   envStates,
   envText,
   isReleaseDoc,
+  type ReleaseDoc,
   releaseCount,
   releaseLevel,
-  type ReleaseDoc,
 } from "../src/sidebar";
 
 const doc = (drifted: ReleaseDoc["drifted"]): ReleaseDoc => ({

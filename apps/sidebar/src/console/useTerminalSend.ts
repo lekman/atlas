@@ -1,8 +1,7 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
-import { useState } from "react";
-
 import { Attachments } from "@atlas/ui/console";
+import { useState } from "react";
 
 import { FailureWords } from "./failure-words";
 import { TerminalSend } from "./terminal-send";

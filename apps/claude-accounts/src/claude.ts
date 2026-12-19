@@ -9,10 +9,10 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import {
-  readAccountId,
-  readAuthStatus,
   type AuthStatus,
   type Identity,
+  readAccountId,
+  readAuthStatus,
 } from "./accounts";
 import { readIfPresent } from "./files";
 import { Stop } from "./stop";

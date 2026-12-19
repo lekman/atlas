@@ -1,4 +1,4 @@
-import { scopeChoices, ScopeSheet } from "@atlas/ui/console";
+import { ScopeSheet, scopeChoices } from "@atlas/ui/console";
 
 import type { ConsoleState } from "./useConsole";
 

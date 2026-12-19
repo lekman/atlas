@@ -1,14 +1,14 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import {
-  clientOfAgent,
-  findRecord,
   type Activity,
+  clientOfAgent,
+  type Dataset,
+  findRecord,
   isOnMap,
   orderByUrgency,
-  type Dataset,
 } from "@atlas/core";
-import { workstreamTerm, type World } from "@atlas/worlds";
-import { useId, type ReactNode } from "react";
+import { type World, workstreamTerm } from "@atlas/worlds";
+import { type ReactNode, useId } from "react";
 
 /** What a session's activity means, in plain words. */
 export const activityWords: Record<Activity, string> = {

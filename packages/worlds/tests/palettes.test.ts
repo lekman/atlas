@@ -8,11 +8,11 @@ import { describe, expect, it } from "bun:test";
 
 import {
   describeNight,
+  type Palette,
   paletteFor,
   resolveLighting,
-  worlds,
-  type Palette,
   type World,
+  worlds,
 } from "../src";
 
 type Rgb = [number, number, number];

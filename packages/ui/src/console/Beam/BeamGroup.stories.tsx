@@ -6,8 +6,8 @@ import { STORY_NOW } from "../../sidebar/stories/examples";
 import { OPERATOR, waitingItems } from "../../sidebar/stories/waiting";
 import type { WaitingItem } from "../../sidebar/waiting/model";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
-import { BeamAsks } from "./beam-asks";
 import { BeamGroup } from "./BeamGroup";
+import { BeamAsks } from "./beam-asks";
 
 const meta = {
   title: "Components/Console/Beam/Group",

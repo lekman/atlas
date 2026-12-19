@@ -3,8 +3,8 @@ import { expect, fn, userEvent, within } from "storybook/test";
 
 import "../console.css";
 import "../fonts";
-import { MenuSettings } from ".";
 import { railSections } from "../sections";
+import { MenuSettings } from ".";
 
 const meta = {
   title: "Components/Console/Menu Settings",

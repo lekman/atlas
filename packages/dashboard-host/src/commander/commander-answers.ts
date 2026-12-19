@@ -1,8 +1,8 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { PythonText } from "../core/python-text";
 import { Times } from "../core/times";
-import type { AtlasAnswers } from "./atlas-answers";
 import { AnsweredTask } from "./answered-task";
+import type { AtlasAnswers } from "./atlas-answers";
 import { CommanderRecords } from "./commander-records";
 import { type PythonDict, PythonValues } from "./python-values";
 import type { CommanderToolPorts } from "./types";

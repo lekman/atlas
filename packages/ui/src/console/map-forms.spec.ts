@@ -6,8 +6,8 @@ import { isValidElement } from "react";
 import type { WaitingItem } from "../sidebar/waiting/model";
 import { beamKey } from "./Beam";
 import { HerdrAskForms } from "./herdr-ask-form";
-import type { MapBeamSource } from "./map-beams";
 import { MapBeamForm, type MapBeamFormProps } from "./MapBeamForm";
+import type { MapBeamSource } from "./map-beams";
 import { MapForms } from "./map-forms";
 
 const prompt: WaitingItem = {

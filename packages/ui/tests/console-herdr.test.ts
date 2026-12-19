@@ -3,19 +3,19 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  type AgentRecord,
   agentNote,
   agentState,
   agentWord,
-  herdrWaits,
-  isOrchestrator,
   HERDR_SYSTEM,
+  type HerdrTerminal,
   herdrLive,
   herdrStatusWord,
   herdrWaitLine,
+  herdrWaits,
+  isOrchestrator,
   readHerdr,
   withHerdr,
-  type AgentRecord,
-  type HerdrTerminal,
 } from "../src/console";
 
 const agent = (over: Partial<AgentRecord>): AgentRecord => ({

@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-
-import { SidebarHeader } from ".";
 import { STORY_NOW } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { SidebarHeader } from ".";
 
 const meta = {
   title: "Sidebar/Frame/Header",

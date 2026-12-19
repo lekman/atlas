@@ -1,8 +1,8 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 
 import { Icon } from "../Icon";
-import { waitingSource, type WaitingItem } from "../waiting/model";
+import { type WaitingItem, waitingSource } from "../waiting/model";
 
 export interface AskViewProps {
   item: WaitingItem;

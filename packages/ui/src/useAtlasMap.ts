@@ -6,7 +6,7 @@
  * the sound each event makes. Events come from a script in stories and from
  * the server's event stream in the app; both call `fire`.
  */
-import { applyEvent, type AtlasEvent, type Dataset } from "@atlas/core";
+import { type AtlasEvent, applyEvent, type Dataset } from "@atlas/core";
 import {
   createSoundPlayer,
   Scene,

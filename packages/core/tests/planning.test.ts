@@ -4,6 +4,7 @@ import {
   arrangeDay,
   BacklogItem,
   bandOf,
+  type Client,
   DayNote,
   effortWeights,
   ImportReport,
@@ -16,7 +17,6 @@ import {
   orderTasks,
   priorityFrom,
   priorityOf,
-  type Client,
 } from "../src";
 
 const governed = {

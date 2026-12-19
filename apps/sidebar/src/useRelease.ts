@@ -1,7 +1,7 @@
 import type { Runtime } from "@atlas/runtime";
 import { isReleaseDoc, type ReleaseDoc } from "@atlas/ui/sidebar";
 
-import { useFeed, type Feed } from "./useFeed";
+import { type Feed, useFeed } from "./useFeed";
 
 /**
  * Release status, live from the local server every 15 minutes. The answer

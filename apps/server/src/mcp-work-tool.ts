@@ -2,7 +2,7 @@
  * The MCP tool that lists an agent's work: what it works on, then the open
  * work for its client, most urgent first.
  */
-import { Identifier, priorities, type BacklogItem } from "@atlas/core";
+import { type BacklogItem, Identifier, priorities } from "@atlas/core";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import type { McpContext } from "./mcp-context";

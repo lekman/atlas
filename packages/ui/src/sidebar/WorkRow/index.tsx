@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 import { formatDay } from "../format";
-import { flagTag, VALUE_TEXT, whenOf, type WorkItem } from "../worklist/model";
+import { flagTag, VALUE_TEXT, type WorkItem, whenOf } from "../worklist/model";
 
 export interface WorkRowProps {
   item: WorkItem;

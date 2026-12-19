@@ -2,14 +2,13 @@ import { sampleDataset, sampleDayPlan } from "@atlas/fixtures";
 import { worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { DetailsReader } from ".";
 import { EveryWorld } from "../../stories/EveryWorld";
 import {
   storyLighting,
   storyWorld,
   WorldFrame,
 } from "../../stories/WorldFrame";
+import { DetailsReader } from ".";
 
 const [runbook, retries] = sampleDayPlan.documents;
 if (!runbook || !retries) throw new Error("the day plan has two documents");

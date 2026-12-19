@@ -1,7 +1,7 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 
-import { applyEvent, type AtlasEvent, type ItemLogEntry } from "@atlas/core";
+import { type AtlasEvent, applyEvent, type ItemLogEntry } from "@atlas/core";
 import { sampleDataset, sampleRecordedEvents } from "@atlas/fixtures";
 import { worlds } from "@atlas/worlds";
 

@@ -2,7 +2,7 @@
  * One component in every world's day palette, stacked, so a single story
  * puts each palette through the accessibility check, the light worlds too.
  */
-import { worldIds, worlds, type World } from "@atlas/worlds";
+import { type World, worldIds, worlds } from "@atlas/worlds";
 import type { ReactNode } from "react";
 
 import { WorldFrame } from "./WorldFrame";

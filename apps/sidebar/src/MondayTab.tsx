@@ -1,8 +1,8 @@
 import {
+  type MondayItem,
   MondayList,
   RequestLine,
   RowButton,
-  type MondayItem,
 } from "@atlas/ui/sidebar";
 
 import type { SidebarTracker } from "./config";

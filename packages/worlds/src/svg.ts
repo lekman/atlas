@@ -9,7 +9,7 @@
  * the work drawn beside them, what each running agent is working, and what
  * needs you, with the same status colours as the live map, and nothing else.
  */
-import { clientOfAgent, isVessel, type Dataset } from "@atlas/core";
+import { clientOfAgent, type Dataset, isVessel } from "@atlas/core";
 
 import {
   captionInset,

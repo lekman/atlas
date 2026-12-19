@@ -1,19 +1,19 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
-import { sampleDataset } from "@atlas/fixtures";
-import { describe, expect, spyOn, test } from "bun:test";
 
+import { describe, expect, spyOn, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
+import { eq } from "drizzle-orm";
 import {
   createApi,
   createHostNetwork,
   devicesFromStatus,
+  type NetworkReport,
   openDatabase,
   seedDataset,
   serveUrlsFromStatus,
-  type NetworkReport,
   type TailscaleDevice,
 } from "./index";
 import { sidebarDocuments } from "./schema";
-import { eq } from "drizzle-orm";
 
 const report: NetworkReport = {
   collectedAt: "2026-11-18T14:00:00Z",

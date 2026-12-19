@@ -15,13 +15,20 @@
  * lights that come on are pale gold and warm white, never a status hue.
  */
 import {
-  externalSourceNames,
-  isVessel,
   type Agent,
   type Client,
+  externalSourceNames,
+  isVessel,
 } from "@atlas/core";
 
 import type { Point } from "../camera";
+import {
+  captionInset,
+  itemLabel,
+  labelAlign,
+  workstreamCaption,
+  workstreamCaptionRise,
+} from "../labels";
 import {
   decisionPosition,
   itemPosition,
@@ -45,24 +52,17 @@ import {
   showsAgentStatus,
   withAlpha,
 } from "../paint";
-import {
-  captionInset,
-  itemLabel,
-  labelAlign,
-  workstreamCaption,
-  workstreamCaptionRise,
-} from "../labels";
 import { hashString, seededRandom } from "../random";
-import type { Palette, PaintContext, WorldPainter } from "../types";
+import type { PaintContext, Palette, WorldPainter } from "../types";
 import { arcPoints, curvePoints, paintBrush, swell } from "./brush";
 import {
+  type CastleColours,
   castleExtent,
   dayCastle,
   drawCastle,
   gate,
   nightCastle,
   traceWindows,
-  type CastleColours,
 } from "./castle";
 import { crestFor, traceCrest } from "./crest";
 import {
@@ -72,7 +72,7 @@ import {
   samuraiPalette as palette,
   samuraiTypefaces as type,
 } from "./palette";
-import { sceneryFor, type Pine, type Range } from "./scenery";
+import { type Pine, type Range, sceneryFor } from "./scenery";
 import { samuraiStatusNames, samuraiVocabulary } from "./vocabulary";
 
 const isFull = (paint: PaintContext) => paint.detail === "full";

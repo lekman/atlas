@@ -3,18 +3,18 @@
  * folder, with a connection that keeps what it records. Specs for the
  * parts of the reader share it.
  */
-import type { AtlasEvent } from "@atlas/core";
+
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import type { AtlasEvent } from "@atlas/core";
+import { openDatabase, type RegistryItem, seedDataset } from "../../src";
 import type { GithubReaderOptions } from "../../src/github-reader";
 import { closeFile } from "../../src/github-reader-files";
 import {
   createReaderState,
   type ReaderState,
 } from "../../src/github-reader-state";
-import { openDatabase, seedDataset, type RegistryItem } from "../../src";
 import { matchingData, repository, sha } from "./github";
 
 /** A reader state, what it recorded and logged, and a way to clean up. */

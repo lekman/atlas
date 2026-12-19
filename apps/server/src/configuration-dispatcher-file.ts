@@ -2,10 +2,10 @@ import { dispatchRules } from "@atlas/core";
 import { z } from "zod/v4";
 
 import {
+  type DispatcherSettings,
   defaultDispatcherSettings,
   mergeMethods,
   ruleModes,
-  type DispatcherSettings,
 } from "./dispatcher-rules";
 
 /** What the dispatcher file sets: the settings over the defaults, and its own name and sweep, when given. */

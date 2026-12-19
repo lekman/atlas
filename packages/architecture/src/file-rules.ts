@@ -1,6 +1,7 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
-import { Paths } from "./paths";
+
 import { Baseline } from "./baseline";
+import { Paths } from "./paths";
 import { type Finding, LINE_CAP } from "./types";
 
 const DEFAULT_EXPORT = /^export\s+default\b/;

@@ -1,10 +1,10 @@
 import {
   describeError,
-  UNAUTHORISED,
   type FeedOptions,
   type FeedState,
   type Runtime,
   type RuntimeError,
+  UNAUTHORISED,
 } from "@atlas/runtime";
 import { useEffect, useState } from "react";
 

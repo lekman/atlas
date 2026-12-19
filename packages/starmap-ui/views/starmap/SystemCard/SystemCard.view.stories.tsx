@@ -1,9 +1,8 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-
-import { STORY_STATS } from "../../stories/storyStats";
 import { StoryTheme } from "../../stories/StoryTheme";
+import { STORY_STATS } from "../../stories/storyStats";
 import { SystemCard } from "./SystemCard.view";
 
 const meta = {

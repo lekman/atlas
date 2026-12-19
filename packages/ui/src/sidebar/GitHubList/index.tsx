@@ -6,7 +6,7 @@ import { GroupHeader } from "../GroupHeader";
 import { Note } from "../Note";
 import { Panel } from "../Panel";
 import { TaskRow } from "../TaskRow";
-import { githubGroups, isHot, type GitHubPage } from "../trackers/github";
+import { type GitHubPage, githubGroups, isHot } from "../trackers/github";
 
 export interface GitHubListProps {
   title: string;

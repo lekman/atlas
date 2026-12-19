@@ -7,13 +7,13 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+  type AccountStatus,
   accountUsageLimit,
   duplicateAccounts,
+  type Identity,
   linkAction,
   statusLine,
   statusReport,
-  type AccountStatus,
-  type Identity,
 } from "./accounts";
 import { authStatus, identityOf } from "./claude";
 import { requireAccounts } from "./files";

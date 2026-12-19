@@ -1,8 +1,8 @@
 import type { WorkItem } from "../../sidebar/worklist/model";
 import type { AgentRecord } from "../agent-state";
 import type { MenuItem } from "../ConsoleMenu";
-import { agentNote, herdrLive } from "../herdr";
 import { HerdrWait } from "../HerdrWait";
+import { agentNote, herdrLive } from "../herdr";
 import { TaskRow } from "../TaskRow";
 
 /** What an agent's plan shows and does. */

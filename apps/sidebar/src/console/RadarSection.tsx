@@ -5,8 +5,8 @@ import {
   RadarDayPanel,
   RadarFinancePanel,
   RadarMeetingDetail,
-  RadarTicketBoard,
   type RadarTicket,
+  RadarTicketBoard,
 } from "@atlas/ui/console";
 
 import { AskDone } from "./ask-done";

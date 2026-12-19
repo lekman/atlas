@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test";
 
 import {
-  applyEvent,
   AtlasEvent,
+  applyEvent,
   Dataset,
   type DispatchEvent,
   type SignalEvent,

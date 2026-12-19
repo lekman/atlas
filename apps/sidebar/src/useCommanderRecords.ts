@@ -1,5 +1,5 @@
 import type { Runtime } from "@atlas/runtime";
-import { mergeStored, toStore, type CommanderRequest } from "@atlas/ui/sidebar";
+import { type CommanderRequest, mergeStored, toStore } from "@atlas/ui/sidebar";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { CommanderDeps } from "./commander-inbox";

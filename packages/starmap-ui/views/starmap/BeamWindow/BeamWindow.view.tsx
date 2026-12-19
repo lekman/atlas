@@ -2,9 +2,9 @@
 import type { ReactNode } from "react";
 
 import { Beams, type MapBeam } from "../beams";
-import { Links } from "../links";
 import { HudShape } from "../hud";
 import { HudControls } from "../hud-controls";
+import { Links } from "../links";
 
 /** Props of a beam's details window. */
 export type BeamWindowProps = Readonly<{

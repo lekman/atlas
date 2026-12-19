@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
-
-import { JiraList } from ".";
 import { STORY_NOW } from "../stories/examples";
 import { jiraExample } from "../stories/jira";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { JiraList } from ".";
 
 const meta = {
   title: "Sidebar/Trackers/Jira List",

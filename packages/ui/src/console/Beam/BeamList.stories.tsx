@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
-import { STORY_NOW, exampleClients } from "../../sidebar/stories/examples";
+import { exampleClients, STORY_NOW } from "../../sidebar/stories/examples";
 import { OPERATOR, waitingItems } from "../../sidebar/stories/waiting";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { BeamList } from "./BeamList";

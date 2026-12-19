@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { Fast } from "../core/tests/fast";
 import { DashboardParse } from "./dashboard-parse";
 import { DASHBOARD } from "./tests/fakes";
-import { Fast } from "../core/tests/fast";
 
 const HEADINGS = {
   "halcyon labs": "halcyon",

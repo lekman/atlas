@@ -1,12 +1,12 @@
 import {
-  findRecord,
   type AtlasEvent,
   type Dataset,
   type DetailsDocument,
+  findRecord,
   type ItemLogEntry,
   type Question,
 } from "@atlas/core";
-import { workstreamTerm, type World } from "@atlas/worlds";
+import { type World, workstreamTerm } from "@atlas/worlds";
 
 import { recordLogLines } from "../../recordLog";
 import type { LogEntry } from "../../useAtlasMap";

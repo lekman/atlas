@@ -23,9 +23,9 @@ import {
   driveWidth,
   hospitalReach,
   outwardOf,
-  streetPlan,
   type Rectangle,
   type Spoke,
+  streetPlan,
   type Tree,
 } from "./streets";
 

@@ -8,10 +8,9 @@ import {
   Sphere,
   Vector3,
 } from "three";
-
+import { Seeded } from "../random";
 import type { SkyFrame } from "./sky-frame";
 import { StarCatalogue } from "./star-catalogue";
-import { Seeded } from "../random";
 
 const VERTEX = /* glsl */ `
 attribute vec3 aColour;

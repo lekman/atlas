@@ -8,7 +8,7 @@ import type {
   StillMap,
 } from "../types";
 import { helipadRadius, mainBlock, practiceBlock } from "./buildings";
-import { toneOf, type Tone } from "./palette";
+import { type Tone, toneOf } from "./palette";
 import {
   bayDistance,
   driveWidth,

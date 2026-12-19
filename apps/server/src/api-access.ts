@@ -6,7 +6,7 @@
  */
 import type { ApiContext } from "./api-context";
 import { problem } from "./api-reply";
-import { CallerRefused, identify, type Caller } from "./identity";
+import { type Caller, CallerRefused, identify } from "./identity";
 import { everyClient } from "./machines";
 import { handleMcp } from "./mcp";
 

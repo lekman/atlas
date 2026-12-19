@@ -2,9 +2,9 @@
 // biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import {
+  type DetailsDocument,
   inlineText,
   parseMarkdown,
-  type DetailsDocument,
   type TrackerReference,
 } from "@atlas/core";
 import type { World } from "@atlas/worlds";

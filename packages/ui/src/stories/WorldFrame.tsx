@@ -1,5 +1,5 @@
 /** A world's colours and faces around a single component, for its stories. */
-import { isWorldId, worlds, type Lighting, type WorldId } from "@atlas/worlds";
+import { isWorldId, type Lighting, type WorldId, worlds } from "@atlas/worlds";
 import type { ReactNode } from "react";
 
 import { worldStyle } from "../theme";

@@ -1,6 +1,7 @@
 /** JSON requests to the Atlas server, and the runtime error a failed one stands for. */
-import { ERROR_CODES } from "../types";
+
 import type { ErrorCode, RuntimeError } from "../types";
+import { ERROR_CODES } from "../types";
 import type { ServerRequest } from "./types";
 
 const known = new Set<string>(ERROR_CODES);

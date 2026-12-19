@@ -1,6 +1,6 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /** How an event changes the dataset. */
-import { isVessel, type Agent, type Dataset } from "../model";
+import { type Agent, type Dataset, isVessel } from "../model";
 import { findRecord } from "../records";
 import type { AtlasEvent, LaunchEvent } from "./atlas-event";
 

@@ -1,5 +1,5 @@
-import type { AgentQuestion } from "@atlas/core";
 import { describe, expect, test } from "bun:test";
+import type { AgentQuestion } from "@atlas/core";
 
 import { attempt, changed, refuse, reply } from "./mcp-reply";
 import { EventRejected } from "./store";

@@ -1,7 +1,5 @@
-import { applyEvent, type AtlasEvent } from "@atlas/core";
-import { busyDataset, sampleDataset, sampleScript } from "@atlas/fixtures";
-import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
+import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import {
   cpSync,
   mkdtempSync,
@@ -11,10 +9,13 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { type AtlasEvent, applyEvent } from "@atlas/core";
+import { busyDataset, sampleDataset, sampleScript } from "@atlas/fixtures";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 
 import {
+  type AtlasDatabase,
   appendEvent,
   EventRejected,
   isEmpty,
@@ -23,7 +24,6 @@ import {
   readDataset,
   readSeedFile,
   seedDataset,
-  type AtlasDatabase,
 } from "../src";
 
 const scriptedEvents = sampleScript.filter(

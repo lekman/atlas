@@ -5,7 +5,7 @@
  */
 import type { MondayPage, WorkItem } from "@atlas/ui/sidebar";
 import { mondayPage, SidebarFrame } from "@atlas/ui/sidebar";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import type { SidebarConfig } from "../config";
 import {

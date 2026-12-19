@@ -1,10 +1,10 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
-import { AGENT_STATE_WORDS, agentState, type AgentRecord } from "./agent-state";
-import { herdrAsks, lastParagraph, type HerdrAsks } from "./herdr-asks";
+import { AGENT_STATE_WORDS, type AgentRecord, agentState } from "./agent-state";
+import { type HerdrAsks, herdrAsks, lastParagraph } from "./herdr-asks";
 import {
+  type HerdrTerminal,
   herdrReason,
   herdrStatusWord,
-  type HerdrTerminal,
 } from "./herdr-terminal";
 
 /** What a finished terminal's last message asks of the reader, or null. */

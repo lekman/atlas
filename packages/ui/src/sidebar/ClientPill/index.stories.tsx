@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { ClientPill } from ".";
 import { NextUp } from "../NextUp";
 import { exampleClients } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { ClientPill } from ".";
 
 const meta = {
   title: "Sidebar/Frame/Client Pill",

@@ -17,7 +17,14 @@
  */
 import { externalSourceNames, isVessel } from "@atlas/core";
 
-import { worldToScreen, type Point } from "../camera";
+import { type Point, worldToScreen } from "../camera";
+import {
+  captionInset,
+  itemLabel,
+  labelAlign,
+  workstreamCaption,
+  workstreamCaptionRise,
+} from "../labels";
 import {
   decisionPosition,
   itemPosition,
@@ -39,13 +46,6 @@ import {
   showsAgentStatus,
   withAlpha,
 } from "../paint";
-import {
-  captionInset,
-  itemLabel,
-  labelAlign,
-  workstreamCaption,
-  workstreamCaptionRise,
-} from "../labels";
 import type { PaintContext, WorldPainter } from "../types";
 import {
   department,
@@ -57,6 +57,7 @@ import {
   drawMainBlock,
   drawSign,
   drawTrees,
+  type HospitalPlan,
   homeDepartment,
   homeIdOf,
   hospitalPlan,
@@ -64,20 +65,19 @@ import {
   practiceBlock,
   roundedRectangle,
   turnedRectangle,
-  type HospitalPlan,
 } from "./buildings";
-import { doctorTypefaces as type, toneOf } from "./palette";
+import { toneOf, doctorTypefaces as type } from "./palette";
 import {
   blockInset,
   mainRoadWidth,
   measure,
-  ringHalf,
   poseAlong,
+  type Rectangle,
+  ringHalf,
   routeBetween,
+  type StreetPlan,
   streetPlan,
   streetWidth,
-  type Rectangle,
-  type StreetPlan,
 } from "./streets";
 import { drawAmbulance, drawHelicopter, drawTrolley } from "./vehicles";
 import { doctorStatusNames, doctorVocabulary } from "./vocabulary";

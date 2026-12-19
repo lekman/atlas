@@ -6,7 +6,7 @@
  */
 import type { Agent, AtlasEvent } from "@atlas/core";
 
-import { HerdrHolds, type HerdrFinding } from "./herdr-holds";
+import { type HerdrFinding, HerdrHolds } from "./herdr-holds";
 
 /** What the reader last found for one agent: its note, or none, the machines that held, and whether its note went out. */
 export interface HerdrMemory {

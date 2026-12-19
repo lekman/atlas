@@ -1,10 +1,9 @@
 // biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { type Detail, PACE, type View } from "@atlas/starmap";
-
-import { type FrameReading, FrameMeter } from "../meter";
 import { HudShape } from "../hud";
 import { HudControls } from "../hud-controls";
+import { FrameMeter, type FrameReading } from "../meter";
 
 /** Props of the Star Map's controls. */
 export type MapControlsProps = Readonly<{

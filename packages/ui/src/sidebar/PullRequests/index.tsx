@@ -1,6 +1,6 @@
+import { type PullRequest, type PullsDoc, pullFacts } from "../details/pulls";
 import { formatAgo } from "../format";
 import { Icon } from "../Icon";
-import { pullFacts, type PullRequest, type PullsDoc } from "../details/pulls";
 import { safeUrl } from "../trackers/model";
 
 export interface PullRequestsProps {

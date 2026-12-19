@@ -4,13 +4,20 @@
  * the reader (`herdr-waits.ts`), and the terminals joined to Atlas's agents
  * (`herdr-join.ts`).
  */
+
 export {
-  herdrReason,
-  herdrStatusWord,
-  readHerdr,
+  HERDR_SYSTEM,
+  isOrchestrator,
+  type OrchestratorMark,
+  withHerdr,
+} from "./herdr-join";
+export {
   type HerdrBlocked,
   type HerdrDoc,
   type HerdrTerminal,
+  herdrReason,
+  herdrStatusWord,
+  readHerdr,
 } from "./herdr-terminal";
 export {
   agentNote,
@@ -20,9 +27,3 @@ export {
   herdrWaitLine,
   herdrWaits,
 } from "./herdr-waits";
-export {
-  HERDR_SYSTEM,
-  isOrchestrator,
-  type OrchestratorMark,
-  withHerdr,
-} from "./herdr-join";

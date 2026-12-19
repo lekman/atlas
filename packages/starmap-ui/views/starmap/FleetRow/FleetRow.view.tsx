@@ -1,9 +1,8 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { StatusPalette } from "@atlas/starmap-scene";
-
-import type { RosterRow } from "../roster";
 import { HudShape } from "../hud";
 import { HudControls } from "../hud-controls";
+import type { RosterRow } from "../roster";
 
 /** One row's height in pixels: the name over its status line, or the Follow button. */
 export const ROW = 34;

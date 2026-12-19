@@ -1,8 +1,8 @@
 // biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import {
-  backgrounds,
   type BackgroundChoice,
+  backgrounds,
   type SoundCategory,
   type SoundCue,
   type SoundSettings,

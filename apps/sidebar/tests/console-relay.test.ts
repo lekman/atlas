@@ -1,5 +1,5 @@
-import type { CommanderRequest } from "@atlas/ui/sidebar";
 import { describe, expect, it } from "bun:test";
+import type { CommanderRequest } from "@atlas/ui/sidebar";
 
 import { relayStateOf } from "../src/console/relay";
 

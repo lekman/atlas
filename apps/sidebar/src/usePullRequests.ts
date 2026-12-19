@@ -2,9 +2,8 @@
 import type { Runtime } from "@atlas/runtime";
 import type { PullsDoc, WorkItem } from "@atlas/ui/sidebar";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-import { PullsStore } from "./pulls-store";
 import { Failure } from "./failure";
+import { PullsStore } from "./pulls-store";
 
 const linkedOf = PullsStore.linked;
 

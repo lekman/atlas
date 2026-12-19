@@ -36,7 +36,7 @@ import {
   type SessionReport,
 } from "@atlas/collector";
 
-import { decide, type AtlasAgent } from "./decide";
+import { type AtlasAgent, decide } from "./decide";
 
 const HOME = homedir();
 const EVERY_SECONDS = Number(process.env.ATLAS_COLLECTOR_SECONDS ?? 15);

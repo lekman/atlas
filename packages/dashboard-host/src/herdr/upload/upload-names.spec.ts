@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { Fast } from "../../core/tests/fast";
 import { UPLOAD_NAME_MAX } from "./types";
 import { UploadNames } from "./upload-names";
-import { Fast } from "../../core/tests/fast";
 
 describe("UploadNames", () => {
   test("a name never leaves the folder", () => {

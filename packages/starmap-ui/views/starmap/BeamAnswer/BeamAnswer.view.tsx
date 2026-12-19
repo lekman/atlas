@@ -4,9 +4,9 @@ import { type ReactNode, useId, useState } from "react";
 import { BeamDecision } from "../BeamDecision";
 import { BeamPager } from "../BeamPager";
 import type { MapBeam } from "../beams";
-import { ReadyAnswers } from "../ReadyAnswers";
 import { HudShape } from "../hud";
 import { HudControls } from "../hud-controls";
+import { ReadyAnswers } from "../ReadyAnswers";
 
 /** Props of a beam's answer form. */
 export type BeamAnswerProps = Readonly<{

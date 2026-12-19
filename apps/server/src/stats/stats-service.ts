@@ -1,12 +1,12 @@
 // biome-ignore-all lint/complexity/useMathMinMax: baseline in architecture.json
 import {
   CapacityLog,
-  MapStatsBuilder,
-  StatCalendar,
-  StatPoints,
   type FinishedTask,
   type MapStats,
+  MapStatsBuilder,
   type MapStatsInput,
+  StatCalendar,
+  StatPoints,
 } from "@atlas/core";
 
 import type { AtlasDatabase } from "../database";

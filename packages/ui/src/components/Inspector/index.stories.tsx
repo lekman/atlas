@@ -2,13 +2,12 @@ import { sampleDataset, sampleDayPlan } from "@atlas/fixtures";
 import { worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { Inspector } from ".";
 import {
   storyLighting,
   storyWorld,
   WorldFrame,
 } from "../../stories/WorldFrame";
+import { Inspector } from ".";
 
 // The rehearsal from the day plan has a draft pull request with its checks
 // still running.

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { DashboardLines } from "./dashboard-lines";
 import { Fast } from "../core/tests/fast";
+import { DashboardLines } from "./dashboard-lines";
 
 describe("DashboardLines", () => {
   test("drops callout prefixes and trailing space", () => {

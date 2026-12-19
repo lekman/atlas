@@ -6,27 +6,27 @@
  * scene; it never changes one.
  */
 import {
+  type Agent,
+  type AtlasEvent,
   applyEvent,
   attentionStatuses,
   clientOfAgent,
-  isVessel,
-  type Agent,
-  type AtlasEvent,
   type Dataset,
   type ExternalSource,
+  isVessel,
 } from "@atlas/core";
 
 import type { Point } from "./camera";
 import {
   computeLayout,
   itemStep,
-  polar,
-  rings,
-  taskPlace,
-  watchRadius,
   type Layout,
   type Orientation,
+  polar,
+  rings,
   type TaskPlace,
+  taskPlace,
+  watchRadius,
 } from "./layout";
 
 export interface Motion {

@@ -1,9 +1,9 @@
 import type { Runtime } from "@atlas/runtime";
 import {
-  detailsKey,
-  isDetailsPage,
   type DetailsCopy,
   type DetailsPage,
+  detailsKey,
+  isDetailsPage,
 } from "@atlas/ui/sidebar";
 
 /** A task's details page: read through the local server, and copied for other devices. */

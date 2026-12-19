@@ -1,12 +1,11 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { TriageView } from ".";
 import { exampleClients } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
 import { STORY_TODAY } from "../stories/worklist";
 import type { WorkItem } from "../worklist/model";
+import { TriageView } from ".";
 
 const ungraded: WorkItem[] = [
   {

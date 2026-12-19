@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 import { pullRequest, repository } from "../tests/fixtures/github";
 import {
-  readerHarness,
   type ReaderHarness,
+  readerHarness,
 } from "../tests/fixtures/github-reader";
 import {
   keyKnown,

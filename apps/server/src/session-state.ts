@@ -4,8 +4,8 @@
  * follows a session, and the state `agentSessions` reports for it.
  */
 import type { AtlasDatabase } from "./database";
-import * as schema from "./schema";
 import type { SessionState } from "./schema";
+import * as schema from "./schema";
 import type { Session } from "./session-file";
 
 /** The stored row for an agent that follows a session. */

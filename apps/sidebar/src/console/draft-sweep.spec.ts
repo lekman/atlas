@@ -1,8 +1,8 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { describe, expect, it } from "bun:test";
 import {
-  AskReplies,
   type AskedQuestion,
+  AskReplies,
   QuestionDrafts,
 } from "@atlas/ui/console";
 

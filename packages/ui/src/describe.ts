@@ -5,10 +5,10 @@
  * the world's, from its `phrases`.
  */
 import {
-  externalSourceNames,
-  findRecord,
   type AtlasEvent,
   type Dataset,
+  externalSourceNames,
+  findRecord,
   type SignalEvent,
 } from "@atlas/core";
 import type { World } from "@atlas/worlds";

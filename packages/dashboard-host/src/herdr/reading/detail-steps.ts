@@ -1,9 +1,9 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { PythonText } from "../../core/python-text";
 import { ShortText } from "../short-text";
+import { DetailBlocks } from "./detail-blocks";
 import { DrawnInputs } from "./drawn-inputs";
 import { PythonValue } from "./python-value";
-import { DetailBlocks } from "./detail-blocks";
 import { TranscriptSteps } from "./transcript-steps";
 import {
   DETAIL_INPUT_MAX,

@@ -14,11 +14,11 @@ import { seededRandom } from "../random";
 import type { PaintContext } from "../types";
 import { bedRadius, bedSize, yardSize } from "./beds";
 import {
+  type Lantern,
   lanternBody,
   lanternPool,
   moonInWater,
   moonlitRims,
-  type Lantern,
 } from "./night";
 import { gardenLook } from "./palette";
 

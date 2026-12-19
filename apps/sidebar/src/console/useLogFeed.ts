@@ -1,5 +1,5 @@
 import type { Runtime } from "@atlas/runtime";
-import { readLog, type LogView } from "@atlas/ui/console";
+import { type LogView, readLog } from "@atlas/ui/console";
 import { useState } from "react";
 
 import { useFeed } from "../useFeed";

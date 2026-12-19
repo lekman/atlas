@@ -1,5 +1,5 @@
 import type { Runtime } from "@atlas/runtime";
-import { herdrLive, readAgentFeed, type AgentRecord } from "@atlas/ui/console";
+import { type AgentRecord, herdrLive, readAgentFeed } from "@atlas/ui/console";
 
 import { useFeed } from "../useFeed";
 import { FailureWords } from "./failure-words";

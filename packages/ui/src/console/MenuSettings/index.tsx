@@ -1,12 +1,12 @@
-import { MenuOrder } from "../MenuOrder";
 import {
-  focusRings,
-  railSides,
   type FocusRing,
+  focusRings,
   type RailSide,
+  railSides,
 } from "../layout";
-import type { Section } from "../sections";
+import { MenuOrder } from "../MenuOrder";
 import { SegmentedSwitch } from "../SegmentedSwitch";
+import type { Section } from "../sections";
 
 /** What the menu settings show and report. */
 export interface MenuSettingsProps {

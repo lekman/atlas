@@ -2,7 +2,7 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { useId, useState } from "react";
 
-import { EFFORTS, VALUES, VALUE_TEXT, type WorkItem } from "../worklist/model";
+import { EFFORTS, VALUE_TEXT, VALUES, type WorkItem } from "../worklist/model";
 
 export interface AssessChange {
   value?: string | null;

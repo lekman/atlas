@@ -16,10 +16,10 @@ import type { Dataset, DevelopmentTracking } from "@atlas/core";
 
 import {
   emptyGathered,
+  type Gathered,
   gatherClosedIssues,
   gatherFinishedPulls,
   gatherRegistry,
-  type Gathered,
   type MatchCounts,
 } from "./github-gather";
 import { type GithubFacts, matcher } from "./github-matcher";
@@ -27,16 +27,16 @@ import { type GithubFacts, matcher } from "./github-matcher";
 export type { MatchCounts } from "./github-gather";
 export { checksOf, eventText } from "./github-labels";
 export {
-  itemsForEvent,
-  noFacts,
   type FinishedItem,
   type GithubFacts,
+  itemsForEvent,
+  noFacts,
   type PullRequestMemory,
 } from "./github-matcher";
 export {
+  type GithubReference,
   parseGithubUrl,
   referenceKey,
-  type GithubReference,
 } from "./github-references";
 
 /** The development tracking the facts give, and the registry's counts. */

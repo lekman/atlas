@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-
-import { ReleaseStatus } from ".";
 import { STORY_NOW } from "../stories/examples";
 import {
   releaseDrifted,
@@ -9,6 +7,7 @@ import {
   releaseSynced,
 } from "../stories/release";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { ReleaseStatus } from ".";
 
 const meta = {
   title: "Sidebar/Trackers/Release Status",

@@ -3,12 +3,12 @@ import { type ReactNode, useRef } from "react";
 import { ConsolePanes } from "../ConsolePanes";
 import { FrameWatch } from "../frame-watch";
 import {
-  layoutFor,
-  rememberedFocusRing,
-  rememberedRailSide,
   type ConsoleLayout,
   type FocusRing,
+  layoutFor,
   type RailSide,
+  rememberedFocusRing,
+  rememberedRailSide,
 } from "../layout";
 import { SectionRail } from "../SectionRail";
 import type { Section } from "../sections";

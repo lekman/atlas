@@ -1,4 +1,4 @@
-import { openTaskDetails, type Host } from "@atlas/runtime";
+import { type Host, openTaskDetails } from "@atlas/runtime";
 import type { WaitingItem, WorkItem } from "@atlas/ui/sidebar";
 import { useState } from "react";
 

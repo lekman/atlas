@@ -3,9 +3,9 @@ import { BEAM_AGES, type BeamAge } from "@atlas/starmap";
 import { type CSSProperties, useId } from "react";
 
 import { BeamClearing } from "../beam-clearing";
-import { useMenu } from "../useMenu";
 import { HudShape } from "../hud";
 import { HudControls } from "../hud-controls";
+import { useMenu } from "../useMenu";
 
 /** Props of the Beams panel's options menu. */
 export type BeamOptionsProps = Readonly<{

@@ -10,7 +10,7 @@
  * caller sent. That header is trusted only on a loopback connection.
  */
 import type { AtlasDatabase } from "./database";
-import { machineForToken, type Machine } from "./machines";
+import { type Machine, machineForToken } from "./machines";
 
 /** Looks up the stable id of the Tailscale node that owns an address. */
 export type NodeLookup = (address: string) => Promise<string | undefined>;

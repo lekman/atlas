@@ -2,12 +2,12 @@
 import type { DayStates, DayView } from "@atlas/starmap-ui";
 
 import { RadarAgenda } from "../RadarAgenda";
-import { type RadarMeeting, RadarProgress } from "../radar-day";
 import { RadarDayProgress } from "../RadarDayProgress";
 import { RadarDaysHaul } from "../RadarDaysHaul";
 import { RadarStandup } from "../RadarStandup";
 import { RadarTodayOrder } from "../RadarTodayOrder";
 import { type RadarAsk, RadarWaiting } from "../RadarWaiting";
+import { type RadarMeeting, RadarProgress } from "../radar-day";
 
 /** What the RadarDayPanel component draws from, and what it reports. */
 export interface RadarDayPanelProps {

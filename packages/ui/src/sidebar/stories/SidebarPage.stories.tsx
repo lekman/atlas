@@ -1,65 +1,66 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import type { Meta, StoryObj } from "@storybook/react-vite";
+
 import {
   createFakeRuntime,
-  openTaskDetails,
-  Runtime,
   type FakeHostOptions,
   type FakeRuntime,
   type Host,
+  openTaskDetails,
+  Runtime,
 } from "@atlas/runtime";
 import {
   defaultSoundSettings,
   type LightingPreference,
   type SoundSettings,
 } from "@atlas/worlds";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { Agenda } from "../Agenda";
-import { agendaDays } from "../calendar/model";
 import { ClientPill } from "../ClientPill";
+import { agendaDays } from "../calendar/model";
 import { DecisionsView } from "../DecisionsView";
 import { DetailsView } from "../DetailsView";
 import { pullCounts } from "../details/pulls";
-import { PullRequests } from "../PullRequests";
-import { hostsTab } from "../hosts/model";
 import { GitHubList } from "../GitHubList";
 import { HeaderButtons } from "../HeaderButtons";
 import { HostsPanel } from "../HostsPanel";
+import { hostsTab } from "../hosts/model";
+import { ItemActions } from "../ItemActions";
 import { JiraList } from "../JiraList";
 import { MondayList } from "../MondayList";
 import { NextUp } from "../NextUp";
 import { Note } from "../Note";
 import { Panel } from "../Panel";
-import { SidebarFrame } from "../SidebarFrame";
-import { SettingsView } from "../SettingsView";
-import { SidebarHeader } from "../SidebarHeader";
-import type { SidebarWorldId } from "../theme/worlds";
-import { releaseCount } from "../release/model";
+import { PullRequests } from "../PullRequests";
 import { ReleaseStatus } from "../ReleaseStatus";
-import { ItemActions } from "../ItemActions";
+import { releaseCount } from "../release/model";
+import { SettingsView } from "../SettingsView";
+import { SidebarFrame } from "../SidebarFrame";
+import { SidebarHeader } from "../SidebarHeader";
 import { TabPanel, Tabs } from "../Tabs";
-import { WaitingOnYou } from "../WaitingOnYou";
-import type { Band, WorkItem } from "../worklist/model";
-import { Worklist } from "../WorklistPanel";
+import type { SidebarWorldId } from "../theme/worlds";
 import { visibleViews } from "../views";
+import { WaitingOnYou } from "../WaitingOnYou";
+import { Worklist } from "../WorklistPanel";
+import type { Band, WorkItem } from "../worklist/model";
+import { weekEvents } from "./calendar";
+import { guards, repeatedAsks, rules } from "./decisions";
+import { detailsPage } from "./details";
 import {
   exampleClients,
   exampleTabs,
   exampleViews,
   STORY_NOW,
 } from "./examples";
-import { clientOfHost, hostsDoc } from "./hosts";
-import { weekEvents } from "./calendar";
-import { guards, repeatedAsks, rules } from "./decisions";
-import { detailsPage } from "./details";
-import { pullsDoc } from "./pulls";
 import { githubExample } from "./github";
+import { clientOfHost, hostsDoc } from "./hosts";
 import { jiraExample } from "./jira";
 import { mondayExample } from "./monday";
+import { pullsDoc } from "./pulls";
 import { releaseDrifted } from "./release";
 import { OPERATOR, waitingItems } from "./waiting";
 import { STORY_TODAY, STORY_TOMORROW, worklistItems } from "./worklist";

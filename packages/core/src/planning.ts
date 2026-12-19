@@ -5,8 +5,8 @@
  * server, the skills and every screen agree.
  */
 import type {
-  Band,
   BacklogItem,
+  Band,
   Client,
   Effort,
   IsoDate,

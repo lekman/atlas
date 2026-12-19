@@ -8,10 +8,10 @@ import { inArray } from "drizzle-orm";
 import type { AtlasDatabase } from "./database";
 import type { CiState, Registry } from "./github-contract";
 import {
-  referenceKey,
   type FinishedItem,
   type GithubFacts,
   type PullRequestMemory,
+  referenceKey,
 } from "./github-matching";
 import * as schema from "./schema";
 

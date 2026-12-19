@@ -1,7 +1,7 @@
 // biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { ConsoleIcon } from "../ConsoleIcon";
-import { relayWords, type RelayState } from "../layout";
+import { type RelayState, relayWords } from "../layout";
 
 /** One of the reader's accounts, as the fleet switcher shows it. */
 export interface Fleet {

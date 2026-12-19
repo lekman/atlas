@@ -6,14 +6,14 @@ import type { CSSProperties } from "react";
 import { formatAgo, formatTime } from "../format";
 import { Icon } from "../Icon";
 import {
+  brokenReason,
   drifts,
   ENVIRONMENTS,
   envStates,
   envText,
-  brokenReason,
+  type ReleaseDoc,
   releaseLevel,
   stateKind,
-  type ReleaseDoc,
 } from "../release/model";
 
 export interface ReleaseStatusProps {

@@ -1,9 +1,9 @@
 import type { Runtime } from "@atlas/runtime";
-import { mondayPage, type MondayPage } from "@atlas/ui/sidebar";
+import { type MondayPage, mondayPage } from "@atlas/ui/sidebar";
 import { useMemo } from "react";
 
 import type { MondayBoard } from "./config";
-import { useFeed, type Feed } from "./useFeed";
+import { type Feed, useFeed } from "./useFeed";
 
 const OFF: Feed<MondayPage> & { updatedAt: null } = {
   data: null,

@@ -5,11 +5,9 @@ import {
   sampleLogNow,
   sampleScript,
 } from "@atlas/fixtures";
-import { worlds, type World } from "@atlas/worlds";
+import { type World, worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-
-import { LogPanel } from ".";
 import { recordLogLines } from "../../recordLog";
 import {
   storyLighting,
@@ -17,6 +15,7 @@ import {
   WorldFrame,
 } from "../../stories/WorldFrame";
 import type { LogEntry } from "../../useAtlasMap";
+import { LogPanel } from ".";
 
 const events = sampleScript
   .filter((step): step is AtlasEvent => step.type !== "reset")

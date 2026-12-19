@@ -1,12 +1,13 @@
 // biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 
 import { GroupHeader } from "../GroupHeader";
 import { Panel } from "../Panel";
 import { WorkRow } from "../WorkRow";
 import {
+  type Band,
   byDoneThenPriority,
   byWhenThenPriority,
   DAY_HOURS,
@@ -17,9 +18,8 @@ import {
   QUADRANTS,
   quadrantOf,
   todaySummary,
-  whenOf,
-  type Band,
   type WorkItem,
+  whenOf,
 } from "../worklist/model";
 
 export interface WorklistClient {

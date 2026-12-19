@@ -1,13 +1,12 @@
 import { worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-
-import { KeyPanel } from ".";
 import {
   storyLighting,
   storyWorld,
   WorldFrame,
 } from "../../stories/WorldFrame";
+import { KeyPanel } from ".";
 
 const meta = {
   title: "Components/Key Panel",

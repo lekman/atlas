@@ -8,14 +8,14 @@
 import type { SidebarConfig } from "./sidebar-config/types";
 
 export type {
-  SidebarClient,
-  MondayBoard,
-  SidebarTracker,
-  HostFilter,
-  ConnectedCalendar,
   CalendarConfig,
+  ConnectedCalendar,
+  HostFilter,
   InboxConfig,
+  MondayBoard,
+  SidebarClient,
   SidebarConfig,
+  SidebarTracker,
 } from "./sidebar-config/types";
 
 declare const __SIDEBAR_CONFIG__: SidebarConfig;

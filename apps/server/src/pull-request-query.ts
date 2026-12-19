@@ -5,7 +5,7 @@
  */
 import { PullRequestCard, type PullRequestReviewer } from "@atlas/core";
 
-import { PullRequestNodes, type PullRequestNode } from "./pull-request-nodes";
+import { type PullRequestNode, PullRequestNodes } from "./pull-request-nodes";
 
 /** A repository a reference may name. */
 export interface Candidate {

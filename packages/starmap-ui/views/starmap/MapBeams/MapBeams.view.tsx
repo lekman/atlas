@@ -2,11 +2,11 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { BeamAnswer } from "../BeamAnswer";
+import { BeamList } from "../BeamList";
+import { BeamWindow } from "../BeamWindow";
 import { BeamDesk, type BeamDeskState, type BeamNotice } from "../beam-desk";
 import { BeamLayout } from "../beam-layout";
-import { BeamList } from "../BeamList";
 import { BEAM_LIMIT, type BeamFeed, Beams } from "../beams";
-import { BeamWindow } from "../BeamWindow";
 import { MapPanel } from "../MapPanel";
 import { OpenComms } from "../OpenComms";
 import { useHeight } from "../useHeight";

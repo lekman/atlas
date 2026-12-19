@@ -2,11 +2,11 @@ import { describe, expect, it } from "bun:test";
 
 import {
   isoWeek,
+  type LogItem,
   logDays,
   logWeeks,
   pointsOf,
   readLog,
-  type LogItem,
 } from "../src/console";
 
 const item = (doneOn: string, effort?: LogItem["effort"]): LogItem => ({

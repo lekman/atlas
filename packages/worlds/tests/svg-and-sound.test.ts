@@ -8,8 +8,8 @@ import {
   createSoundPlayer,
   defaultSoundSettings,
   renderSnapshot,
-  worlds,
   type Synthesiser,
+  worlds,
 } from "../src";
 
 describe("still map", () => {

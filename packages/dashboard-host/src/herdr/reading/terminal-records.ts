@@ -1,7 +1,7 @@
+import { PythonText } from "../../core/python-text";
 import { Address } from "../address";
 import { type JsonObject, PythonValue } from "./python-value";
 import type { TranscriptStep } from "./types";
-import { PythonText } from "../../core/python-text";
 
 /** What Python's `x or None` gives: the value when it is true, else null. */
 const orNull = (value: unknown): unknown =>

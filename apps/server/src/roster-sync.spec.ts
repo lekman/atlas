@@ -1,13 +1,14 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
-import { sampleDataset } from "@atlas/fixtures";
+
 import { beforeEach, describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
 import {
+  type AtlasDatabase,
   createApi,
   openDatabase,
   readDataset,
   seedDataset,
-  type AtlasDatabase,
 } from "./index";
 import type { Roster, RosterMachines } from "./roster-file";
 import { syncRoster } from "./roster-sync";

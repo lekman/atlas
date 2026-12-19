@@ -2,8 +2,8 @@ import type { AtlasEvent, Dataset } from "@atlas/core";
 import {
   DatasetChanges,
   type Design,
-  type StarMapSettings,
   StarMapEngine,
+  type StarMapSettings,
 } from "@atlas/starmap";
 
 /** The running engine, the reading it was last given, the time it has reached, and what it was built with. */

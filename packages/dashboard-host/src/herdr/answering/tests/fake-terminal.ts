@@ -1,5 +1,5 @@
-import { HerdrTerminals } from "../../terminals";
 import type { Clock, Hc, HcRun } from "../../../core/types";
+import { HerdrTerminals } from "../../terminals";
 
 /** What a fake `hc` does with one call's arguments. */
 export type HcRunner = (

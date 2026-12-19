@@ -8,21 +8,21 @@
  * anywhere asks the parent to open the full view on whatever was tapped.
  */
 import {
+  type Bounds,
+  type Camera,
   clampScale,
   fitCamera,
   fitCentredOn,
   focusOn,
+  type HitTarget,
   hitTest,
   interpolateCamera,
-  paintScene,
-  smallestOrbit,
-  zoomAt,
-  type Bounds,
-  type Camera,
-  type HitTarget,
   type Lighting,
+  paintScene,
   type Scene,
+  smallestOrbit,
   type World,
+  zoomAt,
 } from "@atlas/worlds";
 import { useEffect, useRef } from "react";
 

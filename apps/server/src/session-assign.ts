@@ -12,7 +12,7 @@ import type { LiveSession } from "./session-live";
 import { stateOf } from "./session-match";
 import type { SessionReaderContext } from "./session-reader-context";
 import { sortSessions } from "./session-sort";
-import { sessionRows, type SessionRow } from "./session-state";
+import { type SessionRow, sessionRows } from "./session-state";
 
 /** What one applied read counted, for health. */
 export interface AppliedCounts {

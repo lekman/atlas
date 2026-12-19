@@ -2,7 +2,7 @@ import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 
 import { Retention } from "./retention";
-import { FILES, type Commands, type Offsite } from "./types";
+import { type Commands, FILES, type Offsite } from "./types";
 import { UploadCheck } from "./upload-check";
 
 const ENCRYPTED = ".age";

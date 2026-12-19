@@ -1,9 +1,9 @@
 import type { Runtime } from "@atlas/runtime";
-import { githubPage, type GitHubPage } from "@atlas/ui/sidebar";
+import { type GitHubPage, githubPage } from "@atlas/ui/sidebar";
 import { useMemo } from "react";
 
 import { GithubCalls } from "./github-calls";
-import { useFeed, type Feed } from "./useFeed";
+import { type Feed, useFeed } from "./useFeed";
 
 type Repo = { owner: string; name: string };
 

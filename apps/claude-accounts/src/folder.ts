@@ -19,9 +19,9 @@ import { join, resolve } from "node:path";
 import {
   claudeMarkdownImports,
   linkAction,
-  sharedItems,
   type Observed,
   type SharedItem,
+  sharedItems,
 } from "./accounts";
 import { Stop } from "./stop";
 

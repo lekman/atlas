@@ -6,14 +6,14 @@ import {
   isWorklistDoc,
   itemsFor,
   movable,
-  skippedText,
-  trimPlan,
   openCount,
   quadrantOf,
+  skippedText,
   todaySummary,
+  trimPlan,
   uniqueItems,
-  whenOf,
   type WorkItem,
+  whenOf,
 } from "../src/sidebar";
 
 const T = "2026-03-12";

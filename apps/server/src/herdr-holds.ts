@@ -6,9 +6,9 @@
  * stay in the sessions.
  */
 import {
+  type Agent,
   HerdrAskReader,
   HerdrJoin,
-  type Agent,
   type HerdrPlace,
 } from "@atlas/core";
 

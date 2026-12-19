@@ -14,8 +14,8 @@ import type { DashboardTool } from "./dashboard-tools";
 
 export { type DashboardConnector, stdioConnector } from "./dashboard-connector";
 export {
-  dashboardTools,
   type DashboardTool,
+  dashboardTools,
   isDashboardTool,
 } from "./dashboard-tools";
 

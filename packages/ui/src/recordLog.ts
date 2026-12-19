@@ -6,10 +6,10 @@
  * browser.
  */
 import {
-  externalSourceNames,
-  findRecord,
   type AtlasEvent,
   type Dataset,
+  externalSourceNames,
+  findRecord,
   type ItemLogEntry,
   type ItemLogStatus,
 } from "@atlas/core";

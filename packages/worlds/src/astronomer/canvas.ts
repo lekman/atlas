@@ -11,14 +11,21 @@ import { externalSourceNames, isVessel } from "@atlas/core";
 
 import type { Point } from "../camera";
 import {
+  captionInset,
+  itemLabel,
+  labelAlign,
+  workstreamCaption,
+  workstreamCaptionRise,
+} from "../labels";
+import {
   decisionPosition,
   itemPosition,
   type Layout,
-  type WorkstreamMarker,
   questionPosition,
   questionSide,
   rings,
   smallestOrbit,
+  type WorkstreamMarker,
   watchRadius,
 } from "../layout";
 import {
@@ -35,13 +42,6 @@ import {
   showsAgentStatus,
   withAlpha,
 } from "../paint";
-import {
-  captionInset,
-  itemLabel,
-  labelAlign,
-  workstreamCaption,
-  workstreamCaptionRise,
-} from "../labels";
 import { seededRandom } from "../random";
 import type { Motion } from "../scene";
 import type { PaintContext, WorldPainter } from "../types";
@@ -49,7 +49,7 @@ import {
   astronomerPalette as palette,
   astronomerTypefaces as type,
 } from "./palette";
-import { mixColour, planetLooks, type PlanetLook } from "./planets";
+import { mixColour, type PlanetLook, planetLooks } from "./planets";
 import { astronomerStatusNames, astronomerVocabulary } from "./vocabulary";
 
 interface Star {

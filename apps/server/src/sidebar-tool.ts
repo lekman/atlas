@@ -2,7 +2,7 @@
  * The tool route: `POST /api/host/dashboard/:tool` calls one allowed tool
  * on the dashboard MCP server with the body as its arguments.
  */
-import { isDashboardTool, type DashboardHost } from "./dashboard-host";
+import { type DashboardHost, isDashboardTool } from "./dashboard-host";
 import { json, readJson, refusal } from "./sidebar-request";
 
 /** The most a tool's arguments may weigh. They are a few ids and a date. */

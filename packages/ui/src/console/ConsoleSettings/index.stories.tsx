@@ -4,8 +4,8 @@ import { expect, fn, within } from "storybook/test";
 
 import "../console.css";
 import "../fonts";
-import { ConsoleSettings } from ".";
 import { railSections } from "../sections";
+import { ConsoleSettings } from ".";
 
 const meta = {
   title: "Components/Console/Console Settings",

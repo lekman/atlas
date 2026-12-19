@@ -2,10 +2,10 @@
 import { describe, expect, it } from "bun:test";
 
 import {
-  isOnMap,
-  orderByUrgency,
   type AtlasEvent,
   type Dataset,
+  isOnMap,
+  orderByUrgency,
 } from "@atlas/core";
 import {
   busyClientId,
@@ -29,6 +29,7 @@ import {
   itemPosition,
   orbitRadius,
   Scene,
+  screenToWorld,
   shownPerWorkstream,
   taskDwellSeconds,
   taskPlace,
@@ -41,7 +42,6 @@ import {
   workingSpot,
   workstreamCaption,
   workstreamCaptionRise,
-  screenToWorld,
   worldToScreen,
   zoomAt,
 } from "../src";

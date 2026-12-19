@@ -16,8 +16,8 @@ import { keyKnown, reviewRequested } from "./github-reader-store";
 import {
   fromAlertLine,
   fromEventLine,
-  signalOf,
   type Happening,
+  signalOf,
 } from "./github-signals";
 import * as schema from "./schema";
 

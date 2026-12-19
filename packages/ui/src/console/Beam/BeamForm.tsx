@@ -4,9 +4,9 @@ import { useId, useState } from "react";
 import type { AskAnswer } from "../../sidebar/AskForm";
 import { answerOptions, type WaitingItem } from "../../sidebar/waiting/model";
 import { BeamActions } from "./BeamActions";
-import { BeamAnswers } from "./beam-answers";
 import { BeamChoices } from "./BeamChoices";
 import { BeamPart } from "./BeamPart";
+import { BeamAnswers } from "./beam-answers";
 
 /** The ask the form answers, and where the answer goes. */
 export interface BeamFormProps {

@@ -4,8 +4,8 @@ import { useId } from "react";
 import { HudShape } from "../hud";
 import { LEVEL_RING_SIZE, LevelRing } from "../LevelRing";
 import { PilotDetails } from "../PilotDetails";
-import { type MapStatsView, StatsWords } from "../stats";
 import { StreakMark } from "../StreakMark";
+import { type MapStatsView, StatsWords } from "../stats";
 import { TallyLine } from "../TallyLine";
 
 /** Props of the pilot card. */

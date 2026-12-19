@@ -1,10 +1,11 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { beforeEach, describe, expect, test } from "bun:test";
 import type { AtlasEvent } from "@atlas/core";
 import { sampleDataset, sampleScript } from "@atlas/fixtures";
-import { beforeEach, describe, expect, test } from "bun:test";
 
-import { createApi, sequenceHeader, type Api } from "./api";
-import { openDatabase, type AtlasDatabase } from "./database";
+import { type Api, createApi, sequenceHeader } from "./api";
+import { type AtlasDatabase, openDatabase } from "./database";
 import { noGithubSource } from "./github-reader";
 import { noSessionSource } from "./session-source";
 import { appendEvent, listEvents, readDataset, seedDataset } from "./store";

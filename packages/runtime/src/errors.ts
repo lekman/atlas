@@ -1,6 +1,6 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 /** Runtime rejections, in one shape whatever the host rejected with. */
-import { ERROR_CODES, type RuntimeError, type ErrorCode } from "./types";
+import { ERROR_CODES, type ErrorCode, type RuntimeError } from "./types";
 
 const KNOWN = new Set<string>(ERROR_CODES);
 

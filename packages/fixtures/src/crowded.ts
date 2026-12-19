@@ -9,7 +9,7 @@
  *
  * Every title is invented and generic. See .claude/rules/client-content.md.
  */
-import { Dataset, type BacklogItem, type Workstream } from "@atlas/core";
+import { type BacklogItem, Dataset, type Workstream } from "@atlas/core";
 
 import { busyDataset } from "./busy";
 import { sampleToday } from "./day-plan";

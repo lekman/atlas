@@ -1,8 +1,8 @@
 import {
   networkFor,
   ShieldDetail,
-  shieldRows,
   type ShieldRow,
+  shieldRows,
 } from "@atlas/ui/console";
 
 import type { ConsoleState } from "./useConsole";

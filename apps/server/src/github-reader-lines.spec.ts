@@ -3,8 +3,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { matchingData, pullRequest } from "../tests/fixtures/github";
 import {
   eventLine,
-  readerHarness,
   type ReaderHarness,
+  readerHarness,
 } from "../tests/fixtures/github-reader";
 import type { Dispatcher } from "./dispatcher";
 import { handle, openPullRequest, readLine } from "./github-reader-lines";

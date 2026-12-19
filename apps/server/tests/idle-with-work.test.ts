@@ -5,6 +5,10 @@ import type { AgentDispatchEvent, AtlasEvent, Dataset } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 
 import {
+  type AgentSessionState,
+  type AgentWaker,
+  type AgentWork,
+  type AtlasDatabase,
   agentWorkOf,
   createApi,
   createIdleWatcher,
@@ -12,15 +16,11 @@ import {
   defaultDispatcherSettings,
   durationText,
   findIdleWithWork,
+  type IdleWithWorkSettings,
   openDatabase,
   parseDispatcherFile,
-  seedDataset,
-  type AgentSessionState,
-  type AgentWaker,
-  type AgentWork,
-  type AtlasDatabase,
-  type IdleWithWorkSettings,
   type RuleMode,
+  seedDataset,
   type WakeRequest,
 } from "../src";
 import * as schema from "../src/schema";

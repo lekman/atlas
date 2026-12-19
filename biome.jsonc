@@ -17,9 +17,6 @@
     // file: two spaces.
     "useEditorconfig": true
   },
-  "assist": {
-    "enabled": false
-  },
   "linter": {
     "enabled": true,
     "rules": {

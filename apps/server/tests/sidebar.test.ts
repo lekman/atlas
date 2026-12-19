@@ -5,16 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
+  type Api,
+  type AtlasDatabase,
   createApi,
   createDashboardHost,
+  type DashboardHost,
   dashboardTools,
   markPage,
   openDatabase,
   sidebarPageFile,
   stdioConnector,
-  type Api,
-  type AtlasDatabase,
-  type DashboardHost,
 } from "../src";
 
 let database: AtlasDatabase;

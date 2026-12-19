@@ -5,13 +5,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import {
-  judge,
-  RULE_MODES,
-  verdictText,
   type DecisionRule,
   type Guard,
+  judge,
   type RepeatedAsk,
+  RULE_MODES,
   type RuleMode,
+  verdictText,
 } from "../decisions/model";
 import { formatAgo } from "../format";
 import { Icon } from "../Icon";

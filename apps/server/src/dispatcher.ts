@@ -28,8 +28,8 @@ import { desc, eq } from "drizzle-orm";
 
 import type { AtlasDatabase } from "./database";
 import {
-  decide,
   type DispatcherSettings,
+  decide,
   type MergeMethod,
   type Plan,
   type SignalContext,

@@ -8,10 +8,10 @@ import { Panel } from "../Panel";
 import { TaskRow } from "../TaskRow";
 import { priorityOf } from "../trackers/model";
 import {
-  mondayGroups,
-  mondayStatusColour,
   type MondayItem,
   type MondayPage,
+  mondayGroups,
+  mondayStatusColour,
 } from "../trackers/monday";
 
 export interface MondayListProps {

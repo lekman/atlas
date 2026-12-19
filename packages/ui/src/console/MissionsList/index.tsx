@@ -4,10 +4,10 @@ import { DayScopePanel } from "../DayScopePanel";
 import { dayScope, groupBySystem, tasksIn, ungradedCount } from "../missions";
 import { SectionHeading } from "../SectionHeading";
 import { TaskRow } from "../TaskRow";
-import { MissionsListRules } from "./missions-list";
 import { MissionsSearch } from "./MissionsSearch";
 import { MissionsTasks } from "./MissionsTasks";
 import { MissionsToolbar } from "./MissionsToolbar";
+import { MissionsListRules } from "./missions-list";
 import { TriageButton } from "./TriageButton";
 import type { MissionsListProps } from "./types";
 

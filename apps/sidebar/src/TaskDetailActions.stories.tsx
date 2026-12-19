@@ -1,6 +1,6 @@
 import {
-  SidebarFrame,
   type CommanderRequest,
+  SidebarFrame,
   type WorkItem,
 } from "@atlas/ui/sidebar";
 import type { Meta, StoryObj } from "@storybook/react-vite";

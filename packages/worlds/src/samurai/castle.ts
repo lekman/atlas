@@ -10,7 +10,7 @@ import {
   samuraiDecoration as decoration,
   samuraiNightDecoration as night,
 } from "./palette";
-import { SvgPen, type Pen } from "./pen";
+import { type Pen, SvgPen } from "./pen";
 
 /** The colours the keep is drawn in: by day in ink on paper, or by moonlight. */
 export interface CastleColours {

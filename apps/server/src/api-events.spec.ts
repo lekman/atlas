@@ -1,8 +1,8 @@
-import { sampleDataset } from "@atlas/fixtures";
 import { beforeEach, describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
 import { eventsAfter, itemLog, itemLogPath, postEvent } from "./api-events";
-import { openDatabase, type AtlasDatabase } from "./database";
+import { type AtlasDatabase, openDatabase } from "./database";
 import { appendEvent, listEvents, seedDataset } from "./store";
 import { noTaskSource, type TaskCache } from "./task-cache";
 

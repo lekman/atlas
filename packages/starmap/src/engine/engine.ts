@@ -1,7 +1,6 @@
 import type { AtlasEvent, Dataset } from "@atlas/core";
-
-import { Captions } from "../captions";
 import type { CameraNudge } from "../camera";
+import { Captions } from "../captions";
 import { CameraDirector } from "../director";
 import { Fleet, type Happening } from "../fleet";
 import { GalaxyLayout } from "../layout";

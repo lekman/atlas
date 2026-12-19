@@ -2,7 +2,7 @@
  * Watches the gh-events folder, so a change is read soon after it happens
  * rather than on the next tick of the reader's timer.
  */
-import { watch, type FSWatcher } from "node:fs";
+import { type FSWatcher, watch } from "node:fs";
 
 /** The folder watcher and the read it has scheduled, if any. */
 export interface Watching {

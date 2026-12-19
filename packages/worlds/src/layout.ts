@@ -15,14 +15,14 @@
  * the orbit, and open questions sit inward of what they block.
  */
 import {
-  isOnMap,
-  orderByUrgency,
-  workstreamsOfClient,
   type BacklogItem,
   type Client,
   type Dataset,
   type Decision,
+  isOnMap,
+  orderByUrgency,
   type Question,
+  workstreamsOfClient,
 } from "@atlas/core";
 
 import type { Bounds, Point } from "./camera";

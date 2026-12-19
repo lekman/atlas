@@ -1,21 +1,22 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
-import type { AccountSwitchEvent, AtlasEvent } from "@atlas/core";
-import { sampleDataset } from "@atlas/fixtures";
+
 import { beforeEach, describe, expect, test } from "bun:test";
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { AccountSwitchEvent, AtlasEvent } from "@atlas/core";
+import { sampleDataset } from "@atlas/fixtures";
 
 import {
-  commandLineLauncher,
-  createAccountSwitcher,
-  decideSwitch,
-  launcherArguments,
-  openDatabase,
   type AccountLimitState,
   type AccountSwitchSettings,
   type AtlasDatabase,
+  commandLineLauncher,
+  createAccountSwitcher,
+  decideSwitch,
   type LimitedSession,
+  launcherArguments,
+  openDatabase,
   type RestartRequest,
   type SessionLauncher,
 } from "../src";

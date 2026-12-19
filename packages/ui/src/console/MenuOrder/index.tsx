@@ -3,7 +3,7 @@
 import { ConsoleIcon } from "../ConsoleIcon";
 import { RailHidden } from "../rail-hidden";
 import { RailOrder } from "../rail-order";
-import { sectionNames, type Section } from "../sections";
+import { type Section, sectionNames } from "../sections";
 
 /** What the order list shows and reports. */
 export interface MenuOrderProps {

@@ -1,7 +1,7 @@
-import { sampleDataset } from "@atlas/fixtures";
 import { beforeEach, describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
-import { openDatabase, seedDataset, type AtlasDatabase } from "./index";
+import { type AtlasDatabase, openDatabase, seedDataset } from "./index";
 import { wantedAgents } from "./roster-wanted";
 
 describe("wantedAgents", () => {

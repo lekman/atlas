@@ -12,9 +12,16 @@
  * moon, lanterns along the paths and at each bed's entrance, lit windows at
  * the Homestead, fireflies over the beds and moonflowers where work is done.
  */
-import { externalSourceNames, type Agent } from "@atlas/core";
+import { type Agent, externalSourceNames } from "@atlas/core";
 
 import type { Point } from "../camera";
+import {
+  captionInset,
+  itemLabel,
+  labelAlign,
+  workstreamCaption,
+  workstreamCaptionRise,
+} from "../labels";
 import {
   decisionPosition,
   itemPosition,
@@ -29,6 +36,7 @@ import {
   bodyScale,
   curveBetween,
   itemSide,
+  type LabelOptions,
   labelScale,
   pixels,
   pulsePhase,
@@ -37,15 +45,7 @@ import {
   showsAgentName,
   showsAgentStatus,
   withAlpha,
-  type LabelOptions,
 } from "../paint";
-import {
-  captionInset,
-  itemLabel,
-  labelAlign,
-  workstreamCaption,
-  workstreamCaptionRise,
-} from "../labels";
 import { hashString, seededRandom } from "../random";
 import type { PaintContext, WorldPainter } from "../types";
 import { bedRadius, bedSize, traceBed, yardSize } from "./beds";
@@ -61,11 +61,11 @@ import {
 import { drawHomestead, drawYard } from "./homestead";
 import {
   fireflies,
+  type Lantern,
   lanternBody,
   lanternPool,
   moonlight,
   moonlitRims,
-  type Lantern,
 } from "./night";
 import { gardenLook, gardenerTypefaces as type } from "./palette";
 import { drawPlant } from "./plants";

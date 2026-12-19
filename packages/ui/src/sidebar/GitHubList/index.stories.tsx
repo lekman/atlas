@@ -2,11 +2,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
-
-import { GitHubList } from ".";
 import { STORY_NOW } from "../stories/examples";
 import { githubExample } from "../stories/github";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { GitHubList } from ".";
 
 const meta = {
   title: "Sidebar/Trackers/GitHub List",

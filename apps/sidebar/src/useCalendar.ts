@@ -2,10 +2,10 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import {
+  type CalendarEvent,
   googleEvents,
   mergeEvents,
   outlookEvents,
-  type CalendarEvent,
 } from "@atlas/ui/sidebar";
 import { useMemo } from "react";
 

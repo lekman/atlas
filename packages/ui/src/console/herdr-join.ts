@@ -1,7 +1,7 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 import { HerdrJoin } from "@atlas/core";
 
-import { agentState, type AgentRecord } from "./agent-state";
+import { type AgentRecord, agentState } from "./agent-state";
 import type { HerdrTerminal } from "./herdr-terminal";
 
 const normal = (text: string) => HerdrJoin.normal(text);

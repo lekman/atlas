@@ -4,11 +4,11 @@ import remarkGfm from "remark-gfm";
 import { CodeHighlight, type CodeNode } from "../code-highlight";
 import { FencedPictures } from "../fenced-pictures";
 import { MarkdownSafety } from "../markdown-safety";
+import { PullRequestReference } from "../PullRequestText";
 import {
   PULL_REQUEST_ATTRIBUTE,
   PullRequestMarkdown,
 } from "../pull-request-markdown";
-import { PullRequestReference } from "../PullRequestText";
 import { CodeBlock } from "./CodeBlock";
 import { MermaidDiagram } from "./MermaidDiagram";
 import { SvgPicture } from "./SvgPicture";

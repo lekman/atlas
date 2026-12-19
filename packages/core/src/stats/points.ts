@@ -1,10 +1,10 @@
 import type { Effort } from "../model";
 import type { MapStatsTally } from "./map-stats";
 import {
-  orePerEffort,
-  xpPerValue,
   type BusinessValue,
   type FinishedTask,
+  orePerEffort,
+  xpPerValue,
 } from "./types";
 
 /** The points a finished task gives, and the tally of a set of tasks. */

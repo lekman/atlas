@@ -11,7 +11,7 @@ import type {
   SessionReaderContext,
 } from "./session-reader-context";
 import type { UnknownSession } from "./session-sort";
-import { sessionRows, type SessionRow } from "./session-state";
+import { type SessionRow, sessionRows } from "./session-state";
 
 /** The unknown sessions of one poll, by lower-case name. */
 export type Unknown = ReadonlyMap<string, UnknownSession>;

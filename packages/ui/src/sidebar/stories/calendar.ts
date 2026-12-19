@@ -1,5 +1,5 @@
 /** An invented week for the calendar stories. */
-import { agendaDays, mergeEvents, type CalendarEvent } from "../calendar/model";
+import { agendaDays, type CalendarEvent, mergeEvents } from "../calendar/model";
 import { STORY_NOW } from "./examples";
 
 const on = (dayOffset: number, h: number, m: number) => {

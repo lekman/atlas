@@ -9,12 +9,12 @@
  * thrown, so one bad row cannot stop the server.
  */
 export { Claimants, claimantOf, summariseUnknownClaims } from "./claimants";
-export { MergeRecords, type DanglingCount } from "./merge-records";
+export { type DanglingCount, MergeRecords } from "./merge-records";
 export { mergeTasks, TaskMerge } from "./merge-tasks";
 export { ClientScope, onlyClients } from "./only-clients";
 export { ItemLogRows, mapItemLogRows } from "./rows/item-log-rows";
-export { RecentActions } from "./rows/recent-actions";
 export { mapTaskRows, TaskRowMapping } from "./rows/map-task-rows";
+export { RecentActions } from "./rows/recent-actions";
 export { RowValues } from "./rows/row-values";
 export type {
   ActionRow,
@@ -27,8 +27,8 @@ export type {
 } from "./rows/types";
 export { TaskActors } from "./task-actors";
 export {
-  noUnknownClaimers,
   type MergedDataset,
+  noUnknownClaimers,
   type TaskAction,
   type TaskClaim,
   type TaskRecords,
@@ -36,4 +36,4 @@ export {
   type UnknownClaim,
   type UnknownClaimers,
 } from "./types";
-export { WorkingOn, type ClaimedWork } from "./working-on";
+export { type ClaimedWork, WorkingOn } from "./working-on";

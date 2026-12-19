@@ -1,5 +1,5 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import { needsYou, type Dataset } from "@atlas/core";
+import { type Dataset, needsYou } from "@atlas/core";
 import type { World } from "@atlas/worlds";
 import type { ReactNode } from "react";
 

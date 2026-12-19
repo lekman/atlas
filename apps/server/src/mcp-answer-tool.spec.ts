@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import { openMcp, type McpHarness } from "../tests/fixtures/mcp-client";
+import { type McpHarness, openMcp } from "../tests/fixtures/mcp-client";
 import { readDataset } from "./store";
 
 let mcp: McpHarness;

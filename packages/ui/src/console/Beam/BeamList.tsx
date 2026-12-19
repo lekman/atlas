@@ -1,8 +1,8 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { SectionHeading } from "../SectionHeading";
-import { BeamAsks } from "./beam-asks";
 import { BeamGroup } from "./BeamGroup";
 import { BeamSearch } from "./BeamSearch";
+import { BeamAsks } from "./beam-asks";
 import type { BeamListProps } from "./types";
 
 /**

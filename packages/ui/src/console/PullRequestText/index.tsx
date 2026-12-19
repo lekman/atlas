@@ -1,11 +1,10 @@
 import { type PullRequestLookup, PullRequestMentions } from "@atlas/core";
 import { Fragment, useContext, useEffect, useState } from "react";
-
+import { PullRequestLink } from "../PullRequestLink";
 import {
   PullRequestCards,
   type PullRequestFinder,
 } from "../pull-request-cards";
-import { PullRequestLink } from "../PullRequestLink";
 
 /** What a piece of text with pull request references shows. */
 export interface PullRequestTextProps {

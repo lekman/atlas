@@ -4,8 +4,8 @@ import { formatAgo } from "../../sidebar/format";
 import type { WaitingItem } from "../../sidebar/waiting/model";
 import type { AskReply } from "../ask-reply";
 import type { HerdrAskForm } from "../herdr-ask-form";
-import { QuestionDrafts } from "../question-drafts";
 import { QuestionForm } from "../QuestionForm";
+import { QuestionDrafts } from "../question-drafts";
 
 /** What the open Herdr ask shows in Beam, and where its answer goes. */
 export interface HerdrAskDetailProps {

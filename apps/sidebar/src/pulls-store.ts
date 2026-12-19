@@ -1,8 +1,8 @@
 import type { Runtime } from "@atlas/runtime";
 import {
   detailsKey,
-  readPulls,
   type PullsDoc,
+  readPulls,
   type WorkItem,
 } from "@atlas/ui/sidebar";
 import { Failure } from "./failure";

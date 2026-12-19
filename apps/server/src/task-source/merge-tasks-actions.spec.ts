@@ -2,14 +2,15 @@
  * An agent works on the items it acts on through the task tools, from the
  * task database's rows to the merged dataset. Every name is invented.
  */
+
+import { describe, expect, test } from "bun:test";
 import { type Agent, type Dataset, findBrokenReferences } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { describe, expect, test } from "bun:test";
 
 import { mergeTasks } from "./merge-tasks";
 import { onlyClients } from "./only-clients";
-import { RecentActions } from "./rows/recent-actions";
 import { mapTaskRows } from "./rows/map-task-rows";
+import { RecentActions } from "./rows/recent-actions";
 import type { ActionRow } from "./rows/types";
 import { itemRow, taskRows } from "./test/invented-rows";
 

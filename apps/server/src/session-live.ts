@@ -3,7 +3,7 @@
  * belongs to the account whose folder holds its file, and a process seen in
  * two folders counts once, in the first.
  */
-import { usageLimitIsActive, type UsageLimit } from "@atlas/collector";
+import { type UsageLimit, usageLimitIsActive } from "@atlas/collector";
 
 import { readSessionDirectory } from "./session-directory";
 import type { Session } from "./session-file";

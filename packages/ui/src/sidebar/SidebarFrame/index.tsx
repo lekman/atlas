@@ -1,7 +1,7 @@
 import type { Lighting } from "@atlas/worlds/looks";
 import type { ReactNode } from "react";
 
-import { worldFrameStyle, type SidebarWorldId } from "../theme/worlds";
+import { type SidebarWorldId, worldFrameStyle } from "../theme/worlds";
 
 import "../sidebar.css";
 

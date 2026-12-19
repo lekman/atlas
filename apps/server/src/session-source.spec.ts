@@ -1,22 +1,23 @@
 // biome-ignore-all lint/correctness/noUnsafeOptionalChaining: baseline in architecture.json
-import { Dataset } from "@atlas/core";
-import { sampleDataset } from "@atlas/fixtures";
+
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Dataset } from "@atlas/core";
+import { sampleDataset } from "@atlas/fixtures";
 
 import {
+  type Api,
+  type AtlasDatabase,
   createApi,
   createSessionReader,
   dockedNote,
   listEvents,
   openDatabase,
   readDataset,
-  seedDataset,
-  type Api,
-  type AtlasDatabase,
   type SessionReader,
+  seedDataset,
 } from "./index";
 import * as schema from "./schema";
 import { agent, sessionFile } from "./tests/session-fixtures";

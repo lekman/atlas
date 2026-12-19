@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { MapStats, MapStatsBuilder } from "@atlas/core";
 
 import { sampleToday } from "./day-plan";
-import { sampleMapStats, SampleStats } from "./stats";
+import { SampleStats, sampleMapStats } from "./stats";
 
 const invented = new Set(["halcyon", "kestrel", "larchwood"]);
 

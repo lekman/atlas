@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import {
+  type AccountsFileBody,
   copyMcpServers,
   defaultFolder,
   displayFolder,
@@ -16,7 +17,6 @@ import {
   serialiseAccountsFile,
   validAccountName,
   validEmail,
-  type AccountsFileBody,
 } from "./accounts";
 import { folderFile } from "./claude";
 import {

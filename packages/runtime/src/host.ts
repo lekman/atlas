@@ -6,8 +6,9 @@
  * artifact, Storybook or a plain browser there is no host, and the page
  * shows details in the sidebar as it always has.
  */
-import type { HostApi, HostMode, RuntimeError } from "./types";
+
 import { toRuntimeError } from "./errors";
+import type { HostApi, HostMode, RuntimeError } from "./types";
 
 /** The host, checked: what the page may rely on. */
 export interface Host {

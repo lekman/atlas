@@ -7,13 +7,12 @@
  */
 import { SampleCommanderDay } from "@atlas/fixtures";
 import type { DayStates, DayView } from "@atlas/starmap-ui";
-
+import { exampleClients, STORY_NOW } from "../../sidebar/stories/examples";
 import type { RadarTicket } from "../radar";
 import type { RadarMeeting } from "../radar-day";
-import { exampleClients, STORY_NOW } from "../../sidebar/stories/examples";
 
-export { STORY_NOW };
 export { storyFinance } from "./radar-finance";
+export { STORY_NOW };
 
 /** The story day, as YYYY-MM-DD. */
 export const STORY_DATE = "2026-03-12";

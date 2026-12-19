@@ -4,31 +4,31 @@
  */
 export {
   HostLineChart,
+  type HostLineChartProps,
   pointTime,
   pointValue,
-  type HostLineChartProps,
 } from "../HostLineChart";
+export {
+  type HostNetwork,
+  type HostNetworkDoc,
+  isHostNetworkDoc,
+  type NetworkReport,
+  networkFor,
+  type TailscaleDevice,
+} from "../network";
 export { ShieldDetail, type ShieldDetailProps } from "../ShieldDetail";
-export { shieldRows, ShieldsList, type ShieldsListProps } from "../ShieldsList";
+export { ShieldsList, type ShieldsListProps, shieldRows } from "../ShieldsList";
 export {
   hostState,
   hostSummary,
+  type IntegrationInput,
   integrationRow,
   integrationState,
   relayRow,
-  shieldAlerts,
-  shieldStateNames,
-  SYNC_ALERT_MS,
-  SYNC_WARN_MS,
-  type IntegrationInput,
   type ShieldRow,
   type ShieldState,
+  SYNC_ALERT_MS,
+  SYNC_WARN_MS,
+  shieldAlerts,
+  shieldStateNames,
 } from "../shields";
-export {
-  isHostNetworkDoc,
-  networkFor,
-  type HostNetwork,
-  type HostNetworkDoc,
-  type NetworkReport,
-  type TailscaleDevice,
-} from "../network";

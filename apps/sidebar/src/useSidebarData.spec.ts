@@ -1,7 +1,6 @@
 import { describe, expect, it } from "bun:test";
-
-import { defineSidebarConfig, fakeRuntime, probe } from "./console/tests/probe";
 import type { SidebarConfig } from "./config";
+import { defineSidebarConfig, fakeRuntime, probe } from "./console/tests/probe";
 
 defineSidebarConfig();
 const { useSidebarData } = await import("./useSidebarData");

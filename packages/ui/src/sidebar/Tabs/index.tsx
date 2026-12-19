@@ -1,8 +1,7 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
-
-import type { IconName, LogoName } from "../icons";
+import { type KeyboardEvent, type ReactNode, useRef } from "react";
 import { Icon, Logo } from "../Icon";
+import type { IconName, LogoName } from "../icons";
 
 export interface SidebarTabItem {
   id: string;

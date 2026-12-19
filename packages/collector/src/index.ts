@@ -11,9 +11,9 @@
  * The approach follows Agent-Quest (github.com/FulAppiOS/Agent-Quest, MIT):
  * read the local logs instead of asking agents to report.
  */
-import { activities, type Activity, type AgentStatus } from "@atlas/core";
+import { type Activity, type AgentStatus, activities } from "@atlas/core";
 
-export { activities, type Activity };
+export { type Activity, activities };
 
 /** The session record fields the collector keeps, from ~/.claude/sessions/<pid>.json. */
 export interface SessionRecord {

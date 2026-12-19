@@ -1,5 +1,5 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
-import { quadrantOf, QUADRANTS, type WorkItem } from "@atlas/ui/sidebar";
+import { QUADRANTS, quadrantOf, type WorkItem } from "@atlas/ui/sidebar";
 
 import { type Commander, requestId } from "./useCommander";
 

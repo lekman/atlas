@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { AtlasCopy } from "./atlas-copy";
 import { Retention } from "./retention";
 import type { TasksCopy } from "./tasks-copy";
-import { FILES, type BackupSettings, type Manifest } from "./types";
+import { type BackupSettings, FILES, type Manifest } from "./types";
 
 const UNFINISHED = ".unfinished";
 

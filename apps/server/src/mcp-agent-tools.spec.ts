@@ -1,7 +1,7 @@
-import { sampleDataset } from "@atlas/fixtures";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { sampleDataset } from "@atlas/fixtures";
 
-import { openMcp, type McpHarness } from "../tests/fixtures/mcp-client";
+import { type McpHarness, openMcp } from "../tests/fixtures/mcp-client";
 import { listEvents, readDataset } from "./store";
 
 let mcp: McpHarness;

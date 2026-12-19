@@ -1,6 +1,6 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { formatAgo } from "../../sidebar/format";
-import { agentState, STATIONS, type AgentRecord } from "../agent-state";
+import { type AgentRecord, agentState, STATIONS } from "../agent-state";
 
 export interface LiveMapProps {
   agent: AgentRecord;

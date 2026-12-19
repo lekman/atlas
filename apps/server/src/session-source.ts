@@ -41,11 +41,11 @@ import {
 } from "./session-reader-context";
 import type { AgentSessionState } from "./session-state";
 
-export { processIsAlive, readSessionDirectory } from "./session-directory";
 export type { SessionRead } from "./session-directory";
+export { processIsAlive, readSessionDirectory } from "./session-directory";
 export { dockedAgentId, dockedNote, sessionSlug } from "./session-docked";
-export { parseSessionFile, sessionStatuses } from "./session-file";
 export type { Session, SessionStatus } from "./session-file";
+export { parseSessionFile, sessionStatuses } from "./session-file";
 export { noSessionSource, type SessionHealth } from "./session-health";
 export type { LimitedSession } from "./session-limit-signal";
 export type { SessionFolder } from "./session-live";

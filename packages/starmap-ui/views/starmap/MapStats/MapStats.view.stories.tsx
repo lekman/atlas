@@ -3,9 +3,8 @@ import { sampleDataset } from "@atlas/fixtures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
-
-import { STORY_STATS } from "../../stories/storyStats";
 import { THEME } from "../../stories/StoryTheme";
+import { STORY_STATS } from "../../stories/storyStats";
 import { MapStats } from "./MapStats.view";
 
 const stand = {

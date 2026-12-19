@@ -1,5 +1,5 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
-import { movesFor, type MenuItem, type Range } from "@atlas/ui/console";
+import { type MenuItem, movesFor, type Range } from "@atlas/ui/console";
 import type { WorkItem } from "@atlas/ui/sidebar";
 
 import { PENDING_NOTE } from "../moves";

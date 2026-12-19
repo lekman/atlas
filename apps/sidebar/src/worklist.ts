@@ -1,9 +1,9 @@
 import {
+  type CalendarEvent,
   foldKeys,
   QUADRANTS,
-  wallTime,
-  type CalendarEvent,
   type WorkItem,
+  wallTime,
 } from "@atlas/ui/sidebar";
 
 /**

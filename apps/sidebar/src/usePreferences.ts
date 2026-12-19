@@ -1,19 +1,20 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
+
+import { isSidebarWorld, type SidebarWorldId } from "@atlas/ui/sidebar";
 import {
+  type AmbiencePlayer,
   createAmbiencePlayer,
   createSoundPlayer,
   defaultSoundSettings,
   isBackgroundChoice,
-  lightingPreferences,
-  resolveLighting,
-  worldLooks as worlds,
-  type AmbiencePlayer,
   type Lighting,
   type LightingPreference,
+  lightingPreferences,
+  resolveLighting,
   type SoundCue,
   type SoundSettings,
+  worldLooks as worlds,
 } from "@atlas/worlds/looks";
-import { isSidebarWorld, type SidebarWorldId } from "@atlas/ui/sidebar";
 import { useEffect, useRef, useState } from "react";
 
 import { KEYS, load, save } from "./storage";

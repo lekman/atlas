@@ -1,12 +1,11 @@
 import { sampleDataset } from "@atlas/fixtures";
-import { defaultSoundSettings, worlds, type WorldId } from "@atlas/worlds";
+import { defaultSoundSettings, type WorldId, worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef } from "react";
 import { expect, fn, within } from "storybook/test";
-
+import { storyLighting, storyWorld } from "../../stories/WorldFrame";
 import { worldStyle } from "../../theme";
 import { useAtlasMap } from "../../useAtlasMap";
-import { storyLighting, storyWorld } from "../../stories/WorldFrame";
 import { ShellMap } from "./ShellMap";
 import type { AtlasMode } from "./types";
 

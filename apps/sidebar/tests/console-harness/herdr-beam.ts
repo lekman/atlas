@@ -2,8 +2,8 @@ import { join } from "node:path";
 
 import {
   backIfSingle,
-  callArrives,
   type Check,
+  callArrives,
   openSection,
   shows,
 } from "./page";

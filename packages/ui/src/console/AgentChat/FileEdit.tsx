@@ -1,8 +1,7 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { useId, useState } from "react";
-
-import type { FileEditChange } from "../file-change";
 import { FileCalls } from "../file-calls";
+import type { FileEditChange } from "../file-change";
 import { CallLine } from "./CallLine";
 import { CallResult } from "./CallResult";
 import { DiffLines } from "./DiffLines";

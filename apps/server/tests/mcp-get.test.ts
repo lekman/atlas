@@ -1,7 +1,7 @@
+import { expect, test } from "bun:test";
 import { sampleDataset } from "@atlas/fixtures";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { expect, test } from "bun:test";
 
 import { createApi, openDatabase, seedDataset } from "../src";
 import { refuseMcpMethod } from "../src/mcp-method";

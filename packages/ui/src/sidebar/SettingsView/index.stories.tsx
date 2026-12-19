@@ -6,10 +6,9 @@ import {
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { SettingsView } from ".";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
 import type { SidebarWorldId } from "../theme/worlds";
+import { SettingsView } from ".";
 
 const meta = {
   title: "Sidebar/Settings",

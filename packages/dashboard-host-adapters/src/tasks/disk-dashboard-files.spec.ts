@@ -9,9 +9,9 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  type Clock,
   DashboardEdit,
   DashboardLines,
-  type Clock,
 } from "@atlas/dashboard-host";
 import { DiskDashboardFiles } from "./disk-dashboard-files";
 

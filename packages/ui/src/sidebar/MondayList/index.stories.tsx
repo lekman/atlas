@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-
-import { MondayList } from ".";
 import { RequestLine } from "../RequestLine";
 import { RowButton } from "../RowButton";
 import { STORY_NOW } from "../stories/examples";
 import { mondayExample } from "../stories/monday";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { MondayList } from ".";
 
 const meta = {
   title: "Sidebar/Trackers/Monday List",

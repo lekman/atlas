@@ -2,8 +2,8 @@ import { describe, expect, it } from "bun:test";
 
 import {
   AgentDispatchOutcome,
-  dispatchRules,
   DispatchOutcome,
+  dispatchRules,
 } from "./dispatch-rules";
 
 describe("dispatch rules", () => {

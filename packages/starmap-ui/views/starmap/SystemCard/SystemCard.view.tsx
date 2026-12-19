@@ -1,6 +1,6 @@
 import { HudShape } from "../hud";
-import type { SystemStats } from "../stats";
 import { StreakMark } from "../StreakMark";
+import type { SystemStats } from "../stats";
 import { TallyLine } from "../TallyLine";
 
 /** Props of one system's stats card. */

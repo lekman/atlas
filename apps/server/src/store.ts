@@ -4,7 +4,7 @@
  * event: the event is added to the log and its effect is written in the same
  * transaction, so the log and the records never disagree.
  */
-import { AtlasEvent, Dataset, planLaunch, type Decision } from "@atlas/core";
+import { AtlasEvent, Dataset, type Decision, planLaunch } from "@atlas/core";
 import { asc, desc, eq, gt } from "drizzle-orm";
 
 import type { AtlasDatabase } from "./database";

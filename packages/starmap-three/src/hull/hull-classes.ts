@@ -4,8 +4,8 @@ import type { Box3, BufferGeometry } from "three";
 
 import { CarrierHull } from "./carrier-hull";
 import { CorvetteHull } from "./corvette-hull";
-import type { HullLevel } from "./hull-detail";
 import { FrigateHull } from "./frigate-hull";
+import type { HullLevel } from "./hull-detail";
 
 /** One hull class: its name, its length in metres, and how to build it. */
 export interface HullClass {

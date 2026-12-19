@@ -11,8 +11,8 @@
  * unknown (dashed ring).
  */
 import { formatAgo } from "../sidebar/format";
-import { hostLevel, seenText, type HostStat } from "../sidebar/hosts/model";
-import { relayWords, type RelayState } from "./layout";
+import { type HostStat, hostLevel, seenText } from "../sidebar/hosts/model";
+import { type RelayState, relayWords } from "./layout";
 
 export type ShieldState = "ok" | "warn" | "alert" | "unknown";
 

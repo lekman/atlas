@@ -2,19 +2,19 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import { trackerSystem, ticketLabel } from "../../sidebar/details/model";
+import { ticketLabel, trackerSystem } from "../../sidebar/details/model";
 import { LOGOS } from "../../sidebar/icons";
 import { safeUrl } from "../../sidebar/trackers/model";
-import { SectionHeading } from "../SectionHeading";
-import { SegmentedSwitch } from "../SegmentedSwitch";
 import {
-  logDays,
-  logWeeks,
-  pointsOf,
   type LogItem,
   type LogPeriod,
   type LogView,
+  logDays,
+  logWeeks,
+  pointsOf,
 } from "../log";
+import { SectionHeading } from "../SectionHeading";
+import { SegmentedSwitch } from "../SegmentedSwitch";
 
 export interface LogListProps {
   view: LogView;

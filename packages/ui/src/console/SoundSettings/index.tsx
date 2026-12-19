@@ -1,11 +1,11 @@
 // biome-ignore-all lint/a11y/useAriaPropsForRole: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import {
-  backgrounds,
   type BackgroundChoice,
+  backgrounds,
+  type SoundSettings as Sound,
   type SoundCategory,
   type SoundCue,
-  type SoundSettings as Sound,
 } from "@atlas/worlds/looks";
 import { useId } from "react";
 

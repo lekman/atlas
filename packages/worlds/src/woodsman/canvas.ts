@@ -8,9 +8,16 @@
  * questions unmarked forks in the mist, decisions blazed trees. Home is Base
  * Camp, tents around a fire.
  */
-import { externalSourceNames, isVessel, type Agent } from "@atlas/core";
+import { type Agent, externalSourceNames, isVessel } from "@atlas/core";
 
 import type { Point } from "../camera";
+import {
+  captionInset,
+  itemLabel,
+  labelAlign,
+  workstreamCaption,
+  workstreamCaptionRise,
+} from "../labels";
 import {
   decisionPosition,
   itemPosition,
@@ -32,13 +39,6 @@ import {
   showsAgentStatus,
   withAlpha,
 } from "../paint";
-import {
-  captionInset,
-  itemLabel,
-  labelAlign,
-  workstreamCaption,
-  workstreamCaptionRise,
-} from "../labels";
 import { hashString, seededRandom } from "../random";
 import type { PaintContext, WorldPainter } from "../types";
 import {
@@ -52,9 +52,9 @@ import {
   homeClearingRadius,
   knollRadius,
   outlineRadius,
+  type Terrain,
   terrainOf,
   traceOutline,
-  type Terrain,
 } from "./terrain";
 import { woodsmanStatusNames, woodsmanVocabulary } from "./vocabulary";
 

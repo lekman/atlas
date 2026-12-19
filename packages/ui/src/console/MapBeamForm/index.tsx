@@ -4,8 +4,8 @@ import {
   type HerdrAskForm,
   HerdrAskForms,
 } from "../herdr-ask-form";
-import { QuestionDrafts } from "../question-drafts";
 import { QuestionForm } from "../QuestionForm";
+import { QuestionDrafts } from "../question-drafts";
 
 /** What a beam's own answer form on the Map shows, and where its answer goes. */
 export interface MapBeamFormProps {

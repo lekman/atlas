@@ -1,7 +1,7 @@
 import type { AgentRecord } from "../agent-state";
 import { isOrchestrator } from "../herdr";
-import { AgentRow } from "./AgentRow";
 import type { AgentsListProps } from ".";
+import { AgentRow } from "./AgentRow";
 
 /** What one system's group in the agents list shows and does. */
 export interface AgentGroupProps

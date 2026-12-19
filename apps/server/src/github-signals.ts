@@ -8,10 +8,10 @@
  * of the items it matched. Nothing in it is text anyone wrote on GitHub.
  */
 import {
-  Identifier,
   type AlertSeverity,
   type AlertType,
   type GithubSignalEvent,
+  Identifier,
 } from "@atlas/core";
 
 import type {

@@ -20,17 +20,16 @@ export const worlds = {
   doctor,
 } satisfies Record<string, World>;
 
-export { isWorldId, worldIds, worldLooks, type WorldId } from "./looks";
-
-export { astronomer, doctor, gardener, mariner, samurai, woodsman };
+export * from "./ambience";
 export * from "./camera";
 export * from "./labels";
 export * from "./layout";
 export * from "./lighting";
+export { isWorldId, type WorldId, worldIds, worldLooks } from "./looks";
 export * from "./paint";
 export * from "./planned";
 export * from "./scene";
-export * from "./ambience";
 export * from "./sound";
 export * from "./svg";
 export type * from "./types";
+export { astronomer, doctor, gardener, mariner, samurai, woodsman };

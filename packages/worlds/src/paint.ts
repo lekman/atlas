@@ -5,13 +5,13 @@
  * pointer input, and the small helpers painters use.
  */
 import {
-  clientOfAgent,
-  isVessel,
   type Agent,
   type BacklogItem,
+  clientOfAgent,
+  isVessel,
 } from "@atlas/core";
 
-import { worldToScreen, type Point } from "./camera";
+import { type Point, worldToScreen } from "./camera";
 import { decisionPosition, itemPosition, questionPosition } from "./layout";
 import { paletteFor } from "./lighting";
 import { vesselScale } from "./scene";

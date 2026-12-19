@@ -2,11 +2,11 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  type DecisionRule,
   judge,
+  type RepeatedAsk,
   ruleFor,
   verdictText,
-  type DecisionRule,
-  type RepeatedAsk,
 } from "../src/sidebar/decisions/model";
 
 const guards = [{ category: "production", why: "Hospitals run on it" }];

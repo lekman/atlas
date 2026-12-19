@@ -10,10 +10,10 @@
  * system: the client they belong to.
  */
 import {
+  type Band,
   EFFORTS,
   itemsFor,
   quadrantOf,
-  type Band,
   type WorkItem,
 } from "../sidebar/worklist/model";
 

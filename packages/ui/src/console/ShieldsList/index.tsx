@@ -5,11 +5,11 @@ import { SectionHeading } from "../SectionHeading";
 import {
   hostState,
   hostSummary,
+  type IntegrationInput,
   integrationRow,
   relayRow,
-  shieldStateNames,
-  type IntegrationInput,
   type ShieldRow,
+  shieldStateNames,
 } from "../shields";
 
 export interface ShieldsListProps {

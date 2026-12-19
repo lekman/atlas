@@ -4,17 +4,17 @@
 import {
   type AgentStatus,
   clientOfAgent,
-  findRecord,
-  isOnMap,
-  orderByUrgency,
   type Dataset,
   type DetailsDocument,
   type DevelopmentTracking,
+  findRecord,
+  isOnMap,
+  orderByUrgency,
   type TrackedIssue,
   type TrackedPullRequest,
 } from "@atlas/core";
-import { workstreamTerm, type World } from "@atlas/worlds";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { type World, workstreamTerm } from "@atlas/worlds";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 
 import { longDay } from "../../dates";
 import { DetailsReader } from "../DetailsReader";

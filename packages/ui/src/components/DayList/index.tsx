@@ -2,16 +2,16 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import {
   arrangeDay,
-  isCarriedOver,
-  isNotWorthIt,
-  isSized,
-  nextDay,
-  priorityOf,
   type BacklogItem,
   type Band,
   type Client,
   type DayPlan,
+  isCarriedOver,
+  isNotWorthIt,
+  isSized,
+  nextDay,
   type Priority,
+  priorityOf,
 } from "@atlas/core";
 import { useId } from "react";
 

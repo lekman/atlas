@@ -4,7 +4,7 @@ import type { AgentStatus, AtlasEvent } from "@atlas/core";
 import type { Fleet } from "./fleet";
 import { OutsideEvents } from "./outside";
 import { ShipPlaces } from "./places";
-import { HOLD, type Happening, type Ship } from "./types";
+import { type Happening, HOLD, type Ship } from "./types";
 
 /**
  * What each Atlas event does to the fleet: a message is a tight beam; a

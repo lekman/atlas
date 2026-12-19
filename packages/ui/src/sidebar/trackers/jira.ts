@@ -3,7 +3,7 @@
  * Jira issues as the Mac's sync stores them at `board/jira`: the issues
  * assigned to the operator that aren't done, or why the sync failed.
  */
-import { priorityOf, type Priority } from "./model";
+import { type Priority, priorityOf } from "./model";
 
 export interface JiraIssue {
   key: string;

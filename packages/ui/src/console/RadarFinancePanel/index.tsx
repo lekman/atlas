@@ -1,10 +1,11 @@
 // biome-ignore-all lint/style/useImportType: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import { type RadarFinance } from "../radar-day";
+
 import { RadarFinanceBars } from "../RadarFinanceBars";
 import { RadarForecast } from "../RadarForecast";
 import { RadarHoursTable } from "../RadarHoursTable";
 import { RadarMovements } from "../RadarMovements";
+import { type RadarFinance } from "../radar-day";
 
 /** What the RadarFinancePanel component draws from. */
 export interface RadarFinancePanelProps {

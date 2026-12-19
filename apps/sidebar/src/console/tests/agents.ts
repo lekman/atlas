@@ -5,8 +5,8 @@
  * Atlas agent is named after.
  */
 import {
-  HERDR_SYSTEM,
   type AgentRecord,
+  HERDR_SYSTEM,
   type HerdrTerminal,
 } from "@atlas/ui/console";
 

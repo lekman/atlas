@@ -1,13 +1,12 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import { useLayoutEffect, useRef, useState } from "react";
-
+import { RadarCalendarDay } from "../RadarCalendarDay";
+import { RadarCalendarToolbar } from "../RadarCalendarToolbar";
 import {
   CalendarGrid,
   type CalendarSpan,
   type RadarMeeting,
 } from "../radar-day";
-import { RadarCalendarDay } from "../RadarCalendarDay";
-import { RadarCalendarToolbar } from "../RadarCalendarToolbar";
 
 /** What the RadarCalendar component draws from, and what it reports. */
 export interface RadarCalendarProps {

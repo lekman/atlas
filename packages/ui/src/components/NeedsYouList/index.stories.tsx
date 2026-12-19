@@ -2,13 +2,12 @@ import { sampleDataset } from "@atlas/fixtures";
 import { worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { NeedsYouList } from ".";
 import {
   storyLighting,
   storyWorld,
   WorldFrame,
 } from "../../stories/WorldFrame";
+import { NeedsYouList } from ".";
 
 const meta = {
   title: "Components/Needs You List",

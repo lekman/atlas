@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 
 import {
   agendaDays,
+  type CalendarEvent,
   feedEvents,
   googleEvents,
   mergeEvents,
@@ -11,7 +12,6 @@ import {
   outlookTime,
   upcomingCount,
   wallTime,
-  type CalendarEvent,
 } from "../src/sidebar";
 
 const HOME = "Europe/London";

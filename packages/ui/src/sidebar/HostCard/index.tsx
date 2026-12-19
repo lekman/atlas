@@ -1,15 +1,15 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import { useId, type CSSProperties } from "react";
+import { type CSSProperties, useId } from "react";
 
 import {
   HOST_LINES,
   HOST_METRICS,
+  type HostStat,
   hostLevel,
   metricName,
-  seenText,
   SPARK,
+  seenText,
   sparkline,
-  type HostStat,
 } from "../hosts/model";
 
 export interface HostCardProps {

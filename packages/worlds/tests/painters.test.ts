@@ -13,11 +13,11 @@ import { sampleDataset, sampleScript } from "@atlas/fixtures";
 
 import {
   fitCamera,
+  type PaintContext,
   paintScene,
   Scene,
-  worlds,
-  type PaintContext,
   type Synthesiser,
+  worlds,
 } from "../src";
 
 /** Records every call; anything not listed returns a no-op function. */

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  type ClaudeRuntime,
   createFakeRuntime,
   openTaskDetails,
+  Runtime,
   readHost,
   readHostMode,
-  Runtime,
-  type ClaudeRuntime,
 } from "../src";
 
 describe("Runtime.host", () => {

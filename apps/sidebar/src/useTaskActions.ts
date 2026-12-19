@@ -9,7 +9,7 @@ import {
 } from "@atlas/ui/sidebar";
 import { useCallback, useState } from "react";
 
-import { requestId, type Commander } from "./useCommander";
+import { type Commander, requestId } from "./useCommander";
 
 export type TaskTool = "task_done" | "task_move" | "task_state" | "task_assess";
 

@@ -9,8 +9,8 @@ import {
   readEndpoint,
 } from "./configuration-endpoint";
 import {
-  defaultDispatcherSettings,
   type DispatcherSettings,
+  defaultDispatcherSettings,
 } from "./dispatcher-rules";
 
 /** The dispatcher's settings, its name, and where it adds tasks and wakes agents. */

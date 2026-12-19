@@ -3,11 +3,11 @@ import { SavingSelect } from "./SavingSelect.view";
 import { databaseStateOf } from "./task-detail";
 import {
   DATABASE_STATE_WORDS,
-  EFFORT_CHOICES,
-  VALUE_CHOICES,
   type DatabaseState,
+  EFFORT_CHOICES,
   type GradeChange,
   type TaskDetailProps,
+  VALUE_CHOICES,
 } from "./types";
 
 /** What the Status fact draws from. */

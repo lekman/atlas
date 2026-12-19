@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 
 import { SidebarOverlays } from "./SidebarOverlays";
-import type { SidebarState } from "./useSidebar";
 import { SidebarStory, storyTask } from "./stories/SidebarStory";
+import type { SidebarState } from "./useSidebar";
 
 const ask: WaitingItem = {
   kind: "atlas",

@@ -1,9 +1,9 @@
 import type { Runtime } from "@atlas/runtime";
 import {
   ConsoleFrame,
+  type Section,
   shieldAlerts,
   shieldRows,
-  type Section,
 } from "@atlas/ui/console";
 
 import type { SidebarConfig } from "../config";

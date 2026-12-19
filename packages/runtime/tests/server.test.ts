@@ -2,10 +2,10 @@ import { describe, expect, it } from "bun:test";
 
 import {
   createServerRuntime,
-  Runtime,
-  serverRuntimeFor,
   type DocSnapshot,
+  Runtime,
   type ServerStream,
+  serverRuntimeFor,
 } from "../src";
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));

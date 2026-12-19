@@ -17,21 +17,21 @@
  * The rules themselves are pure, in `@atlas/core` (`agent-questions.ts`).
  */
 import {
-  answerAgentQuestion,
   AgentQuestion,
-  closeAgentQuestion,
-  deliveryText,
-  homeOf,
-  markDelivered,
-  newAgentQuestion,
-  settledRefusal,
   type AgentQuestionInput,
   type AgentQuestionState,
   type AnswerInput,
   type AtlasEvent,
+  answerAgentQuestion,
   type CloseInput,
+  closeAgentQuestion,
   type Dataset,
+  deliveryText,
+  homeOf,
+  markDelivered,
+  newAgentQuestion,
   type QuestionChange,
+  settledRefusal,
 } from "@atlas/core";
 import { and, asc, eq, inArray } from "drizzle-orm";
 

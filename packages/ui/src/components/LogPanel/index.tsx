@@ -1,6 +1,6 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
 import type { World } from "@atlas/worlds";
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { type KeyboardEvent, type PointerEvent, useRef } from "react";
 
 import { describeEvent } from "../../describe";
 import { logClock, withinLogWindow } from "../../logWindow";

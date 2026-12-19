@@ -1,4 +1,6 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
+
+import { describe, expect, it } from "bun:test";
 import {
   sampleCommandError,
   sampleFileCalls,
@@ -8,7 +10,6 @@ import {
   sampleTodoCalls,
   sampleTranscript,
 } from "@atlas/fixtures";
-import { describe, expect, it } from "bun:test";
 
 import { ChatItems } from "./chat-items";
 

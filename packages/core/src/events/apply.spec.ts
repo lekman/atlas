@@ -2,8 +2,8 @@ import { describe, expect, it } from "bun:test";
 
 import { Dataset } from "../model";
 import { applyEvent, EventApplication, planLaunch } from "./apply";
-import type { BackupSignalEvent } from "./backup-signal";
 import type { LaunchEvent } from "./atlas-event";
+import type { BackupSignalEvent } from "./backup-signal";
 
 const governed = {
   classification: "internal",

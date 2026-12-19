@@ -1,19 +1,19 @@
+import { beforeEach, describe, expect, test } from "bun:test";
 import type {
   AtlasEvent,
   GithubDispatchEvent as DispatchEvent,
   GithubSignalEvent,
 } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { beforeEach, describe, expect, test } from "bun:test";
 
 import {
-  createDispatcher,
-  defaultDispatcherSettings,
-  openDatabase,
   type AgentWaker,
   type AtlasDatabase,
+  createDispatcher,
   type DispatcherSettings,
+  defaultDispatcherSettings,
   type Merger,
+  openDatabase,
   type TaskApi,
   type TaskDraft,
   type WakeRequest,

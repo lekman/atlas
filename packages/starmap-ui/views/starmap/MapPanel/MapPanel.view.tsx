@@ -1,10 +1,9 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Panel } from "@atlas/starmap";
 import type { CSSProperties, ReactNode, Ref } from "react";
-
-import { MapPill, type MapPillProps } from "../MapPill";
 import { HudShape } from "../hud";
 import { HudControls } from "../hud-controls";
+import { MapPill, type MapPillProps } from "../MapPill";
 
 /** The corner a panel sits in, and shrinks towards when it collapses; bottom-center is the middle of the bottom edge. */
 export type Corner =

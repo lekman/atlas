@@ -2,13 +2,12 @@ import { sampleDataset, sampleDayPlan } from "@atlas/fixtures";
 import { worlds } from "@atlas/worlds";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { DetailsPane } from ".";
 import {
   storyLighting,
   storyWorld,
   WorldFrame,
 } from "../../stories/WorldFrame";
+import { DetailsPane } from ".";
 
 // The day plan's tasks carry the planning fields the map's dataset leaves
 // out: a tracker key, effort and value, a history and a details document.

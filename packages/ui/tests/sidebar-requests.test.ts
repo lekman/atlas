@@ -2,13 +2,13 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  type CommanderRequest,
   latestRequest,
   mergeStored,
   openRequest,
   pickUpdate,
   referenceText,
   toStore,
-  type CommanderRequest,
 } from "../src/sidebar";
 
 const req = (

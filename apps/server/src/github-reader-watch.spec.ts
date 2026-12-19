@@ -5,8 +5,8 @@ import { join } from "node:path";
 
 import {
   stopWatching,
-  watchFolder,
   type Watching,
+  watchFolder,
 } from "./github-reader-watch";
 
 let directory: string;

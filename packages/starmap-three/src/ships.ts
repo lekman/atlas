@@ -3,14 +3,14 @@ import type { StatusPalette } from "@atlas/starmap-scene";
 import { Group, type Texture } from "three";
 
 import { Colours } from "./colours";
-import { HullMaterial } from "./hull/hull-material";
 import { Disposal } from "./disposal";
 import { HullClasses } from "./hull/hull-classes";
-import { type ShipParts, ShipModel } from "./ship-model";
+import { HullMaterial } from "./hull/hull-material";
 import { type Laser, ShipLaser } from "./mining/ship-laser";
+import { ShipHulls } from "./ship-hulls";
+import { ShipModel, type ShipParts } from "./ship-model";
 import { type ShipMotion, ShipPose } from "./ship-pose";
 import { SHIP_SCALE, ShipSize, type ShipView } from "./ship-size";
-import { ShipHulls } from "./ship-hulls";
 import { SkyLight } from "./sky-light";
 
 interface Craft {

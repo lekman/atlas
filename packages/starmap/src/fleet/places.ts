@@ -1,5 +1,5 @@
-import { GalaxyLayout } from "../layout";
 import type { AgentStatus } from "@atlas/core";
+import { GalaxyLayout } from "../layout";
 
 import { type Galaxy, STAR_RADIUS, type Vector } from "../types";
 import { Vectors } from "../vectors";

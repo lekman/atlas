@@ -1,10 +1,3 @@
-import {
-  BacklogItem,
-  Dataset,
-  type AtlasEvent,
-  type GithubSignalEvent,
-} from "@atlas/core";
-import { sampleDataset } from "@atlas/fixtures";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
   appendFileSync,
@@ -15,21 +8,28 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import {
+  type AtlasEvent,
+  BacklogItem,
+  Dataset,
+  type GithubSignalEvent,
+} from "@atlas/core";
+import { sampleDataset } from "@atlas/fixtures";
 
 import {
+  type Api,
+  type AtlasDatabase,
   createApi,
   createDispatcher,
   createGithubReader,
   defaultDispatcherSettings,
+  type GithubReader,
   inventDevelopment,
   listEvents,
   openDatabase,
   readConfiguration,
   readDataset,
   seedDataset,
-  type Api,
-  type AtlasDatabase,
-  type GithubReader,
 } from "../src";
 
 const sha = "0123456789abcdef0123456789abcdef01234567";

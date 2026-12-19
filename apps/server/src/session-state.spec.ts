@@ -1,12 +1,11 @@
 import { describe, expect, test } from "bun:test";
-
+import * as schema from "./schema";
 import {
   agentSessionState,
-  sessionRows,
   type SessionRow,
+  sessionRows,
 } from "./session-state";
 import { seededDatabase, session } from "./tests/session-fixtures";
-import * as schema from "./schema";
 
 const at = new Date("2026-10-24T09:00:00Z");
 

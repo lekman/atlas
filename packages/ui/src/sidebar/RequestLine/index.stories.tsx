@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-
-import { RequestLine } from ".";
 import { STORY_NOW } from "../stories/examples";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { RequestLine } from ".";
 
 const at = (minutes: number) =>
   new Date(STORY_NOW.getTime() - minutes * 60000).toISOString();

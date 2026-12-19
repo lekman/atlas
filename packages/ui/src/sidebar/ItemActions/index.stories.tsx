@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import { ItemActions } from ".";
 import { SidebarStoryFrame } from "../stories/SidebarStoryFrame";
+import { ItemActions } from ".";
 
 const plan = fn();
 const execute = fn();

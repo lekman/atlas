@@ -27,12 +27,12 @@
  * The log holds counts and failure names only, never an agent or a task.
  */
 import {
-  isVessel,
   type AgentDispatchEvent,
   type AtlasEvent,
   type BacklogItem,
   type Dataset,
   type IdleWithWorkSignalEvent,
+  isVessel,
 } from "@atlas/core";
 
 import type { AtlasDatabase } from "./database";

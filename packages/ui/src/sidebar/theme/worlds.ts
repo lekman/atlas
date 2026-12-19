@@ -6,10 +6,10 @@
  * after the full page's. Only the worlds the sidebar offers are here.
  */
 import {
-  paletteFor,
-  worldLooks as worlds,
   type Lighting,
   type Palette,
+  paletteFor,
+  worldLooks as worlds,
 } from "@atlas/worlds/looks";
 import type { CSSProperties } from "react";
 

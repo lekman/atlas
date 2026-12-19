@@ -1,6 +1,6 @@
+import { describe, expect, test } from "bun:test";
 import type { Dataset } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
-import { describe, expect, test } from "bun:test";
 
 import { MergeRecords } from "./merge-records";
 import { mapTaskRows } from "./rows/map-task-rows";

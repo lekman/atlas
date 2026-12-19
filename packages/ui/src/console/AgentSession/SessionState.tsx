@@ -1,5 +1,5 @@
-import type { SessionRead } from ".";
 import type { TerminalSource } from "../agent-view";
+import type { SessionRead } from ".";
 
 /** What the terminal's line in the page's header shows. */
 export interface SessionStateProps {

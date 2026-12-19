@@ -1,4 +1,4 @@
-import { herdrDoneAsks, herdrReason, type HerdrTerminal } from "../herdr";
+import { type HerdrTerminal, herdrDoneAsks, herdrReason } from "../herdr";
 import { PullRequestText } from "../PullRequestText";
 
 /** What a Herdr terminal's wait shows. */
