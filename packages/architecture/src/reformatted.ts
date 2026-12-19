@@ -23,7 +23,11 @@ export class Reformatted {
     return paths.filter((path) => !Reformatted.only(path, before, now, layOut));
   }
 
-  /** Whether the file now is the file on main laid out by Biome, baseline lines aside. */
+  /**
+   * Whether the file on main and the file now are the same once Biome lays
+   * out both, baseline lines aside. Both sides are laid out, because taking
+   * the baseline lines away can leave a blank line Biome would remove.
+   */
   static only(
     path: string,
     before: ReadFile,
@@ -34,7 +38,7 @@ export class Reformatted {
     const old = before(path);
     const current = now(path);
     if (old === null || current === null) return false;
-    const laidOut = layOut(path, Baseline.strip(old));
-    return laidOut !== null && laidOut === Baseline.strip(current);
+    const main = layOut(path, Baseline.strip(old));
+    return main !== null && main === layOut(path, Baseline.strip(current));
   }
 }

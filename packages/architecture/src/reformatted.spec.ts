@@ -27,6 +27,16 @@ describe("Reformatted", () => {
     ).toEqual(["c.ts", "d.md", "e.ts"]);
   });
 
+  it("lays out both sides, so a blank line left by baseline lines does not count", () => {
+    const tidy = (_: string, text: string) => text.replace(/^\n+/, "");
+    const blank = (p: string) =>
+      p === "f.ts"
+        ? `// biome-ignore-all lint/style/x: ${Baseline.REASON}\n\nconst f = 1;\n`
+        : null;
+    const old = (p: string) => (p === "f.ts" ? "const f = 1;\n" : null);
+    expect(Reformatted.only("f.ts", old, blank, tidy)).toBe(true);
+  });
+
   it("counts a file as touched when Biome cannot lay it out", () => {
     expect(Reformatted.only("a.ts", before, now, () => null)).toBe(false);
   });
