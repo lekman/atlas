@@ -148,7 +148,8 @@ export interface QuestionRefusal {
 }
 
 export type QuestionChange =
-  { question: AgentQuestion } | { refusal: QuestionRefusal };
+  | { question: AgentQuestion }
+  | { refusal: QuestionRefusal };
 
 function invalid(message: string): { refusal: QuestionRefusal } {
   return { refusal: { reason: "invalid", message } };

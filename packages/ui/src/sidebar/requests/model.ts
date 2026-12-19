@@ -8,7 +8,13 @@
  */
 
 export type RequestAction =
-  "status" | "execute" | "plan" | "done" | "move" | "answer" | "triage";
+  | "status"
+  | "execute"
+  | "plan"
+  | "done"
+  | "move"
+  | "answer"
+  | "triage";
 
 /** Commander's suggested grade for one task, from a triage request. */
 export interface TriageSuggestion {

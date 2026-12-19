@@ -245,7 +245,8 @@ export function readTail(lines: readonly string[]): TranscriptTail {
       else if (d.isApiErrorMessage !== true) tail.usageLimit = null;
     }
     const m = d.message as
-      { content?: unknown; usage?: Record<string, unknown> } | undefined;
+      | { content?: unknown; usage?: Record<string, unknown> }
+      | undefined;
     const u = m?.usage;
     if (u) {
       const n = [

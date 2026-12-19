@@ -24,7 +24,8 @@ const request: WakeRequest = {
 describe("commanderWaker", () => {
   test("wakes an agent through Commander's request path", async () => {
     let sent:
-      { url: string; body: unknown; authorization: string | null } | undefined;
+      | { url: string; body: unknown; authorization: string | null }
+      | undefined;
     const waker = commanderWaker({
       url: "http://commander.test/",
       token,

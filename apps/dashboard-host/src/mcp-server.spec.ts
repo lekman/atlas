@@ -47,9 +47,10 @@ describe("DashboardMcpServer", () => {
   });
 
   test("answers a call with the tool's content and structured content", async () => {
-    const got = await (
-      await connect()
-    ).callTool({ name: "worklist", arguments: { a: 1 } });
+    const got = await (await connect()).callTool({
+      name: "worklist",
+      arguments: { a: 1 },
+    });
     expect(got).toEqual({
       content: [{ type: "text", text: '{"items": 0}' }],
       structuredContent: { items: [], args: { a: 1 } },

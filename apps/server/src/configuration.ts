@@ -47,7 +47,8 @@ export type { SessionsConfiguration } from "./configuration-sessions";
 
 /** Every server setting, as `readConfiguration` reads them from the environment. */
 export interface Configuration
-  extends MachineConfiguration, PullRequestConfiguration {
+  extends MachineConfiguration,
+    PullRequestConfiguration {
   /** Where the SQLite file lives. */
   databasePath: string;
   hostname: string;

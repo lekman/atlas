@@ -13,8 +13,8 @@ export class BrowserSettingsStore implements SettingsStore {
   /** `storage` is the browser's own unless a test hands in another. */
   constructor(
     private readonly storage: () =>
-      Pick<Storage, "getItem" | "setItem"> | undefined = () =>
-      globalThis.localStorage,
+      | Pick<Storage, "getItem" | "setItem">
+      | undefined = () => globalThis.localStorage,
   ) {}
 
   load(): unknown {

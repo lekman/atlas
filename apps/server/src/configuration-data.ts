@@ -8,7 +8,9 @@ export const MAX_POLL_SECONDS = 2_147_483;
 
 /** What to write into an empty database: nothing, the invented dataset, or a JSON file. */
 export type Seed =
-  { kind: "none" } | { kind: "fixtures" } | { kind: "file"; path: string };
+  | { kind: "none" }
+  | { kind: "fixtures" }
+  | { kind: "file"; path: string };
 
 /**
  * The task database. Set `ATLAS_TASKS_HOST` to turn it on. The password

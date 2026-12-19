@@ -5,17 +5,20 @@
   "vcs": {
     "enabled": true,
     "clientKind": "git",
-    "useIgnoreFile": true,
+    "useIgnoreFile": true
   },
   "files": {
     // Markdown belongs to markdownlint and Prettier, through Trunk.
-    "includes": ["**", "!**/*.md"],
+    "includes": ["**", "!**/*.md"]
   },
   "formatter": {
-    "enabled": false,
+    "enabled": true,
+    // Biome's defaults, with the indentation .editorconfig sets for every
+    // file: two spaces.
+    "useEditorconfig": true
   },
   "assist": {
-    "enabled": false,
+    "enabled": false
   },
   "linter": {
     "enabled": true,
@@ -23,15 +26,15 @@
       "complexity": {
         // Clashes with logic-static-classes, which asks for exactly the
         // static-only classes this rule reports. The architecture rule wins.
-        "noStaticOnlyClass": "off",
-      },
-    },
+        "noStaticOnlyClass": "off"
+      }
+    }
   },
   "overrides": [
     {
       // Release Please rewrites this file as compact JSON on every release.
       "includes": ["release/.release-please-manifest.json"],
-      "formatter": { "enabled": false },
-    },
-  ],
+      "formatter": { "enabled": false }
+    }
+  ]
 }

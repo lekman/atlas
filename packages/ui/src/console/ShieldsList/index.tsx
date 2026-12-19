@@ -45,23 +45,27 @@ export function shieldRows({
   const reported = new Set((hosts ?? []).map((h) => h.host.toLowerCase()));
   const tailnetOnly = (network?.hosts ?? [])
     .filter((entry) => !reported.has(entry.host.toLowerCase()))
-    .map((entry): ShieldRow => ({
-      id: `host:${entry.host}`,
-      kind: "host",
-      name: entry.host,
-      state: entry.tailscale?.online ? "ok" : "unknown",
-      summary: entry.tailscale
-        ? `${entry.tailscale.os || "Device"} on the tailnet, ${entry.tailscale.online ? "online" : "offline"}; no figures`
-        : "Reports its network; no figures",
-    }));
+    .map(
+      (entry): ShieldRow => ({
+        id: `host:${entry.host}`,
+        kind: "host",
+        name: entry.host,
+        state: entry.tailscale?.online ? "ok" : "unknown",
+        summary: entry.tailscale
+          ? `${entry.tailscale.os || "Device"} on the tailnet, ${entry.tailscale.online ? "online" : "offline"}; no figures`
+          : "Reports its network; no figures",
+      }),
+    );
   return [
-    ...(hosts ?? []).map((host): ShieldRow => ({
-      id: `host:${host.host}`,
-      kind: "host",
-      name: host.host,
-      state: hostState(host, options),
-      summary: hostSummary(host),
-    })),
+    ...(hosts ?? []).map(
+      (host): ShieldRow => ({
+        id: `host:${host.host}`,
+        kind: "host",
+        name: host.host,
+        state: hostState(host, options),
+        summary: hostSummary(host),
+      }),
+    ),
     ...tailnetOnly,
     relayRow(relay),
     ...integrations.map((input) => integrationRow(input, now)),

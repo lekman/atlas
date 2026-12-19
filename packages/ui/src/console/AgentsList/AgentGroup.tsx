@@ -4,20 +4,21 @@ import { AgentRow } from "./AgentRow";
 import type { AgentsListProps } from ".";
 
 /** What one system's group in the agents list shows and does. */
-export interface AgentGroupProps extends Pick<
-  AgentsListProps,
-  | "systemName"
-  | "scope"
-  | "selectedId"
-  | "onSelect"
-  | "folded"
-  | "onFold"
-  | "onMessage"
-  | "onNudge"
-  | "openTask"
-  | "pendingId"
-  | "now"
-> {
+export interface AgentGroupProps
+  extends Pick<
+    AgentsListProps,
+    | "systemName"
+    | "scope"
+    | "selectedId"
+    | "onSelect"
+    | "folded"
+    | "onFold"
+    | "onMessage"
+    | "onNudge"
+    | "openTask"
+    | "pendingId"
+    | "now"
+  > {
   /** The system's key. */
   system: string;
   /** Its agents, in the order they show. */

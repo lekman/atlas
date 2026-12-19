@@ -4,8 +4,9 @@ import { describe, expect, it } from "bun:test";
   clients: [],
   trackers: [],
 };
-const { foldAll, planFolds, worklistMeetings } =
-  await import("../src/worklist");
+const { foldAll, planFolds, worklistMeetings } = await import(
+  "../src/worklist"
+);
 
 describe("foldAll", () => {
   it("closes every client group in every view, keeping quadrants open", () => {

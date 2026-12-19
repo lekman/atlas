@@ -8,7 +8,11 @@ import { HudControls } from "../hud-controls";
 
 /** The corner a panel sits in, and shrinks towards when it collapses; bottom-center is the middle of the bottom edge. */
 export type Corner =
-  "top-left" | "top-right" | "bottom-left" | "bottom-right" | "bottom-center";
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right"
+  | "bottom-center";
 
 /** Props of one Star Map panel. */
 export type MapPanelProps = Readonly<{

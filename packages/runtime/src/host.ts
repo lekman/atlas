@@ -46,7 +46,8 @@ export function readHost(api: unknown): Host | null {
 
 /** Where a task's details were opened. */
 export type DetailsOpened =
-  { where: "host" } | { where: "here"; error?: RuntimeError };
+  | { where: "host" }
+  | { where: "here"; error?: RuntimeError };
 
 /**
  * Opens a task's details in the host's editor when there is a host and the

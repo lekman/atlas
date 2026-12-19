@@ -26,6 +26,18 @@ lint:
     - linters: [prettier]
       paths:
         - release/.release-please-manifest.json
+    # Biome formats code, JSON and CSS (`bun run biome`). Prettier keeps
+    # Markdown and YAML, so the two never disagree about one file.
+    - linters: [prettier]
+      paths:
+        - "**/*.ts"
+        - "**/*.tsx"
+        - "**/*.js"
+        - "**/*.mjs"
+        - "**/*.cjs"
+        - "**/*.json"
+        - "**/*.jsonc"
+        - "**/*.css"
   enabled:
     # ── Quality ───────────────────────────────────────────────────────────
     - oxipng@9.1.5

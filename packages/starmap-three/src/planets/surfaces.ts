@@ -9,7 +9,13 @@ export type { Surface, Texel } from "./kit";
 
 /** The sphere designs; the ring habitat and belt station are built, not painted. */
 export type SphereDesign =
-  "desert" | "dust" | "jungle" | "settled" | "ice" | "ocean" | "gas-giant";
+  | "desert"
+  | "dust"
+  | "jungle"
+  | "settled"
+  | "ice"
+  | "ocean"
+  | "gas-giant";
 
 /** The land worlds: dunes, red dust, canopy and a settled world. */
 const lands = ({

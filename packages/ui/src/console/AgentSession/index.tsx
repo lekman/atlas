@@ -27,10 +27,8 @@ export interface SessionChat extends SessionRead {
 }
 
 /** What an agent's session shows and does. */
-export interface AgentSessionProps extends Omit<
-  SessionInputProps,
-  "agentName"
-> {
+export interface AgentSessionProps
+  extends Omit<SessionInputProps, "agentName"> {
   /** The agent's name, for the view's and the input's names. */
   agentName: string;
   /** The terminal it runs in, such as "server/t8". */

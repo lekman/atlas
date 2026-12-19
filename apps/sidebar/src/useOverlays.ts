@@ -17,7 +17,9 @@ export interface Overlays {
   /** Opens an ask's answer view, or closes it with null or a function of the open one. */
   setAsking: (
     next:
-      WaitingItem | null | ((open: WaitingItem | null) => WaitingItem | null),
+      | WaitingItem
+      | null
+      | ((open: WaitingItem | null) => WaitingItem | null),
   ) => void;
   /** Whether the settings are open. */
   settingsOpen: boolean;

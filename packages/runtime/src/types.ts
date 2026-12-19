@@ -40,7 +40,8 @@ export interface RuntimeError {
 
 /** What `watchTool` reports each time it calls the tool. */
 export type ToolEvent =
-  { type: "data"; result: unknown } | { type: "error"; error: unknown };
+  | { type: "data"; result: unknown }
+  | { type: "error"; error: unknown };
 
 /** How long the host may answer from its own cache, in milliseconds. */
 export interface CacheOptions {

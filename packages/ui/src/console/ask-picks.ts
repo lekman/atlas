@@ -116,7 +116,7 @@ export class AskPicks {
     const whole = AskPicks.whole(parts.length, found);
     if (known.cut && !whole.length) return [];
     const picked: string[] = [];
-    for (let i = 0; i < parts.length;) {
+    for (let i = 0; i < parts.length; ) {
       const k = whole[i] ?? found[i]!.at(-1) ?? 0;
       if (k === 0) i++;
       else {

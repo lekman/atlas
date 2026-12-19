@@ -95,7 +95,9 @@ export function rememberFocusRing(ring: FocusRing): void {
 
 /** What a relay link is doing, as the top bar says it. */
 export type RelayState =
-  { kind: "live" } | { kind: "stored" } | { kind: "queued"; count: number };
+  | { kind: "live" }
+  | { kind: "stored" }
+  | { kind: "queued"; count: number };
 
 /** The relay state in words. */
 export function relayWords(state: RelayState): string {

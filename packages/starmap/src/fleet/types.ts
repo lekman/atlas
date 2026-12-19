@@ -5,7 +5,12 @@ import type { ShipKind } from "./ship-kind";
 
 /** What a ship is doing, as the Star Map draws it. */
 export type ShipMode =
-  "parked" | "transit" | "working" | "waiting" | "blocked" | "watching";
+  | "parked"
+  | "transit"
+  | "working"
+  | "waiting"
+  | "blocked"
+  | "watching";
 
 /** Where a ship is heading or holding: a task, a planet, or its star. */
 export interface Target {
