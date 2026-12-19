@@ -1,0 +1,156 @@
+# The Claude Code sessions. Each is Claude Code with the ai-toolkit plugins,
+# the ai-toolkit standards and a memory per project. Most sessions call
+# tasks-mcp and the Atlas server over MCP, and each entry lists what it
+# calls. Every session reaches the others through Herdr.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: commander
+  description: Plans the day, dispatches work, nudges idle sessions, and writes the brief and the wrap.
+  tags: [claude-code]
+  links:
+    - url: https://github.com/lekman/ai-toolkit
+      title: ai-toolkit
+spec:
+  type: agent-session
+  lifecycle: production
+  owner: user:lekman
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - component:tasks-mcp
+    - component:atlas-server
+    - component:herdr
+    - resource:anthropic
+    - resource:pushover
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-session
+  description: Builds and deploys Atlas. Moved from the MacBook to the Mac mini on 19 December 2026.
+  tags: [claude-code]
+  links:
+    - url: https://github.com/lekman/atlas
+      title: Atlas
+spec:
+  type: agent-session
+  lifecycle: production
+  owner: user:lekman
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - component:tasks-mcp
+    - component:atlas-server
+    - component:herdr
+    - resource:anthropic
+    - resource:github
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ai-productivity-session
+  description: Platform work on ai-toolkit and the services on the Mac mini.
+  tags: [claude-code]
+  links:
+    - url: https://github.com/lekman/ai-toolkit
+      title: ai-toolkit
+spec:
+  type: agent-session
+  lifecycle: production
+  owner: user:lekman
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - component:tasks-mcp
+    - component:atlas-server
+    - component:herdr
+    - resource:anthropic
+    - resource:github
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: client-sessions
+  description: >-
+    The sessions on the Mac mini that do one client's work. A coordinator
+    session relays to builders for release, databases, security and
+    operations.
+  tags: [claude-code]
+spec:
+  type: agent-session
+  lifecycle: production
+  owner: user:lekman
+  system: agent-platform
+  dependsOn:
+    - resource:mac-mini
+    - component:tasks-mcp
+    - component:atlas-server
+    - component:herdr
+    - resource:anthropic
+    - resource:github
+    - resource:monday
+    - resource:aws
+    - resource:client-systems
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: macbook-sessions
+  description: >-
+    The sessions that stay on the MacBook, for meetings, the website,
+    administration, exploration and design work. Client sessions that were
+    here are moving to the Mac mini.
+  tags: [claude-code]
+spec:
+  type: agent-session
+  lifecycle: production
+  owner: user:lekman
+  system: agent-platform
+  dependsOn:
+    - resource:macbook
+    - component:tasks-mcp
+    - component:atlas-server
+    - component:herdr
+    - resource:anthropic
+    - resource:microsoft-365
+    - resource:freeagent
+    - resource:obsidian-vault
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: github-runners-session
+  description: Looks after the self-hosted CI runners.
+  tags: [claude-code]
+spec:
+  type: agent-session
+  lifecycle: production
+  owner: user:lekman
+  system: agent-platform
+  dependsOn:
+    - resource:runner-machine
+    - component:docker-runners
+    - component:herdr
+    - resource:anthropic
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: client-laptop-sessions
+  description: >-
+    The sessions on a client's laptop. They report status to Atlas and never
+    content, and they read their tickets from Jira.
+  tags: [claude-code]
+spec:
+  type: agent-session
+  lifecycle: production
+  owner: user:lekman
+  system: agent-platform
+  dependsOn:
+    - resource:client-laptop
+    - component:atlas-server
+    - component:herdr
+    - resource:anthropic
+    - resource:jira
+    - resource:client-systems

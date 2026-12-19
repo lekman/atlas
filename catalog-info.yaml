@@ -1,0 +1,18 @@
+# The system catalog of the agent platform that Atlas is the console for.
+# Backstage reads this file first and follows the targets. catalog/README.md
+# says what each file holds and how the entities are named.
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: agent-platform-catalog
+  description: The systems, machines, sessions and services of the agent platform.
+spec:
+  targets:
+    - ./catalog/owners.yaml
+    - ./catalog/platform.yaml
+    - ./catalog/machines.yaml
+    - ./catalog/sessions.yaml
+    - ./catalog/atlas-harness.yaml
+    - ./catalog/atlas-interfaces.yaml
+    - ./catalog/services.yaml
+    - ./catalog/external-systems.yaml

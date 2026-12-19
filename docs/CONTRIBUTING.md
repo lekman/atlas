@@ -44,6 +44,12 @@ Every component has stories in `packages/ui/src`. Run `task storybook`, and
 use the **World** control in the toolbar to see each component in both
 worlds. A new component needs a story; a story is a test.
 
+## Where Work Is Planned
+
+Feature work for this repository is planned in the work breakdown tree and
+in GitHub issues. Questions to the owner and personal tasks stay in Atlas.
+See [Atlas Roadmap as a Work Breakdown](../.github/wbs/README.md).
+
 ## Before You Push
 
 `task quality` runs what CI runs. The pre-push hook runs it too, plus the

@@ -49,7 +49,7 @@ describe("CommanderPlans.plan", () => {
     const words =
       "system must be monday, jira or github, with a key in that tracker's form";
     for (const [system, key] of [
-      ["monday", "ADX-12"],
+      ["monday", "ABC-12"],
       ["jira", "hl-1"],
       ["github", "kestrel/depot"],
       ["trello", "x"],
@@ -58,7 +58,7 @@ describe("CommanderPlans.plan", () => {
         plans(fakes).plan({ system, key, customer: "other" }),
       ).rejects.toThrow(words);
     for (const [system, key] of [
-      ["monday", "ADX-123"],
+      ["monday", "ABC-123"],
       ["github", "kestrel/depot#4"],
       ["github", "#4"],
     ])

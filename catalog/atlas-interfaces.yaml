@@ -1,0 +1,66 @@
+# The three interfaces of Atlas. Each shows the harness to the owner and holds
+# no mechanics of its own.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-web-ui
+  description: >-
+    The console in a browser, on a phone or a laptop. The Atlas server serves
+    the built page.
+  tags: [interface]
+  links:
+    - url: https://github.com/lekman/atlas/tree/main/apps/sidebar
+      title: Console source
+    - url: https://github.com/lekman/atlas/tree/main/packages/ui
+      title: Components
+    - url: https://lekman.github.io/atlas/
+      title: Storybook
+spec:
+  type: website
+  lifecycle: production
+  owner: atlas-agent
+  system: atlas
+  dependsOn:
+    - component:atlas-server
+    - resource:tailscale
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-vscode-extension
+  description: >-
+    The console in a VS Code view. The extension is a VSIX package that shows
+    the same built page under the content policy of VS Code.
+  tags: [interface]
+  links:
+    - url: https://github.com/lekman/ai-toolkit/tree/main/packages/vscode-planner
+      title: Extension source
+spec:
+  type: vscode-extension
+  lifecycle: production
+  owner: atlas-agent
+  system: atlas
+  dependsOn:
+    - component:atlas-server
+    - component:atlas-web-ui
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atlas-artifact-console
+  description: >-
+    The console as a Claude artifact, kept open beside a chat. It is the same
+    built page, and it reaches its data through the artifact runtime.
+  tags: [interface]
+  links:
+    - url: https://github.com/lekman/atlas/tree/main/packages/runtime
+      title: Runtime source
+spec:
+  type: claude-artifact
+  lifecycle: production
+  owner: atlas-agent
+  system: atlas
+  dependsOn:
+    - component:atlas-server
+    - component:atlas-web-ui
+    - resource:anthropic

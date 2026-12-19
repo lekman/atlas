@@ -1,0 +1,149 @@
+# The outside systems the platform talks to. The catalog names the vendor and
+# never the client.
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: github
+  description: Code, pull requests, CI and the events that move tasks.
+  links:
+    - url: https://github.com
+      title: GitHub
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: anthropic
+  description: Model access for Claude Code, through two Claude accounts.
+  links:
+    - url: https://www.anthropic.com
+      title: Anthropic
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: microsoft-365
+  description: Mail, calendar and Teams, read and drafted through MCP.
+  links:
+    - url: https://www.microsoft.com/microsoft-365
+      title: Microsoft 365
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: monday
+  description: The tickets of a client that tracks its work in monday.com.
+  links:
+    - url: https://monday.com
+      title: monday.com
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: jira
+  description: The tickets of a client that tracks its work in Jira.
+  links:
+    - url: https://www.atlassian.com/software/jira
+      title: Jira
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: obsidian-vault
+  description: Notes, handovers and initiative pages, synced between the machines.
+  links:
+    - url: https://obsidian.md
+      title: Obsidian
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: tailscale
+  description: >-
+    The private network between the machines. It also serves pages inside that
+    network.
+  links:
+    - url: https://tailscale.com
+      title: Tailscale
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cloudflare
+  description: The tunnel and the access rules in front of the public entry.
+  links:
+    - url: https://www.cloudflare.com
+      title: Cloudflare
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: freeagent
+  description: Client hours and invoices.
+  links:
+    - url: https://www.freeagent.com
+      title: FreeAgent
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: pushover
+  description: Push alerts to the owner's phone.
+  links:
+    - url: https://pushover.net
+      title: Pushover
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: aws
+  description: >-
+    A client's cloud accounts, one per environment, for deploys and read-only
+    checks.
+  links:
+    - url: https://aws.amazon.com
+      title: Amazon Web Services
+spec:
+  type: external-system
+  owner: user:lekman
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: client-systems
+  description: Each client's own repositories and tools.
+  links:
+    - url: https://github.com/lekman/atlas/blob/main/.claude/rules/client-content.md
+      title: No Client Content, Ever
+spec:
+  type: external-system
+  owner: user:lekman

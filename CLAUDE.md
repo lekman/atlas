@@ -53,6 +53,8 @@ name: `bun test -t 'substring'`.
 | `packages/keychain`                | Sign-ins to other services, in the macOS Keychain             |
 | `packages/architecture`            | The architecture rule as checks: roles, small files, Biome    |
 | `docs/`                            | Architecture, worlds, contributing, repository settings       |
+| `catalog/`                         | The system catalog of the platform, as Backstage entity files |
+| `.github/wbs/`                     | The roadmap as a work breakdown tree, and its source items    |
 
 Planned next, not yet here: the installable iPhone app (a PWA) in
 `apps/web`, `apps/artifact` (the Claude desktop sidebar build), and the still SVG map in `apps/plugin`. See [Architecture](docs/architecture.md).

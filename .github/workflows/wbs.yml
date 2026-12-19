@@ -1,0 +1,31 @@
+# The work breakdown gate. It checks .github/wbs/tree.yaml against the shape
+# rules, compares the issues with the approved tree, and tells whether the
+# pull request closes a leaf of the tree. .github/wbs/README.md says what
+# the tree is.
+#
+# The mode is report while the owner has not approved the shape: a finding is
+# a warning and the job passes. Change it to block only after the approval,
+# as that README describes.
+name: Work Breakdown Gate
+
+on:
+  pull_request:
+    # Edited and the label events too, because the closes rule reads the
+    # closing lines of the description and the exempt labels.
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions: {}
+
+jobs:
+  gate:
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    # ai-toolkit has no release tag for the gate, so the commit is pinned
+    # with the branch as its comment.
+    # trunk-ignore(pinact/parse-error): no version tag exists for this workflow; the commit is pinned
+    uses: lekman/ai-toolkit/.github/workflows/wbs-gate.yml@487e3c4f36e0afa3f19c0b80979b07d693b69924 # main
+    with:
+      mode: report
+      toolkit-ref: 487e3c4f36e0afa3f19c0b80979b07d693b69924

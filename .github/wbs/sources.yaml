@@ -1,0 +1,107 @@
+# Source items for the Atlas roadmap: stage 0 of the work breakdown shape gate.
+# Each is one statement the roadmap must satisfy, with where it came from.
+sources:
+  - id: SRC-1
+    text: "Usage is measured for each account, session and client, and recorded where Atlas can read it."
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R1a"
+  - id: SRC-2
+    text: >-
+      One registry holds every session, and a session restarts with its handover under either
+      account profile.
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R1b"
+  - id: SRC-3
+    text: >-
+      One action pauses every agent on every machine, and a watchdog flags a task that is claimed
+      but idle.
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R1c"
+  - id: SRC-4
+    text: >-
+      Past a set share of an account's limit, idle sessions restart on the other account and new
+      sessions start on the emptier one.
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R2"
+  - id: SRC-5
+    text: >-
+      Each client and each agent has a budget, a run brake stops a runaway loop, and at the limit
+      Atlas starts no more subagents until the owner steps in.
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R3a, and the owner, 19 December 2026"
+  - id: SRC-6
+    text: >-
+      At the wrap, the day's corrections become memory notes, which may be applied at once, and
+      skill patches in a pull request for the owner to approve.
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R3b, and the owner, 19 December 2026"
+  - id: SRC-7
+    text: "Each task links to a goal, and the brief and the wrap show progress against goals."
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R4a"
+  - id: SRC-8
+    text: "The roster records who each session reports to, and dispatch, nudge and the Agents view read it."
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, R4b"
+  - id: SRC-9
+    text: "Questions live fully in Atlas, and the commander skills keep no question files of their own."
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, A2"
+  - id: SRC-10
+    text: "Every handoff is written to an Atlas table and to a ledger file, and the roll-call reads Atlas."
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, A3"
+  - id: SRC-11
+    text: "The roster, the brief page and the wrap page are Atlas views."
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, A4"
+  - id: SRC-12
+    text: >-
+      Atlas holds factory state: the stage, risk class and evidence of each item, and the code-shape
+      status of each repository.
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, A5"
+  - id: SRC-13
+    text: "Each old piece is retired once nothing reads it."
+    from: "Agent platform C4 model, 19 December 2026, Roadmap, A6"
+  - id: SRC-14
+    text: "Atlas queues a brief until its session is idle, delivers it through Herdr and reads the reply."
+    from: "Agent platform C4 model, 19 December 2026, Target: Atlas as harness, Dispatch and handoff ledger"
+  - id: SRC-15
+    text: "Atlas runs the routines and the nudges on a schedule."
+    from: "Agent platform C4 model, 19 December 2026, Target: Atlas as harness, Scheduler"
+  - id: SRC-16
+    text: "Every interface shows the console with three new views: Factory, Usage and budgets, and Roadmap."
+    from: "Agent platform C4 model, 19 December 2026, Target: Atlas as harness, Atlas console"
+  - id: SRC-17
+    text: >-
+      While Atlas is down, agents save their data as notes in the vault with little manual work, and
+      the server reconciles the notes into its database later.
+    from: "The owner, 19 December 2026"
+  - id: SRC-18
+    text: >-
+      Atlas keeps questions, Beam and personal tasks, and feature work for this repository lives in
+      the work breakdown and in GitHub issues.
+    from: "The owner, 19 December 2026"
+  - id: SRC-19
+    text: "Jira is listed beside monday.com as an outside system in the system catalog."
+    from: "The owner, 19 December 2026"
+  - id: SRC-20
+    text: >-
+      The search index reads the work breakdown files and the GitHub issues directly, fed by GitHub
+      events, with no copy in the notes vault.
+    from: "The owner, 19 December 2026"
+  - id: SRC-21
+    text: >-
+      The Atlas services on the Mac mini deploy from a local branch that the local flow updates, so
+      a deploy does not wait for a merged pull request.
+    from: "The owner, 19 December 2026"
+  - id: SRC-22
+    text: >-
+      A system catalog lists every system and container of the platform in a format that the search
+      index and Atlas can read.
+    from: "The owner, 19 December 2026"
+  - id: SRC-23
+    text: >-
+      A task session starts only from an approved leaf of a work breakdown, except for exploration
+      and incidents.
+    from: "The owner, 19 December 2026, the work breakdown rule"
+  - id: SRC-24
+    text: >-
+      Atlas keeps the harness apart from its interfaces, and the web UI, the VS Code extension and
+      the Claude artifact console are each a container of their own.
+    from: "The owner, 19 December 2026"
+  - id: SRC-25
+    text: "The task database merges into Atlas."
+    from: "The owner, 19 December 2026"
+  - id: SRC-26
+    text: "The code of the VS Code extension moves into this repository."
+    from: "The owner, 19 December 2026"
