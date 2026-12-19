@@ -10,7 +10,7 @@ import { type PythonDict, PythonValues } from "./python-values";
 
 /** A tracker key in each tracker's form, with Python's word characters and digits. */
 const TRACKERS: Record<string, RegExp> = {
-  monday: /^ADX-\p{Nd}{3,20}\n?$/u,
+  monday: /^[A-Z][A-Z0-9]+-\p{Nd}{3,20}\n?$/u,
   jira: /^[A-Z][A-Z0-9]+-\p{Nd}+\n?$/u,
   github: /^[\p{L}\p{N}_.-]+\/[\p{L}\p{N}_.-]+#\p{Nd}+\n?$|^#\p{Nd}+\n?$/u,
 };
