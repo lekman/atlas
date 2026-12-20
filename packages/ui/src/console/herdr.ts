@@ -6,9 +6,9 @@
  */
 
 export {
-  HERDR_SYSTEM,
   isOrchestrator,
   type OrchestratorMark,
+  UNASSIGNED,
   withHerdr,
 } from "./herdr-join";
 export {

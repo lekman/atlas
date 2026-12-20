@@ -7,7 +7,6 @@ import {
   agentNote,
   agentState,
   agentWord,
-  HERDR_SYSTEM,
   type HerdrTerminal,
   herdrLive,
   herdrStatusWord,
@@ -15,6 +14,7 @@ import {
   herdrWaits,
   isOrchestrator,
   readHerdr,
+  UNASSIGNED,
   withHerdr,
 } from "../src/console";
 
@@ -166,7 +166,7 @@ describe("withHerdr", () => {
       id: "herdr:scratch",
       name: "Scratch",
       clientId: null,
-      customer: HERDR_SYSTEM,
+      customer: UNASSIGNED,
       host: "laptop",
     });
   });

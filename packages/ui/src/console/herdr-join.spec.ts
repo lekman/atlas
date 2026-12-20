@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import type { AgentRecord } from "./agent-state";
-import { HERDR_SYSTEM, isOrchestrator, withHerdr } from "./herdr-join";
+import { isOrchestrator, UNASSIGNED, withHerdr } from "./herdr-join";
 import type { HerdrTerminal } from "./herdr-terminal";
 
 const agent = (over: Partial<AgentRecord> = {}): AgentRecord => ({
@@ -57,7 +57,7 @@ describe("withHerdr", () => {
     expect(out[1]).toMatchObject({
       id: "herdr:scratch",
       name: "Scratch",
-      customer: HERDR_SYSTEM,
+      customer: UNASSIGNED,
       host: "laptop",
     });
   });
@@ -91,14 +91,46 @@ describe("withHerdr by tab", () => {
 });
 
 describe("withHerdr by tab on another machine", () => {
-  it("leaves a terminal under Herdr when the agent named after its tab runs elsewhere", () => {
-    const admin = agent({ id: "admin", name: "Admin", host: "Laptop" });
-    const [joined, extra] = withHerdr(
+  it("joins a terminal to the agent named after its tab, whatever machine Herdr names", () => {
+    const admin = agent({ id: "admin", name: "Admin", host: "Mac mini" });
+    const out = withHerdr(
       [admin],
-      [terminal({ space: "Halcyon Labs", tab: "Admin", machine: "mac-mini" })],
+      [terminal({ space: "Halcyon Labs", tab: "Admin", machine: "server" })],
     );
-    expect(joined?.herdr).toBeUndefined();
-    expect(extra?.customer).toBe(HERDR_SYSTEM);
+    expect(out).toHaveLength(1);
+    expect(out[0]?.herdr).toHaveLength(1);
+  });
+});
+
+describe("withHerdr for a space no agent is named after", () => {
+  const clients = [{ key: "halcyon", name: "Halcyon Labs" }];
+
+  it("puts it under the client its space is named after, by name or by key", () => {
+    const out = withHerdr(
+      [],
+      [
+        terminal({ space: "halcyon  labs", tab: "Website" }),
+        terminal({ address: "t2", space: "Halcyon", tab: "1" }),
+      ],
+      clients,
+    );
+    expect(out.map((a) => a.customer)).toEqual(["halcyon", "halcyon"]);
+    expect(out.map((a) => a.name)).toEqual(["Website", "Halcyon"]);
+  });
+
+  it("puts it under Unassigned when its space names no client", () => {
+    const [extra] = withHerdr([], [terminal({ space: "Scratch" })], clients);
+    expect(extra?.customer).toBe(UNASSIGNED);
+    expect(UNASSIGNED).toBe("Unassigned");
+  });
+
+  it("leaves out a terminal whose program is a shell", () => {
+    const out = withHerdr(
+      [agent()],
+      [terminal({ agent: "zsh", status: null }), terminal({ agent: "sh" })],
+    );
+    expect(out[0]?.herdr).toBeUndefined();
+    expect(out).toHaveLength(1);
   });
 });
 

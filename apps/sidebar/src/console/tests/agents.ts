@@ -6,8 +6,8 @@
  */
 import {
   type AgentRecord,
-  HERDR_SYSTEM,
   type HerdrTerminal,
+  UNASSIGNED,
 } from "@atlas/ui/console";
 
 /** A live terminal, idle unless told otherwise. */
@@ -68,9 +68,9 @@ export const holding = terminal("laptop/t5", {
   },
 });
 
-/** Herdr's own group, for a space no Atlas agent is named after. */
+/** A space no Atlas agent is named after, which names no client. */
 export const herdrSpace = agent("herdr:scratch", {
   name: "Scratch",
-  customer: HERDR_SYSTEM,
+  customer: UNASSIGNED,
   clientId: null,
 });

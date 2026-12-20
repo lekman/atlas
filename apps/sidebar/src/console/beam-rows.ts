@@ -1,12 +1,12 @@
 import {
   type AgentRecord,
   beamKey,
-  HERDR_SYSTEM,
   type HerdrAskForm,
   HerdrAskForms,
   type HerdrTerminal,
   herdrDoneAsks,
   herdrLive,
+  UNASSIGNED,
 } from "@atlas/ui/console";
 import type { WaitingDoc, WaitingItem } from "@atlas/ui/sidebar";
 
@@ -91,11 +91,11 @@ export class BeamRows {
     return feed.failure ? [] : null;
   }
 
-  /** An ask for each live Herdr terminal that waits on the reader. A terminal of its own space has no client. */
+  /** An ask for each live Herdr terminal that waits on the reader. A terminal with no client has none. */
   static herdr(agents: readonly AgentRecord[] | null): BeamRow[] {
     return (agents ?? []).flatMap((a) =>
       herdrLive(a).flatMap((t) =>
-        terminalAsk(a, t, a.customer === HERDR_SYSTEM ? null : a.customer),
+        terminalAsk(a, t, a.customer === UNASSIGNED ? null : a.customer),
       ),
     );
   }
