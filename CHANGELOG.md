@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.53.1](https://github.com/lekman/atlas/compare/v0.53.0...v0.53.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **dependabot:** Bump @lekman/biome-config from 0.2.1 to 0.2.2 ([#521](https://github.com/lekman/atlas/issues/521)) ([bd52346](https://github.com/lekman/atlas/commit/bd52346a7be33392319092738452a4ae36d084f5))
+* **dependabot:** Bump highlight.js from 11.12.0 to 11.13.0 ([#519](https://github.com/lekman/atlas/issues/519)) ([7d8beca](https://github.com/lekman/atlas/commit/7d8beca4b17efd5ecec06b97a19259b5c66e6eda))
+* **dependabot:** Bump the all-actions group with 6 updates ([#516](https://github.com/lekman/atlas/issues/516)) ([8d1fcbd](https://github.com/lekman/atlas/commit/8d1fcbde9a761cd27807c9447307db8a41e3ce34))
+* **dependabot:** Bump the fonts group with 2 updates ([#518](https://github.com/lekman/atlas/issues/518)) ([84cb7d7](https://github.com/lekman/atlas/commit/84cb7d7a18419a9ba4e1b6911ca0f7b05c06b18a))
+* **dependabot:** Bump the storybook group with 5 updates ([#517](https://github.com/lekman/atlas/issues/517)) ([2a337f4](https://github.com/lekman/atlas/commit/2a337f4b3183321d74034a63f6dc0058344d770e))
+* **dependabot:** Bump turbo from 2.11.14 to 2.11.17 ([#520](https://github.com/lekman/atlas/issues/520)) ([abf6a32](https://github.com/lekman/atlas/commit/abf6a32f4af54cf1f8b73747d11eaba080d1aa7a))
+
 ## [0.53.0](https://github.com/lekman/atlas/compare/v0.52.0...v0.53.0) (2026-12-18)
 
 
