@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.53.2](https://github.com/lekman/atlas/compare/v0.53.1...v0.53.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **console:** group each session under its client, never under Herdr ([#525](https://github.com/lekman/atlas/issues/525)) ([3584d23](https://github.com/lekman/atlas/commit/3584d23be1329a020ec68f1ce31def7485e96453))
+
 ## [0.53.1](https://github.com/lekman/atlas/compare/v0.53.0...v0.53.1) (2026-12-20)
 
 
