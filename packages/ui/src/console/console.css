@@ -272,6 +272,18 @@
   background: var(--amber);
 }
 
+/* Blue on the bar is 8.5:1. The link keeps a 44 px target without making the bar taller. */
+.console-live-view {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  font: 500 11px / 1 var(--face-label);
+  color: var(--blue);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Body: the rail and the panes */
 
 .console-body {

@@ -16,6 +16,7 @@ export interface Fleet {
   tone: "amber" | "blue";
 }
 
+/** What the TopBar component draws from, and what it reports. */
 export interface TopBarProps {
   /** The reader's fleets, in the order the switcher shows them. With fewer than two there is no switcher. */
   fleets: readonly Fleet[];
@@ -27,13 +28,17 @@ export interface TopBarProps {
   relay: RelayState;
   /** Short fleet names, for a narrow screen. The full name follows for screen readers. */
   compact?: boolean;
+  /** Where the same console runs on live data. Shown as a link while this page is not live. */
+  liveView?: string;
   /** Called with the fleet the reader picks. */
   onFleetChange(fleetId: string): void;
 }
 
 /**
  * The console's top bar, 52 px high: the orbit mark and name, the fleet
- * switcher, today's score and the relay state. In the split layout its two
+ * switcher, today's score and the relay state. While the page is not live,
+ * a plain link opens the console that is, because a page in a frame may be
+ * allowed a link where it is not allowed a call. In the split layout its two
  * halves meet at the fold, so no control sits across the crease.
  */
 export function TopBar({
@@ -42,6 +47,7 @@ export function TopBar({
   score,
   relay,
   compact = false,
+  liveView,
   onFleetChange,
 }: TopBarProps) {
   return (
@@ -94,6 +100,16 @@ export function TopBar({
           <span className="console-relay-dot" aria-hidden="true" />
           {relayWords(relay)}
         </span>
+        {liveView && relay.kind !== "live" ? (
+          <a
+            className="console-live-view"
+            href={liveView}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Live view
+          </a>
+        ) : null}
       </div>
     </header>
   );

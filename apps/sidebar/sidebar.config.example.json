@@ -87,5 +87,6 @@
     "server": "Cloudflare Developer Platform",
     "tool": "d1_database_query",
     "databaseId": "00000000-0000-0000-0000-000000000000"
-  }
+  },
+  "liveView": "https://atlas.example/console"
 }

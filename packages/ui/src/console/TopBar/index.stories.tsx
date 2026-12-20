@@ -36,6 +36,20 @@ export const StoredCopy: Story = {
   args: { relay: { kind: "stored" } },
 };
 
+/** With a live view to go to, the stored copy offers it as a link. A live page never does. */
+export const StoredCopyWithLiveView: Story = {
+  name: "Stored Copy With Live View",
+  args: {
+    relay: { kind: "stored" },
+    liveView: "https://atlas.example/console",
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("link", { name: "Live view" }),
+    ).toHaveAttribute("href", "https://atlas.example/console");
+  },
+};
+
 /** Short fleet names for a narrow screen; the full name stays the button's label. */
 export const Compact: Story = { args: { compact: true } };
 

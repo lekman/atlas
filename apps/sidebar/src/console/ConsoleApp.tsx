@@ -45,6 +45,7 @@ export function ConsoleApp({ runtime, config, now, section }: ConsoleAppProps) {
       fleetId=""
       score={null}
       relay={state.relay}
+      {...(config.liveView ? { liveView: config.liveView } : {})}
       section={state.section}
       counts={{
         shields: shieldAlerts(shieldRows(state.shields.data)),
