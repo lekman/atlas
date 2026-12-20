@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.54.0](https://github.com/lekman/atlas/compare/v0.53.2...v0.54.0) (2026-12-20)
+
+
+### Features
+
+* **console:** link to the live view while the page shows stored copies ([#527](https://github.com/lekman/atlas/issues/527)) ([b1a5039](https://github.com/lekman/atlas/commit/b1a5039c0f6fff0a235f55502780ae78bb5b4527))
+
 ## [0.53.2](https://github.com/lekman/atlas/compare/v0.53.1...v0.53.2) (2026-12-20)
 
 
