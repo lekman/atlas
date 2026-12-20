@@ -25,7 +25,7 @@ jobs:
     # ai-toolkit has no release tag for the gate, so the commit is pinned
     # with the branch as its comment.
     # trunk-ignore(pinact/parse-error): no version tag exists for this workflow; the commit is pinned
-    uses: lekman/ai-toolkit/.github/workflows/wbs-gate.yml@487e3c4f36e0afa3f19c0b80979b07d693b69924 # main
+    uses: lekman/ai-toolkit/.github/workflows/wbs-gate.yml@db2a8fe32e1cd280aa6951b5753a9f8bac3ad762 # main
     with:
       mode: report
       toolkit-ref: 487e3c4f36e0afa3f19c0b80979b07d693b69924
