@@ -783,12 +783,21 @@ nodes:
       - SRC-7
     non_goals:
       - "Replacing GitHub epics or project boards"
+      - "A goal for the feature work of this repository, where the outcome of an epic plays that part"
     depends_on: []
   - id: S-38
     issue: 468
     type: story
     title: "Link a task to a goal"
     outcome: "A task records the goal it serves, and the goal lists its tasks."
+    parent: F-17
+    depends_on: []
+    size: S
+  - id: S-68
+    issue: 522
+    type: story
+    title: "Give each goal a test that says when it has passed"
+    outcome: "A goal states a test, and the brief and the wrap show whether the goal has passed it."
     parent: F-17
     depends_on: []
     size: S

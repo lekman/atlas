@@ -30,7 +30,9 @@ sources:
       skill patches in a pull request for the owner to approve.
     from: "Agent platform C4 model, 19 December 2026, Roadmap, R3b, and the owner, 19 December 2026"
   - id: SRC-7
-    text: "Each task links to a goal, and the brief and the wrap show progress against goals."
+    text: >-
+      Each task links to a goal, each goal has a test that says when it has passed, and the brief
+      and the wrap show progress against goals.
     from: "Agent platform C4 model, 19 December 2026, Roadmap, R4a"
   - id: SRC-8
     text: "The roster records who each session reports to, and dispatch, nudge and the Agents view read it."

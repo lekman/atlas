@@ -26,7 +26,7 @@ view in the console (F-24).
 | File           | Holds                                                               |
 | -------------- | ------------------------------------------------------------------- |
 | `sources.yaml` | The 26 numbered statements the roadmap must satisfy, with origins   |
-| `tree.yaml`    | The tree: 8 epics, 30 features, 67 stories and 17 tasks (122 nodes) |
+| `tree.yaml`    | The tree: 8 epics, 30 features, 68 stories and 17 tasks (123 nodes) |
 | `shape.md`     | The tree as a page to read. A script writes it, so do not edit it   |
 
 ## How the Tree Is Cut
@@ -64,7 +64,7 @@ that as its baseline. From then on the issues are the source of truth.
   work starts on an item, and the owner approves it.
 - **No grader scored the tree.** The owner chose to approve it without the
   grading pass of the practice. One writer wrote every branch. The scripted
-  checks pass on the 122 nodes and 26 source items.
+  checks pass on the 123 nodes and 26 source items.
 - **No issue has a milestone,** because the order of the roadmap is not
   decided.
 - **The gate reports and does not block.** `.github/workflows/wbs.yml` runs
@@ -93,7 +93,13 @@ The owner decided these when he approved the shape.
 | F-20       | The Atlas services deploy from a local branch named `release`                                     |
 | F-21       | While Atlas is down, agents save data as notes in the vault, and the server reconciles them later |
 
-Three more choices follow from the owner's words on the same day.
+On 20 December 2026 the owner settled what a goal is (F-17). A goal is an
+outcome that the owner or a client wants by a date, and that no single task
+delivers. Each goal states a test that says when it has passed (S-68). The
+feature work of this repository needs no goals, because the outcome of an
+epic plays that part.
+
+Three more choices follow from the owner's words on 19 December.
 
 - **A deploy does not wait for a merged pull request.** The deploy moves
   `release` to a chosen commit and restarts the services on it. It refuses a
@@ -122,7 +128,6 @@ measurement. The owner decides every one.
 | F-8   | Is the Atlas database the source with file exports, or are the files?        | T-3           |
 | F-11  | How do the tasks and their history move into the Atlas database?             | T-4           |
 | F-14  | How does the search index take a repository file and an issue?               | T-12          |
-| F-17  | What counts as a goal, and how does it overlap with GitHub epics?            | The owner     |
 | F-18  | How is client material kept out of a public repository in the learning loop? | The owner     |
 
 ## Working With the Tree
