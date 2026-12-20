@@ -7,7 +7,7 @@ Tree version 1. Generated from `tree.yaml`; do not edit by hand.
 | E-1  | Harness: sessions are known, supervised and stoppable                       | 4        | 10     | 6S 4M 0L  | not graded |
 | E-2  | Harness: usage is measured and work continues across accounts               | 3        | 10     | 5S 5M 0L  | not graded |
 | E-3  | Harness: handoffs, questions and routines run through Atlas                 | 6        | 20     | 15S 5M 0L | not graded |
-| E-4  | Harness: goals, the roadmap, the catalog and factory state are in one place | 6        | 17     | 8S 9M 0L  | not graded |
+| E-4  | Harness: goals, the roadmap, the catalog and factory state are in one place | 6        | 18     | 9S 9M 0L  | not graded |
 | E-5  | Harness: Atlas is safe to depend on                                         | 3        | 8      | 6S 2M 0L  | not graded |
 | E-6  | Web UI: the console shows what the harness holds                            | 4        | 10     | 5S 5M 0L  | not graded |
 | E-7  | VS Code extension: the console in the editor                                | 2        | 5      | 2S 3M 0L  | not graded |
@@ -103,6 +103,7 @@ The owner finds a goal, a roadmap item, its factory stage and a system of the pl
   - **S-37** Hold whether the requirements of each item are ready (story, S)
 - **F-17** Goals above tasks (feature)
   - **S-38** Link a task to a goal (story, S)
+  - **S-68** Give each goal a test that says when it has passed (story, S)
   - **S-39** Report progress against each goal in the brief and the wrap (story, M)
 - **F-18** Learning loop (feature)
   - **S-40** Collect the day's corrections at the wrap (story, M)
