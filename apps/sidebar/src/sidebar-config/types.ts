@@ -114,4 +114,10 @@ export interface SidebarConfig {
   hostFilters?: Record<string, HostFilter>;
   calendar?: CalendarConfig;
   inbox?: InboxConfig;
+  /**
+   * The address of the console the Atlas server serves. The console links
+   * to it while it shows stored copies, as in a page that may not call the
+   * server itself.
+   */
+  liveView?: string;
 }

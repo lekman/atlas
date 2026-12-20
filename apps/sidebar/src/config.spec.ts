@@ -57,6 +57,7 @@ describe("withoutConnectors", () => {
       mixedFeeds: ["ashgrove"],
     },
     inbox: { server: "Cloudflare", tool: "d1", databaseId: "0" },
+    liveView: "https://atlas.example/console",
   };
 
   it("keeps only what the Mac's sync and the dashboard server fill", () => {
@@ -67,6 +68,7 @@ describe("withoutConnectors", () => {
       mixedFeeds: ["ashgrove"],
     });
     expect(trimmed.inbox).toBeUndefined();
+    expect(trimmed.liveView).toBeUndefined();
     expect(trimmed.clients).toEqual(full.clients);
     expect(trimmed.operator).toBe("Alex");
   });

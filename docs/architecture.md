@@ -1007,7 +1007,11 @@ test over 8 days.
 
 **Can the Claude Artifact talk to the database?** On the Mac, yes: the
 desktop app lets an artifact call a local MCP server, which forwards to the
-API. In the iPhone Claude app, no: local MCP servers are not available
+API. In claude.ai on the web the artifact shows stored copies, because the
+page's content security policy blocks a call to any other host, on a
+tailnet or not. The console then shows a link named "Live view" to the
+address in `liveView` of `sidebar.config.json`, which opens the console the
+server serves. In the iPhone Claude app, no: local MCP servers are not available
 there, and Claude's own servers cannot reach a tailnet. The phone uses the
 web app over Tailscale instead.
 
@@ -1026,6 +1030,7 @@ view never carry the mark and keep their own runtime.
 | Stored documents              | `/api/sidebar/doc?path=`, in SQLite; the event stream says when one changes         |
 | Monday, GitHub, Microsoft 365 | `POST /api/connectors/<name>/<tool>`, when the server has connectors on             |
 | claude.ai connectors          | Not reached. The Google calendar and the phone inbox are hidden                     |
+| The link to the live view     | Left out, because this page is the live view                                        |
 
 Only the tools the sidebar calls are forwarded (`dashboardTools` in
 `apps/server/src/dashboard-host.ts`). The page and its routes sit behind the
