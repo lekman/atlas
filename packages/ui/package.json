@@ -76,7 +76,7 @@
     "@types/react-dom": "^19.2.7",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "storybook": "^11.0.3",
+    "storybook": "^11.0.7",
     "typescript": "^6.0"
   }
 }
