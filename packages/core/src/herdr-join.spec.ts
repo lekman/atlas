@@ -23,12 +23,15 @@ describe("HerdrJoin", () => {
     expect(HerdrJoin.agentFor(place(), agents, always)?.id).toBe("ops-desk");
   });
 
-  it("falls back to the tab, but only for an agent on the terminal's machine", () => {
+  it("falls back to the tab, for an agent on any machine", () => {
     const tab = place({ space: "Shared", tab: "yard" });
-    expect(HerdrJoin.agentFor(tab, agents, always)).toBeUndefined();
+    expect(HerdrJoin.agentFor(tab, agents, always)?.id).toBe("yard");
     expect(
       HerdrJoin.agentFor({ ...tab, machine: "macbook" }, agents, always)?.id,
     ).toBe("yard");
+    expect(
+      HerdrJoin.agentFor({ ...tab, tab: "1" }, agents, always),
+    ).toBeUndefined();
   });
 
   it("prefers the agent on the terminal's machine, then one online", () => {

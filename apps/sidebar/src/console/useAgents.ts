@@ -28,7 +28,7 @@ const pace = (fast: boolean, fastStale: number, slowStale: number) => ({
 
 /**
  * Every agent from Atlas through the dashboard host, stored for the phone,
- * joined by space name to Herdr's terminals on every machine. `fast` is
+ * joined by name to Herdr's terminals on every machine. `fast` is
  * true while Agents is open; `herdrTick` reads the terminals again.
  * `clients` may name the agent that speaks for a client.
  */
@@ -68,6 +68,7 @@ export function useAgents(
         ? withHerdr(
             Orchestrators.mark(feed.data?.agents ?? [], clients),
             herdr.data?.terminals ?? [],
+            clients,
           )
         : null,
     [feed.data, herdr.data, clients],

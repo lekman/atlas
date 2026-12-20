@@ -80,7 +80,6 @@ export { HerdrWait, type HerdrWaitProps } from "../HerdrWait";
 export {
   agentNote,
   agentWord,
-  HERDR_SYSTEM,
   type HerdrBlocked,
   type HerdrDoc,
   type HerdrTerminal,
@@ -93,6 +92,7 @@ export {
   isOrchestrator,
   type OrchestratorMark,
   readHerdr,
+  UNASSIGNED,
   withHerdr,
 } from "../herdr";
 export {

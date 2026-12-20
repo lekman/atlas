@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import type { AgentRecord } from "../agent-state";
-import { HERDR_SYSTEM } from "../herdr";
+import { UNASSIGNED } from "../herdr";
 import {
   deskAgent,
   fieldAgent,
@@ -18,7 +18,7 @@ const scratch: AgentRecord = {
   id: "herdr:scratch",
   name: "Scratch",
   clientId: null,
-  customer: HERDR_SYSTEM,
+  customer: UNASSIGNED,
   host: "laptop",
   status: "idle",
   note: "",
@@ -37,7 +37,7 @@ const meta = {
     onSelect: fn(),
     showOffline: false,
     onShowOffline: fn(),
-    clientOrder: ["kestrel", HERDR_SYSTEM],
+    clientOrder: ["kestrel", UNASSIGNED],
     onMessage: fn(),
     onNudge: fn(),
     now: STORY_NOW,

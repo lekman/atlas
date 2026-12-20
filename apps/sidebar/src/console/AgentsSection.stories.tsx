@@ -29,7 +29,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Atlas's agents by client, with a Herdr space no agent is named after in Herdr's own group. */
+/** Atlas's agents by client, with a Herdr space no agent is named after under Unassigned. */
 export const Agents: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

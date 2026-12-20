@@ -1,4 +1,4 @@
-import { AgentsList, HERDR_SYSTEM } from "@atlas/ui/console";
+import { AgentsList, UNASSIGNED } from "@atlas/ui/console";
 
 import { AgentLinks } from "./agent-links";
 import type { ConsoleState } from "./useConsole";
@@ -10,8 +10,8 @@ export interface AgentsSectionProps {
 }
 
 /**
- * Agents: every agent from Atlas with Herdr's terminals, by client, Herdr's
- * own spaces last. A row opens the agent, nudges it, or opens the first
+ * Agents: every agent from Atlas with Herdr's terminals, by client, the
+ * sessions with no client last. A row opens the agent, nudges it, or opens the first
  * task it names that the worklist has.
  */
 export function AgentsSection({ state }: AgentsSectionProps) {
@@ -29,7 +29,7 @@ export function AgentsSection({ state }: AgentsSectionProps) {
       onShowOffline={agent.setShowOffline}
       hideIdle={agent.hideIdle}
       onHideIdle={agent.setHideIdle}
-      clientOrder={[...state.config.clients.map((c) => c.key), HERDR_SYSTEM]}
+      clientOrder={[...state.config.clients.map((c) => c.key), UNASSIGNED]}
       folded={agent.folded}
       onFold={agent.setFolded}
       onMessage={(a) => agent.open(a.id)}

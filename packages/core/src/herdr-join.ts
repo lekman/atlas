@@ -19,7 +19,8 @@ export interface HerdrNamed {
  * session, so a terminal belongs to the agent of the same name, ignoring
  * case and spacing. A space that holds several sessions names each in a
  * tab, so when no agent has the space's name, the terminal belongs to the
- * agent on its machine named after its tab. When two agents share the
+ * agent named after its tab. A session is known by the name it reports,
+ * so the machine never rules an agent out. When two agents share the
  * name, the one on the terminal's machine wins, else the first that is
  * online, else the first. The console and the server both join this way.
  */
@@ -56,11 +57,7 @@ export class HerdrJoin {
           )
         : [];
     const bySpace = namedAs(HerdrJoin.spaceName(terminal));
-    const named = bySpace.length
-      ? bySpace
-      : namedAs(terminal.tab).filter((a) =>
-          HerdrJoin.sameMachine(a.host, terminal.machine),
-        );
+    const named = bySpace.length ? bySpace : namedAs(terminal.tab);
     return (
       named.find((a) => HerdrJoin.sameMachine(a.host, terminal.machine)) ??
       named.find(online) ??
