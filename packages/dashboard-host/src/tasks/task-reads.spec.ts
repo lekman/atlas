@@ -61,7 +61,12 @@ describe("TaskReads", () => {
       { id: "a", doneOn: "2026-12-05", title: "A" },
       { id: "b", doneOn: "2026-12-10" },
       { id: "c", doneOn: "2026-12-04" },
-      { id: "d", doneOn: "2026-12-10", trackerUrl: "https://k/1" },
+      {
+        id: "d",
+        doneOn: "2026-12-10",
+        trackerUrl: "https://k/1",
+        pullRequests: ["kestrel/depots#4"],
+      },
       { id: "e", doneOn: null },
     ];
     const log = await reads(
@@ -84,7 +89,11 @@ describe("TaskReads", () => {
       effort: null,
       value: null,
       quadrant: null,
+      pullRequests: null,
     });
+    expect((log.items as { pullRequests: unknown }[])[1]?.pullRequests).toEqual(
+      ["kestrel/depots#4"],
+    );
     const capped = await reads(
       new FakeDatabase(TASKS, () => ({ items: [] })),
     ).doneLog(TODAY, 500);

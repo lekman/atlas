@@ -1,0 +1,78 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
+
+import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
+import {
+  storyClientName,
+  storyEvening,
+  storyMorning,
+  storyStates,
+} from "../stories/radar-day";
+import { MissionsDayStrip } from ".";
+
+const live = {
+  done: [
+    {
+      ref: "db:31",
+      title: "Cut the depots over to the new scanner API",
+      customer: "kestrel",
+      doneOn: "2026-03-12",
+      value: "high",
+      pullRequests: ["kestrel/depots#41"],
+    },
+  ],
+  xp: 3,
+  pullRequests: 1,
+};
+
+const meta = {
+  title: "Components/Console/Missions Day Strip",
+  tags: ["autodocs"],
+  component: MissionsDayStrip,
+  args: {
+    day: storyMorning,
+    states: storyStates,
+    statesAt: new Date("2026-03-12T10:42:00"),
+    live,
+    clientName: storyClientName,
+  },
+  render: (args) => (
+    <ConsoleComponentFrame width={720}>
+      <MissionsDayStrip {...args} />
+    </ConsoleComponentFrame>
+  ),
+} satisfies Meta<typeof MissionsDayStrip>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Mid-morning: progress with the load sentence, the stand-up and the haul counting from the task log. */
+export const DuringTheDay: Story = {
+  name: "During the Day",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("region", { name: "Progress on the brief" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText("1 task closed · 3 XP · 1 pull request merged"),
+    ).toBeVisible();
+  },
+};
+
+/** After the wrap, the haul shows what the wrap found. */
+export const AfterTheWrap: Story = {
+  name: "After the Wrap",
+  args: { day: storyEvening },
+};
+
+/** Before the brief runs, the strip says so and the haul still counts. */
+export const NoBrief: Story = {
+  name: "No Brief",
+  args: { day: null },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText("The morning brief has not run today."),
+    ).toBeVisible();
+  },
+};

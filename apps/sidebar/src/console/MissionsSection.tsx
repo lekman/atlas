@@ -1,7 +1,13 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import { MissionsList, taskKey } from "@atlas/ui/console";
+import {
+  LiveHauls,
+  MissionsDayStrip,
+  MissionsList,
+  taskKey,
+} from "@atlas/ui/console";
 
 import { AskDone } from "./ask-done";
+import { RadarInputs } from "./radar-inputs";
 
 import type { ConsoleState } from "./useConsole";
 
@@ -34,9 +40,34 @@ function Notes({
 }
 
 /**
+ * The day under the Missions heading, narrowed to the scope: progress on
+ * the brief, the stand-up and the haul, counted from the task log until
+ * the wrap runs.
+ */
+function DayStrip({ state }: MissionsSectionProps) {
+  const { scope, radar } = state;
+  const inScope = (client: string) => !scope.scope || client === scope.scope;
+  const logged = state.log.items?.filter((t) => inScope(t.customer));
+  return (
+    <MissionsDayStrip
+      day={RadarInputs.scopeDay(radar.day, (id) =>
+        inScope(radar.dayClient(id)),
+      )}
+      states={radar.states}
+      statesAt={state.worklist.liveAt ? new Date(state.worklist.liveAt) : null}
+      live={logged ? LiveHauls.of(logged, state.today) : null}
+      // The wrap names clients by database id and the log by page key; dayClient leaves a key as it is.
+      clientName={(id) => state.systemName(radar.dayClient(id))}
+    />
+  );
+}
+
+/**
  * Missions: the worklist by saved filter or range, with a failed action or
  * copy above it. Today's order comes from the day report and Waiting on me
  * from the asks that are tasks, with Done on each, as Radar has them.
+ * The day's strip sits under the heading: progress on the brief, the
+ * stand-up and the haul, counted from the task log until the wrap runs.
  * Opening a task closes the triage pane and the copy note; the Triage
  * button opens Commander's suggestions or asks for them.
  */
@@ -103,6 +134,7 @@ export function MissionsSection({ state }: MissionsSectionProps) {
             if (ask) void askDone.done(ask.item);
           }}
           completing={askDone.pending}
+          strip={<DayStrip state={state} />}
         />
       )}
     </>

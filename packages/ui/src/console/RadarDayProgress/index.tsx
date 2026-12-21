@@ -63,6 +63,7 @@ export function RadarDayProgress({
           </span>
         </p>
       </div>
+      <p className="console-radar-quiet">{load.reason}</p>
       <div
         className="console-radar-bar"
         role="img"

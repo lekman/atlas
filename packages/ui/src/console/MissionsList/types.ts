@@ -1,4 +1,5 @@
 import type { DayStates, DayView } from "@atlas/starmap-ui";
+import type { ReactNode } from "react";
 import type { WorkItem } from "../../sidebar/worklist/model";
 import type { MenuItem } from "../ConsoleMenu";
 import type { MissionsView, Range } from "../missions";
@@ -68,4 +69,6 @@ export interface MissionsListProps {
   onDoneAsk?(task: WorkItem): void;
   /** The ref of the ask being marked done now, or null; every Done waits while one runs. */
   completing?: string | null;
+  /** The day at the top, under the heading: progress, the stand-up and the haul. */
+  strip?: ReactNode;
 }

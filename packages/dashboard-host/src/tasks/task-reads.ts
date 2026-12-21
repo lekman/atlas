@@ -77,6 +77,7 @@ export class TaskReads {
           effort: PythonData.get(task, "effort"),
           value: PythonData.get(task, "businessValue"),
           quadrant: PythonData.get(task, "quadrant"),
+          pullRequests: PythonData.get(task, "pullRequests"),
         });
       }
     out.sort((a, b) =>
