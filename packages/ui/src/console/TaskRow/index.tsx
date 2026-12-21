@@ -6,6 +6,7 @@ import { ConsoleIcon } from "../ConsoleIcon";
 import { ConsoleMenu, type MenuItem } from "../ConsoleMenu";
 import { taskStateNames, taskStateOf } from "../missions";
 
+/** What a task row shows, and where it reports the reader's choices. */
 export interface TaskRowProps {
   /** The task the row shows. */
   task: WorkItem;
@@ -19,6 +20,12 @@ export interface TaskRowProps {
   actionsFooter?: string;
   /** Called when the reader opens the task. */
   onSelect(task: WorkItem): void;
+  /** A quiet line under the title, such as the task's place in today's order. */
+  note?: string;
+  /** Called when the reader marks an ask done; it gets a Done button beside the menu. */
+  onDone?(task: WorkItem): void;
+  /** Whether a Done is running, so every Done waits. */
+  doneBusy?: boolean;
 }
 
 const quadrantShort: Record<string, string> = {
@@ -51,6 +58,9 @@ export function TaskRow({
   actions = [],
   actionsFooter,
   onSelect,
+  note,
+  onDone,
+  doneBusy = false,
 }: TaskRowProps) {
   const state = taskStateOf(task);
   const quadrant = quadrantShort[quadrantOf(task)];
@@ -93,10 +103,23 @@ export function TaskRow({
             </span>
           ) : null}
         </span>
+        {note ? <span className="console-task-note">{note}</span> : null}
       </button>
       <span className="console-task-side">
         <span className="console-task-state" aria-hidden="true" />
         {quadrant ? <span className="console-grade">{quadrant}</span> : null}
+        {onDone && !task.done ? (
+          <button
+            type="button"
+            className="console-chip"
+            aria-disabled={doneBusy || undefined}
+            aria-label={`Done: ${task.title}`}
+            title="I have done this: complete the task today"
+            onClick={() => !doneBusy && onDone(task)}
+          >
+            Done
+          </button>
+        ) : null}
         {actions.length ? (
           <ConsoleMenu
             label="Actions"

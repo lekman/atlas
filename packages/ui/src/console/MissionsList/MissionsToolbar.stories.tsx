@@ -9,6 +9,8 @@ const meta = {
   tags: ["autodocs"],
   component: MissionsToolbar,
   args: {
+    saved: "open",
+    onSaved: fn(),
     range: "today",
     view: "list",
     onRangeChange: fn(),
@@ -32,6 +34,18 @@ export const Today: Story = {
     await expect(args.onRangeChange).toHaveBeenCalledWith("tomorrow");
     await userEvent.click(canvas.getByRole("button", { name: "Grid" }));
     await expect(args.onViewChange).toHaveBeenCalledWith("grid");
+  },
+};
+
+/** Today's order needs no range, so its switch is gone; a pick reports the saved filter. */
+export const TodaysOrder: Story = {
+  name: "Today's Order",
+  args: { saved: "order" },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("group", { name: "Range" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "All open" }));
+    await expect(args.onSaved).toHaveBeenCalledWith("open");
   },
 };
 

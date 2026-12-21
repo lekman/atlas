@@ -20,6 +20,10 @@ export interface MissionsTasksProps {
   tasks: readonly WorkItem[];
   /** The same tasks by system, for the list view. */
   groups: readonly SystemGroup[];
+  /** Whether the list keeps the tasks' own order, as today's order does, instead of grouping them. */
+  ordered?: boolean;
+  /** What to say when the saved filter holds no task; the range's words when empty. */
+  empty?: string;
   /** Systems whose group is folded in the list. */
   folded: ReadonlySet<string>;
   systemName(system: string): string;
@@ -39,6 +43,8 @@ export function MissionsTasks({
   inRange,
   tasks,
   groups,
+  ordered = false,
+  empty = "",
   folded,
   systemName,
   row,
@@ -56,8 +62,10 @@ export function MissionsTasks({
         <p className="console-empty">
           {inRange
             ? "No task matches."
-            : `Nothing in ${rangeNames[range].toLowerCase()}.`}
+            : empty || `Nothing in ${rangeNames[range].toLowerCase()}.`}
         </p>
+      ) : view === "list" && ordered ? (
+        <ol className="console-tasks">{tasks.map(row)}</ol>
       ) : view === "list" ? (
         <SystemGroups
           groups={groups}

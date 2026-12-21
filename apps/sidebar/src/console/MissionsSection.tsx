@@ -1,6 +1,8 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import { MissionsList, taskKey } from "@atlas/ui/console";
 
+import { AskDone } from "./ask-done";
+
 import type { ConsoleState } from "./useConsole";
 
 /** What Missions draws from. */
@@ -10,17 +12,28 @@ export interface MissionsSectionProps {
 }
 
 /**
- * Missions: the worklist by range, with a failed action or copy above it.
+ * Missions: the worklist by saved filter or range, with a failed action or
+ * copy above it. Today's order comes from the day report and Waiting on me
+ * from the asks that are tasks, with Done on each, as Radar has them.
  * Opening a task closes the triage pane and the copy note; the Triage
  * button opens Commander's suggestions or asks for them.
  */
 export function MissionsSection({ state }: MissionsSectionProps) {
-  const { missions, menu, triage, scope } = state;
+  const { missions, menu, triage, scope, radar, beam, askDone } = state;
+  const waiting = (beam.rows ?? []).flatMap((r) => {
+    const task = AskDone.task(r.item);
+    return task ? [task] : [];
+  });
   return (
     <>
       {state.actions.error ? (
         <p className="console-request" role="alert">
           {state.actions.error}
+        </p>
+      ) : null}
+      {askDone.error ? (
+        <p className="console-request" role="alert">
+          {askDone.error}
         </p>
       ) : null}
       {menu.note ? (
@@ -64,6 +77,21 @@ export function MissionsSection({ state }: MissionsSectionProps) {
           onQuery={missions.setQuery}
           onFilter={missions.setFilter}
           onFold={missions.setFolded}
+          saved={missions.saved}
+          onSaved={(next) => {
+            missions.setSaved(next);
+            missions.setSelected(null);
+          }}
+          brief={radar.day?.brief ?? null}
+          states={radar.states}
+          waiting={waiting}
+          onDoneAsk={(task) => {
+            const ask = (beam.rows ?? []).find(
+              (r) => r.item.kind === "task" && r.item.ref === task.ref,
+            );
+            if (ask) void askDone.done(ask.item);
+          }}
+          completing={askDone.pending}
         />
       )}
     </>
