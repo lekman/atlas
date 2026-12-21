@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.55.0](https://github.com/lekman/atlas/compare/v0.54.1...v0.55.0) (2026-12-21)
+
+
+### Features
+
+* **radar:** count badge on the Waiting on you heading ([#531](https://github.com/lekman/atlas/issues/531)) ([018ae17](https://github.com/lekman/atlas/commit/018ae17c49b9b638f088bce38c09a8b203421298))
+
 ## [0.54.1](https://github.com/lekman/atlas/compare/v0.54.0...v0.54.1) (2026-12-21)
 
 
