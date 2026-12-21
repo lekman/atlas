@@ -96,6 +96,12 @@ test("a person reads where the item is kept", () => {
   );
 });
 
+test("a person reads a single field's item as one field", () => {
+  expect(OnePassword.describe({ ...where, fields: { token: "api_key" } })).toBe(
+    `1Password, vault Agents, item "Atlas Jira", field api_key`,
+  );
+});
+
 test("op is run with the arguments and environment given", async () => {
   const { exitCode, output } = await OnePassword.run(
     ["-c", 'printf "%s %s" "$1" "$OP_SERVICE_ACCOUNT_TOKEN"', "sh", "item"],

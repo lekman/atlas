@@ -11,7 +11,7 @@ const meta = {
   args: {
     name: "Jira",
     connected: false,
-    keptIn: `1Password, vault Agents, item "Atlas Jira", fields hostname, username and credential`,
+    keptIn: `1Password, vault Agents, item "Atlassian", field api_key; the site and email in ~/Library/Application Support/Atlas/jira-account.json`,
   },
   render: (args) => (
     <ConsoleComponentFrame width={402}>

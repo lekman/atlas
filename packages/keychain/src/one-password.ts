@@ -45,7 +45,9 @@ export class OnePassword {
   static describe({ vault, item, fields }: OnePasswordItem): string {
     const labels = Object.values(fields);
     const last = labels.pop();
-    const listed = labels.length ? `${labels.join(", ")} and ${last}` : last;
+    if (!labels.length)
+      return `1Password, vault ${vault}, item "${item}", field ${last}`;
+    const listed = `${labels.join(", ")} and ${last}`;
     return `1Password, vault ${vault}, item "${item}", fields ${listed}`;
   }
 
@@ -135,13 +137,3 @@ export class OnePassword {
     return places.find((place) => existsSync(place)) ?? Bun.which("op") ?? "op";
   }
 }
-
-/**
- * Jira's API token, as the owner keeps it: an API Credential item, whose
- * hostname is the site, username the account email and credential the token.
- */
-export const JIRA_ITEM: OnePasswordItem = {
-  vault: "Agents",
-  item: "Atlas Jira",
-  fields: { site: "hostname", email: "username", token: "credential" },
-};
