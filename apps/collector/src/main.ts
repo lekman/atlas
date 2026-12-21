@@ -22,155 +22,27 @@
  * and never printed. Only a session name, enums, numbers and fixed notes
  * leave this machine.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
-
 import {
   matchAgent,
-  nameFromArgs,
-  readSessionRecord,
   readTail,
   reportFor,
   type SessionRecord,
-  type SessionReport,
 } from "@atlas/collector";
 
+import { sendActivity } from "./activity";
+import { call } from "./atlas-call";
 import { type AtlasAgent, decide } from "./decide";
+import { log } from "./log";
+import { list, sessions } from "./sessions";
+import { lastLines } from "./tail";
 
-const HOME = homedir();
 const EVERY_SECONDS = Number(process.env.ATLAS_COLLECTOR_SECONDS ?? 15);
 if (!Number.isFinite(EVERY_SECONDS) || EVERY_SECONDS < 5)
   throw new Error("ATLAS_COLLECTOR_SECONDS must be 5 or more");
-const URL_ = process.env.ATLAS_MCP_URL ?? "https://server.tail051b7.ts.net/mcp";
 const APPLY = process.argv.includes("--apply");
 const ONCE = process.argv.includes("--once") || !APPLY;
 const TAIL_LINES = 400;
 const WITH_RECORDS = process.argv.includes("--with-records");
-
-const log = (...a: unknown[]) => console.log(new Date().toISOString(), ...a);
-
-function token(): string {
-  const r = Bun.spawnSync([
-    "/usr/bin/security",
-    "find-generic-password",
-    "-s",
-    "atlas-token",
-    "-w",
-  ]);
-  const t = new TextDecoder().decode(r.stdout).trim();
-  if (r.exitCode !== 0 || !t) throw new Error("no atlas-token in the Keychain");
-  return t;
-}
-
-async function call(
-  tool: string,
-  args: Record<string, unknown>,
-): Promise<unknown> {
-  const res = await fetch(URL_, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token()}`,
-      "Content-Type": "application/json",
-      Accept: "application/json, text/event-stream",
-    },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: 1,
-      method: "tools/call",
-      params: { name: tool, arguments: args },
-    }),
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) throw new Error(`Atlas answered HTTP ${res.status}`);
-  const raw = await res.text();
-  const data =
-    raw
-      .split("\n")
-      .filter((l) => l.startsWith("data:"))
-      .pop()
-      ?.slice(5) ?? raw;
-  const msg = JSON.parse(data) as {
-    error?: { message?: string };
-    result?: { content?: Array<{ text?: string }>; isError?: boolean };
-  };
-  if (msg.error)
-    throw new Error(
-      String(msg.error.message ?? "Atlas returned an error").slice(0, 200),
-    );
-  const text = msg.result?.content?.[0]?.text ?? "";
-  if (msg.result?.isError)
-    throw new Error(text.slice(0, 200) || `${tool} was refused`);
-  try {
-    return JSON.parse(text);
-  } catch {
-    return text;
-  }
-}
-
-const projectDir = (cwd: string) =>
-  join(HOME, ".claude", "projects", cwd.replace(/[/.]/g, "-"));
-
-/** Sessions from their records, and screen-run ones from their command lines. */
-function sessions(): Array<{
-  record: SessionRecord;
-  transcript: string | null;
-}> {
-  const out = new Map<
-    number,
-    { record: SessionRecord; transcript: string | null }
-  >();
-  const dir = join(HOME, ".claude", "sessions");
-  for (const f of existsSync(dir) ? readdirSync(dir) : []) {
-    if (!f.endsWith(".json")) continue;
-    try {
-      const record = readSessionRecord(
-        JSON.parse(readFileSync(join(dir, f), "utf8")),
-      );
-      if (!record?.cwd) continue;
-      const t = join(projectDir(record.cwd), `${record.sessionId}.jsonl`);
-      out.set(record.pid, { record, transcript: existsSync(t) ? t : null });
-    } catch {
-      // a record being rewritten
-    }
-  }
-  const ps = new TextDecoder().decode(
-    Bun.spawnSync(["ps", "-axo", "pid=,args="]).stdout,
-  );
-  for (const line of ps.split("\n")) {
-    const m = /^\s*(\d+)\s+(\S*\/)?claude\s(.*)$/.exec(line);
-    if (!m) continue;
-    const pid = Number(m[1]);
-    if (out.has(pid)) continue;
-    const name = nameFromArgs(m[3]!);
-    if (!name) continue;
-    const lsof = new TextDecoder().decode(
-      Bun.spawnSync(["lsof", "-a", "-p", String(pid), "-d", "cwd", "-Fn"])
-        .stdout,
-    );
-    const cwd = /^n(.+)$/m.exec(lsof)?.[1] ?? null;
-    let transcript: string | null = null;
-    const resume = /--resume\s+([0-9a-f-]{36})/.exec(m[3]!)?.[1];
-    if (cwd) {
-      const p = projectDir(cwd);
-      if (resume && existsSync(join(p, `${resume}.jsonl`)))
-        transcript = join(p, `${resume}.jsonl`);
-      else if (existsSync(p)) {
-        // The newest transcript in the session's folder; a fresh session writes a new one.
-        const newest = readdirSync(p)
-          .filter((f) => f.endsWith(".jsonl"))
-          .map((f) => ({ f, t: statSync(join(p, f)).mtimeMs }))
-          .sort((a, b) => b.t - a.t)[0];
-        transcript = newest ? join(p, newest.f) : null;
-      }
-    }
-    out.set(pid, {
-      record: { pid, sessionId: resume ?? "", name, state: null, cwd },
-      transcript,
-    });
-  }
-  return [...out.values()];
-}
 
 /**
  * Whether the collector reports this session's status. Sessions with a
@@ -181,78 +53,13 @@ function sessions(): Array<{
 const reportsStatus = (record: SessionRecord) =>
   WITH_RECORDS || record.state === null;
 
-/** Readings sent per agent, so an unchanged one is sent again only to stay fresh. */
-const sent = new Map<string, { key: string; at: number }>();
-
-/** Ten minutes: well inside the server's thirty-minute window. */
-const RESEND_AFTER_MS = 10 * 60_000;
-
-function lastLines(path: string): string[] {
-  const text = readFileSync(path, "utf8");
-  const lines = text.split("\n");
-  return lines.slice(-TAIL_LINES);
-}
-
-/** Each session as this machine sees it, for checking the collector. Prints only safe fields. */
-function list() {
-  const now = new Date();
-  for (const { record, transcript } of sessions()) {
-    const r = reportFor(
-      record,
-      readTail(transcript ? lastLines(transcript) : []),
-      now,
-    );
-    console.log(
-      [
-        r?.name ?? "(no safe name)",
-        r?.status ?? "-",
-        r?.note ?? "",
-        record.state ?? "no record",
-        transcript ? "transcript" : "no transcript",
-      ].join(" | "),
-    );
-  }
-}
-
-/**
- * Sends what the session is doing: its activity only while it is running,
- * and its context size. A reading is sent when it changes, and again after
- * ten minutes so the server keeps it.
- */
-async function sendActivity(agentId: string, report: SessionReport, now: Date) {
-  const reading = {
-    activity: report.status === "running" ? report.activity : null,
-    contextTokens: report.contextTokens,
-  };
-  const key = `${reading.activity}|${reading.contextTokens}`;
-  const last = sent.get(agentId);
-  if (last?.key === key && now.getTime() - last.at < RESEND_AFTER_MS) return;
-  if (!APPLY) {
-    log(
-      "would report activity",
-      agentId,
-      reading.activity ?? "-",
-      reading.contextTokens ?? "-",
-    );
-    return;
-  }
-  try {
-    await call("report_activity", { agentId, ...reading });
-    sent.set(agentId, { key, at: now.getTime() });
-  } catch (err) {
-    log(
-      "activity not reported",
-      agentId,
-      String((err as Error).message).slice(0, 160),
-    );
-  }
-}
-
 async function tick() {
   const now = new Date();
   const reports = sessions()
     .map(({ record, transcript }) => {
-      const tail = readTail(transcript ? lastLines(transcript) : []);
+      const tail = readTail(
+        transcript ? lastLines(transcript, TAIL_LINES) : [],
+      );
       const r = reportFor(record, tail, now);
       const quiet = tail.lastWriteAt
         ? now.getTime() - Date.parse(tail.lastWriteAt)
@@ -279,7 +86,7 @@ async function tick() {
       busiest.set(agent.id, entry);
   }
   for (const [agentId, { report }] of busiest)
-    await sendActivity(agentId, report, now);
+    await sendActivity(agentId, report, now, APPLY);
   for (const { report, quiet, record } of reports) {
     const agent = matchAgent(report.name, agents);
     if (!agent) continue;
@@ -305,7 +112,7 @@ async function tick() {
 }
 
 if (process.argv.includes("--list")) {
-  list();
+  list(TAIL_LINES);
   process.exit(0);
 }
 
