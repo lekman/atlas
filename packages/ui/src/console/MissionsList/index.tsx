@@ -72,7 +72,8 @@ export function MissionsList({
     ...sources,
     waiting: scoped(waiting),
   });
-  const tasks = MissionsListRules.visible(inRange, filter, query, systemName);
+  const shown = saved === "order" ? { done: true, waiting: true } : filter;
+  const tasks = MissionsListRules.visible(inRange, shown, query, systemName);
   const groups = groupBySystem(tasks);
   const asks = new Set(waiting.map((t) => t.ref));
   const row = (task: WorkItem) => (

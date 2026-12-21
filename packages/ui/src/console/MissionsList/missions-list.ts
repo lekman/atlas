@@ -33,7 +33,9 @@ export class MissionsListRules {
   /**
    * The tasks the filter and the search let through. Done tasks show only
    * with `filter.done`, and open tasks waiting on a merge or a release only
-   * with `filter.waiting`.
+   * with `filter.waiting`. Today's order passes the filter as all on,
+   * because a task done since the brief is the day's progress and keeps
+   * its place.
    */
   static visible(
     tasks: readonly WorkItem[],

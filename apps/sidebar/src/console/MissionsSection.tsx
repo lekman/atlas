@@ -11,6 +11,28 @@ export interface MissionsSectionProps {
   state: ConsoleState;
 }
 
+/** A failed action or Done as an alert, and a failed day read or a copy note as a status, one line each. */
+function Notes({
+  alerts,
+  notes,
+}: {
+  alerts: readonly (string | null)[];
+  notes: readonly (string | null)[];
+}) {
+  const line = (role: "alert" | "status") => (text: string | null) =>
+    text ? (
+      <p key={`${role}:${text}`} className="console-request" role={role}>
+        {text}
+      </p>
+    ) : null;
+  return (
+    <>
+      {alerts.map(line("alert"))}
+      {notes.map(line("status"))}
+    </>
+  );
+}
+
 /**
  * Missions: the worklist by saved filter or range, with a failed action or
  * copy above it. Today's order comes from the day report and Waiting on me
@@ -26,21 +48,10 @@ export function MissionsSection({ state }: MissionsSectionProps) {
   });
   return (
     <>
-      {state.actions.error ? (
-        <p className="console-request" role="alert">
-          {state.actions.error}
-        </p>
-      ) : null}
-      {askDone.error ? (
-        <p className="console-request" role="alert">
-          {askDone.error}
-        </p>
-      ) : null}
-      {menu.note ? (
-        <p className="console-request" role="status">
-          {menu.note}
-        </p>
-      ) : null}
+      <Notes
+        alerts={[state.actions.error, askDone.error]}
+        notes={[radar.dayError, menu.note]}
+      />
       {state.worklist.pending ? (
         <p className="console-empty">Reading the worklist…</p>
       ) : (

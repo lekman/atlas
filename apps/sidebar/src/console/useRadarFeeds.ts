@@ -45,11 +45,13 @@ const readFinance = (
  * pack is real money, so it has no stored copy, the host may not answer it
  * from a cache, and the Atlas server refuses to pass it on: on a device
  * that reaches the host only through the server, Finance stays hidden.
+ * The day is also read while `dayOpen` says another section shows it, as
+ * Missions does; the pack is read only while Radar is open.
  */
-export function useRadarFeeds(runtime: Runtime, open: boolean) {
+export function useRadarFeeds(runtime: Runtime, open: boolean, dayOpen = open) {
   const day = useFeed(
     runtime,
-    open
+    dayOpen
       ? {
           server: "host:dashboard",
           tool: "atlas_day",
@@ -58,7 +60,7 @@ export function useRadarFeeds(runtime: Runtime, open: boolean) {
         }
       : null,
     "The dashboard host",
-    open ? "radar-day" : "",
+    dayOpen ? "radar-day" : "",
   );
   const finance = useFeed(
     runtime,

@@ -48,12 +48,13 @@ export function useConsole(
   const [section, setSection] = useState<Section>(
     () => opening ?? RailHidden.opening(SectionMemory.read(), frame.railShown),
   );
-  // Missions' saved filters read the day report too.
+  // Missions' saved filters read the day report too, but not the finance pack.
   const radar = useRadar(
     runtime,
     config,
     items,
     now,
+    section === "radar",
     section === "radar" || section === "missions",
   );
   useEffect(() => SectionMemory.write(section), [section]);
@@ -90,6 +91,7 @@ export function useConsole(
     section,
     setSection,
     setRange: missions.setRange,
+    showAllOpen: () => missions.setSaved("open"),
     setTask: missions.setSelected,
     setAgent: agent.setSelected,
     openAgent: agent.open,

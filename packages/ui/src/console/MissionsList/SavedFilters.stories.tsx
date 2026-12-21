@@ -84,10 +84,9 @@ export const TodaysOrder: Story = {
   },
 };
 
-/** The filter works in today's order too: done tasks show only when asked. */
+/** A task done since the brief keeps its place in today's order, with no filter needed. */
 export const TodaysOrderWithDone: Story = {
   name: "Today's Order With Done",
-  args: { filter: { done: true, waiting: false } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
