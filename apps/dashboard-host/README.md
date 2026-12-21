@@ -83,7 +83,7 @@ first. Keys that start with `_` are notes and are skipped.
 `host_config.py` describes the shape of `clients.json`. A missing file turns
 off the feature that reads it rather than stopping the server.
 
-Radar's Finance area reads Admin's finance pack through the `admin_pack`
+the Finance pane on Missions reads Admin's finance pack through the `admin_pack`
 tool. The tool finds the pack from `adminPack` in
 `~/.claude/commander/day.json`, a path with `{date}` in it, and reads the
 newest pack of the last two weeks, as JSON or as a note with a JSON block.

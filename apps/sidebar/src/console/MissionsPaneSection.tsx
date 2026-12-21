@@ -47,7 +47,6 @@ function Meetings({ state }: { state: ConsoleState }) {
         meetings={meetings}
         now={state.now}
         clientName={state.systemName}
-        onOpenCalendar={() => radar.setCalendarDay(null)}
       />
       <RadarCalendar
         meetings={meetings}

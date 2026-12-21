@@ -24,14 +24,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The meetings pane: today's agenda above the calendar, as Radar's Day and Meetings areas had them. */
+/** The meetings pane: today's agenda above the calendar, with no button to open the calendar it sits above. */
 export const Meetings: Story = {
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
     await expect(
-      await within(canvasElement).findByRole("heading", {
-        name: "Meetings today",
-      }),
+      await canvas.findByRole("heading", { name: "Meetings today" }),
     ).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: "Open calendar" }),
+    ).toBeNull();
   },
 };
 

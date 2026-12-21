@@ -12,6 +12,8 @@ export interface NavigationTargets {
   setRange: (range: Range) => void;
   /** Puts Missions on All open, where the range shows every task. */
   showAllOpen: () => void;
+  /** Puts Missions on its task list, from any other pane. */
+  showTasks: () => void;
   /** Opens a task in Missions by its key, or closes it. */
   setTask: (key: string | null) => void;
   /** Opens an agent, or closes it, keeping the result of the last message. */
@@ -44,6 +46,7 @@ export class ConsoleNavigation {
     /** Missions on All open and the range that shows the task, with the task open in front of triage. */
     const showTask = (task: WorkItem) => {
       to.closeTriage();
+      to.showTasks();
       to.showAllOpen();
       to.setRange(TaskMenu.rangeOf(task.band));
       to.setSection("missions");
@@ -55,7 +58,7 @@ export class ConsoleNavigation {
         const task = to.taskFor(ref);
         if (task) showTask(task);
       },
-      /** From a Radar ticket to the task that tracks it. */
+      /** From a ticket on Missions' Tickets pane to the task that tracks it. */
       openTicketTask: (task: WorkItem | null | undefined) => {
         if (task) showTask(task);
       },
@@ -84,6 +87,7 @@ export class ConsoleNavigation {
       openTaskOfAsk: (ref: string) => {
         to.closeTriage();
         to.setSection("missions");
+        to.showTasks();
         to.setTask(ref);
         to.setAsk(null);
       },

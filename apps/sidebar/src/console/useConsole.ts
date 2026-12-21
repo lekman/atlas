@@ -57,6 +57,11 @@ export function useConsole(
   // Missions reads the day report and the finance pack while it is open, so its Finance pane shows when a pack exists.
   const radar = useRadar(runtime, config, items, now, section === "missions");
   useEffect(() => SectionMemory.write(section), [section]);
+  // With no pack, the Finance pane goes back to the tasks, so the pack's return never moves the reader.
+  useEffect(() => {
+    if (!radar.finance)
+      missions.setPane((pane) => (pane === "finance" ? "tasks" : pane));
+  }, [radar.finance, missions.setPane]);
   // Hiding the open section in Settings moves the console to the first section the menu still shows.
   useEffect(
     () => setSection((open) => RailHidden.opening(open, frame.railShown)),
@@ -85,6 +90,7 @@ export function useConsole(
     setSection,
     setRange: missions.setRange,
     showAllOpen: () => missions.setSaved("open"),
+    showTasks: () => missions.setPane("tasks"),
     setTask: missions.setSelected,
     setAgent: agent.setSelected,
     openAgent: agent.open,

@@ -26,6 +26,7 @@ const recorder = (section: Section = "missions") => {
     setSection: say("section"),
     setRange: say("range"),
     showAllOpen: say("all open"),
+    showTasks: say("tasks"),
     setTask: say("task"),
     setAgent: say("agent"),
     openAgent: say("open agent"),
@@ -45,13 +46,14 @@ describe("ConsoleNavigation", () => {
     go.openTask("db:1");
     expect(did).toEqual([
       "close triage",
+      "tasks",
       "all open",
       "range tomorrow",
       "section missions",
       "task db:1",
     ]);
     go.openTask("db:404");
-    expect(did).toHaveLength(5);
+    expect(did).toHaveLength(6);
   });
 
   it("opens a ticket's task, and nothing for a ticket without one", () => {
@@ -60,6 +62,7 @@ describe("ConsoleNavigation", () => {
     go.openTicketTask(tasks[0]);
     expect(did).toEqual([
       "close triage",
+      "tasks",
       "all open",
       "range tomorrow",
       "section missions",
@@ -94,6 +97,7 @@ describe("ConsoleNavigation", () => {
       "open ask ask:atlas:q-open",
       "close triage",
       "section missions",
+      "tasks",
       "task db:1",
       "ask null",
     ]);
