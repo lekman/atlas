@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.56.0](https://github.com/lekman/atlas/compare/v0.55.0...v0.56.0) (2026-12-21)
+
+
+### Features
+
+* **connectors:** read Jira's API token from 1Password ([#533](https://github.com/lekman/atlas/issues/533)) ([d23954a](https://github.com/lekman/atlas/commit/d23954ab3d738f48ef6f5fddc8a2d344428fa32f))
+
 ## [0.55.0](https://github.com/lekman/atlas/compare/v0.54.1...v0.55.0) (2026-12-21)
 
 
