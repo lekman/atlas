@@ -26,6 +26,7 @@ export function useRadar(
   items: WorkItem[],
   now: Date,
   open: boolean,
+  dayOpen = open,
 ) {
   const [day, setDay] = useState<Date | null>(null);
   const shownDay = day ?? now;
@@ -36,7 +37,7 @@ export function useRadar(
     now,
     CalendarDays.week(shownDay),
   );
-  const feeds = useRadarFeeds(runtime, open);
+  const feeds = useRadarFeeds(runtime, open, dayOpen);
   const [area, setArea] = useState<RadarArea>("day");
   const [span, setSpan] = useState<CalendarSpan | null>(null);
   const [picked, setPicked] = useState<string | null>(null);

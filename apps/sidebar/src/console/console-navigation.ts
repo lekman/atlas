@@ -10,6 +10,8 @@ export interface NavigationTargets {
   section: Section;
   setSection: (section: Section) => void;
   setRange: (range: Range) => void;
+  /** Puts Missions on All open, where the range shows every task. */
+  showAllOpen: () => void;
   /** Opens a task in Missions by its key, or closes it. */
   setTask: (key: string | null) => void;
   /** Opens an agent, or closes it, keeping the result of the last message. */
@@ -39,9 +41,10 @@ export interface NavigationTargets {
 export class ConsoleNavigation {
   /** The moves, bound to the state they change. */
   static of(to: NavigationTargets) {
-    /** Missions on the range that shows the task, with the task open in front of triage. */
+    /** Missions on All open and the range that shows the task, with the task open in front of triage. */
     const showTask = (task: WorkItem) => {
       to.closeTriage();
+      to.showAllOpen();
       to.setRange(TaskMenu.rangeOf(task.band));
       to.setSection("missions");
       to.setTask(taskKey(task));

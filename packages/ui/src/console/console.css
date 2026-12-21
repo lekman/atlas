@@ -730,6 +730,13 @@
   grid-column: 1;
 }
 
+/* A task's place in today's order and the brief's reason for it. */
+.console-task-note {
+  font: 400 12px / 1.4 var(--face-label);
+  color: var(--label);
+  overflow-wrap: break-word;
+}
+
 /* A fact too long for the row is cut with an ellipsis; its title holds the whole. */
 .console-clip {
   display: block;
