@@ -32,8 +32,12 @@ test("a refused or missing value leaves the saved one as it was", async () => {
     async () => new Response("", { status: 401 }),
   );
   store.saved.set("monday", { token: "old" });
-  expect(service.connect(monday, { token: "new" })).rejects.toThrow("refused");
-  expect(service.connect(monday, { token: " " })).rejects.toThrow("missing");
+  await expect(service.connect(monday, { token: "new" })).rejects.toThrow(
+    "refused",
+  );
+  await expect(service.connect(monday, { token: " " })).rejects.toThrow(
+    "missing",
+  );
   expect(store.saved.get("monday")).toEqual({ token: "old" });
 });
 
@@ -41,7 +45,7 @@ test("a call reads the credential once, and asks for one when there is none", as
   const { service, store } = setUp();
   const call = () =>
     service.call("monday.com", "get_board_items_page", { boardId: 1 });
-  expect(call()).rejects.toThrow("Connect monday.com in Settings.");
+  await expect(call()).rejects.toThrow("Connect monday.com in Settings.");
   await call().catch(() => undefined);
   store.saved.set("monday", { token: "abc" });
   store.reads = 0;
@@ -49,7 +53,7 @@ test("a call reads the credential once, and asks for one when there is none", as
   await call();
   expect(store.reads).toBe(1);
   await service.disconnect(monday);
-  expect(call()).rejects.toThrow("in Settings");
+  await expect(call()).rejects.toThrow("in Settings");
 });
 
 test("a sign-in that waits for the person is listed with its code, then saved and renewed", async () => {
@@ -103,4 +107,26 @@ test("giving up while the service is still checking saves nothing", async () => 
   checking.resolve("Robin");
   await Bun.sleep(0);
   expect(store.saved.size).toBe(0);
+});
+
+test("a credential kept outside Atlas is listed with its place, and Settings cannot change it", async () => {
+  const store = new MemoryStore();
+  store.saved.set("jira", { site: "s", email: "e", token: "secret" });
+  const kept: Connector = {
+    id: "jira",
+    name: "Jira",
+    fields: [],
+    keptIn: "1Password, vault Agents",
+    check: async () => "Robin",
+  };
+  const service = new ConnectorService([kept], store, robin);
+  const [listed] = await service.list();
+  expect(listed).toMatchObject({
+    connected: true,
+    keptIn: "1Password, vault Agents",
+  });
+  expect(JSON.stringify(listed)).not.toContain("secret");
+  await expect(service.connect(kept, {})).rejects.toThrow("Change it there");
+  await expect(service.disconnect(kept)).rejects.toThrow("Change it there");
+  expect(store.saved.has("jira")).toBe(true);
 });

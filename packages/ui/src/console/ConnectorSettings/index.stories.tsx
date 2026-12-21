@@ -18,16 +18,9 @@ const monday: ConnectorChoice = {
 const jira: ConnectorChoice = {
   id: "jira",
   name: "Jira",
-  fields: [
-    {
-      name: "site",
-      label: "Site, as https://example.atlassian.net",
-      secret: false,
-    },
-    { name: "email", label: "Account email", secret: false },
-    { name: "token", label: "API token", secret: true },
-  ],
+  fields: [],
   connected: true,
+  keptIn: `1Password, vault Agents, item "Atlas Jira", fields hostname, username and credential`,
 };
 
 /** Holds which services are connected, as the server does. */
@@ -118,16 +111,17 @@ export const Refused: Story = {
 
 /** A connected service shows no boxes until its sign-in is replaced, and can be disconnected. */
 export const Connected: Story = {
+  args: { connectors: [{ ...monday, connected: true }, jira] },
   play: async ({ canvas, args }) => {
-    const form = within(canvas.getByRole("form", { name: "Jira" }));
-    await expect(form.queryByLabelText("Account email")).toBeNull();
+    const form = within(canvas.getByRole("form", { name: "monday.com" }));
+    await expect(form.queryByLabelText("API token")).toBeNull();
     await userEvent.click(
       form.getByRole("button", { name: "Replace sign-in" }),
     );
-    await expect(form.getByLabelText("Account email")).toBeVisible();
+    await expect(form.getByLabelText("API token")).toBeVisible();
     await userEvent.click(form.getByRole("button", { name: "Cancel" }));
     await userEvent.click(form.getByRole("button", { name: "Disconnect" }));
-    await expect(args.onDisconnect).toHaveBeenCalledWith("jira");
+    await expect(args.onDisconnect).toHaveBeenCalledWith("monday");
     await expect(await form.findByText("Not connected")).toBeInTheDocument();
   },
 };

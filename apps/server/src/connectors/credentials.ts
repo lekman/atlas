@@ -14,6 +14,7 @@ export class Credentials {
   /** A connector's credential, or undefined without one. */
   read(id: ConnectorId): Promise<Credential | undefined> {
     return this.#inTurn(id, async () => {
+      if (this.store.live?.(id)) return this.store.read(id);
       const credential = this.#known.get(id) ?? (await this.store.read(id));
       if (credential) this.#known.set(id, credential);
       return credential;

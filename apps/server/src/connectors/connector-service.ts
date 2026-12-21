@@ -1,4 +1,5 @@
 import { Credentials } from "./credentials";
+import { KeptStore } from "./kept-store";
 import { PendingSignIns } from "./pending-sign-ins";
 import {
   type Confirmation,
@@ -41,6 +42,7 @@ export class ConnectorService {
         name: connector.name,
         fields: connector.fields,
         connected: (await this.#credentials.read(connector.id)) !== undefined,
+        ...(connector.keptIn && { keptIn: connector.keptIn }),
         ...this.#pending.state(connector.id),
       })),
     );
@@ -54,6 +56,7 @@ export class ConnectorService {
     connector: Connector,
     values: Record<string, unknown>,
   ): Promise<string | Confirmation> {
+    KeptStore.refuseChange(connector);
     const credential: Credential = {};
     for (const { name, label } of connector.fields) {
       const value = values[name];
@@ -77,7 +80,8 @@ export class ConnectorService {
   }
 
   /** Deletes a connector's credential, and gives up a sign-in that waits. */
-  disconnect(connector: Connector): Promise<void> {
+  async disconnect(connector: Connector): Promise<void> {
+    KeptStore.refuseChange(connector);
     this.#pending.stop(connector.id);
     return this.#credentials.remove(connector.id);
   }

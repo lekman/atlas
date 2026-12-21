@@ -2,6 +2,7 @@
 import { type FormEvent, useState } from "react";
 
 import { ConnectorConfirmation } from "./ConnectorConfirmation";
+import { KeptConnector } from "./KeptConnector";
 import type { ConnectorChoice } from "./types";
 
 /** Props of one service's sign-in. */
@@ -32,7 +33,7 @@ export function ConnectorForm({
   onCancel,
   onDisconnect,
 }: ConnectorFormProps) {
-  const { id, name, fields, connected, confirm, failure } = connector;
+  const { id, name, fields, connected, confirm, failure, keptIn } = connector;
   const [values, setValues] = useState<Record<string, string>>({});
   const [replacing, setReplacing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -79,6 +80,8 @@ export function ConnectorForm({
         }
       />
     );
+  if (keptIn)
+    return <KeptConnector name={name} connected={connected} keptIn={keptIn} />;
   const shown = message.text
     ? message
     : { text: failure ?? "", failed: Boolean(failure) };
