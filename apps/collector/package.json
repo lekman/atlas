@@ -10,7 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests/",
+    "test": "bun test",
     "start": "bun src/main.ts"
   },
   "dependencies": {
