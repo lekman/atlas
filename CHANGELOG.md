@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.60.0](https://github.com/lekman/atlas/compare/v0.59.0...v0.60.0) (2026-12-21)
+
+
+### Features
+
+* **missions:** meetings, tickets and finance as panes, and Radar is gone ([#541](https://github.com/lekman/atlas/issues/541)) ([53b90c4](https://github.com/lekman/atlas/commit/53b90c4db289b9cd8b96d14267d4eff0851dd557))
+
 ## [0.59.0](https://github.com/lekman/atlas/compare/v0.58.0...v0.59.0) (2026-12-21)
 
 
