@@ -22,7 +22,7 @@ import { checkHerdr } from "./herdr";
 import { checkHerdrBeam } from "./herdr-beam";
 import { checkMenuLogShields } from "./menu-log-shields";
 import { checkMissions, type Layout } from "./missions";
-import { checkRadar } from "./radar";
+import { checkMissionsPanes } from "./missions-panes";
 import { checkTaskStatus } from "./task-status";
 import { checkTriage } from "./triage";
 import { checkWithoutHost } from "./without-host";
@@ -58,7 +58,7 @@ try {
     const check = { tab, at: `${size.name} (${size.width}px)`, problems };
     await checkMissions(check, size);
     await checkTaskStatus(check);
-    await checkRadar(check);
+    await checkMissionsPanes(check);
     await checkBeam(check);
     await checkTriage(check, size.width);
     await checkAgents(check);
@@ -79,5 +79,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `✓ one file, ${Math.round(source.length / 1024)} KB; sidebar, folding phone closed and open, and laptop render with no errors; Status to Done, Grade, Move, Radar's Plan, a Triage round trip, a Beam answer, an Agents nudge, Herdr terminals with a blocked one's question and its choices on Plan, an agent's context line and messages, the Log (and without one), the task detail with its page and pull request, Shields and an offline move work`,
+  `✓ one file, ${Math.round(source.length / 1024)} KB; sidebar, folding phone closed and open, and laptop render with no errors; Status to Done, Grade, Move, Plan on Missions' Tickets pane, a Triage round trip, a Beam answer, an Agents nudge, Herdr terminals with a blocked one's question and its choices on Plan, an agent's context line and messages, the Log (and without one), the task detail with its page and pull request, Shields and an offline move work`,
 );

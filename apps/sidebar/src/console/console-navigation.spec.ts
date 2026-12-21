@@ -55,7 +55,7 @@ describe("ConsoleNavigation", () => {
   });
 
   it("opens a ticket's task, and nothing for a ticket without one", () => {
-    const { did, go } = recorder("radar");
+    const { did, go } = recorder("map");
     go.openTicketTask(null);
     go.openTicketTask(tasks[0]);
     expect(did).toEqual([

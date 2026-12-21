@@ -38,8 +38,8 @@ describe("useConsole", () => {
     expect(probe(() => useConsole(runtime, config, now)).section).toBe(
       "missions",
     );
-    expect(probe(() => useConsole(runtime, config, now, "radar")).section).toBe(
-      "radar",
+    expect(probe(() => useConsole(runtime, config, now, "beam")).section).toBe(
+      "beam",
     );
   });
 });

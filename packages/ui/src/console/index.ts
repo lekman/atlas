@@ -49,6 +49,7 @@ export {
   readLog,
 } from "./log";
 export { MapView, type MapViewProps } from "./MapView";
+export { MissionsAside } from "./MissionsAside";
 export { MissionsDayStrip } from "./MissionsDayStrip";
 export {
   type MissionsFilter,
@@ -58,6 +59,7 @@ export {
   type TriageButtonState,
   taskKey,
 } from "./MissionsList";
+export { type MissionsPane, MissionsPaneSwitch } from "./MissionsPaneSwitch";
 export {
   byQuadrant,
   type DayScope,
@@ -78,9 +80,8 @@ export {
   tasksIn,
   ungradedCount,
 } from "./missions";
+export { RadarAgenda, type RadarAgendaProps } from "./RadarAgenda";
 export { RadarCalendar, type RadarCalendarProps } from "./RadarCalendar";
-export { RadarDashboard, type RadarDashboardProps } from "./RadarDashboard";
-export { RadarDayPanel, type RadarDayPanelProps } from "./RadarDayPanel";
 export {
   RadarFinancePanel,
   type RadarFinancePanelProps,
@@ -93,7 +94,6 @@ export {
   RadarTicketBoard,
   type RadarTicketBoardProps,
 } from "./RadarTicketBoard";
-export type { RadarAsk } from "./RadarWaiting";
 export {
   type RadarInput,
   type RadarSystem,

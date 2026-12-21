@@ -15,8 +15,8 @@ const meta = {
     onFleetChange: fn(),
     score: 21,
     relay: { kind: "live" },
-    section: "radar",
-    list: <p>Today's order for Halcyon Labs</p>,
+    section: "map",
+    list: <p>The star map of Halcyon Labs</p>,
     wide: true,
     detail: null,
     onSelectSection: fn(),
@@ -33,12 +33,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Radar across the whole frame: the wide pane carries the section's name. */
-export const WideRadar: Story = {
+/** The Map across the whole frame: the wide pane carries the section's name. */
+export const WideMap: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole("region", { name: "Radar" }),
+      await canvas.findByRole("region", { name: "Map" }),
     ).toBeVisible();
   },
 };

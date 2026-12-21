@@ -7,7 +7,6 @@
 /** Every section the console has, the Map included. */
 export const sections = [
   "map",
-  "radar",
   "missions",
   "agents",
   "beam",
@@ -25,7 +24,6 @@ export const railSections: readonly Section[] = [
   "map",
   "missions",
   "beam",
-  "radar",
   "agents",
   "shields",
   "log",
@@ -34,7 +32,6 @@ export const railSections: readonly Section[] = [
 /** The word each section is shown by, in the rail and in its heading. */
 export const sectionNames: Record<Section, string> = {
   map: "Map",
-  radar: "Radar",
   missions: "Missions",
   agents: "Agents",
   beam: "Beam",
@@ -45,8 +42,7 @@ export const sectionNames: Record<Section, string> = {
 /** What each section holds, for its heading and for screen readers. */
 export const sectionPurposes: Record<Section, string> = {
   map: "Systems, missions and agents on the star map",
-  radar: "The day report, meetings, tickets and finance",
-  missions: "Your tasks, grouped into missions",
+  missions: "Your tasks, the day's progress, meetings, tickets and finance",
   agents: "Every agent, by the host it runs on",
   beam: "Approvals and questions from agents",
   shields: "Hosts, the relay and integrations",

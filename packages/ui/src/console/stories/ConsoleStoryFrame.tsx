@@ -231,7 +231,6 @@ export function ConsoleStoryFrame({
         section={section}
         counts={{
           beam: 3,
-          radar: 5,
           shields: shieldAlerts(shieldRows(shieldData)),
         }}
         settingsOpen={settingsOpen}

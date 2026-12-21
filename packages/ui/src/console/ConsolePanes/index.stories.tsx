@@ -40,13 +40,13 @@ export const ListAndDetail: Story = {
   },
 };
 
-/** Radar's wide pane is named Radar, so a screen reader's landmarks say where the reader is. */
-export const WideRadar: Story = {
-  args: { section: "radar", wide: true, list: <p>Today's order</p> },
+/** The Map's wide pane is named Map, so a screen reader's landmarks say where the reader is. */
+export const WideMap: Story = {
+  args: { section: "map", wide: true, list: <p>The star map</p> },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("region", { name: "Radar" })).toBeVisible();
-    await expect(canvas.queryByRole("region", { name: "Map" })).toBeNull();
+    await expect(canvas.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: "List" })).toBeNull();
   },
 };
 

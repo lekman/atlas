@@ -48,15 +48,14 @@ export function useConsole(
   const [section, setSection] = useState<Section>(
     () => opening ?? RailHidden.opening(SectionMemory.read(), frame.railShown),
   );
-  // Missions' saved filters read the day report too, but not the finance pack.
-  const radar = useRadar(
+  const missions = useMissions(
     runtime,
-    config,
     items,
-    now,
-    section === "radar",
-    section === "radar" || section === "missions",
+    commander,
+    section === "missions",
   );
+  // Missions reads the day report and the finance pack while it is open, so its Finance pane shows when a pack exists.
+  const radar = useRadar(runtime, config, items, now, section === "missions");
   useEffect(() => SectionMemory.write(section), [section]);
   // Hiding the open section in Settings moves the console to the first section the menu still shows.
   useEffect(
@@ -80,12 +79,6 @@ export function useConsole(
   );
   const scope = useScope();
   const shortcuts = useMemo(() => ShortcutChoices.of(config), [config]);
-  const missions = useMissions(
-    runtime,
-    items,
-    commander,
-    section === "missions",
-  );
   const menu = useTaskMenu(commander, core.actions, relay, missions.range);
   const go = ConsoleNavigation.of({
     section,

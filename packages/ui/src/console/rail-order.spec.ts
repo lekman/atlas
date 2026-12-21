@@ -66,7 +66,7 @@ describe("RailOrder.isDefault", () => {
 describe("RailOrder.remembered and remember", () => {
   it("keeps an order and reads it back", () => {
     const storage = store(null);
-    const order = RailOrder.move(railSections, "radar", -1);
+    const order = RailOrder.move(railSections, "agents", -1);
     RailOrder.remember(order, storage);
     expect(RailOrder.remembered(storage)).toEqual(order);
   });
