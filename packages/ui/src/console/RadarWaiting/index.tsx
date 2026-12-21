@@ -28,7 +28,8 @@ export interface RadarWaitingProps {
 /**
  * The asks that wait on the reader and are not in today's order, such as
  * those raised after the morning brief. Each has Done, which completes its
- * task today, and Open. Absent when there are none.
+ * task today, and Open. The heading carries their number in the same
+ * badge as the section tabs. Absent when there are none, so it never shows 0.
  */
 export function RadarWaiting({
   asks,
@@ -41,7 +42,13 @@ export function RadarWaiting({
   if (!asks.length) return null;
   return (
     <section className="console-radar-card" aria-labelledby="radar-waiting">
-      <h2 id="radar-waiting">Waiting on you</h2>
+      <h2 id="radar-waiting">
+        <span>Waiting on you</span>
+        <span className="console-rail-count console-heading-count">
+          {asks.length}
+          <span className="console-visually-hidden"> waiting</span>
+        </span>
+      </h2>
       <ul className="console-radar-order">
         {asks.map((ask) => (
           <li key={ask.id} className="console-radar-ask">

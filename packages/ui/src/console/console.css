@@ -4184,6 +4184,13 @@ button.console-chat-ask-option:hover:not(:disabled) {
   letter-spacing: 0.04em;
 }
 
+/* The tabs' count badge, on a card's heading line and pushed to its end. */
+.console-heading-count {
+  position: static;
+  align-self: center;
+  flex: none;
+}
+
 .console-radar-card h3 {
   margin: 4px 0 0;
   color: var(--label);

@@ -51,6 +51,10 @@ export const TwoAsks: Story = {
       canvas.getByRole("button", { name: "Open Sign off the cut-over risk" }),
     );
     await expect(args.onOpen).toHaveBeenCalledWith("sign-off");
+    const heading = canvas.getByRole("heading", { name: /^Waiting on you/ });
+    await expect(
+      heading.querySelector(".console-heading-count"),
+    ).toHaveTextContent(/^2 waiting$/);
   },
 };
 
