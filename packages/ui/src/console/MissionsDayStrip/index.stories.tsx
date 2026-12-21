@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-
+import { STORY_NOW } from "../stories/agents";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import {
   storyClientName,
@@ -112,7 +112,7 @@ export const IntentionNotSet: Story = {
         confirmed: false,
       },
     },
-    intention: { request: null, error: null, onAsk: fn() },
+    intention: { request: null, now: STORY_NOW, onAsk: fn() },
   },
   play: async ({ canvasElement, args }) => {
     await userEvent.click(
@@ -127,7 +127,7 @@ export const IntentionNotSet: Story = {
 /** Once the stand-up is confirmed, the button is gone. */
 export const IntentionSet: Story = {
   name: "Intention Set",
-  args: { intention: { request: null, error: null, onAsk: fn() } },
+  args: { intention: { request: null, now: STORY_NOW, onAsk: fn() } },
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).queryByRole("button", {

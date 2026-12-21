@@ -45,7 +45,8 @@ export function MissionsDayStrip({
 }: MissionsDayStripProps) {
   const brief = day?.brief;
   const ask =
-    intention && !day?.standup?.confirmed ? (
+    // Only a day that has been read says whether the stand-up is confirmed.
+    intention && day && !day.standup?.confirmed ? (
       <IntentionButton {...intention} />
     ) : null;
   return (

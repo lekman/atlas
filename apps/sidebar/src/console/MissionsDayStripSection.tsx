@@ -35,11 +35,15 @@ export function MissionsDayStripSection({
       }
       scoped={Boolean(scope.scope)}
       dayNote={radar.dayNote}
-      intention={{
-        request: state.commander.latest(`intention:${state.today}`),
-        error: state.commander.error,
-        onAsk: () => void state.commander.intention(state.today),
-      }}
+      intention={
+        state.hosted
+          ? {
+              request: state.commander.latest(`intention:${state.today}`),
+              now: state.now,
+              onAsk: () => void state.commander.intention(state.today),
+            }
+          : null
+      }
       // The wrap names clients by database id and the log by page key; dayClient leaves a key as it is.
       clientName={(id) => state.systemName(radar.dayClient(id))}
     />

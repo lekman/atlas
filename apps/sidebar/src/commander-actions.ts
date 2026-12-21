@@ -56,15 +56,13 @@ export class CommanderActions {
         );
       },
       intention: async (day) => {
-        if (!deps.runtime.present) {
-          deps.setError(
-            "Setting the intention works in the Claude desktop app on your Mac, with the local dashboard server running.",
-          );
-          return;
-        }
         await CommanderSend.request(
           deps,
-          { ref: `intention:${day}`, title: "Set today's intention" },
+          {
+            ref: `intention:${day}`,
+            title: "Set today's intention",
+            own: true,
+          },
           "intention",
           "commander_intention",
           (id) => ({ id, day }),

@@ -14,10 +14,24 @@ export interface RequestSubject {
   ref: string;
   title: string;
   answer?: CommanderRequest["answer"];
+  /** Keeps its failures on its own record: never queued in the phone inbox, and never the shared error. */
+  own?: boolean;
 }
+
+/** Why a request that keeps its own failures cannot go: it never goes through the inbox. */
+const NO_HOST = "This needs the dashboard host on your Mac.";
 
 /** Sends Commander requests through the local server, or through the phone inbox. */
 export class CommanderSend {
+  /** Marks a request failed, with the reason it shows. */
+  static fail(deps: CommanderDeps, id: string, summary: string): void {
+    deps.patch(id, {
+      state: "failed",
+      updatedAt: new Date().toISOString(),
+      summary,
+    });
+  }
+
   /**
    * Sends one request: to the local server where the page has one, else to
    * the phone inbox. Its record is kept from the moment it is sent, under
@@ -62,7 +76,8 @@ export class CommanderSend {
         "In the inbox; the Mac mini picks it up within a minute.",
       );
     if (!deps.runtime.present) {
-      await viaInbox();
+      if (subject.own) CommanderSend.fail(deps, id, NO_HOST);
+      else await viaInbox();
       return id;
     }
     try {
@@ -79,6 +94,11 @@ export class CommanderSend {
       });
     } catch (err) {
       const refusal = CommanderFailures.refused(err, action);
+      if (subject.own && refusal.kind !== "failed") {
+        const why = refusal.kind === "error" ? refusal.message : NO_HOST;
+        CommanderSend.fail(deps, id, why);
+        return id;
+      }
       if (refusal.kind === "inbox") {
         await viaInbox();
         return id;
@@ -88,11 +108,7 @@ export class CommanderSend {
         deps.setError(refusal.message);
         return id;
       }
-      deps.patch(id, {
-        state: "failed",
-        updatedAt: new Date().toISOString(),
-        summary: refusal.summary,
-      });
+      CommanderSend.fail(deps, id, refusal.summary);
     }
     return id;
   }

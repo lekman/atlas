@@ -57,13 +57,17 @@ describe("CommanderActions", () => {
     expect(deps.held()).toEqual({});
   });
 
-  it("refuses the intention where there is no local server", async () => {
+  it("fails the intention on its own record where there is no local server, and queues nothing", async () => {
     const { deps, errors } = commanderDeps(new Runtime(null));
     await CommanderActions.of(deps).intention("2026-12-21");
-    expect(errors[0]).toContain(
-      "Setting the intention works in the Claude desktop app",
-    );
-    expect(deps.held()).toEqual({});
+    expect(errors.filter(Boolean)).toEqual([]);
+    expect(Object.values(deps.held())).toMatchObject([
+      {
+        ref: "intention:2026-12-21",
+        state: "failed",
+        summary: "This needs the dashboard host on your Mac.",
+      },
+    ]);
   });
 
   it("says whether an answer went out", async () => {
