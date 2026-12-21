@@ -73,6 +73,8 @@ export interface CredentialStore {
   read(id: ConnectorId): Promise<Credential | undefined>;
   write(id: ConnectorId, credential: Credential): Promise<void>;
   remove(id: ConnectorId): Promise<void>;
+  /** Whether a credential is read again each time, and never held in memory. */
+  live?(id: ConnectorId): boolean;
 }
 
 /** What the Settings screen shows for a connector. It never holds a credential. */

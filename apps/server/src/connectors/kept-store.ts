@@ -19,8 +19,27 @@ export class KeptStore implements CredentialStore {
     private readonly kept: Partial<Record<ConnectorId, KeptReader>>,
   ) {}
 
-  read(id: ConnectorId): Promise<Credential | undefined> {
-    return this.kept[id]?.() ?? this.saved.read(id);
+  /**
+   * A kept credential that cannot be read counts as none, so that one
+   * failure leaves the other connectors listed. Only its kind is logged.
+   */
+  async read(id: ConnectorId): Promise<Credential | undefined> {
+    const reader = this.kept[id];
+    if (!reader) return this.saved.read(id);
+    try {
+      return await reader();
+    } catch (error) {
+      console.error(
+        `the credential for ${id} could not be read`,
+        error instanceof Error ? error.name : "unknown error",
+      );
+      return undefined;
+    }
+  }
+
+  /** A kept credential is read again each time, so a key changed in its place counts at once. */
+  live(id: ConnectorId): boolean {
+    return this.kept[id] !== undefined;
   }
 
   write(id: ConnectorId, credential: Credential): Promise<void> {

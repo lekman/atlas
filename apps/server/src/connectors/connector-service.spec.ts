@@ -32,8 +32,12 @@ test("a refused or missing value leaves the saved one as it was", async () => {
     async () => new Response("", { status: 401 }),
   );
   store.saved.set("monday", { token: "old" });
-  expect(service.connect(monday, { token: "new" })).rejects.toThrow("refused");
-  expect(service.connect(monday, { token: " " })).rejects.toThrow("missing");
+  await expect(service.connect(monday, { token: "new" })).rejects.toThrow(
+    "refused",
+  );
+  await expect(service.connect(monday, { token: " " })).rejects.toThrow(
+    "missing",
+  );
   expect(store.saved.get("monday")).toEqual({ token: "old" });
 });
 
@@ -41,7 +45,7 @@ test("a call reads the credential once, and asks for one when there is none", as
   const { service, store } = setUp();
   const call = () =>
     service.call("monday.com", "get_board_items_page", { boardId: 1 });
-  expect(call()).rejects.toThrow("Connect monday.com in Settings.");
+  await expect(call()).rejects.toThrow("Connect monday.com in Settings.");
   await call().catch(() => undefined);
   store.saved.set("monday", { token: "abc" });
   store.reads = 0;
@@ -49,7 +53,7 @@ test("a call reads the credential once, and asks for one when there is none", as
   await call();
   expect(store.reads).toBe(1);
   await service.disconnect(monday);
-  expect(call()).rejects.toThrow("in Settings");
+  await expect(call()).rejects.toThrow("in Settings");
 });
 
 test("a sign-in that waits for the person is listed with its code, then saved and renewed", async () => {
@@ -122,7 +126,7 @@ test("a credential kept outside Atlas is listed with its place, and Settings can
     keptIn: "1Password, vault Agents",
   });
   expect(JSON.stringify(listed)).not.toContain("secret");
-  expect(service.connect(kept, {})).rejects.toThrow("Change it there");
-  expect(service.disconnect(kept)).rejects.toThrow("Change it there");
+  await expect(service.connect(kept, {})).rejects.toThrow("Change it there");
+  await expect(service.disconnect(kept)).rejects.toThrow("Change it there");
   expect(store.saved.has("jira")).toBe(true);
 });
