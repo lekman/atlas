@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.61.0](https://github.com/lekman/atlas/compare/v0.60.0...v0.61.0) (2026-12-21)
+
+
+### Features
+
+* **starmap:** the XP window at the bottom right, collapsible, and no legend ([#543](https://github.com/lekman/atlas/issues/543)) ([9b338da](https://github.com/lekman/atlas/commit/9b338da0ac7267746c0329a1c4fca3ab43126a2a))
+
 ## [0.60.0](https://github.com/lekman/atlas/compare/v0.59.0...v0.60.0) (2026-12-21)
 
 
