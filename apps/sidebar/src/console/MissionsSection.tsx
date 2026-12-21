@@ -86,7 +86,7 @@ export function MissionsSection({ state }: MissionsSectionProps) {
     <>
       <Notes
         alerts={[state.actions.error, askDone.error]}
-        notes={[radar.dayError, menu.note]}
+        notes={[menu.note]}
       />
       {state.worklist.pending ? (
         <p className="console-empty">Reading the worklist…</p>

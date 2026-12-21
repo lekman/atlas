@@ -84,6 +84,23 @@ export const ReadingTheDay: Story = {
   },
 };
 
+/** When a new read of the day fails, the kept brief still shows, with a note that says so. */
+export const ReadFailedWithAKeptBrief: Story = {
+  name: "Read Failed with a Kept Brief",
+  args: {
+    dayNote: "The day report could not be read. The host did not answer.",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "could not be read",
+    );
+    await expect(
+      canvas.getByRole("region", { name: "Progress on the brief" }),
+    ).toBeVisible();
+  },
+};
+
 /** After the wrap, the haul shows what the wrap found. */
 export const AfterTheWrap: Story = {
   name: "After the Wrap",

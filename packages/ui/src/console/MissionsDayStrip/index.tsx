@@ -20,7 +20,7 @@ export interface MissionsDayStripProps {
   clientName(client: string): string;
   /** True when the strip is narrowed to one client, so the brief's sentence on the whole day's load is left out. */
   scoped?: boolean;
-  /** What shows in place of progress before the day report has answered or when it failed; null when it has answered. */
+  /** What shows in place of progress before the day report has answered or when it failed, and above a kept brief when a new read failed; null when it has answered. */
   dayNote?: string | null;
   /** Anything the stand-up card carries below its answers, such as a button. */
   standupAction?: ReactNode;
@@ -46,6 +46,11 @@ export function MissionsDayStrip({
   const brief = day?.brief;
   return (
     <div className="console-radar-day console-missions-strip">
+      {brief && dayNote ? (
+        <p className="console-request" role="status">
+          {dayNote}
+        </p>
+      ) : null}
       {brief ? (
         <RadarDayProgress
           load={brief.load}

@@ -49,3 +49,11 @@ test("one of each is said in the singular, and an empty day in plain numbers", (
     "0 tasks closed · 0 XP · 0 pull requests linked",
   );
 });
+
+test("counts only references, not other values a stored list may hold", () => {
+  const odd = {
+    ...log[0],
+    pullRequests: ["k/a#1", 5, null] as unknown as string[],
+  } as (typeof log)[number];
+  expect(LiveHauls.of([odd], odd.doneOn ?? "").pullRequests).toBe(1);
+});

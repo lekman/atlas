@@ -28,7 +28,12 @@ export class LiveHauls {
   /** Today's finished tasks, their XP and their pull requests. */
   static of(items: readonly LoggedTask[], today: string): LiveHaul {
     const done = items.filter((item) => item.doneOn === today);
-    const pulls = new Set(done.flatMap((item) => item.pullRequests ?? []));
+    // A stored list may hold something other than a reference; only text counts.
+    const pulls = new Set(
+      done.flatMap((item) =>
+        (item.pullRequests ?? []).filter((p) => typeof p === "string"),
+      ),
+    );
     return {
       done,
       xp: done.reduce(
