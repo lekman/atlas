@@ -1,4 +1,4 @@
-import { JIRA_ITEM, OnePassword } from "@atlas/keychain";
+import { JiraSignIn } from "@atlas/keychain";
 import { z } from "zod/v4";
 
 import {
@@ -16,14 +16,14 @@ const Myself = z.object({ displayName: z.string() });
 
 /**
  * Jira Cloud with an account's API token, which the owner keeps in 1Password
- * and Atlas only reads. It has no tools of its own: the Refresh sync reads
+ * and Atlas only reads; the site and email are in a file on the Mac. It has no tools of its own: the Refresh sync reads
  * the same item.
  */
 export class Jira implements Connector {
   readonly id = "jira";
   readonly name = NAME;
   readonly fields: CredentialField[] = [];
-  readonly keptIn = OnePassword.describe(JIRA_ITEM);
+  readonly keptIn = JiraSignIn.describe();
 
   async check(credential: Credential, send: Send): Promise<string> {
     const { site = "", email = "", token = "" } = credential;

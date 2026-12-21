@@ -2,14 +2,15 @@
  * The Jira read the Refresh sync runs, as sync_jira.py ran:
  * `bun main.ts <jira.json> <out.json>`. It writes the issues assigned to you
  * (not done) to out.json and prints one line, {"ok", "issues", "error"}.
- * Credentials come from 1Password, item "Atlas Jira" in the Agents vault,
- * read through the agents' service account, or else from jira.json. They go to Jira and nowhere else. A failure
+ * Credentials come from the token in 1Password, item "Atlassian" in the
+ * Agents vault, read through the agents' service account, with the site and
+ * email from jira-account.json on the Mac; or else from jira.json. They go to Jira and nowhere else. A failure
  * before the read prints Python's last traceback line to stderr and exits 1,
  * since the sync shows only that line.
  */
 import { JiraIssues, JiraSync } from "@atlas/dashboard-host";
 import { JiraPages } from "@atlas/dashboard-host-adapters";
-import { JIRA_ITEM, OnePassword } from "@atlas/keychain";
+import { JiraSignIn } from "@atlas/keychain";
 
 import { JiraConfiguration } from "./jira-configuration";
 
@@ -37,7 +38,7 @@ async function fromFile(): Promise<unknown> {
 
 try {
   const configuration = await JiraConfiguration.read({
-    saved: () => new OnePassword().read(JIRA_ITEM),
+    saved: () => new JiraSignIn().read(),
     file: fromFile,
     warn: (line) => process.stderr.write(`${line}\n`),
   });

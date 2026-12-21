@@ -1101,14 +1101,16 @@ each sign-in under Connections in the console's Settings.
 - **Only a person may change one.** The request needs Serve's identity and
   must come from the server's own page. A machine's token is refused.
 - **Jira's API token is kept in 1Password, not typed into Settings.** The
-  person creates an API Credential item named `Atlas Jira` in the `Agents`
-  vault: `hostname` is the site (`https://<name>.atlassian.net`),
-  `username` the account email and `credential` the API token. The server
-  and the Refresh read it at run time through the agents' service account,
-  whose token is in `~/.config/op/atlas-agents.token` and goes to `op` in
-  its environment. Nothing read is written to a file or a log, and Settings
-  only shows whether the item is there.
-- **Jira falls back to `jira.json`** on a Mac where 1Password has no such item.
+  token is the `api_key` field of the item `Atlassian` in the `Agents`
+  vault. The site (`https://<name>.atlassian.net`) and the account email
+  are in `~/Library/Application Support/Atlas/jira-account.json` on the
+  Mac, as `{"site": "...", "email": "..."}`, and never in the repository.
+  The server and the Refresh read the token at run time through the
+  agents' service account, whose token is in
+  `~/.config/op/atlas-agents.token` and goes to `op` in its environment.
+  Nothing read is written to a file or a log, and Settings only shows
+  whether the sign-in is there.
+- **Jira falls back to `jira.json`** on a Mac without the item or the account file.
 - **A failure is told in the server's words,** because a service's own
   message can repeat what it was sent.
 

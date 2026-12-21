@@ -1,4 +1,4 @@
-import { JIRA_ITEM, Keychain, OnePassword } from "@atlas/keychain";
+import { JiraSignIn, Keychain } from "@atlas/keychain";
 
 import type { Configuration } from "../configuration";
 import { ConnectorRoutes } from "../connectors/connector-routes";
@@ -29,7 +29,7 @@ export class ConnectorStartup {
         new Jira(),
       ],
       new KeptStore(new Keychain(), {
-        jira: () => new OnePassword().read(JIRA_ITEM),
+        jira: () => new JiraSignIn().read(),
       }),
     );
     return { routes: new ConnectorRoutes(service), names: service.names() };

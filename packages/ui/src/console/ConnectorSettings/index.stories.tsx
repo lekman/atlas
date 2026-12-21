@@ -20,7 +20,7 @@ const jira: ConnectorChoice = {
   name: "Jira",
   fields: [],
   connected: true,
-  keptIn: `1Password, vault Agents, item "Atlas Jira", fields hostname, username and credential`,
+  keptIn: `1Password, vault Agents, item "Atlassian", field api_key; the site and email in ~/Library/Application Support/Atlas/jira-account.json`,
 };
 
 /** Holds which services are connected, as the server does. */

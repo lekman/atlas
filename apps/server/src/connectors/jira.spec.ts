@@ -41,6 +41,6 @@ test("Settings asks for nothing, and names the 1Password item instead", () => {
   const jira = new Jira();
   expect(jira.fields).toEqual([]);
   expect(jira.keptIn).toBe(
-    `1Password, vault Agents, item "Atlas Jira", fields hostname, username and credential`,
+    `1Password, vault Agents, item "Atlassian", field api_key; the site and email in ~/Library/Application Support/Atlas/jira-account.json`,
   );
 });
