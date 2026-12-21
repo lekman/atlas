@@ -97,6 +97,12 @@ export function useRadarFeeds(runtime: Runtime, open: boolean, dayOpen = open) {
     day: day.data?.day ?? null,
     /** The page's client key for a task database client, or the id itself. */
     dayClient: (clientId: string) => day.data?.systems[clientId] ?? clientId,
+    /** What to say in place of the day while it is read or after it failed; null once it has answered. */
+    dayNote: day.error
+      ? "The day report could not be read."
+      : day.data === null
+        ? "Reading the day report…"
+        : null,
     /** Why the day could not be read, in words, or null. */
     dayError: day.error?.text ?? null,
     /** Admin's pack, or null when there is none or it cannot be read here; the last pack read stays while a read fails. */

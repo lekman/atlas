@@ -28,7 +28,7 @@ export const AfterTheWrap: Story = {};
 /** Before the wrap runs, the area says when it fills in. */
 export const BeforeTheWrap: Story = { args: { wrap: null } };
 
-/** During the day, the haul counts from the task log: tasks closed, XP and pull requests merged. */
+/** During the day, the haul counts from the task log: tasks closed, XP and pull requests linked. */
 export const DuringTheDay: Story = {
   name: "During the Day",
   args: {
@@ -58,7 +58,7 @@ export const DuringTheDay: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByText(
-        "2 tasks closed · 5 XP · 1 pull request merged",
+        "2 tasks closed · 5 XP · 1 pull request linked",
       ),
     ).toBeVisible();
   },

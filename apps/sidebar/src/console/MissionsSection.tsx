@@ -55,7 +55,12 @@ function DayStrip({ state }: MissionsSectionProps) {
       )}
       states={radar.states}
       statesAt={state.worklist.liveAt ? new Date(state.worklist.liveAt) : null}
-      live={logged ? LiveHauls.of(logged, state.today) : null}
+      // A failed or late read of the log is not a day with nothing done.
+      live={
+        logged && !state.log.note ? LiveHauls.of(logged, state.today) : null
+      }
+      scoped={Boolean(scope.scope)}
+      dayNote={radar.dayNote}
       // The wrap names clients by database id and the log by page key; dayClient leaves a key as it is.
       clientName={(id) => state.systemName(radar.dayClient(id))}
     />

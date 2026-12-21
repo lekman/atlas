@@ -37,15 +37,15 @@ test("counts today's finished tasks, their XP and their distinct pull requests",
   expect(haul.xp).toBe(7);
   expect(haul.pullRequests).toBe(2);
   expect(LiveHauls.words(haul)).toBe(
-    "3 tasks closed · 7 XP · 2 pull requests merged",
+    "3 tasks closed · 7 XP · 2 pull requests linked",
   );
 });
 
 test("one of each is said in the singular, and an empty day in plain numbers", () => {
   expect(
     LiveHauls.words({ done: log.slice(0, 1), xp: 3, pullRequests: 1 }),
-  ).toBe("1 task closed · 3 XP · 1 pull request merged");
+  ).toBe("1 task closed · 3 XP · 1 pull request linked");
   expect(LiveHauls.words(LiveHauls.of([], TODAY))).toBe(
-    "0 tasks closed · 0 XP · 0 pull requests merged",
+    "0 tasks closed · 0 XP · 0 pull requests linked",
   );
 });

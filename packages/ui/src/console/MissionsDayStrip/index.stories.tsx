@@ -55,7 +55,31 @@ export const DuringTheDay: Story = {
       canvas.getByRole("region", { name: "Progress on the brief" }),
     ).toBeVisible();
     await expect(
-      canvas.getByText("1 task closed · 3 XP · 1 pull request merged"),
+      canvas.getByText("1 task closed · 3 XP · 1 pull request linked"),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(storyMorning.brief?.load.reason ?? ""),
+    ).toBeVisible();
+  },
+};
+
+/** Narrowed to one client, the bar counts their tasks and the sentence about every client's load is left out. */
+export const Scoped: Story = {
+  args: { scoped: true },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).queryByText(storyMorning.brief?.load.reason ?? ""),
+    ).toBeNull();
+  },
+};
+
+/** While the day report is read, the strip says so in place of the bar. */
+export const ReadingTheDay: Story = {
+  name: "Reading the Day",
+  args: { day: null, dayNote: "Reading the day report…" },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText("Reading the day report…"),
     ).toBeVisible();
   },
 };

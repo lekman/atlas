@@ -39,10 +39,10 @@ export class LiveHauls {
     };
   }
 
-  /** The haul in one line: "3 tasks closed · 7 XP · 2 pull requests merged". */
+  /** The haul in one line: "3 tasks closed · 7 XP · 2 pull requests linked". */
   static words({ done, xp, pullRequests }: LiveHaul): string {
     const tasks = `${done.length} ${done.length === 1 ? "task" : "tasks"} closed`;
-    const pulls = `${pullRequests} pull ${pullRequests === 1 ? "request" : "requests"} merged`;
+    const pulls = `${pullRequests} pull ${pullRequests === 1 ? "request" : "requests"} linked`;
     return `${tasks} · ${xp} XP · ${pulls}`;
   }
 }

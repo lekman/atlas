@@ -18,6 +18,10 @@ export interface MissionsDayStripProps {
   live: LiveHaul | null;
   /** A client's name, by its key. */
   clientName(client: string): string;
+  /** True when the strip is narrowed to one client, so the brief's sentence on the whole day's load is left out. */
+  scoped?: boolean;
+  /** What shows in place of progress before the day report has answered or when it failed; null when it has answered. */
+  dayNote?: string | null;
   /** Anything the stand-up card carries below its answers, such as a button. */
   standupAction?: ReactNode;
 }
@@ -35,6 +39,8 @@ export function MissionsDayStrip({
   statesAt,
   live,
   clientName,
+  scoped = false,
+  dayNote = null,
   standupAction,
 }: MissionsDayStripProps) {
   const brief = day?.brief;
@@ -45,9 +51,12 @@ export function MissionsDayStrip({
           load={brief.load}
           progress={RadarProgress.of(brief, states)}
           updatedAt={statesAt}
+          reason={scoped ? null : brief.load.reason}
         />
       ) : (
-        <p className="console-empty">The morning brief has not run today.</p>
+        <p className="console-empty">
+          {dayNote ?? "The morning brief has not run today."}
+        </p>
       )}
       <div className="console-radar-columns">
         {day?.standup ? (
