@@ -355,9 +355,18 @@ const statsClear: Story["play"] = async ({ canvas, canvasElement }) => {
     expect(store.load()).toMatchObject({ statsWindow: "open" }),
   );
   await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-  const check = async () => {
+  // Only open Beams across the bottom of a narrow map may take the window's place.
+  const narrow =
+    canvasElement.querySelector(".starmap-panel")!.parentElement!.clientWidth <
+    656;
+  const check = async (beamsOpen: boolean) => {
     await new Promise((settled) => setTimeout(settled, 400));
     const own = canvasElement.querySelector<HTMLElement>(".starmap-stats");
+    if (narrow && beamsOpen) {
+      await expect(own).toBeNull();
+      return;
+    }
+    await expect(own).not.toBeNull();
     if (!own) return;
     const box = own.getBoundingClientRect();
     const map = own.parentElement!.getBoundingClientRect();
@@ -366,15 +375,15 @@ const statsClear: Story["play"] = async ({ canvas, canvasElement }) => {
     for (const other of others(canvasElement))
       await expect(overlap(box, other.getBoundingClientRect())).toBe(false);
   };
-  await check();
-  for (const name of [
-    /^Show Controls/,
-    /^Show Beams/,
-    /^Hide Beams$/,
-    /^Hide Controls$/,
-  ]) {
+  await check(false);
+  for (const [name, beamsOpen] of [
+    [/^Show Controls/, false],
+    [/^Show Beams/, true],
+    [/^Hide Beams$/, false],
+    [/^Hide Controls$/, false],
+  ] as const) {
     await userEvent.click(canvas.getByRole("button", { name }));
-    await check();
+    await check(beamsOpen);
   }
 };
 

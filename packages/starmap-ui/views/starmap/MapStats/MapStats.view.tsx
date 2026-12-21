@@ -24,7 +24,7 @@ export type MapStatsProps = Readonly<{
   /** What else is open around the bottom right corner; nothing, unless given. */
   room?: StatsRoom;
   /** Called with the reader's choice when the window collapses or opens. */
-  onWindow?(open: boolean): void;
+  onWindow(open: boolean): void;
 }>;
 
 /** The map's size, kept as it changes. */
@@ -104,15 +104,11 @@ function StatsWindow(props: MapStatsProps & { stats: MapStatsView }) {
       label={`Level ${stats.pilot.level}`}
       place={{ bottom: 12, right: 12 }}
       still={Motion.reduced()}
-      onOpen={() => onWindow?.(true)}
+      onOpen={() => onWindow(true)}
     />
   );
   const open = (shown: StatsSpot) => (
-    <OpenWindow
-      {...props}
-      spot={shown}
-      onHide={onWindow ? () => onWindow(false) : undefined}
-    />
+    <OpenWindow {...props} spot={shown} onHide={() => onWindow(false)} />
   );
   return (
     <>
