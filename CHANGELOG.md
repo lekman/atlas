@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.59.0](https://github.com/lekman/atlas/compare/v0.58.0...v0.59.0) (2026-12-21)
+
+
+### Features
+
+* **missions:** ask Commander for today's intention from the stand-up ([#539](https://github.com/lekman/atlas/issues/539)) ([fbe2544](https://github.com/lekman/atlas/commit/fbe2544a1a3c1cd2ad7e2c9e474f40beb9a7040e))
+
 ## [0.58.0](https://github.com/lekman/atlas/compare/v0.57.0...v0.58.0) (2026-12-21)
 
 
