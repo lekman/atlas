@@ -7,7 +7,6 @@ import { FleetOptions } from "../FleetOptions";
 import { FleetRoster } from "../FleetRoster";
 import { MapBeams } from "../MapBeams";
 import { MapControls } from "../MapControls";
-import { MapLegend } from "../MapLegend";
 import { type Corner, MapPanel } from "../MapPanel";
 import { MapStats } from "../MapStats";
 import type { FrameReading } from "../meter";
@@ -21,7 +20,7 @@ import type { StarMapScreenProps } from "./types";
 
 /**
  * The Star Map with its panels: the fleet roster top left, the controls top
- * right, Beams bottom left and the legend bottom right, each collapsing
+ * right, Beams bottom left and the XP window bottom right, each collapsing
  * to a pill. Open agent in the roster opens a ship's agent; a click on the
  * map itself does nothing, and a drag moves its view. Moving the view
  * while the director has the camera holds it there, and the Fleet panel
@@ -31,8 +30,8 @@ import type { StarMapScreenProps } from "./types";
  * beams cleared by hand and those older than its age limit. The view,
  * detail, pace, fleet and beams options, followed ship and collapsed
  * panels are kept on this device; the system in scope is the console's own.
- * With stats, and Show stats on, the stats cards sit at the top centre
- * between the two panels.
+ * With stats, and Show stats on, the XP window sits at the bottom right,
+ * clear of Controls above it and of Beams.
  */
 export function StarMapScreen(props: StarMapScreenProps) {
   const { dataset, palette, scope } = props;
@@ -76,7 +75,18 @@ export function StarMapScreen(props: StarMapScreenProps) {
         events={props.events}
       />
       {/* Before the panels, so on a narrow map an open panel draws over the cards rather than moving them. */}
-      <MapStats {...props} settings={viewing} names={dataset.clients} />
+      <MapStats
+        {...props}
+        settings={viewing}
+        names={dataset.clients}
+        room={{
+          controlsOpen: !settings.collapsed.includes("controls"),
+          beamsOpen: Boolean(beamsPanel.feed && (desk.listOpen || desk.open)),
+        }}
+        onWindow={(open) =>
+          change({ ...settings, statsWindow: open ? "open" : "collapsed" })
+        }
+      />
       <MapPanel
         {...slot("roster", "Fleet", "top-left")}
         tools={
@@ -112,9 +122,6 @@ export function StarMapScreen(props: StarMapScreenProps) {
           onPace={(pace) => change({ ...settings, pace })}
           onScope={props.onScope}
         />
-      </MapPanel>
-      <MapPanel {...slot("legend", "Legend", "bottom-right")}>
-        <MapLegend marks={Screen.marks(palette)} />
       </MapPanel>
       {beamsPanel.feed ? (
         <MapBeams

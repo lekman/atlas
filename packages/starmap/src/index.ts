@@ -112,6 +112,7 @@ export {
   type Panel,
   Settings,
   type StarMapSettings,
+  type StatsWindow,
   type View,
 } from "./settings";
 export { Travel } from "./travel";

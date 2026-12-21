@@ -86,12 +86,25 @@ export const EndedSessionLeftOut: Story = {
   },
 };
 
-/** The host sends stats with the map: the pilot card shows at the top of the Map. */
+/** Opens the XP window from its level pill, where the map is small enough to start with the pill. */
+const openXpWindow = async (page: ReturnType<typeof within>) => {
+  await waitFor(() =>
+    expect(
+      page.queryByRole("region", { name: "Your progress" }) ??
+        page.queryByRole("button", { name: /Level \d+/ }),
+    ).not.toBeNull(),
+  );
+  const pill = page.queryByRole("button", { name: /Level \d+/ });
+  if (pill) await userEvent.click(pill);
+};
+
+/** The host sends stats with the map: the XP window shows at the bottom right of the Map, opened from its pill on a small map. */
 export const WithStats: Story = {
   render: renderMap(mapAnswering(storyMapStats)),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole("img", { name: /Star map/ });
+    await openXpWindow(canvas);
     await waitFor(() =>
       expect(
         canvas.getByRole("region", { name: "Your progress" }),

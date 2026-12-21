@@ -10,13 +10,13 @@ const meta = {
   component: MapPanel,
   tags: ["autodocs"],
   args: {
-    id: "legend",
-    label: "Legend",
+    id: "controls",
+    label: "Controls",
     corner: "top-right",
     collapsed: false,
     still: true,
     onToggle: () => undefined,
-    children: "What each mark means.",
+    children: "View, detail and pace.",
   },
   render: (args) => {
     const [collapsed, setCollapsed] = useState(args.collapsed);
@@ -38,12 +38,18 @@ type Story = StoryObj<typeof meta>;
 /** Open: the label and the square close button in one header; closing leaves a pill in the corner, which opens it again. */
 export const Open: Story = {
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Hide Legend" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Hide Controls" }),
+    );
     await expect(
-      canvas.getByRole("button", { name: "Show Legend" }),
+      canvas.getByRole("button", { name: "Show Controls" }),
     ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Show Legend" }));
-    await expect(canvas.getByRole("region", { name: "Legend" })).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show Controls" }),
+    );
+    await expect(
+      canvas.getByRole("region", { name: "Controls" }),
+    ).toBeVisible();
   },
 };
 
@@ -52,7 +58,7 @@ export const Collapsed: Story = {
   args: { collapsed: true },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("button", { name: "Show Legend" }),
+      canvas.getByRole("button", { name: "Show Controls" }),
     ).toBeVisible();
   },
 };

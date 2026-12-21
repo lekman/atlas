@@ -7,7 +7,7 @@ const PILL = 28;
 export class BeamLayout {
   /**
    * The width of the list and the window: the space from the left edge to
-   * the 300-pixel legend, with a 12-pixel gap each side, or across the
+   * the 280-pixel XP window, with a 12-pixel gap each side, or across the
    * bottom on a narrow screen.
    */
   static readonly WIDTH =

@@ -2,6 +2,7 @@
 import { useId } from "react";
 
 import { HudShape } from "../hud";
+import { HudControls } from "../hud-controls";
 import { LEVEL_RING_SIZE, LevelRing } from "../LevelRing";
 import { PilotDetails } from "../PilotDetails";
 import { StreakMark } from "../StreakMark";
@@ -17,26 +18,15 @@ export type PilotCardProps = Readonly<{
   onExpand(expanded: boolean): void;
   /** Still under reduced motion: the ring's ticks change without a fade. */
   still: boolean;
+  /** Collapses the card to its level pill; without it there is no close button. */
+  onHide?(): void;
 }>;
 
 /** The ring's size in pixels. */
 const RING = LEVEL_RING_SIZE;
 
-const detailsButton = {
-  minHeight: 24,
-  padding: "0 8px",
-  font: "400 11px/1 var(--hud-face)",
-  letterSpacing: "var(--hud-tracking)",
-  textTransform: "uppercase",
-  color: "var(--hud-text)",
-  background: "none",
-  border: "var(--hud-stroke-width) solid var(--hud-hairline)",
-  borderRadius: 0,
-  cursor: "pointer",
-} as const;
-
 /**
- * The reader's own progress, at the top centre of the map, in the HUD
+ * The reader's own progress, in the XP window at the map's bottom right, in the HUD
  * look: corner brackets in place of a box, the level as the one large
  * number inside a ring of ticks that fills with XP towards the next
  * level, today's tally, and the streak. Details opens the week, the last
@@ -48,6 +38,7 @@ export function PilotCard({
   expanded,
   onExpand,
   still,
+  onHide,
 }: PilotCardProps) {
   const id = useId();
   const share = StatsWords.levelShare(pilot);
@@ -77,10 +68,20 @@ export function PilotCard({
           aria-expanded={expanded}
           aria-controls={id}
           onClick={() => onExpand(!expanded)}
-          style={detailsButton}
+          style={HudControls.tag}
         >
           Details <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
         </button>
+        {onHide ? (
+          <button
+            type="button"
+            aria-label="Hide your progress"
+            onClick={onHide}
+            style={HudControls.square}
+          >
+            ×
+          </button>
+        ) : null}
       </div>
       <div
         style={{

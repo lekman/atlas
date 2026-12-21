@@ -44,6 +44,20 @@ export class HudControls {
     color: "var(--hud-label)",
   };
 
+  /** A low button with a word in small caps, as the pilot card's Details. */
+  static readonly tag: CSSProperties = {
+    minHeight: 24,
+    padding: "0 8px",
+    font: "400 11px/1 var(--hud-face)",
+    letterSpacing: "var(--hud-tracking)",
+    textTransform: "uppercase",
+    color: "var(--hud-text)",
+    background: "none",
+    border: hairline("var(--hud-hairline)"),
+    borderRadius: 0,
+    cursor: "pointer",
+  };
+
   /** A square 24 pixel button with a sign, as a panel's close or options button. */
   static readonly square: CSSProperties = {
     width: 24,

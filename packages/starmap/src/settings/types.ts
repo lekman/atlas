@@ -21,8 +21,11 @@ export type MessageBeamMinutes = 2 | 5 | 15;
 /** The choices for how long a message beam stays, as Settings offers them. */
 export const MESSAGE_BEAM_MINUTES: readonly MessageBeamMinutes[] = [2, 5, 15];
 
-/** The four panels, each of which can collapse into a pill. */
-export type Panel = "roster" | "controls" | "log" | "legend";
+/** The three panels, each of which can collapse into a pill. */
+export type Panel = "roster" | "controls" | "log";
+
+/** The XP window: as the map's size says (collapsed on a small map), or as the reader last left it. */
+export type StatsWindow = "auto" | "open" | "collapsed";
 
 /** What the reader chose, kept on the device. */
 export interface StarMapSettings {
@@ -49,6 +52,8 @@ export interface StarMapSettings {
   openComms: boolean;
   /** The stats cards on the map: the reader's level and streak, and the system's tally when one is in scope. */
   showStats: boolean;
+  /** Whether the XP window at the bottom right is open, collapsed to its level pill, or left to the map's size. */
+  statsWindow: StatsWindow;
   /** Beams that waited longer than this many hours leave the Beams panel; null keeps them. Nothing changes at their source. */
   clearBeamsAfter: BeamAge;
   /** How many minutes a message between two agents stays drawn; it drops sooner when either ship jumps to another client. */
