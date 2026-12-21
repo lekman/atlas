@@ -90,6 +90,18 @@ describe("Settings", () => {
       expect(() => Settings.parse(saved)).not.toThrow();
   });
 
+  it("drops the legend, which is gone, from the collapsed panels and keeps the rest", () => {
+    expect(
+      Settings.parse({ collapsed: ["legend", "controls", "roster"] }).collapsed,
+    ).toEqual(["controls", "roster"]);
+  });
+
+  it("leaves the XP window to the map's size until the reader chooses", () => {
+    expect(Settings.parse({}).statsWindow).toBe("auto");
+    expect(Settings.parse({ statsWindow: "open" }).statsWindow).toBe("open");
+    expect(Settings.parse({ statsWindow: "wide" }).statsWindow).toBe("auto");
+  });
+
   it("holds the pace between 0.2 and 1", () => {
     expect(Settings.pace(0.05)).toBe(0.2);
     expect(Settings.pace(0.5)).toBe(0.5);

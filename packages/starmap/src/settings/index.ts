@@ -7,6 +7,7 @@ export type {
   MessageBeamMinutes,
   Panel,
   StarMapSettings,
+  StatsWindow,
   View,
 } from "./types";
 export { BEAM_AGES, DETAIL_LEVELS, MESSAGE_BEAM_MINUTES, PACE } from "./types";

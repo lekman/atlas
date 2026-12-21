@@ -2,8 +2,8 @@ import { z } from "zod/v4";
 import { DESIGNS } from "../types";
 import { PACE, type Panel, type StarMapSettings } from "./types";
 
-/** The four panels, in their corners clockwise from the top left. */
-export const PANELS: readonly Panel[] = ["roster", "controls", "legend", "log"];
+/** The three panels that collapse into a pill. */
+export const PANELS: readonly Panel[] = ["roster", "controls", "log"];
 
 /** The settings a new reader starts with. */
 const DEFAULTS: StarMapSettings = {
@@ -20,6 +20,7 @@ const DEFAULTS: StarMapSettings = {
   hideIdle: false,
   openComms: false,
   showStats: true,
+  statsWindow: "auto",
   clearBeamsAfter: 24,
   messageBeamMinutes: 5,
   clearedBeams: [],
@@ -32,13 +33,19 @@ const fields = {
   scope: z.string().nullable(),
   detail: z.enum(["low", "medium", "high"]),
   pace: z.number().min(PACE[0]).max(PACE[1]),
-  collapsed: z.array(z.enum(PANELS as [Panel, ...Panel[]])),
+  // A panel that is gone, such as the legend, drops out; the others stay as they were.
+  collapsed: z
+    .array(z.string())
+    .transform((ids) =>
+      ids.filter((id): id is Panel => PANELS.includes(id as Panel)),
+    ),
   designs: z.record(z.string(), z.enum(DESIGNS)),
   carrierAgents: z.array(z.string().max(200)).max(50),
   groupByStatus: z.boolean(),
   hideIdle: z.boolean(),
   openComms: z.boolean(),
   showStats: z.boolean(),
+  statsWindow: z.enum(["auto", "open", "collapsed"]),
   clearBeamsAfter: z.union([z.literal(6), z.literal(24), z.null()]),
   messageBeamMinutes: z.union([z.literal(2), z.literal(5), z.literal(15)]),
   clearedBeams: z.array(z.string().max(200)).max(500),

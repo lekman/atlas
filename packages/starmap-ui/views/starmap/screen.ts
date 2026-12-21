@@ -1,12 +1,10 @@
 import {
-  MARKS,
   PANELS,
   type Panel,
   Settings,
   type StarMapSettings,
   type View,
 } from "@atlas/starmap";
-import type { StatusPalette } from "@atlas/starmap-scene";
 
 /** How the Star Map screen starts and changes its settings. */
 export class Screen {
@@ -75,17 +73,5 @@ export class Screen {
   ): StarMapSettings | null {
     if (settings.view !== "3d" || settings.pinned === ship) return null;
     return Screen.follow(settings, ship);
-  }
-
-  /** The legend's colours, as CSS: the marks, and the status hues for working and waiting. */
-  static marks(palette: StatusPalette) {
-    const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
-    return {
-      message: css(MARKS.message),
-      working: palette.running,
-      waiting: palette.waiting,
-      outside: css(MARKS.outside),
-      transit: css(MARKS.transit),
-    };
   }
 }

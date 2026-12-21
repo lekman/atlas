@@ -49,6 +49,7 @@ const fresh: StarMapSettings = {
   hideIdle: false,
   openComms: false,
   showStats: true,
+  statsWindow: "open",
   clearBeamsAfter: 24,
   messageBeamMinutes: 5,
   clearedBeams: [],
@@ -77,8 +78,8 @@ const meta = {
     onScope: fn(),
     onOpenAgent: fn(),
   },
-  beforeEach: () => {
-    store.save(structuredClone(fresh) as never);
+  beforeEach: ({ parameters }) => {
+    store.save({ ...structuredClone(fresh), ...parameters.settings } as never);
   },
   decorators: [
     (Story, { parameters }) => (
@@ -99,17 +100,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The map with the fleet, the controls and the legend; a choice is kept in the store. */
+/** The map with the fleet and the controls, and no legend; a choice is kept in the store. */
 export const Panels: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("region", { name: "Fleet" })).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: "Legend" })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Chart view" }));
     await waitFor(() =>
       expect((store.load() as { view: string }).view).toBe("chart"),
     );
-    await userEvent.click(canvas.getByRole("button", { name: "Hide Legend" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Hide Controls" }),
+    );
     await expect(
-      canvas.getByRole("button", { name: "Show Legend" }),
+      canvas.getByRole("button", { name: "Show Controls" }),
     ).toBeVisible();
   },
 };
@@ -307,72 +311,121 @@ export const OpenCommsKept: Story = {
   },
 };
 
-/** With stats: the pilot card at the top centre of the map; on this narrow map the open panels draw over its edges. */
+/** With stats: the XP window at the bottom right of this narrow map, above the row of pills. */
 export const WithStats: Story = {
   args: { stats: STORY_STATS },
   play: async ({ canvas, canvasElement }) => {
     const pilot = canvas.getByRole("region", { name: "Your progress" });
     await waitFor(() => expect(pilot).toBeVisible());
-    const map = canvasElement.querySelector(".starmap-stats")!.parentElement!;
-    const box = pilot.getBoundingClientRect();
-    const ground = map.getBoundingClientRect();
-    await expect(
-      Math.abs(box.left + box.width / 2 - (ground.left + ground.width / 2)),
-    ).toBeLessThan(1);
-    await expect(box.top - ground.top).toBe(12);
+    const column = canvasElement.querySelector(".starmap-stats")!;
+    const box = column.getBoundingClientRect();
+    const ground = column.parentElement!.getBoundingClientRect();
+    await expect(ground.right - box.right).toBe(12);
+    await expect(ground.bottom - box.bottom).toBe(52);
     await expect(canvas.queryByRole("region", { name: /stats$/ })).toBeNull();
   },
 };
 
+/** Whether two boxes share any pixels. */
+const overlap = (a: DOMRect, b: DOMRect) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** The panels and pills on the map that are drawn now, other than the XP window's own. */
+const others = (canvasElement: HTMLElement) =>
+  [
+    ...canvasElement.querySelectorAll<HTMLElement>(
+      ".starmap-panel, .starmap-pill",
+    ),
+  ].filter(
+    (el) =>
+      getComputedStyle(el).visibility !== "hidden" &&
+      !el.hidden &&
+      !/Level/.test(el.textContent ?? ""),
+  );
+
 /**
- * Opens and closes Controls, the Fleet panel, the legend and Beams, and
- * checks after each press, and again once the panel has finished moving,
- * that the stats cards have not moved.
+ * Opens the XP window from its pill, opens its details, then opens and
+ * closes Controls and Beams. After each press, once the panels have
+ * finished moving, the window or its pill shares no pixel with another
+ * panel or pill, and stays on the map.
  */
-const statsStayPut: Story["play"] = async ({ canvas, canvasElement }) => {
-  const pilot = canvas.getByRole("region", { name: "Your progress" });
-  await waitFor(() => expect(pilot).toBeVisible());
-  const map = canvasElement.querySelector(".starmap-stats")!.parentElement!;
-  // Measured from the map's corner, so a click that scrolls the page does not count as a move.
-  const where = () => {
-    const box = pilot.getBoundingClientRect();
-    const ground = map.getBoundingClientRect();
-    return {
-      left: box.left - ground.left,
-      top: box.top - ground.top,
-      width: box.width,
-    };
-  };
-  const start = where();
-  const presses = [
-    /^Hide Controls$/,
-    /^Show Controls/,
-    /^Hide Fleet$/,
-    /^Show Fleet/,
-    /^Hide Legend$/,
-    /^Show Legend/,
-    /^Show Beams/,
-  ];
-  for (const name of presses) {
-    await userEvent.click(canvas.getByRole("button", { name }));
-    await expect(where()).toEqual(start);
+const statsClear: Story["play"] = async ({ canvas, canvasElement }) => {
+  await userEvent.click(await canvas.findByRole("button", { name: /Level 7/ }));
+  await waitFor(() =>
+    expect(store.load()).toMatchObject({ statsWindow: "open" }),
+  );
+  await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+  // Only open Beams across the bottom of a narrow map may take the window's place.
+  const narrow =
+    canvasElement.querySelector(".starmap-panel")!.parentElement!.clientWidth <
+    656;
+  const check = async (beamsOpen: boolean) => {
     await new Promise((settled) => setTimeout(settled, 400));
-    await expect(where()).toEqual(start);
+    const own = canvasElement.querySelector<HTMLElement>(".starmap-stats");
+    if (narrow && beamsOpen) {
+      await expect(own).toBeNull();
+      return;
+    }
+    await expect(own).not.toBeNull();
+    if (!own) return;
+    const box = own.getBoundingClientRect();
+    const map = own.parentElement!.getBoundingClientRect();
+    await expect(box.bottom).toBeLessThanOrEqual(map.bottom);
+    await expect(box.top).toBeGreaterThanOrEqual(map.top);
+    for (const other of others(canvasElement))
+      await expect(overlap(box, other.getBoundingClientRect())).toBe(false);
+  };
+  await check(false);
+  for (const [name, beamsOpen] of [
+    [/^Show Controls/, false],
+    [/^Show Beams/, true],
+    [/^Hide Beams$/, false],
+    [/^Hide Controls$/, false],
+  ] as const) {
+    await userEvent.click(canvas.getByRole("button", { name }));
+    await check(beamsOpen);
   }
 };
 
-/** On a laptop: the stats cards keep their place at the top centre while Controls, the Fleet panel, the legend and Beams open and close around them. */
-export const StatsStayPutOnALaptop: Story = {
+/** On a phone in landscape, the size of the map in Tobias's screenshot: the window starts as its pill, and once open stays clear of Controls and Beams. */
+export const StatsClearInLandscape: Story = {
   args: { stats: STORY_STATS, beams: storyFeed },
-  parameters: { mapWidth: 1280, mapHeight: 720 },
-  play: statsStayPut,
+  parameters: {
+    mapWidth: 956,
+    mapHeight: 410,
+    settings: { statsWindow: "auto", collapsed: ["controls", "roster"] },
+  },
+  play: statsClear,
 };
 
-/** On a phone: the same presses, and the cards still do not move; an open panel draws over them instead. */
-export const StatsStayPutOnAPhone: Story = {
+/** On a phone in portrait: the same presses; while Beams are open across the bottom, the window gives way. */
+export const StatsClearInPortrait: Story = {
   args: { stats: STORY_STATS, beams: storyFeed },
-  parameters: { mapWidth: 390, mapHeight: 700 },
-  play: statsStayPut,
+  parameters: {
+    mapWidth: 390,
+    mapHeight: 700,
+    settings: { statsWindow: "auto", collapsed: ["controls", "roster"] },
+  },
+  play: statsClear,
+};
+
+/** On a laptop the window starts open, and the reader's Hide is kept. */
+export const StatsKeptClosed: Story = {
+  args: { stats: STORY_STATS },
+  parameters: {
+    mapWidth: 1280,
+    mapHeight: 720,
+    settings: { statsWindow: "auto" },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Hide your progress" }),
+    );
+    await waitFor(() =>
+      expect(store.load()).toMatchObject({ statsWindow: "collapsed" }),
+    );
+    await expect(canvas.getByRole("button", { name: /Level 7/ })).toBeVisible();
+  },
 };
 
 /** Scoped to one system: its card shows under the pilot card. */

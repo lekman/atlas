@@ -3,7 +3,7 @@ import { sampleDataset } from "@atlas/fixtures";
 import { NoopScene } from "@atlas/starmap-scene";
 import { type SceneMaker, StarMapScenes } from "@atlas/starmap-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import { storyMapStats } from "../stories/map-stats";
@@ -61,11 +61,24 @@ export const Default: Story = {
   },
 };
 
-/** With stats from the host: the pilot card at the top of the map. */
+/** Opens the XP window from its level pill, where the map is small enough to start with the pill. */
+const openXpWindow = async (page: ReturnType<typeof within>) => {
+  await waitFor(() =>
+    expect(
+      page.queryByRole("region", { name: "Your progress" }) ??
+        page.queryByRole("button", { name: /Level \d+/ }),
+    ).not.toBeNull(),
+  );
+  const pill = page.queryByRole("button", { name: /Level \d+/ });
+  if (pill) await userEvent.click(pill);
+};
+
+/** With stats from the host: the XP window at the bottom right of the map, opened from its pill on a small map. */
 export const WithStats: Story = {
   args: { stats: storyMapStats },
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
+    await openXpWindow(page);
     await waitFor(() =>
       expect(page.getByRole("region", { name: "Your progress" })).toBeVisible(),
     );
@@ -77,6 +90,7 @@ export const WithSystemStats: Story = {
   args: { stats: storyMapStats, scope: "kestrel" },
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
+    await openXpWindow(page);
     await waitFor(() =>
       expect(
         page.getByRole("region", { name: "Kestrel Freight stats" }),
