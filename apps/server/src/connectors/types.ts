@@ -38,6 +38,11 @@ export interface Connector {
   id: ConnectorId;
   name: string;
   fields: CredentialField[];
+  /**
+   * Where a person keeps the credential outside Atlas, which only reads it
+   * there. Settings then shows this place, and no boxes to type it in.
+   */
+  keptIn?: string;
   /** Signs in, and returns the name of the account. Throws `ConnectorFailure`. */
   check(credential: Credential, send: Send): Promise<string>;
   /** Starts a sign-in that the person finishes on the service's own page. */
@@ -76,6 +81,8 @@ export interface ConnectorState {
   name: string;
   fields: CredentialField[];
   connected: boolean;
+  /** Where a person keeps the credential, when Atlas only reads it. */
+  keptIn?: string;
   /** What the person still has to do, while a sign-in waits for them. */
   confirm?: Confirmation;
   /** Why the last sign-in that waited for the person did not work. */

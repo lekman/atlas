@@ -1,9 +1,11 @@
+import { JIRA_ITEM, OnePassword } from "@atlas/keychain";
 import { z } from "zod/v4";
 
 import {
   type Connector,
   ConnectorFailure,
   type Credential,
+  type CredentialField,
   type Send,
 } from "./types";
 import { Upstream } from "./upstream";
@@ -13,21 +15,15 @@ const NAME = "Jira";
 const Myself = z.object({ displayName: z.string() });
 
 /**
- * Jira Cloud with an account's API token. It has no tools of its own: the
- * Refresh sync reads this credential from the Keychain.
+ * Jira Cloud with an account's API token, which the owner keeps in 1Password
+ * and Atlas only reads. It has no tools of its own: the Refresh sync reads
+ * the same item.
  */
 export class Jira implements Connector {
   readonly id = "jira";
   readonly name = NAME;
-  readonly fields = [
-    {
-      name: "site",
-      label: "Site, as https://example.atlassian.net",
-      secret: false,
-    },
-    { name: "email", label: "Account email", secret: false },
-    { name: "token", label: "API token", secret: true },
-  ];
+  readonly fields: CredentialField[] = [];
+  readonly keptIn = OnePassword.describe(JIRA_ITEM);
 
   async check(credential: Credential, send: Send): Promise<string> {
     const { site = "", email = "", token = "" } = credential;

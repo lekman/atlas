@@ -1,7 +1,7 @@
 {
   "name": "@atlas/keychain",
   "version": "0.0.0",
-  "description": "Keeps what Atlas signs in to other services with in the macOS Keychain",
+  "description": "Keeps what Atlas signs in to other services with, in the macOS Keychain or 1Password",
   "type": "module",
   "private": true,
   "license": "MIT",

@@ -23,4 +23,6 @@ export interface ConnectorChoice {
   confirm?: ConnectorConfirmationStep;
   /** Why the last sign-in that waited for the reader did not work. */
   failure?: string;
+  /** Where a person keeps the credential, when the server only reads it there. */
+  keptIn?: string;
 }

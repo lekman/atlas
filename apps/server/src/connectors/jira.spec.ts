@@ -36,3 +36,11 @@ test("the token is never sent to a site that is not Atlassian's", async () => {
   expect(sent).toBe(0);
   expect(new Jira().check(credential, send)).rejects.toThrow("no account");
 });
+
+test("Settings asks for nothing, and names the 1Password item instead", () => {
+  const jira = new Jira();
+  expect(jira.fields).toEqual([]);
+  expect(jira.keptIn).toBe(
+    `1Password, vault Agents, item "Atlas Jira", fields hostname, username and credential`,
+  );
+});

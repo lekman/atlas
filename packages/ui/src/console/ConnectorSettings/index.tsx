@@ -22,7 +22,8 @@ export interface ConnectorSettingsProps
  * The Connections group in the console's settings: one sign-in for each
  * service the Atlas server reads itself. What is typed here goes to the
  * server, which tries it and keeps it in its own Keychain, so nothing is
- * stored on this device.
+ * stored on this device. A key a person keeps in 1Password, as Jira's is,
+ * is only read by the server and shows where it is kept.
  */
 export function ConnectorSettings({
   connectors,
@@ -37,8 +38,8 @@ export function ConnectorSettings({
       <fieldset className="console-settings-group">
         <legend className="console-label">Connections</legend>
         <p className="console-settings-sync">
-          The Atlas server signs in to these services and keeps each sign-in in
-          its own Keychain.
+          The Atlas server signs in to these services. It keeps each sign-in in
+          its own Keychain, or reads it from 1Password where that is shown.
         </p>
         {failed ? (
           <div className="console-settings-row">

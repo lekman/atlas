@@ -1091,7 +1091,7 @@ each sign-in under Connections in the console's Settings.
 | Service       | What it signs in with                                        | What reads it                                         |
 | ------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
 | monday.com    | A personal API token                                         | The Monday panel, through the server                  |
-| Jira          | Site, account and API token                                  | The dashboard host's Refresh, on the server's own Mac |
+| Jira          | Site, account and API token, kept in 1Password               | The dashboard host's Refresh, on the server's own Mac |
 | GitHub        | An app's client ID and private key, for each of two accounts | The GitHub issues panel, through the server           |
 | Microsoft 365 | Tenant ID and client ID of an Entra app, then a code         | The Outlook calendar, through the server              |
 
@@ -1100,7 +1100,15 @@ each sign-in under Connections in the console's Settings.
   afterwards says only that the service is connected.
 - **Only a person may change one.** The request needs Serve's identity and
   must come from the server's own page. A machine's token is refused.
-- **Jira falls back to `jira.json`** on a Mac whose Keychain has no sign-in.
+- **Jira's API token is kept in 1Password, not typed into Settings.** The
+  person creates an API Credential item named `Atlas Jira` in the `Agents`
+  vault: `hostname` is the site (`https://<name>.atlassian.net`),
+  `username` the account email and `credential` the API token. The server
+  and the Refresh read it at run time through the agents' service account,
+  whose token is in `~/.config/op/atlas-agents.token` and goes to `op` in
+  its environment. Nothing read is written to a file or a log, and Settings
+  only shows whether the item is there.
+- **Jira falls back to `jira.json`** on a Mac where 1Password has no such item.
 - **A failure is told in the server's words,** because a service's own
   message can repeat what it was sent.
 

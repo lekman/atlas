@@ -1,6 +1,6 @@
 /** Where the Jira sign-in is read from. */
 export interface JiraSources {
-  /** The sign-in Atlas's Settings saved, or undefined without one. Throws while the Keychain is locked. */
+  /** The key kept in 1Password, or undefined without one. Throws when 1Password cannot be read. */
   saved(): Promise<unknown>;
   /** What jira.json holds. Throws when it is missing or broken. */
   file(): Promise<unknown>;
@@ -11,9 +11,9 @@ export interface JiraSources {
 /** Chooses the sign-in for the Jira read. */
 export class JiraConfiguration {
   /**
-   * The saved sign-in, or else jira.json. A Keychain that cannot be read
-   * does not stop a refresh that jira.json can still do; without that file
-   * either, the Keychain's failure is the one to report.
+   * The key in 1Password, or else jira.json. A 1Password that cannot be
+   * read does not stop a refresh that jira.json can still do; without that
+   * file either, 1Password's failure is the one to report.
    */
   static async read({ saved, file, warn }: JiraSources): Promise<unknown> {
     let locked: string | undefined;
@@ -22,7 +22,7 @@ export class JiraConfiguration {
       if (found) return found;
     } catch (error) {
       locked = error instanceof Error ? error.message : String(error);
-      warn("the Keychain could not be read, so jira.json is used");
+      warn("1Password could not be read, so jira.json is used");
     }
     if (locked === undefined) return file();
     try {

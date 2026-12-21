@@ -104,3 +104,25 @@ test("giving up while the service is still checking saves nothing", async () => 
   await Bun.sleep(0);
   expect(store.saved.size).toBe(0);
 });
+
+test("a credential kept outside Atlas is listed with its place, and Settings cannot change it", async () => {
+  const store = new MemoryStore();
+  store.saved.set("jira", { site: "s", email: "e", token: "secret" });
+  const kept: Connector = {
+    id: "jira",
+    name: "Jira",
+    fields: [],
+    keptIn: "1Password, vault Agents",
+    check: async () => "Robin",
+  };
+  const service = new ConnectorService([kept], store, robin);
+  const [listed] = await service.list();
+  expect(listed).toMatchObject({
+    connected: true,
+    keptIn: "1Password, vault Agents",
+  });
+  expect(JSON.stringify(listed)).not.toContain("secret");
+  expect(service.connect(kept, {})).rejects.toThrow("Change it there");
+  expect(service.disconnect(kept)).rejects.toThrow("Change it there");
+  expect(store.saved.has("jira")).toBe(true);
+});

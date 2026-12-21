@@ -19,7 +19,7 @@ test("a saved sign-in wins, and jira.json serves without one", async () => {
   );
 });
 
-test("a locked Keychain leaves jira.json in use, and is the reason given when there is none", async () => {
+test("a 1Password that cannot be read leaves jira.json in use, and is the reason given when there is none", async () => {
   const { answer, warnings } = read(fails("locked"), gives("file"));
   expect(await answer).toBe("file");
   expect(warnings).toHaveLength(1);
