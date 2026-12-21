@@ -21,7 +21,8 @@ export async function checkHerdrBeam(
   for (const text of [/Which queue first\?/, /Approve the yard queue change/])
     if (!(await shows(tab.getByText(text).first())))
       problems.push(`${at}: Beam does not list the Herdr ask ${text}`);
-  // A Herdr question is answered from Beam: the choice goes to herdr_answer.
+  // A Herdr question is answered from Beam: the answer form sends every
+  // question of the call, each with its picks, to herdr_answer.
   await tab
     .getByRole("button", { name: /Which queue first\?/ })
     .first()
@@ -32,8 +33,9 @@ export async function checkHerdrBeam(
     tab,
     (c) =>
       c.tool === "herdr_answer" &&
-      c.args.choice === "Yard" &&
-      c.args.question === "Which queue first?",
+      c.args.question === "Which queue first?" &&
+      JSON.stringify(c.args.answers) ===
+        JSON.stringify([{ question: "Which queue first?", picks: ["Yard"] }]),
   );
   if (!answered)
     problems.push(
