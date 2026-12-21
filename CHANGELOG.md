@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.54.1](https://github.com/lekman/atlas/compare/v0.54.0...v0.54.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **collector:** read only the end of each transcript ([#529](https://github.com/lekman/atlas/issues/529)) ([391e5c2](https://github.com/lekman/atlas/commit/391e5c289b6f6fdc03812673cb91aa002b5197f2))
+
 ## [0.54.0](https://github.com/lekman/atlas/compare/v0.53.2...v0.54.0) (2026-12-20)
 
 
