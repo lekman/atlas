@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.57.0](https://github.com/lekman/atlas/compare/v0.56.0...v0.57.0) (2026-12-21)
+
+
+### Features
+
+* **missions:** saved filters for today's order, waiting on me and all open ([#535](https://github.com/lekman/atlas/issues/535)) ([bc2806b](https://github.com/lekman/atlas/commit/bc2806b8a02af472662b27ab406fb2bf6b9ace7a))
+
 ## [0.56.0](https://github.com/lekman/atlas/compare/v0.55.0...v0.56.0) (2026-12-21)
 
 
