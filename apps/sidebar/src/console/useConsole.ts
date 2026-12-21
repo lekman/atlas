@@ -112,6 +112,8 @@ export function useConsole(
   });
   return {
     ...core,
+    /** Whether this page reaches the dashboard host, which some requests to Commander need. */
+    hosted: runtime.present,
     section,
     triage,
     shields,

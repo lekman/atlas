@@ -9,6 +9,7 @@ import { PullRequestRead } from "./atlas/pull-request-read";
 import { TaskDatabaseTools } from "./atlas/task-database-tools";
 import { AtlasAnswers } from "./atlas-answers";
 import { CommanderAnswers } from "./commander-answers";
+import { CommanderIntention } from "./commander-intention";
 import { CommanderPlans } from "./commander-plans";
 import { CommanderRequests } from "./commander-requests";
 import { CommanderTriage } from "./commander-triage";
@@ -20,7 +21,7 @@ import type { CommanderToolPorts } from "./types";
 import { WaitingOnYou } from "./waiting/waiting-on-you";
 
 /**
- * The 26 tools for Commander, the Atlas server, pull requests, the release
+ * The 27 tools for Commander, the Atlas server, pull requests, the release
  * check and the finance pack, answered as the Python host's `handle()`
  * answered them. Holds its caches (release report, pull requests) for its
  * own lifetime, so two hosts in one process never share one.
@@ -29,6 +30,7 @@ export class CommanderTools {
   private readonly requests: CommanderRequests;
   private readonly plans: CommanderPlans;
   private readonly triage: CommanderTriage;
+  private readonly intention: CommanderIntention;
   private readonly answers: CommanderAnswers;
   private readonly waiting: WaitingOnYou;
   private readonly reads: AtlasReads;
@@ -43,6 +45,7 @@ export class CommanderTools {
     this.requests = new CommanderRequests(ports);
     this.plans = new CommanderPlans(ports, this.requests);
     this.triage = new CommanderTriage(ports);
+    this.intention = new CommanderIntention(ports);
     this.answers = new CommanderAnswers(
       ports,
       new AtlasAnswers(ports.atlas, ports.clock),
@@ -66,18 +69,8 @@ export class CommanderTools {
       (args) =>
         ToolAnswers.run(name, this.ports.log, () => work(args));
     return {
-      commander_send: plain("commander_send", (args) =>
-        this.requests.send(args),
-      ),
-      commander_requests: plain("commander_requests", (args) =>
-        this.requests.requests(args),
-      ),
-      commander_plan: plain("commander_plan", (args) => this.plans.plan(args)),
-      commander_answer: plain("commander_answer", (args) =>
-        this.answers.answer(args),
-      ),
-      commander_triage: plain("commander_triage", (args) =>
-        this.triage.request(args),
+      ...Object.fromEntries(
+        Object.entries(this.commanderWork()).map(([n, w]) => [n, plain(n, w)]),
       ),
       waiting_on_you: plain("waiting_on_you", () => this.waiting.list()),
       task_prs: plain("task_prs", (args) => this.pulls.pulls(args)),
@@ -106,6 +99,21 @@ export class CommanderTools {
         ),
       admin_pack: () => this.adminPack(),
       release_status: () => this.releaseStatus(),
+    };
+  }
+
+  /** The tools that send a request to Commander, or read its requests back, by name. */
+  private commanderWork(): Record<
+    string,
+    (args: PythonDict) => Promise<unknown>
+  > {
+    return {
+      commander_send: (args) => this.requests.send(args),
+      commander_requests: (args) => this.requests.requests(args),
+      commander_plan: (args) => this.plans.plan(args),
+      commander_answer: (args) => this.answers.answer(args),
+      commander_triage: (args) => this.triage.request(args),
+      commander_intention: (args) => this.intention.request(args),
     };
   }
 

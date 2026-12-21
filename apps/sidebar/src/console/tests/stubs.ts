@@ -33,6 +33,7 @@ export function stubCommander(
     },
     queue: async () => false,
     triage: async (count) => void sent.push(`triage ${count}`),
+    intention: async (day) => void sent.push(`intention ${day}`),
     error: null,
     clearError: () => undefined,
     ...more,

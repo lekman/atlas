@@ -1,38 +1,20 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/logic-static-classes: baseline in architecture.json
 // biome-ignore-all lint/plugin/@lekman/biome-config/logic-takes-now: baseline in architecture.json
-/**
- * Requests to Commander about a task: status, execute, plan, an answer to
- * an ask, and done or move when they go through the phone inbox. The local server forwards
- * them to Commander on the Mac mini; the sidebar keeps its own record of
- * each, and a copy at `board/commander` for other devices.
- */
+/** Requests to Commander as the sidebar keeps them: read from an update, followed by ref, and stored at `board/commander` for other devices. */
 
-export type RequestAction =
-  | "status"
-  | "execute"
-  | "plan"
-  | "done"
-  | "move"
-  | "answer"
-  | "triage";
+import {
+  type CommanderRequest,
+  KNOWN_STATES,
+  OPEN_STATES,
+  REQUEST_ACTIONS,
+  type RequestAction,
+  type RequestState,
+  SUGGESTED_EFFORTS,
+  SUGGESTED_VALUES,
+  type TriageSuggestion,
+} from "./types";
 
-/** Commander's suggested grade for one task, from a triage request. */
-export interface TriageSuggestion {
-  ref: string;
-  value: string;
-  effort: string;
-  why?: string;
-}
-
-const SUGGESTED_VALUES = new Set([
-  "negative",
-  "none",
-  "low",
-  "medium",
-  "high",
-  "veryHigh",
-]);
-const SUGGESTED_EFFORTS = new Set(["XS", "S", "M", "L", "XL"]);
+export * from "./types";
 
 /** A triage request's suggestions, each with a db: ref and grades from the fixed lists. */
 export function readSuggestions(raw: unknown): TriageSuggestion[] | undefined {
@@ -60,69 +42,6 @@ export function readSuggestions(raw: unknown): TriageSuggestion[] | undefined {
   return out.length ? out : undefined;
 }
 
-export type RequestState =
-  | "sending"
-  | "queued"
-  | "forwarded"
-  | "received"
-  | "asked"
-  | "answered"
-  | "dispatched"
-  | "waiting"
-  | "done"
-  | "failed";
-
-export interface CommanderRequest {
-  id: string;
-  /** The task's reference, or `monday:<key>` for a tracker item. */
-  ref: string;
-  action: RequestAction;
-  title?: string;
-  state: RequestState;
-  summary?: string;
-  worker?: string | null;
-  requestedAt: string;
-  updatedAt?: string;
-  /** Sent through the phone inbox rather than the local server. */
-  via?: "inbox";
-  /** For an answer: what the operator chose or wrote, to show back to them. */
-  answer?: { choice?: string; text?: string; always?: boolean };
-  /** For a triage request: Commander's suggested grades, once it answers. */
-  suggestions?: TriageSuggestion[];
-}
-
-/** States in which a request is still open, and the task's actions wait for it. */
-export const OPEN_STATES: ReadonlySet<RequestState> = new Set([
-  "sending",
-  "queued",
-  "forwarded",
-  "received",
-  "asked",
-  "dispatched",
-  "waiting",
-]);
-
-const KNOWN_STATES: ReadonlySet<string> = new Set([
-  "queued",
-  "forwarded",
-  "received",
-  "asked",
-  "answered",
-  "dispatched",
-  "waiting",
-  "done",
-  "failed",
-]);
-
-const ACTIONS: ReadonlySet<string> = new Set([
-  "execute",
-  "plan",
-  "done",
-  "move",
-  "answer",
-  "triage",
-]);
-
 /**
  * The parts of an update from Commander or the inbox the sidebar takes:
  * a known state, the action, a summary cut to 300 characters, the worker
@@ -144,7 +63,7 @@ export function pickUpdate(x: {
       : {}),
     ...(x.action
       ? {
-          action: (typeof x.action === "string" && ACTIONS.has(x.action)
+          action: (typeof x.action === "string" && REQUEST_ACTIONS.has(x.action)
             ? x.action
             : "status") as RequestAction,
         }

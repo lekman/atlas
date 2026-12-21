@@ -72,6 +72,12 @@ export interface Commander {
    * suggestions. Needs the dashboard host, so not from the phone.
    */
   triage: (count: number) => Promise<void>;
+  /**
+   * Asks Commander to set the day's intention: it asks the operator for the
+   * intention, the virtue and the promises, and confirms the stand-up. Kept
+   * under the ref `intention:<day>`. Needs the dashboard host, so not from the phone.
+   */
+  intention: (day: string) => Promise<void>;
   /** Why the last request could not be sent at all, in words. */
   error: string | null;
   /** Hides the error, from its close button. */
