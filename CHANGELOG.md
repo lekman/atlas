@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.58.0](https://github.com/lekman/atlas/compare/v0.57.0...v0.58.0) (2026-12-21)
+
+
+### Features
+
+* **missions:** the day's strip under the heading, with a live haul ([#537](https://github.com/lekman/atlas/issues/537)) ([283d4d5](https://github.com/lekman/atlas/commit/283d4d5d0d2ad8a65057721a3b6897053915d704))
+
 ## [0.57.0](https://github.com/lekman/atlas/compare/v0.56.0...v0.57.0) (2026-12-21)
 
 
