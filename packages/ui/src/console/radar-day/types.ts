@@ -5,9 +5,6 @@
  * keeps its own copy, so the view builds without the pack.
  */
 
-/** An area of Radar, each behind its own tab. */
-export type RadarArea = "day" | "meetings" | "tickets" | "finance";
-
 /** How much of the calendar shows: one day or the working week. */
 export type CalendarSpan = "day" | "week";
 

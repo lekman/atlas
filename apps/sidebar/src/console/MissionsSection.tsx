@@ -1,8 +1,9 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import { MissionsList, taskKey } from "@atlas/ui/console";
+import { MissionsAside, MissionsList, taskKey } from "@atlas/ui/console";
 
 import { AskDone } from "./ask-done";
 import { MissionsDayStripSection } from "./MissionsDayStripSection";
+import { MissionsPaneSection } from "./MissionsPaneSection";
 
 import type { ConsoleState } from "./useConsole";
 
@@ -41,10 +42,14 @@ function Notes({
  * The day's strip sits under the heading: progress on the brief, the
  * stand-up and the haul, counted from the task log until the wrap runs.
  * Opening a task closes the triage pane and the copy note; the Triage
- * button opens Commander's suggestions or asks for them.
+ * button opens Commander's suggestions or asks for them. The meetings,
+ * the tickets and the finance pack show in place of the list on their panes.
  */
 export function MissionsSection({ state }: MissionsSectionProps) {
   const { missions, menu, triage, scope, radar, beam, askDone } = state;
+  // The Finance pane goes back to the tasks when the pack is gone.
+  const pane =
+    missions.pane === "finance" && !radar.finance ? "tasks" : missions.pane;
   const waiting = (beam.rows ?? []).flatMap((r) => {
     const task = AskDone.task(r.item);
     return task ? [task] : [];
@@ -55,7 +60,15 @@ export function MissionsSection({ state }: MissionsSectionProps) {
         alerts={[state.actions.error, askDone.error]}
         notes={[menu.note]}
       />
-      {state.worklist.pending ? (
+      {pane !== "tasks" ? (
+        <MissionsAside
+          scopeName={scope.scope ? state.systemName(scope.scope) : null}
+          onScope={() => scope.setPicking(true)}
+          top={<MissionsDayStripSection state={state} />}
+        >
+          <MissionsPaneSection state={state} pane={pane} />
+        </MissionsAside>
+      ) : state.worklist.pending ? (
         <p className="console-empty">Reading the worklist…</p>
       ) : (
         <MissionsList

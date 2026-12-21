@@ -29,9 +29,9 @@ describe("RailHidden.settle", () => {
 
 describe("RailHidden.set", () => {
   it("hides and shows a section", () => {
-    const hidden = RailHidden.set([], "radar", false);
-    expect(hidden).toEqual(["radar"]);
-    expect(RailHidden.set(hidden, "radar", true)).toEqual([]);
+    const hidden = RailHidden.set([], "agents", false);
+    expect(hidden).toEqual(["agents"]);
+    expect(RailHidden.set(hidden, "agents", true)).toEqual([]);
   });
 
   it("keeps the last shown section shown", () => {
@@ -43,7 +43,7 @@ describe("RailHidden.set", () => {
 describe("RailHidden.opening", () => {
   it("opens the remembered section unless it is hidden", () => {
     expect(RailHidden.opening("beam", ["map", "beam"])).toBe("beam");
-    expect(RailHidden.opening("radar", ["map", "beam"])).toBe("map");
+    expect(RailHidden.opening("agents", ["map", "beam"])).toBe("map");
   });
 });
 

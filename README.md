@@ -17,16 +17,15 @@ The screenshots use invented clients. Each one opens its live story in
 
 ## What You Can Do
 
-The menu holds six sections, in this order:
+The menu holds five sections, in this order:
 
-| Section  | What it holds                                                                             |
-| -------- | ----------------------------------------------------------------------------------------- |
-| Missions | Today, tomorrow and the backlog, by client or by Covey quadrant, with Triage              |
-| Beam     | Approvals and questions from your agents, answered in place                               |
-| Radar    | Tickets and meetings that are not yet your work                                           |
-| Agents   | Every agent by client: what it is doing, a live view of its work, and its messages to you |
-| Shields  | Host health, the link to your server, and each integration                                |
-| Log      | Finished work and its points, by day or by week                                           |
+| Section  | What it holds                                                                                                                |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Missions | The day's progress and work, by saved filter, client or Covey quadrant, with Triage; meetings, tickets and finance beside it |
+| Beam     | Approvals and questions from your agents, answered in place                                                                  |
+| Agents   | Every agent by client: what it is doing, a live view of its work, and its messages to you                                    |
+| Shields  | Host health, the link to your server, and each integration                                                                   |
+| Log      | Finished work and its points, by day or by week                                                                              |
 
 In Missions you can:
 

@@ -10,7 +10,6 @@ import { BeamSection } from "./BeamSection";
 import { LogSection } from "./LogSection";
 import { MapSection } from "./MapSection";
 import { MissionsSection } from "./MissionsSection";
-import { RadarSection } from "./RadarSection";
 import type { ConsoleState } from "./useConsole";
 
 /** What the open section's list draws from. */
@@ -41,8 +40,6 @@ export function ConsoleList({ state }: ConsoleListProps) {
       return <BeamSection state={state} />;
     case "log":
       return <LogSection state={state} />;
-    case "radar":
-      return <RadarSection state={state} />;
     case "map":
       return <MapSection state={state} />;
     default:

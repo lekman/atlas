@@ -8,8 +8,8 @@ export interface RadarAgendaProps {
   now: Date;
   /** A client's name, by its key. */
   clientName(client: string): string;
-  /** Called when the reader opens the calendar. */
-  onOpenCalendar(): void;
+  /** Called when the reader opens the calendar; without it there is no button, as where the calendar is already below. */
+  onOpenCalendar?(): void;
 }
 
 /**
@@ -54,9 +54,11 @@ export function RadarAgenda({
           ))}
         </ol>
       )}
-      <button type="button" className="console-chip" onClick={onOpenCalendar}>
-        Open calendar
-      </button>
+      {onOpenCalendar ? (
+        <button type="button" className="console-chip" onClick={onOpenCalendar}>
+          Open calendar
+        </button>
+      ) : null}
     </section>
   );
 }

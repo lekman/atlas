@@ -32,20 +32,19 @@ export const Default: Story = {
   },
 };
 
-/** Moving Radar up reports the order with Radar one place higher. */
+/** Moving Agents up reports the order with Agents one place higher. */
 export const MoveASection: Story = {
   name: "Move a Section",
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Move Radar up" }),
+      canvas.getByRole("button", { name: "Move Agents up" }),
     );
     await expect(args.onChange).toHaveBeenCalledWith([
       "map",
       "missions",
-      "radar",
-      "beam",
       "agents",
+      "beam",
       "shields",
       "log",
     ]);
@@ -55,7 +54,7 @@ export const MoveASection: Story = {
 /** A changed order, so Reset puts back the menu's own. */
 export const Reordered: Story = {
   args: {
-    order: ["radar", "beam", "missions", "map", "agents", "shields", "log"],
+    order: ["beam", "missions", "map", "agents", "shields", "log"],
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -88,7 +87,7 @@ export const KeyboardMoves: Story = {
     const names = within(
       canvas.getByRole("list", { name: "Menu order" }),
     ).getAllByRole("listitem");
-    await expect(names[4]).toHaveTextContent("Log");
+    await expect(names[3]).toHaveTextContent("Log");
     await expect(
       canvas.getByRole("button", { name: "Move Log up" }),
     ).toHaveFocus();

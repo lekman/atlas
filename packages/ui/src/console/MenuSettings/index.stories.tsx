@@ -41,7 +41,6 @@ export const ReorderTheMenu: Story = {
       "map",
       "beam",
       "missions",
-      "radar",
       "agents",
       "shields",
       "log",

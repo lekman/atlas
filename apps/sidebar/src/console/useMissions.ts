@@ -2,6 +2,7 @@ import type { Runtime } from "@atlas/runtime";
 import {
   type MissionsFilter,
   type MissionsListProps,
+  type MissionsPane,
   type MissionsView,
   type Range,
   taskKey,
@@ -16,8 +17,14 @@ import { useStored } from "../useStored";
 import { ConsoleStorage } from "./console-storage";
 import { useKeptText } from "./useKeptText";
 
+/** A saved filter on Missions: today's order, waiting on me, or all open. */
+type SavedFilter = NonNullable<MissionsListProps["saved"]>;
+
+/** The filter Missions opens with: open tasks only, none done or waiting on a merge. */
+const OPEN_ONLY: MissionsFilter = { done: false, waiting: false };
+
 /**
- * Missions' state: the saved filter, the range and view shown, the search, the filter and
+ * Missions' state: the saved filter, the pane, the range and view shown, the search, the filter and
  * the folded groups, and the task open with its details page, its pull
  * requests, Jira's statuses and Commander's latest word on it. The task
  * open is kept on this device, so a reload opens it again; a kept task
@@ -32,16 +39,13 @@ export function useMissions(
 ) {
   const jira = useStored(runtime, "board/jira", jiraStatuses);
   const detailsIndex = useStored(runtime, "board/details", readDetailsIndex);
-  const [saved, setSaved] =
-    useState<NonNullable<MissionsListProps["saved"]>>("open");
+  const [saved, setSaved] = useState<SavedFilter>("open");
   const [range, setRange] = useState<Range>("today");
+  const [pane, setPane] = useState<MissionsPane>("tasks");
   const [view, setView] = useState<MissionsView>("list");
   const [selected, setSelected] = useKeptText(ConsoleStorage.TASK);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<MissionsFilter>({
-    done: false,
-    waiting: false,
-  });
+  const [filter, setFilter] = useState<MissionsFilter>(OPEN_ONLY);
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const task = items.find((t) => taskKey(t) === selected) ?? null;
   const reading = inMissions ? task : null;
@@ -52,6 +56,9 @@ export function useMissions(
     /** The saved filter: today's order, waiting on me, or all open. */
     saved,
     setSaved,
+    /** The pane shown: the task list, or the meetings, tickets or finance. */
+    pane,
+    setPane,
     range,
     setRange,
     view,

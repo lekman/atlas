@@ -7,7 +7,6 @@
 /** Every section the console has, the Map included. */
 export const sections = [
   "map",
-  "radar",
   "missions",
   "agents",
   "beam",
@@ -25,7 +24,6 @@ export const railSections: readonly Section[] = [
   "map",
   "missions",
   "beam",
-  "radar",
   "agents",
   "shields",
   "log",
@@ -34,7 +32,6 @@ export const railSections: readonly Section[] = [
 /** The word each section is shown by, in the rail and in its heading. */
 export const sectionNames: Record<Section, string> = {
   map: "Map",
-  radar: "Radar",
   missions: "Missions",
   agents: "Agents",
   beam: "Beam",
@@ -45,8 +42,7 @@ export const sectionNames: Record<Section, string> = {
 /** What each section holds, for its heading and for screen readers. */
 export const sectionPurposes: Record<Section, string> = {
   map: "Systems, missions and agents on the star map",
-  radar: "The day report, meetings, tickets and finance",
-  missions: "Your tasks, grouped into missions",
+  missions: "Your tasks, the day's progress, meetings, tickets and finance",
   agents: "Every agent, by the host it runs on",
   beam: "Approvals and questions from agents",
   shields: "Hosts, the relay and integrations",
@@ -59,7 +55,6 @@ const stroke =
 /** The line icons, by name, as the inner markup of a 24 by 24 SVG. */
 export const consoleIcons = {
   map: `<g ${stroke}><circle cx="12" cy="12" r="8.5"/><path d="M12 6.5l2.2 5.5L12 17.5 9.8 12z"/></g>`,
-  radar: `<g ${stroke}><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></g><circle cx="12" cy="12" r="1.3" fill="currentColor"/>`,
   missions: `<g ${stroke}><path d="M6 21V4"/><path d="M6 4.5h11l-2.5 4 2.5 4H6"/></g>`,
   agents: `<g ${stroke}><path d="M12 4l8 15H4z"/></g>`,
   beam: `<g ${stroke}><path d="M5 19l6-6"/><path d="M13 5a6 6 0 0 1 6 6"/><path d="M13 9a2 2 0 0 1 2 2"/></g><circle cx="11.5" cy="12.5" r="1.4" fill="currentColor"/>`,
