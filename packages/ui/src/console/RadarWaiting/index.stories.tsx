@@ -54,7 +54,7 @@ export const TwoAsks: Story = {
     const heading = canvas.getByRole("heading", { name: /^Waiting on you/ });
     await expect(
       heading.querySelector(".console-heading-count"),
-    ).toHaveTextContent("2 waiting");
+    ).toHaveTextContent(/^2 waiting$/);
   },
 };
 
