@@ -62,6 +62,7 @@ export function MissionsList({
   waiting = [],
   onDoneAsk,
   completing = null,
+  strip = null,
 }: MissionsListProps) {
   const order = SavedViews.orderOf(brief, states);
   const scoped = (list: readonly WorkItem[]) =>
@@ -114,7 +115,9 @@ export function MissionsList({
           today,
           tomorrow,
         )}
-      />
+      >
+        {strip}
+      </MissionsHeading>
       <MissionsSearch
         query={query}
         filter={filter}

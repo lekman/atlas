@@ -17,6 +17,7 @@ const meta = {
     load: brief.load,
     progress: RadarProgress.of(brief, storyStates),
     updatedAt: STORY_NOW,
+    reason: brief.load.reason,
   },
   render: (args) => (
     <ConsoleComponentFrame width={720}>

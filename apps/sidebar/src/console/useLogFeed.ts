@@ -8,7 +8,7 @@ import { useLate } from "./useLate";
 
 /**
  * The Log's state: four weeks of finished tasks from the dashboard host,
- * read every ten minutes and stored for the phone, with the list's view.
+ * read every two minutes, so the haul on Missions keeps up with the day, and stored for the phone, with the list's view.
  */
 export function useLogFeed(runtime: Runtime) {
   const feed = useFeed(
@@ -20,8 +20,8 @@ export function useLogFeed(runtime: Runtime) {
       path: "board/log",
       accept: readLog,
       watch: {
-        refetchInterval: 10 * 60000,
-        cache: { staleTime: 5 * 60000, gcTime: 86400000 },
+        refetchInterval: 2 * 60000,
+        cache: { staleTime: 60000, gcTime: 86400000 },
       },
     },
     "The dashboard host",

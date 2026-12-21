@@ -16,6 +16,8 @@ export interface RadarDayProgressProps {
   progress: DayProgress;
   /** When the task states were last read, shown so the reader knows the bar is live; null when no recent read. */
   updatedAt: Date | null;
+  /** The brief's sentence on the day's load, shown above the bar; left out when the bar is narrowed to one client and the sentence is about them all. */
+  reason?: string | null;
 }
 
 const ORDER: readonly TaskStanding[] = [
@@ -45,6 +47,7 @@ export function RadarDayProgress({
   load,
   progress,
   updatedAt,
+  reason = null,
 }: RadarDayProgressProps) {
   const shares = RadarProgress.shares(progress);
   const time = updatedAt ? CalendarGrid.time(updatedAt) : null;
@@ -63,6 +66,7 @@ export function RadarDayProgress({
           </span>
         </p>
       </div>
+      {reason ? <p className="console-radar-quiet">{reason}</p> : null}
       <div
         className="console-radar-bar"
         role="img"
