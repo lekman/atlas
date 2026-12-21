@@ -1,13 +1,8 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
-import {
-  LiveHauls,
-  MissionsDayStrip,
-  MissionsList,
-  taskKey,
-} from "@atlas/ui/console";
+import { MissionsList, taskKey } from "@atlas/ui/console";
 
 import { AskDone } from "./ask-done";
-import { RadarInputs } from "./radar-inputs";
+import { MissionsDayStripSection } from "./MissionsDayStripSection";
 
 import type { ConsoleState } from "./useConsole";
 
@@ -36,34 +31,6 @@ function Notes({
       {alerts.map(line("alert"))}
       {notes.map(line("status"))}
     </>
-  );
-}
-
-/**
- * The day under the Missions heading, narrowed to the scope: progress on
- * the brief, the stand-up and the haul, counted from the task log until
- * the wrap runs.
- */
-function DayStrip({ state }: MissionsSectionProps) {
-  const { scope, radar } = state;
-  const inScope = (client: string) => !scope.scope || client === scope.scope;
-  const logged = state.log.items?.filter((t) => inScope(t.customer));
-  return (
-    <MissionsDayStrip
-      day={RadarInputs.scopeDay(radar.day, (id) =>
-        inScope(radar.dayClient(id)),
-      )}
-      states={radar.states}
-      statesAt={state.worklist.liveAt ? new Date(state.worklist.liveAt) : null}
-      // A failed or late read of the log is not a day with nothing done.
-      live={
-        logged && !state.log.note ? LiveHauls.of(logged, state.today) : null
-      }
-      scoped={Boolean(scope.scope)}
-      dayNote={radar.dayNote}
-      // The wrap names clients by database id and the log by page key; dayClient leaves a key as it is.
-      clientName={(id) => state.systemName(radar.dayClient(id))}
-    />
   );
 }
 
@@ -139,7 +106,7 @@ export function MissionsSection({ state }: MissionsSectionProps) {
             if (ask) void askDone.done(ask.item);
           }}
           completing={askDone.pending}
-          strip={<DayStrip state={state} />}
+          strip={<MissionsDayStripSection state={state} />}
         />
       )}
     </>

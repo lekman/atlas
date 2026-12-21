@@ -374,6 +374,30 @@
     }
   },
   {
+    "name": "commander_intention",
+    "title": "Ask Commander to set today's intention",
+    "description": "Asks Commander to set today's intention: Commander asks the operator for the intention, the virtue and the promises, then confirms the stand-up. The request carries only the day (YYYY-MM-DD, today when left out) and is kept under the ref intention:<day>; follow it with commander_requests. Returns the request.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "day": {
+          "type": "string",
+          "maxLength": 10
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false
+    }
+  },
+  {
     "name": "task_grade_many",
     "title": "Grade several task database items",
     "description": "Set business value and effort on task database items (refs starting db:), so each gets a Covey quadrant. Returns what was graded, what was skipped and why, and the new worklist.",

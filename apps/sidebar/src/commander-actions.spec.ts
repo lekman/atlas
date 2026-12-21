@@ -26,6 +26,7 @@ describe("CommanderActions", () => {
       "host:dashboard/commander_send": () => ({}),
       "host:dashboard/commander_plan": () => ({}),
       "host:dashboard/commander_triage": () => ({}),
+      "host:dashboard/commander_intention": () => ({}),
     });
     const actions = CommanderActions.of(commanderDeps(runtime).deps);
     await actions.send(task, "execute");
@@ -37,12 +38,15 @@ describe("CommanderActions", () => {
       customer: "halcyon",
     });
     await actions.triage(2);
+    await actions.intention("2026-12-21");
     expect(fake.calls.map((c) => c.tool)).toEqual([
       "commander_send",
       "commander_plan",
       "commander_plan",
       "commander_triage",
+      "commander_intention",
     ]);
+    expect(fake.calls[4]?.args).toMatchObject({ day: "2026-12-21" });
     expect(fake.calls[2]?.args).toMatchObject({ system: "jira", key: "HAL-7" });
   });
 
@@ -50,6 +54,15 @@ describe("CommanderActions", () => {
     const { deps, errors } = commanderDeps(new Runtime(null));
     await CommanderActions.of(deps).triage(1);
     expect(errors[0]).toContain("Triage works in the Claude desktop app");
+    expect(deps.held()).toEqual({});
+  });
+
+  it("refuses the intention where there is no local server", async () => {
+    const { deps, errors } = commanderDeps(new Runtime(null));
+    await CommanderActions.of(deps).intention("2026-12-21");
+    expect(errors[0]).toContain(
+      "Setting the intention works in the Claude desktop app",
+    );
     expect(deps.held()).toEqual({});
   });
 

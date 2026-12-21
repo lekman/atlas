@@ -16,6 +16,7 @@ const NAMES = [
   "commander_requests",
   "commander_answer",
   "commander_triage",
+  "commander_intention",
   "waiting_on_you",
   "host_stats",
   "host_network",

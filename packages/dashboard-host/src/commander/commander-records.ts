@@ -11,7 +11,7 @@ const STATES = new Set([
   "done",
   "failed",
 ]);
-const ACTIONS = ["status", "execute", "plan", "answer", "triage"];
+const ACTIONS = ["status", "execute", "plan", "answer", "triage", "intention"];
 const GRADE_VALUES = ["negative", "none", "low", "medium", "high", "veryHigh"];
 const GRADE_EFFORTS = ["XS", "S", "M", "L", "XL"];
 

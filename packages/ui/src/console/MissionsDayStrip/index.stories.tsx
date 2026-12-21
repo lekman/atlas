@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
 import {
@@ -98,6 +98,42 @@ export const ReadFailedWithAKeptBrief: Story = {
     await expect(
       canvas.getByRole("region", { name: "Progress on the brief" }),
     ).toBeVisible();
+  },
+};
+
+/** Before the stand-up is confirmed, its card offers to ask Commander for today's intention. */
+export const IntentionNotSet: Story = {
+  name: "Intention Not Set",
+  args: {
+    day: {
+      ...storyMorning,
+      standup: storyMorning.standup && {
+        ...storyMorning.standup,
+        confirmed: false,
+      },
+    },
+    intention: { request: null, error: null, onAsk: fn() },
+  },
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", {
+        name: "Set today's intention",
+      }),
+    );
+    await expect(args.intention?.onAsk).toHaveBeenCalled();
+  },
+};
+
+/** Once the stand-up is confirmed, the button is gone. */
+export const IntentionSet: Story = {
+  name: "Intention Set",
+  args: { intention: { request: null, error: null, onAsk: fn() } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).queryByRole("button", {
+        name: "Set today's intention",
+      }),
+    ).toBeNull();
   },
 };
 

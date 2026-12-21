@@ -1,10 +1,10 @@
 import type { DayStates, DayView } from "@atlas/starmap-ui";
-import type { ReactNode } from "react";
 
 import { RadarDayProgress } from "../RadarDayProgress";
 import { RadarDaysHaul } from "../RadarDaysHaul";
 import { RadarStandup } from "../RadarStandup";
 import { type LiveHaul, RadarProgress } from "../radar-day";
+import { IntentionButton, type IntentionButtonProps } from "./IntentionButton";
 
 /** What the strip at the top of Missions draws from. */
 export interface MissionsDayStripProps {
@@ -22,8 +22,8 @@ export interface MissionsDayStripProps {
   scoped?: boolean;
   /** What shows in place of progress before the day report has answered or when it failed, and above a kept brief when a new read failed; null when it has answered. */
   dayNote?: string | null;
-  /** Anything the stand-up card carries below its answers, such as a button. */
-  standupAction?: ReactNode;
+  /** The request for today's intention, shown as a button while the stand-up is not confirmed; null where it cannot be sent. */
+  intention?: IntentionButtonProps | null;
 }
 
 /**
@@ -41,9 +41,13 @@ export function MissionsDayStrip({
   clientName,
   scoped = false,
   dayNote = null,
-  standupAction,
+  intention = null,
 }: MissionsDayStripProps) {
   const brief = day?.brief;
+  const ask =
+    intention && !day?.standup?.confirmed ? (
+      <IntentionButton {...intention} />
+    ) : null;
   return (
     <div className="console-radar-day console-missions-strip">
       {brief && dayNote ? (
@@ -67,10 +71,10 @@ export function MissionsDayStrip({
         {day?.standup ? (
           <div>
             <RadarStandup standup={day.standup} />
-            {standupAction}
+            {ask}
           </div>
         ) : (
-          (standupAction ?? null)
+          ask
         )}
         <RadarDaysHaul
           wrap={day?.wrap ?? null}

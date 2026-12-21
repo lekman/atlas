@@ -12,6 +12,7 @@ export const dashboardTools = [
   "atlas_day",
   "atlas_map",
   "commander_answer",
+  "commander_intention",
   "commander_plan",
   "commander_requests",
   "commander_send",

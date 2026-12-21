@@ -9,7 +9,7 @@ import type { Commander } from "./useCommander";
 /** The requests a person makes from a task, a tracker item or an ask. */
 export type CommanderActionSet = Pick<
   Commander,
-  "send" | "plan" | "triage" | "planTracker" | "answer"
+  "send" | "plan" | "triage" | "intention" | "planTracker" | "answer"
 >;
 
 /** Commander's actions, each one request over the records `deps` keeps. */
@@ -53,6 +53,21 @@ export class CommanderActions {
           "triage",
           "commander_triage",
           (id) => ({ id }),
+        );
+      },
+      intention: async (day) => {
+        if (!deps.runtime.present) {
+          deps.setError(
+            "Setting the intention works in the Claude desktop app on your Mac, with the local dashboard server running.",
+          );
+          return;
+        }
+        await CommanderSend.request(
+          deps,
+          { ref: `intention:${day}`, title: "Set today's intention" },
+          "intention",
+          "commander_intention",
+          (id) => ({ id, day }),
         );
       },
       planTracker: async (item) => {
