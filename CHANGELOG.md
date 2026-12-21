@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.0](https://github.com/lekman/atlas/compare/v0.61.0...v0.62.0) (2026-12-21)
+
+
+### Features
+
+* **connectors:** read Jira's token from the Atlassian item, and the site and email from the Mac ([#546](https://github.com/lekman/atlas/issues/546)) ([a3d575e](https://github.com/lekman/atlas/commit/a3d575e5be4321fd4ca84af804014008aa66c0f4))
+
 ## [0.61.0](https://github.com/lekman/atlas/compare/v0.60.0...v0.61.0) (2026-12-21)
 
 
