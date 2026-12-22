@@ -11,9 +11,9 @@ export class ClosedWork {
   static readonly RULES_FROM = "2026-12-22";
 
   /** The summary of an answered question, as a regular expression. */
-  static readonly QUESTION = /^A to-do for [^,]+, raised by /;
+  static readonly QUESTION = /^A to-do for [\s\S]*, raised by /;
 
-  /** The same pattern for SQL's LIKE. */
+  /** The same pattern for SQL's LIKE; both accept a name with a comma in it. */
   static readonly QUESTION_LIKE = "A to-do for %, raised by %";
 
   /** Whether a task with this summary is an answered question. */
@@ -47,7 +47,8 @@ export class ClosedWork {
     const questions: T[] = [];
     for (const task of tasks) {
       const { client, title, day, question } = read(task);
-      const key = ClosedWork.key(client, title, day);
+      // Work and questions are counted apart, so a question never hides the work of the same name.
+      const key = `${question}\u001f${ClosedWork.key(client, title, day)}`;
       if (seen.has(key)) continue;
       seen.add(key);
       (question ? questions : work).push(task);

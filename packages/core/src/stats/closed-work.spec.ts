@@ -17,6 +17,11 @@ describe("ClosedWork", () => {
       ),
     ).toBe(true);
     expect(ClosedWork.isQuestion("A to-do list for the release")).toBe(false);
+    expect(
+      ClosedWork.isQuestion(
+        "A to-do for Halcyon, Labs team, raised by Builder.",
+      ),
+    ).toBe(true);
     expect(ClosedWork.isQuestion(null)).toBe(false);
   });
 
@@ -33,6 +38,15 @@ describe("ClosedWork", () => {
       "halcyon:Ship the export",
       "kestrel:Ship the export",
     ]);
+    expect(questions).toHaveLength(1);
+  });
+
+  it("keeps a work task and a question of the same name apart", () => {
+    const { work, questions } = ClosedWork.split(
+      [task("Say which queue first", true), task("Say which queue first")],
+      (t) => t,
+    );
+    expect(work).toHaveLength(1);
     expect(questions).toHaveLength(1);
   });
 

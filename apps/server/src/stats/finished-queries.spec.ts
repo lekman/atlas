@@ -75,7 +75,7 @@ describe("FinishedQueries", () => {
     for (const statement of fake.statements.slice(1)) {
       expect(statement).toContain("i.summary LIKE");
       expect(statement).toContain(
-        "row_number() OVER (PARTITION BY client_id, title_key, day ORDER BY id) AS copy",
+        "row_number() OVER (PARTITION BY client_id, title_key, day, question IS TRUE ORDER BY id) AS copy",
       );
       expect(statement).toContain("question IS NOT TRUE AND copy = 1");
       expect(statement).toContain("day < ?::date OR");

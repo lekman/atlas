@@ -89,7 +89,7 @@ export class FinishedQueries {
           WHERE i.state = 'done' AND (i.done_on IS NULL OR i.done_on >= ${range.from}::date - 1)
           GROUP BY i.id
         ), counted AS (
-          SELECT *, row_number() OVER (PARTITION BY client_id, title_key, day ORDER BY id) AS copy FROM finished
+          SELECT *, row_number() OVER (PARTITION BY client_id, title_key, day, question IS TRUE ORDER BY id) AS copy FROM finished
         )
         SELECT day::text AS day, client_id, effort, business_value, count(*)::int AS count
         FROM counted
@@ -114,7 +114,7 @@ export class FinishedQueries {
           WHERE i.state = 'done' AND (i.done_on IS NULL OR i.done_on >= ${range.cutover}::date - 1)
           GROUP BY i.id
         ), counted AS (
-          SELECT *, row_number() OVER (PARTITION BY client_id, title_key, day ORDER BY id) AS copy FROM finished
+          SELECT *, row_number() OVER (PARTITION BY client_id, title_key, day, question IS TRUE ORDER BY id) AS copy FROM finished
         )
         SELECT client_id, business_value, count(*)::int AS count
         FROM counted
