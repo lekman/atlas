@@ -59,7 +59,8 @@ export class TaskReads {
     const out: Record<string, unknown>[] = [];
     for (const [clientId, customer] of PythonData.entries(
       configuration.clients,
-    ))
+    )) {
+      const questions = await this.answeredQuestions(configuration, clientId);
       for (const task of await this.search(configuration, {
         clientId,
         limit: 200,
@@ -78,8 +79,10 @@ export class TaskReads {
           value: PythonData.get(task, "businessValue"),
           quadrant: PythonData.get(task, "quadrant"),
           pullRequests: PythonData.get(task, "pullRequests"),
+          question: questions.has(TaskItems.ref(task)),
         });
       }
+    }
     out.sort((a, b) =>
       (b.doneOn as string) < (a.doneOn as string)
         ? -1
@@ -88,6 +91,24 @@ export class TaskReads {
           : 0,
     );
     return { items: out, days, since: from };
+  }
+
+  /**
+   * The refs of one client's done tasks that are answered questions: to-dos
+   * an agent raised for the operator, whose summary starts "A to-do for".
+   * The search does not return summaries, so it asks for that text.
+   */
+  private async answeredQuestions(
+    configuration: TasksConfiguration,
+    clientId: string,
+  ): Promise<Set<string>> {
+    const found = await this.search(configuration, {
+      clientId,
+      limit: 200,
+      states: ["done"],
+      text: "A to-do for",
+    });
+    return new Set(found.map((task) => TaskItems.ref(task)));
   }
 
   /** The customer keys the database holds, whose Dashboard.md groups it replaces. */

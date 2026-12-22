@@ -23,6 +23,7 @@ const live = {
   ],
   xp: 3,
   pullRequests: 1,
+  questions: 0,
 };
 
 const meta = {

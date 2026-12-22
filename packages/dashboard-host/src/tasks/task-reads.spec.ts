@@ -70,7 +70,9 @@ describe("TaskReads", () => {
       { id: "e", doneOn: null },
     ];
     const log = await reads(
-      new FakeDatabase(TASKS, () => ({ items: done })),
+      new FakeDatabase(TASKS, (_tool, args) => ({
+        items: args.text ? [] : done,
+      })),
     ).doneLog(TODAY, 7);
     expect(log.since).toBe("2026-12-05");
     expect(log.days).toBe(7);
@@ -90,6 +92,7 @@ describe("TaskReads", () => {
       value: null,
       quadrant: null,
       pullRequests: null,
+      question: false,
     });
     expect((log.items as { pullRequests: unknown }[])[1]?.pullRequests).toEqual(
       ["kestrel/depots#4"],
@@ -102,6 +105,27 @@ describe("TaskReads", () => {
       (await reads(new FakeDatabase(TASKS, () => null)).doneLog(TODAY, true))
         .since,
     ).toBe(TODAY);
+  });
+
+  test("marks the done tasks that are answered questions, found by their summary's words", async () => {
+    const done = [
+      { id: "q", doneOn: TODAY, title: "Say which queue first" },
+      { id: "w", doneOn: TODAY, title: "Ship the export" },
+    ];
+    const database = new FakeDatabase(TASKS, (_tool, args) => ({
+      items: args.text === "A to-do for" ? [done[0]] : done,
+    }));
+    const log = await reads(database).doneLog(TODAY, 1);
+    expect(
+      (log.items as { ref: string; question: boolean }[]).map(
+        (item) => `${item.ref}:${item.question}`,
+      ),
+    ).toContain("db:q:true");
+    expect(
+      (log.items as { ref: string; question: boolean }[]).find(
+        (item) => item.ref === "db:w",
+      )?.question,
+    ).toBe(false);
   });
 
   test("names the customers the database holds", async () => {

@@ -1,6 +1,7 @@
 export { MapStatsBuilder } from "./build";
 export { StatCalendar } from "./calendar";
 export { CapacityLog, type CapacitySummary } from "./capacity";
+export { ClosedWork } from "./closed-work";
 export { PilotLevel, type PilotLevelRange } from "./level";
 export {
   MapStats,

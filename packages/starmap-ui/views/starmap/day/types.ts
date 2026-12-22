@@ -45,6 +45,8 @@ export interface DayView {
   };
   wrap?: {
     done: readonly DayTask[];
+    /** Questions the operator answered that day, counted apart from the work; left out by an older wrap. */
+    answered?: number;
     moved: ReadonlyArray<DayTask & { from: string | null; to: string }>;
     held: ReadonlyArray<DayTask & { claimedBy: string }>;
     promiseKept: DayPromiseKept | null;
