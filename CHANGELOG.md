@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.63.0](https://github.com/lekman/atlas/compare/v0.62.0...v0.63.0) (2026-12-22)
+
+
+### Features
+
+* **console:** the Day's haul folds its list, and counts work only ([#554](https://github.com/lekman/atlas/issues/554)) ([fa9bd84](https://github.com/lekman/atlas/commit/fa9bd842c0987f1135274f15e95ebdba61c410b9))
+
 ## [0.62.0](https://github.com/lekman/atlas/compare/v0.61.0...v0.62.0) (2026-12-21)
 
 
