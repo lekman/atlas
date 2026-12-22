@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import { ClosedWork } from "@atlas/core";
+
 import { fakeSql } from "../task-database/test/fake-sql";
 import { FinishedQueries } from "./finished-queries";
 
@@ -52,14 +54,31 @@ describe("FinishedQueries", () => {
       expect(statement).toContain("i.state = 'done'");
     }
     expect(fake.parameters[1]).toEqual([
+      ClosedWork.QUESTION_LIKE,
       "Europe/Stockholm",
       "2026-01-01",
       "2026-01-01",
+      ClosedWork.RULES_FROM,
     ]);
     expect(fake.parameters[2]).toEqual([
+      ClosedWork.QUESTION_LIKE,
       "Europe/Stockholm",
       "2025-11-01",
       "2025-11-01",
+      ClosedWork.RULES_FROM,
     ]);
+  });
+
+  test("from the rules' first day, counts no answered question and each task once, and leaves earlier days as they were", async () => {
+    const fake = fakeSql([[], []]);
+    await FinishedQueries.read(fake.sql, range);
+    for (const statement of fake.statements.slice(1)) {
+      expect(statement).toContain("i.summary LIKE");
+      expect(statement).toContain(
+        "row_number() OVER (PARTITION BY client_id, title_key, day, question IS TRUE ORDER BY id) AS copy",
+      );
+      expect(statement).toContain("question IS NOT TRUE AND copy = 1");
+      expect(statement).toContain("day < ?::date OR");
+    }
   });
 });

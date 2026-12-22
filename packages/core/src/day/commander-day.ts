@@ -88,6 +88,8 @@ export type CommanderDayWrapItem = z.infer<typeof CommanderDayWrapItem>;
 export const CommanderDayWrap = z.object({
   generatedAt: z.string(),
   done: z.array(CommanderDayWrapItem),
+  /** Questions the operator answered that day, counted apart from the work and worth no XP; left out by an older wrap. */
+  answered: z.number().int().min(0).optional(),
   moved: z.array(
     CommanderDayWrapItem.extend({ from: day.nullable(), to: day }),
   ),

@@ -696,7 +696,6 @@
       "packages/ui/src/console/MenuOrder/index.tsx",
       "packages/ui/src/console/MissionsList/index.tsx",
       "packages/ui/src/console/QuestionForm/index.tsx",
-      "packages/ui/src/console/RadarDaysHaul/index.tsx",
       "packages/ui/src/console/RadarFinanceBars/index.tsx",
       "packages/ui/src/console/RadarFinancePanel/index.tsx",
       "packages/ui/src/console/RadarTicketBoard/index.tsx",

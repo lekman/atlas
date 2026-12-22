@@ -81,6 +81,7 @@ export function MissionsDayStrip({
           wrap={day?.wrap ?? null}
           clientName={clientName}
           live={live}
+          states={states}
         />
       </div>
     </div>
