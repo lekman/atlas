@@ -35,7 +35,7 @@ export const OpenStory: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const [task] = await canvas.findAllByRole("button", {
-      name: new RegExp(BACKLOG_STORY.replace(/[[\]]/g, "\\$&")),
+      name: (name) => name.includes(BACKLOG_STORY),
     });
     await userEvent.click(task as HTMLElement);
     await expect(await canvas.findByText(/^AC-2$/)).toBeVisible();
