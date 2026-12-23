@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.3](https://github.com/lekman/atlas/compare/v0.66.2...v0.66.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **console:** the Map has no Beams panel, a leftover of the retired Beam ([#568](https://github.com/lekman/atlas/issues/568)) ([6e8569f](https://github.com/lekman/atlas/commit/6e8569f85e163b9f6206080cc6096ea15e3f9a60))
+
 ## [0.66.2](https://github.com/lekman/atlas/compare/v0.66.1...v0.66.2) (2026-12-23)
 
 
