@@ -19,6 +19,8 @@ export class ConsoleStorage {
   static readonly CLOSED = "atlas-console-agent-closed";
   /** The triage request whose suggestions this device saved, so its pane stays closed. */
   static readonly TRIAGE_SAVED = "atlas-console-triage-saved";
+  /** The triage request the reader stopped waiting for. */
+  static readonly TRIAGE_CANCELLED = "atlas-console-triage-cancelled";
   /** Whether the agent list hides idle agents. */
   static readonly HIDE_IDLE = "atlas-console-agents-hide-idle";
   /** The agent open in Agents, by id. */

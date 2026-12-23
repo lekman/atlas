@@ -11,6 +11,18 @@ import {
  * suggestions the pane shows, and what the Triage button offers.
  */
 export class Triage {
+  /** How long a triage request may wait for Commander before it counts as failed. */
+  static readonly TIMEOUT_MINUTES = 10;
+
+  /** Whether an open request has waited longer than the time out. */
+  static timedOut(request: CommanderRequest, now: Date): boolean {
+    const asked = Date.parse(request.requestedAt);
+    return (
+      Number.isFinite(asked) &&
+      now.getTime() - asked > Triage.TIMEOUT_MINUTES * 60_000
+    );
+  }
+
   /** The open database tasks that have no value and effort yet. Meetings are never graded. */
   static ungraded(items: readonly WorkItem[]): WorkItem[] {
     return items.filter(
@@ -47,14 +59,33 @@ export class Triage {
     });
   }
 
-  /** What the Triage button offers: wait for Commander, open its suggestions, ask for some, or nothing. */
+  /**
+   * What the Triage button offers: wait for Commander, open its
+   * suggestions, ask again after a request that failed or waited too
+   * long, ask for some, or nothing.
+   */
   static state(
     request: CommanderRequest | null,
     rows: readonly TriageRow[],
     ungraded: readonly WorkItem[],
+    now: Date = new Date(),
   ): TriageButtonState {
-    if (request && OPEN_STATES.has(request.state)) return "pending";
+    const open = request && OPEN_STATES.has(request.state);
+    if (open && !Triage.timedOut(request, now)) return "pending";
     if (rows.length) return "ready";
-    return ungraded.length ? "send" : "none";
+    if (!ungraded.length) return "none";
+    if (open) return "failed";
+    return request?.state === "failed" ? "failed" : "send";
+  }
+
+  /** Why the last triage did not arrive, for the note above Missions, or null. */
+  static failure(
+    request: CommanderRequest | null,
+    state: TriageButtonState,
+  ): string | null {
+    if (state !== "failed" || !request) return null;
+    return request.state === "failed"
+      ? `Triage failed: ${request.summary?.trim() || "Commander gave no reason"}. Press Triage to try again.`
+      : `Commander did not answer the triage request in ${Triage.TIMEOUT_MINUTES} minutes. Press Triage to try again.`;
   }
 }

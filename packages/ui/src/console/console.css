@@ -2511,6 +2511,14 @@
   background: var(--amber);
 }
 
+.console-triage[data-triage="failed"]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--error);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .console-triage-spin {
     animation: none;

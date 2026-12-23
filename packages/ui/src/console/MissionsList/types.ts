@@ -15,10 +15,16 @@ export interface MissionsFilter {
 
 /**
  * Where triage stands: `send` asks Commander, `pending` waits for its
- * suggestions, `ready` opens the Triage pane with them, `none` has
+ * suggestions, `ready` opens the Triage pane with them, `failed` says the
+ * last request failed or got no answer in time and asks again, `none` has
  * nothing to triage. Pending and none disable the button.
  */
-export type TriageButtonState = "send" | "pending" | "ready" | "none";
+export type TriageButtonState =
+  | "send"
+  | "pending"
+  | "ready"
+  | "failed"
+  | "none";
 
 /** What the Missions list shows, and where it reports the reader's choices. */
 export interface MissionsListProps {
@@ -49,6 +55,8 @@ export interface MissionsListProps {
   onViewChange(view: MissionsView): void;
   onScope(): void;
   onTriage(): void;
+  /** Stops waiting for a triage that failed or got no answer. */
+  onTriageCancel?(): void;
   /** Where triage stands; see `TriageButtonState`. */
   triage?: TriageButtonState;
   onSelect(task: WorkItem): void;
