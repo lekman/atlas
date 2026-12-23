@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.0](https://github.com/lekman/atlas/compare/v0.65.0...v0.66.0) (2026-12-23)
+
+
+### Features
+
+* **console:** Missions shows work only, with the panes first and a short day ([#561](https://github.com/lekman/atlas/issues/561)) ([693b626](https://github.com/lekman/atlas/commit/693b6267952fdb09a997a92c841b4da71b60113a))
+
 ## [0.65.0](https://github.com/lekman/atlas/compare/v0.64.0...v0.65.0) (2026-12-23)
 
 
