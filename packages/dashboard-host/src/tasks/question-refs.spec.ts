@@ -68,12 +68,37 @@ describe("QuestionRefs", () => {
       searches += 1;
       return [{ id: "q1" }];
     };
-    await kept.of(search, "kestrel", "2026-10-19");
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
     clock.now = 299_999;
-    await kept.of(search, "kestrel", "2026-10-19");
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
     expect(searches).toBe(2);
     clock.now = 300_000;
-    await kept.of(search, "kestrel", "2026-10-19");
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
     expect(searches).toBe(4);
+  });
+
+  test("shares a search that is running, keeps databases apart and forgets a failed search", async () => {
+    let searches = 0;
+    let fail = true;
+    const kept = new KeptQuestionRefs(() => 0);
+    const search = async () => {
+      searches += 1;
+      if (fail) throw new Error("the database did not answer");
+      return [];
+    };
+    const both = [
+      kept.of(search, "kestrel", "2026-10-19", "db-a"),
+      kept.of(search, "kestrel", "2026-10-19", "db-a"),
+    ];
+    expect((await Promise.allSettled(both)).map((r) => r.status)).toEqual([
+      "rejected",
+      "rejected",
+    ]);
+    expect(searches).toBe(1);
+    fail = false;
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
+    const afterRetry = searches;
+    await kept.of(search, "kestrel", "2026-10-19", "db-b");
+    expect(searches).toBeGreaterThan(afterRetry);
   });
 });

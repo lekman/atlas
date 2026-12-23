@@ -1,42 +1,12 @@
+import {
+  KEPT_FOR,
+  READ_LIMIT,
+  READS,
+  SECOND,
+  STALE_FOR,
+} from "./dashboard-cache-tools";
 import type { DashboardAnswer, DashboardHost } from "./dashboard-host";
 import type { DashboardTool } from "./dashboard-tools";
-
-const SECOND = 1000;
-
-/**
- * The reads that take seconds, because they ask other machines, GitHub or
- * the whole task database, and how long one answer serves every page.
- */
-const KEPT_FOR: Partial<Record<DashboardTool, number>> = {
-  host_stats: 30 * SECOND,
-  release_status: 5 * 60 * SECOND,
-  waiting_on_you: 30 * SECOND,
-  worklist: 10 * SECOND,
-};
-
-/** How long a page waits for a read before it is told the read is slow. */
-export const READ_LIMIT = 30 * SECOND;
-
-/** The tools that only read. Any other call may change what the kept answers say. */
-const READS = new Set<DashboardTool>([
-  "agent_feed",
-  "agents",
-  "atlas_day",
-  "atlas_map",
-  "commander_requests",
-  "details_read",
-  "herdr_agents",
-  "herdr_changes",
-  "herdr_commands",
-  "herdr_screen",
-  "herdr_thread",
-  "host_network",
-  "host_stats",
-  "pull_request",
-  "release_status",
-  "waiting_on_you",
-  "worklist",
-]);
 
 /**
  * A dashboard host that shares its reads: one with the same arguments is
@@ -70,13 +40,19 @@ export class DashboardCache implements DashboardHost {
     const kept = this.#kept.get(tool);
     if (kept && this.now() < kept.until) return kept.answer;
     const fresh = this.#shared(tool, args, keptFor);
-    if (kept) {
-      fresh.catch((error: unknown) =>
-        console.error(`dashboard ${tool} refresh failed:`, error),
-      );
-      return kept.answer;
-    }
-    return this.#waited(fresh);
+    if (!kept || this.now() >= kept.until + STALE_FOR)
+      return this.#waited(fresh);
+    fresh.then(
+      (answer) => answer.ok || this.#failed(tool, answer.message),
+      (error: unknown) => this.#failed(tool, String(error)),
+    );
+    return kept.answer;
+  }
+
+  /** Drops the old copy after a refresh fails, so the next page sees the error. */
+  #failed(tool: DashboardTool, reason: string): void {
+    this.#kept.delete(tool);
+    console.error(`dashboard ${tool} refresh failed: ${reason}`);
   }
 
   close(): Promise<void> {

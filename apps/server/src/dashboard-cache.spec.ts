@@ -128,4 +128,17 @@ describe("the dashboard cache", () => {
     expect(await cache.call("worklist", {})).toEqual(failed);
     expect(await cache.call("worklist", {})).toEqual(good(2));
   });
+
+  test("a failed refresh drops the old copy, and a copy too old is not served", async () => {
+    const { cache, clock } = setUp((call) =>
+      call === 2 ? failed : good(call),
+    );
+    await cache.call("worklist", {});
+    clock.now = 10_000;
+    expect(await cache.call("worklist", {})).toEqual(good(1));
+    await Bun.sleep(0);
+    expect(await cache.call("worklist", {})).toEqual(good(3));
+    clock.now = 10_000 + 10_000 + 5 * 60_000;
+    expect(await cache.call("worklist", {})).toEqual(good(4));
+  });
 });

@@ -41,6 +41,7 @@ export class TaskReads {
         (args) => this.search(configuration, args),
         clientId,
         today,
+        configuration.url,
       );
       asked.push(...questions);
       for (const states of [null, ["done"]]) {
@@ -83,6 +84,7 @@ export class TaskReads {
         (args) => this.search(configuration, args),
         clientId,
         today,
+        configuration.url,
       );
       for (const task of await this.search(configuration, {
         clientId,
