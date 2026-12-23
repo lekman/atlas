@@ -5,6 +5,7 @@ export default defineConfig({
   dialect: "sqlite",
   schema: [
     "./src/schema.ts",
+    "./src/question-relay.ts",
     "./src/ship-names.ts",
     "./src/stats/backfill-store.ts",
   ],

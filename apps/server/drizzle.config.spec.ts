@@ -9,6 +9,7 @@ describe("drizzle.config", () => {
     const schema = [configuration.schema ?? []].flat();
     expect(schema).toEqual([
       "./src/schema.ts",
+      "./src/question-relay.ts",
       "./src/ship-names.ts",
       "./src/stats/backfill-store.ts",
     ]);
