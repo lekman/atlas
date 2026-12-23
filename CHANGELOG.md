@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.1](https://github.com/lekman/atlas/compare/v0.66.0...v0.66.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **dashboard-host:** every closed question leaves Progress, past 200 ([#564](https://github.com/lekman/atlas/issues/564)) ([1816246](https://github.com/lekman/atlas/commit/1816246e5873c367a76c62cad89a6ec64de9c7f6))
+
 ## [0.66.0](https://github.com/lekman/atlas/compare/v0.65.0...v0.66.0) (2026-12-23)
 
 
