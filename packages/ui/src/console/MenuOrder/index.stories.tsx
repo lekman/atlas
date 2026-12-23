@@ -42,9 +42,8 @@ export const MoveASection: Story = {
     );
     await expect(args.onChange).toHaveBeenCalledWith([
       "map",
-      "missions",
       "agents",
-      "shields",
+      "missions",
       "shields",
       "log",
     ]);
@@ -87,7 +86,7 @@ export const KeyboardMoves: Story = {
     const names = within(
       canvas.getByRole("list", { name: "Menu order" }),
     ).getAllByRole("listitem");
-    await expect(names[3]).toHaveTextContent("Log");
+    await expect(names[2]).toHaveTextContent("Log");
     await expect(
       canvas.getByRole("button", { name: "Move Log up" }),
     ).toHaveFocus();
