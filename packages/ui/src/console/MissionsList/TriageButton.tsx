@@ -7,6 +7,8 @@ export interface TriageButtonProps {
   /** How many open tasks have no value or effort yet. */
   ungraded: number;
   onTriage(): void;
+  /** Stops waiting for a triage that failed or got no answer; none shows no Cancel. */
+  onTriageCancel?(): void;
 }
 
 const triageHint: Record<TriageButtonState, string> = {
@@ -21,15 +23,17 @@ const triageHint: Record<TriageButtonState, string> = {
 /**
  * The Triage button in the Missions heading, with the ungraded count. It
  * spins while Commander is suggesting grades, and shows a red dot when the
- * last request failed or timed out, so a press asks again.
+ * last request failed or timed out, so a press asks again, with a Cancel
+ * beside it that stops waiting.
  */
 export function TriageButton({
   triage,
   ungraded,
   onTriage,
+  onTriageCancel,
 }: TriageButtonProps) {
   const off = triage === "pending" || triage === "none";
-  return (
+  const button = (
     <button
       type="button"
       className="console-chip console-chip-strong console-triage"
@@ -55,5 +59,19 @@ export function TriageButton({
         </span>
       ) : null}
     </button>
+  );
+  if (triage !== "failed" || !onTriageCancel) return button;
+  return (
+    <>
+      {button}
+      <button
+        type="button"
+        className="console-chip"
+        title="Stop waiting for this triage"
+        onClick={onTriageCancel}
+      >
+        Cancel
+      </button>
+    </>
   );
 }

@@ -86,4 +86,50 @@ describe("useConsoleTriage", () => {
       { [ConsoleStorage.TRIAGE_SAVED]: "triage-1" },
     );
   });
+
+  it("ends a request that gets no answer, with the reason", () => {
+    const { runtime } = fakeRuntime();
+    const silent: CommanderRequest = {
+      ...done,
+      id: "triage-2",
+      state: "received",
+      suggestions: [],
+    };
+    const late = new Date("2026-10-19T08:30:00Z");
+    const first = probe(() =>
+      useConsoleTriage(
+        runtime,
+        stubWorklist([ungraded]),
+        stubCommander({ triage: silent }),
+        late,
+      ),
+    );
+    expect(first.state).toBe("failed");
+    expect(first.error).toContain("did not answer");
+  });
+
+  it("shows no request the reader cancelled on this device", async () => {
+    const { runtime } = fakeRuntime();
+    const silent: CommanderRequest = {
+      ...done,
+      id: "triage-2",
+      state: "received",
+      suggestions: [],
+    };
+    await withStorage(
+      () => {
+        const triage = probe(() =>
+          useConsoleTriage(
+            runtime,
+            stubWorklist([ungraded]),
+            stubCommander({ triage: silent }),
+            new Date("2026-10-19T08:30:00Z"),
+          ),
+        );
+        expect(triage.state).toBe("send");
+        expect(triage.error).toBeNull();
+      },
+      { [ConsoleStorage.TRIAGE_CANCELLED]: "triage-2" },
+    );
+  });
 });

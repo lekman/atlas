@@ -31,7 +31,11 @@ export function useConsoleTriage(
   now: Date = new Date(),
 ) {
   const ungraded = Triage.ungraded(worklist.doc?.items ?? []);
-  const request = commander.latest("triage");
+  const [cancelled, setCancelled] = useState(() =>
+    ConsoleStorage.readText(ConsoleStorage.TRIAGE_CANCELLED),
+  );
+  const latest = commander.latest("triage");
+  const request = latest && latest.id === cancelled ? null : latest;
   const [saved, setSaved] = useState(() =>
     ConsoleStorage.readText(ConsoleStorage.TRIAGE_SAVED),
   );
@@ -82,6 +86,12 @@ export function useConsoleTriage(
     saving,
     failed,
     save,
+    /** Stops waiting for the last request, on this device; the button offers a new one. */
+    cancel: () => {
+      if (!latest) return;
+      ConsoleStorage.keepText(ConsoleStorage.TRIAGE_CANCELLED, latest.id);
+      setCancelled(latest.id);
+    },
     /** The Triage button: opens the suggestions, or asks Commander for them. True when the pane opened. */
     press: (): boolean => {
       if (state === "ready") {

@@ -50,6 +50,7 @@ export function MissionsList({
   onViewChange,
   onScope,
   onTriage,
+  onTriageCancel,
   triage = "send",
   onSelect,
   onQuery,
@@ -102,6 +103,7 @@ export function MissionsList({
         triage={triage}
         ungraded={ungradedCount(inScope)}
         onTriage={onTriage}
+        {...(onTriageCancel ? { onTriageCancel } : {})}
         saved={saved}
         onSaved={onSaved}
         range={range}

@@ -96,6 +96,7 @@ export function MissionsSection({ state }: MissionsSectionProps) {
           onTriage={() => {
             if (triage.press()) missions.setSelected(null);
           }}
+          onTriageCancel={triage.cancel}
           onSelect={(t) => {
             triage.setOpen(false);
             missions.setSelected(taskKey(t));

@@ -31,6 +31,7 @@ export function MissionsHeading({
   triage,
   ungraded,
   onTriage,
+  onTriageCancel,
   dayScope,
   children,
   ...toolbar
@@ -38,7 +39,12 @@ export function MissionsHeading({
   return (
     <>
       <SectionHeading title="Missions" scope={scopeName} onScope={onScope}>
-        <TriageButton triage={triage} ungraded={ungraded} onTriage={onTriage} />
+        <TriageButton
+          triage={triage}
+          ungraded={ungraded}
+          onTriage={onTriage}
+          {...(onTriageCancel ? { onTriageCancel } : {})}
+        />
       </SectionHeading>
       {children}
       <MissionsToolbar {...toolbar} />

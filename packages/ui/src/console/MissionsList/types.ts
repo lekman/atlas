@@ -55,6 +55,8 @@ export interface MissionsListProps {
   onViewChange(view: MissionsView): void;
   onScope(): void;
   onTriage(): void;
+  /** Stops waiting for a triage that failed or got no answer. */
+  onTriageCancel?(): void;
   /** Where triage stands; see `TriageButtonState`. */
   triage?: TriageButtonState;
   onSelect(task: WorkItem): void;
