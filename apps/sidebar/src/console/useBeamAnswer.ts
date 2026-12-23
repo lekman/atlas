@@ -16,7 +16,7 @@ import { TerminalSend } from "./terminal-send";
  * one says why and leaves it open. A message to a holding agent counts as
  * sent only when the host's answer says so, because a refusal can come
  * back as text and a send that ran out of time may not have typed it.
- * `answer` resolves whether it went out, so the Map's Beams can move on.
+ * `answer` resolves whether it went out, so the caller can move on.
  */
 export function useBeamAnswer(
   runtime: Runtime,
