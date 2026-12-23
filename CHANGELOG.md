@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.65.0](https://github.com/lekman/atlas/compare/v0.64.0...v0.65.0) (2026-12-23)
+
+
+### Features
+
+* **console:** retire the Beam section ([#558](https://github.com/lekman/atlas/issues/558)) ([d1a823e](https://github.com/lekman/atlas/commit/d1a823e2f8f1ee26868015ce9d2c772345c165c8))
+
+
+### Bug Fixes
+
+* **console:** a Triage that gets no answer ends, with a retry and a Cancel ([#559](https://github.com/lekman/atlas/issues/559)) ([cca7966](https://github.com/lekman/atlas/commit/cca796616ab8c471adf92d300822045e41ade07f))
+
 ## [0.64.0](https://github.com/lekman/atlas/compare/v0.63.0...v0.64.0) (2026-12-23)
 
 
