@@ -106,7 +106,7 @@ function Aside({ state, agent }: AgentDetailSectionProps) {
  * screen) or Plan (what it is doing, what it hands you, its tasks) in the
  * main column, and its metadata on the right. The header holds the
  * terminal's state and the Screen switch. A question in its messages
- * opens in Beam; a task opens in Missions.
+ * opens where it is; a task opens in Missions.
  */
 export function AgentDetailSection({ state, agent }: AgentDetailSectionProps) {
   return (

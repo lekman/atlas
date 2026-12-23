@@ -86,8 +86,8 @@ export function MenuOrder({
       </ol>
       {hidden?.length ? (
         <p className="console-menu-order-note">
-          A hidden section shows no count in the menu, such as the asks waiting
-          in Beam.
+          A hidden section shows no count in the menu, such as the alerts in
+          Shields.
         </p>
       ) : null}
       <button

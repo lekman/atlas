@@ -46,9 +46,12 @@ Anthropic's article
 names five parts around an agent that sleeps and wakes. They are an event
 inbox, timers, memory, permissions and an outbox. Atlas is the outbox, because
 it is where questions and status reach you. Each question an agent asks
-reaches your coordinating agent as a message, with its choices
-(`ATLAS_QUESTIONS_TO`, `commander` by default). The answer it gives with
-`answer_question` goes back to the agent as a message in its event inbox.
+with `ask_question` reaches your coordinating agent as a message, with its
+choices (`ATLAS_QUESTIONS_TO`, `commander` by default). The answer it gives
+with `answer_question` goes back to the agent as a message in its event
+inbox. A prompt that holds a Herdr terminal, such as `AskUserQuestion` or a
+permission prompt, is not relayed: it waits in that terminal, and you answer
+it there, in the agent's chat or on the map.
 This needs two settings on
 the Atlas server: `ATLAS_TASKS_API_URL`, the tasks server's HTTP address, and
 `ATLAS_TASKS_API_TOKEN_COMMAND`, a command that prints its token. Without
