@@ -1,7 +1,6 @@
 import { TriagePanel } from "@atlas/ui/console";
 
 import { AgentDetailSection } from "./AgentDetailSection";
-import { BeamDetailSection } from "./BeamDetailSection";
 import { ShieldDetailSection } from "./ShieldDetailSection";
 import { TaskSection } from "./TaskSection";
 import type { ConsoleState } from "./useConsole";
@@ -14,11 +13,11 @@ export interface ConsoleDetailProps {
 
 /**
  * The detail pane beside the list: the triage pane, or the task, Shields
- * row, agent or ask open, as `state.detail` chose. The frame is given no
+ * row or agent open, as `state.detail` chose. The frame is given no
  * detail at all when the choice is none, so this draws nothing then.
  */
 export function ConsoleDetail({ state }: ConsoleDetailProps) {
-  const { triage, missions, shields, agent, beam } = state;
+  const { triage, missions, shields, agent } = state;
   switch (state.detail) {
     case "triage":
       return (
@@ -39,10 +38,6 @@ export function ConsoleDetail({ state }: ConsoleDetailProps) {
     case "agent":
       return agent.row ? (
         <AgentDetailSection state={state} agent={agent.row} />
-      ) : null;
-    case "ask":
-      return beam.row ? (
-        <BeamDetailSection state={state} row={beam.row} />
       ) : null;
     case "task":
       return missions.task ? (

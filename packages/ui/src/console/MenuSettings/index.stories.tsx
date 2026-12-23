@@ -36,12 +36,13 @@ export const ReorderTheMenu: Story = {
   name: "Reorder the Menu",
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Move Beam up" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Move Agents up" }),
+    );
     await expect(args.onOrder).toHaveBeenCalledWith([
       "map",
-      "beam",
-      "missions",
       "agents",
+      "missions",
       "shields",
       "log",
     ]);

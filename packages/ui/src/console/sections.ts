@@ -9,7 +9,6 @@ export const sections = [
   "map",
   "missions",
   "agents",
-  "beam",
   "shields",
   "log",
 ] as const;
@@ -23,7 +22,6 @@ export type Section = (typeof sections)[number];
 export const railSections: readonly Section[] = [
   "map",
   "missions",
-  "beam",
   "agents",
   "shields",
   "log",
@@ -34,7 +32,6 @@ export const sectionNames: Record<Section, string> = {
   map: "Map",
   missions: "Missions",
   agents: "Agents",
-  beam: "Beam",
   shields: "Shields",
   log: "Log",
 };
@@ -44,7 +41,6 @@ export const sectionPurposes: Record<Section, string> = {
   map: "Systems, missions and agents on the star map",
   missions: "Your tasks, the day's progress, meetings, tickets and finance",
   agents: "Every agent, by the host it runs on",
-  beam: "Approvals and questions from agents",
   shields: "Hosts, the relay and integrations",
   log: "Scores by day and week, and completed missions",
 };

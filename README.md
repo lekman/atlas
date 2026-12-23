@@ -17,12 +17,11 @@ The screenshots use invented clients. Each one opens its live story in
 
 ## What You Can Do
 
-The menu holds five sections, in this order:
+The menu holds four sections, in this order:
 
 | Section  | What it holds                                                                                                                |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Missions | The day's progress and work, by saved filter, client or Covey quadrant, with Triage; meetings, tickets and finance beside it |
-| Beam     | Approvals and questions from your agents, answered in place                                                                  |
 | Agents   | Every agent by client: what it is doing, a live view of its work, and its messages to you                                    |
 | Shields  | Host health, the link to your server, and each integration                                                                   |
 | Log      | Finished work and its points, by day or by week                                                                              |
@@ -39,16 +38,21 @@ In Missions you can:
   effort for every task that has none. When its suggestions arrive, the
   Triage pane opens; change any, then save.
 
-In Beam, a question can have several parts, each with its own choices. In
-Agents, an agent's page shows its live view, the tasks it works on, and its
-done, error and waiting messages, five to a page.
+In Agents, an agent's page shows its live view, the tasks it works on, and
+its done, error and waiting messages, five to a page.
 
 Anthropic's article
 [Building always-on agents](https://claude.com/resources/articles/building-always-on-agents)
 names five parts around an agent that sleeps and wakes. They are an event
 inbox, timers, memory, permissions and an outbox. Atlas is the outbox, because
-it is where questions and status reach you. An answer you give in Beam goes
-back to the agent as a message in its event inbox. This needs two settings on
+it is where questions and status reach you. Each question an agent asks
+with `ask_question` reaches your coordinating agent as a message, with its
+choices (`ATLAS_QUESTIONS_TO`, `commander` by default). The answer it gives
+with `answer_question` goes back to the agent as a message in its event
+inbox. A prompt that holds a Herdr terminal, such as `AskUserQuestion` or a
+permission prompt, is not relayed: it waits in that terminal, and you answer
+it there, in the agent's chat or on the map.
+This needs two settings on
 the Atlas server: `ATLAS_TASKS_API_URL`, the tasks server's HTTP address, and
 `ATLAS_TASKS_API_TOKEN_COMMAND`, a command that prints its token. Without
 them Atlas keeps your answers and does not send them. See

@@ -7,7 +7,6 @@ const nothing: DetailOpen = {
   triage: false,
   shield: false,
   agent: false,
-  ask: false,
   task: false,
 };
 
@@ -26,19 +25,16 @@ describe("DetailChoice", () => {
     expect(
       DetailChoice.of({ ...nothing, section: "agents", agent: true }),
     ).toBe("agent");
-    expect(DetailChoice.of({ ...nothing, section: "beam", ask: true })).toBe(
-      "ask",
-    );
     expect(
       DetailChoice.of({
         ...nothing,
-        section: "beam",
+        section: "log",
         task: true,
         triage: true,
       }),
     ).toBeNull();
     expect(
-      DetailChoice.of({ ...nothing, agent: true, ask: true, shield: true }),
+      DetailChoice.of({ ...nothing, agent: true, shield: true }),
     ).toBeNull();
   });
 

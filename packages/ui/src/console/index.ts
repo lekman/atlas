@@ -1,13 +1,5 @@
 export * from "./Agents";
-export {
-  BeamDetail,
-  type BeamDetailProps,
-  BeamList,
-  type BeamListProps,
-  type BeamRow,
-  beamKey,
-  matchesAsk,
-} from "./Beam";
+export { type BeamRow, beamKey, matchesAsk } from "./Beam";
 export { ConsoleFrame, type ConsoleFrameProps } from "./ConsoleFrame";
 export { ConsoleIcon, type ConsoleIconProps } from "./ConsoleIcon";
 export {

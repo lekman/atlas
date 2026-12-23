@@ -230,7 +230,6 @@ export function ConsoleStoryFrame({
         relay={relay}
         section={section}
         counts={{
-          beam: 3,
           shields: shieldAlerts(shieldRows(shieldData)),
         }}
         settingsOpen={settingsOpen}

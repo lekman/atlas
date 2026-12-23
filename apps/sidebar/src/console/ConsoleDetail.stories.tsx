@@ -37,20 +37,3 @@ export const Task: Story = {
     await expect(canvas.getByText("Draft the lab rota")).toBeVisible();
   },
 };
-
-/** The ask open in Beam: a Herdr terminal paused on a question. */
-export const HerdrAsk: Story = {
-  name: "Herdr Ask",
-  render: () => (
-    <StoryConsole
-      section="beam"
-      open={(state) => state.beam.setSelected("ask:herdr:laptop/t2")}
-    >
-      {(state) => <ConsoleDetail state={state} />}
-    </StoryConsole>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(await canvas.findByText(/Which queue first/)).toBeVisible();
-  },
-};

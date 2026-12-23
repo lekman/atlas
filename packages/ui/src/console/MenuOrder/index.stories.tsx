@@ -42,9 +42,8 @@ export const MoveASection: Story = {
     );
     await expect(args.onChange).toHaveBeenCalledWith([
       "map",
-      "missions",
       "agents",
-      "beam",
+      "missions",
       "shields",
       "log",
     ]);
@@ -54,7 +53,7 @@ export const MoveASection: Story = {
 /** A changed order, so Reset puts back the menu's own. */
 export const Reordered: Story = {
   args: {
-    order: ["beam", "missions", "map", "agents", "shields", "log"],
+    order: ["shields", "missions", "map", "agents", "log"],
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -87,7 +86,7 @@ export const KeyboardMoves: Story = {
     const names = within(
       canvas.getByRole("list", { name: "Menu order" }),
     ).getAllByRole("listitem");
-    await expect(names[3]).toHaveTextContent("Log");
+    await expect(names[2]).toHaveTextContent("Log");
     await expect(
       canvas.getByRole("button", { name: "Move Log up" }),
     ).toHaveFocus();

@@ -13,8 +13,8 @@ const memory = () => {
 describe("SectionMemory", () => {
   it("opens the section the reader left open", () => {
     const storage = memory();
-    SectionMemory.write("beam", storage);
-    expect(SectionMemory.read(storage)).toBe("beam");
+    SectionMemory.write("shields", storage);
+    expect(SectionMemory.read(storage)).toBe("shields");
   });
 
   it("opens Missions when nothing is kept, the value is unknown, or storage is blocked", () => {
@@ -45,7 +45,7 @@ describe("SectionMemory", () => {
     });
     try {
       expect(SectionMemory.read()).toBe("missions");
-      expect(() => SectionMemory.write("beam")).not.toThrow();
+      expect(() => SectionMemory.write("shields")).not.toThrow();
     } finally {
       delete (globalThis as { localStorage?: unknown }).localStorage;
     }

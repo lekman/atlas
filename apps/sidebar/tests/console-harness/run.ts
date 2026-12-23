@@ -16,10 +16,8 @@ import { chromium } from "playwright";
 import { wrapPage } from "../../scripts/harness-runtime";
 import { checkAgentDetail } from "./agent-detail";
 import { checkAgents } from "./agents";
-import { checkBeam } from "./beam";
 import { CLAIMED, readBuild } from "./build";
 import { checkHerdr } from "./herdr";
-import { checkHerdrBeam } from "./herdr-beam";
 import { checkMenuLogShields } from "./menu-log-shields";
 import { checkMissions, type Layout } from "./missions";
 import { checkMissionsPanes } from "./missions-panes";
@@ -59,11 +57,9 @@ try {
     await checkMissions(check, size);
     await checkTaskStatus(check);
     await checkMissionsPanes(check);
-    await checkBeam(check);
     await checkTriage(check, size.width);
     await checkAgents(check);
     await checkHerdr(check);
-    await checkHerdrBeam(check, size.width);
     await checkAgentDetail(check, size.width);
     await checkMenuLogShields(check, size.width);
     if (errors.length) problems.push(`${check.at}: ${errors.join(" | ")}`);
@@ -79,5 +75,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `✓ one file, ${Math.round(source.length / 1024)} KB; sidebar, folding phone closed and open, and laptop render with no errors; Status to Done, Grade, Move, Plan on Missions' Tickets pane, a Triage round trip, a Beam answer, an Agents nudge, Herdr terminals with a blocked one's question and its choices on Plan, an agent's context line and messages, the Log (and without one), the task detail with its page and pull request, Shields and an offline move work`,
+  `✓ one file, ${Math.round(source.length / 1024)} KB; sidebar, folding phone closed and open, and laptop render with no errors; Status to Done, Grade, Move, Plan on Missions' Tickets pane, a Triage round trip, an Agents nudge, Herdr terminals with a blocked one's question and its choices on Plan, an agent's context line and messages, the Log (and without one), the task detail with its page and pull request, Shields and an offline move work`,
 );

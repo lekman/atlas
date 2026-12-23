@@ -5,7 +5,7 @@ import { backIfSingle, type Check, shows } from "./page";
 /**
  * An agent outside Herdr, open: its facts give the context it holds as one
  * line, and its messages show five to a page with the answered ones
- * hidden. A Done message opens to its detail; an open question opens Beam.
+ * hidden. A Done message opens to its detail.
  */
 export async function checkAgentDetail(
   { tab, at, problems }: Check,
@@ -51,7 +51,4 @@ export async function checkAgentDetail(
       .catch(() => false))
   )
     problems.push(`${at}: a Done message does not open to its detail`);
-  await tab.getByText("Move the alerts tonight or tomorrow?").click();
-  if (!(await shows(tab.getByRole("heading", { name: "Beam", level: 1 }))))
-    problems.push(`${at}: an open question does not open Beam`);
 }

@@ -94,8 +94,6 @@ export function useConsole(
     setTask: missions.setSelected,
     setAgent: agent.setSelected,
     openAgent: agent.open,
-    setAsk: beam.setSelected,
-    openAsk: beam.openKey,
     closeShield: () => shields.setSelected(null),
     closeSettings: frame.closeSettings,
     closeTriage: () => triage.setOpen(false),
@@ -106,7 +104,6 @@ export function useConsole(
     triage: triage.showing,
     shield: shields.selected !== null,
     agent: agent.row !== null,
-    ask: beam.row !== null,
     task: missions.task !== null,
   });
   return {
