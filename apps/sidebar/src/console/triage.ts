@@ -70,10 +70,11 @@ export class Triage {
     ungraded: readonly WorkItem[],
     now: Date = new Date(),
   ): TriageButtonState {
-    if (request && OPEN_STATES.has(request.state))
-      return Triage.timedOut(request, now) ? "failed" : "pending";
+    const open = request && OPEN_STATES.has(request.state);
+    if (open && !Triage.timedOut(request, now)) return "pending";
     if (rows.length) return "ready";
     if (!ungraded.length) return "none";
+    if (open) return "failed";
     return request?.state === "failed" ? "failed" : "send";
   }
 
@@ -84,7 +85,7 @@ export class Triage {
   ): string | null {
     if (state !== "failed" || !request) return null;
     return request.state === "failed"
-      ? `Triage failed: ${request.summary ?? "Commander gave no reason"}. Press Triage to try again.`
+      ? `Triage failed: ${request.summary?.trim() || "Commander gave no reason"}. Press Triage to try again.`
       : `Commander did not answer the triage request in ${Triage.TIMEOUT_MINUTES} minutes. Press Triage to try again.`;
   }
 }

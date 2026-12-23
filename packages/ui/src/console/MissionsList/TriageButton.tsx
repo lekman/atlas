@@ -16,7 +16,8 @@ const triageHint: Record<TriageButtonState, string> = {
   pending:
     "Commander is suggesting grades; the Triage pane opens when they arrive",
   ready: "Open the Triage pane with Commander's suggestions",
-  failed: "Commander did not answer the last triage; press to ask again",
+  failed:
+    "The last triage failed or got no answer from Commander; press to ask again",
   none: "Nothing to triage: every open task has a value and an effort",
 };
 
@@ -55,7 +56,7 @@ export function TriageButton({
         <span className="console-visually-hidden">, suggestions ready</span>
       ) : triage === "failed" ? (
         <span className="console-visually-hidden">
-          , no answer, press to try again
+          , failed or no answer, press to try again
         </span>
       ) : null}
     </button>

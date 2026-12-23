@@ -94,6 +94,10 @@ describe("Triage that gets no answer", () => {
     );
     expect(late).toBe("failed");
     expect(Triage.failure(asked, late)).toContain("did not answer");
+    // With nothing left to grade, a late request offers nothing to retry.
+    expect(Triage.state(asked, [], [], new Date("2026-10-19T08:11:00Z"))).toBe(
+      "none",
+    );
   });
 
   it("fails on a failed request, with its reason, while tasks wait", () => {
@@ -104,6 +108,9 @@ describe("Triage that gets no answer", () => {
     });
     expect(Triage.state(failed, [], ungraded)).toBe("failed");
     expect(Triage.failure(failed, "failed")).toContain("the bridge is down");
+    expect(
+      Triage.failure(request({ state: "failed", summary: " " }), "failed"),
+    ).toContain("Commander gave no reason");
     expect(Triage.state(failed, [], [])).toBe("none");
     expect(Triage.failure(failed, "none")).toBeNull();
   });
