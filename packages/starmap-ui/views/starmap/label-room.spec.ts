@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import { type Box, LabelRoom } from "./label-room";
+import { LabelSize } from "./label-size";
 import type { PlacedLabel } from "./labels";
 
 const label = (
@@ -73,25 +74,9 @@ describe("LabelRoom", () => {
     expect(settled.map((l) => l.id)).toEqual(["Meridian Bank"]);
   });
 
-  it("counts the lines a title wraps to at its spaces", () => {
-    const word = "w".repeat(20);
-    expect(LabelRoom.lines(`${word} ${word} ${word}`, 7)).toBe(3);
-    expect(LabelRoom.lines("Send October invoices", 7)).toBe(1);
-    expect(LabelRoom.lines("x".repeat(80), 7)).toBe(3);
-    expect(LabelRoom.lines(`go ${"x".repeat(40)}`, 7)).toBe(3);
-  });
-
-  it("sizes a long title to the wrap width and at most three lines", () => {
-    const long = label("x".repeat(400), "task", 0, 0);
-    const short = label("Go", "task", 0, 0);
-    expect(LabelRoom.size(long).width).toBe(249);
-    expect(LabelRoom.size(long).height).toBeCloseTo(3 * 16.25 + 16.3);
-    expect(LabelRoom.size(short).height).toBeCloseTo(16.25 + 16.3);
-  });
-
   it("boxes a label above its point, on the side it hangs", () => {
     const at = label("Go", "task", 100, 100);
-    const { width, height } = LabelRoom.size(at);
+    const { width, height } = LabelSize.of(at);
     expect(LabelRoom.box(at, "right")).toEqual({
       left: 114,
       top: 100 - height * 1.3,
