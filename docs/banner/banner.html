@@ -1,0 +1,104 @@
+<!doctype html>
+<!--
+  The README's banner. render.ts draws this page at 1600 by 740 and saves it
+  as docs/images/atlas-banner.jpg. The picture is horizon.jpg, made with AI
+  for this repository. The logo, fonts and colours are the console's own
+  (packages/ui/src/console). Keep the text left of x 780 and above y 560,
+  so it stays clear of the person and of the sphere.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Atlas banner</title>
+    <style>
+      @font-face {
+        font-family: "Chakra Petch";
+        font-weight: 600;
+        src: url("../../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-600-normal.woff2")
+          format("woff2");
+      }
+      @font-face {
+        font-family: "Inter";
+        font-weight: 400;
+        src: url("../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2")
+          format("woff2");
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 740px;
+        overflow: hidden;
+        background: #05070c;
+      }
+      .picture {
+        position: absolute;
+        top: -84px;
+        left: 0;
+        width: 1600px;
+      }
+      .text {
+        position: absolute;
+        top: 72px;
+        left: 72px;
+        width: 700px;
+        color: #d7e0f0;
+        text-shadow: 0 2px 12px rgb(0 0 0 / 0.85);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: #f5c26b;
+        font:
+          600 52px / 1 "Chakra Petch",
+          sans-serif;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .logo svg {
+        width: 68px;
+        height: 68px;
+      }
+      .logo span {
+        color: #d7e0f0;
+      }
+      .tagline {
+        margin: 40px 0 0;
+        font:
+          600 50px / 1.15 "Chakra Petch",
+          sans-serif;
+      }
+      .intro {
+        margin: 22px 0 0;
+        font:
+          400 30px / 1.4 "Inter",
+          sans-serif;
+        color: #c4cee0;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="picture" src="horizon.jpg" alt="" />
+    <div class="text">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2" fill="currentColor" />
+          <ellipse
+            cx="12"
+            cy="12"
+            rx="9.5"
+            ry="4"
+            transform="rotate(-24 12 12)"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          />
+        </svg>
+        <span>Atlas</span>
+      </div>
+      <p class="tagline">All your agents. One map.</p>
+      <p class="intro">You only get the questions that need a human.</p>
+    </div>
+  </body>
+</html>

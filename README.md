@@ -1,30 +1,84 @@
 # Atlas
 
-Atlas is a personal console for someone who works across several clients with
-AI agents. It shows your work for the day, the agents doing part of it, and
-what is waiting for your answer, in one dark view built for a phone, a laptop
-or a sidebar.
+<img src="docs/images/atlas-banner.jpg" width="100%" alt="Atlas. All your agents. One map. You only get the questions that need a human. Behind the words, an AI-generated picture: a stone Titan kneels on the edge of a planet and holds up a glass sphere of orbits and lights, while a small person stands on a hill and looks up at it.">
+
+In Greek mythology, Atlas is a Titan. He fought on the Titans' side against
+Zeus, and his punishment was to hold up the heavens for ever.
+
+This Atlas carries a different sky. Inside the sphere are your AI agents,
+each in its own orbit, working for its own client. Atlas keeps them in place.
+It knows who is doing what, passes messages between them, and brings you only
+the questions that need a human. You look up and see one sky, not twenty
+windows.
+
+## The Map
+
+[![The Atlas console on the Map, with invented clients: the star systems of Larchwood Studio and Meridian Bank, a large planet for a workstream, the Invoices agent's ship working on the task Send October invoices, drawn as a rock, the Tracker sync ship at another rock, the Fleet list with each agent's status and Follow and Open agent buttons, and the level card showing level 3, 340 of 500 XP, a two-day streak and today's 14 XP, 5 ore and 1 task done](docs/images/console-star-map.jpg)](https://lekman.github.io/atlas/?path=/story/pages-console-on-the-map--star-map)
+
+The Map is the first section in the console's menu, and Settings can hide it.
+The picture is the console drawing invented clients. It opens its live
+story, which needs a browser with WebGL.
+
+## Why a Game
+
+A list of forty tasks across five clients reads as a wall. A map shows at a
+glance where the work is, which agents are on it, and which of them wait on
+you. Finishing work also shows: it adds to a score that you can see grow.
+
+| On the map               | Stands for                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| A star system            | A client                                                                         |
+| A planet                 | One of the client's workstreams                                                  |
+| A rock                   | A task, beside its workstream's planet, or in the client's belt when it has none |
+| A ship                   | An agent; its hull shows what kind of worker it is                               |
+| A small craft            | A subagent, launched beside its parent ship and gone when it returns             |
+| A beam between ships     | A message between agents                                                         |
+| A ship's colour and ring | Its status, in the same colours as the rest of the console                       |
+| Ore                      | The effort points of finished tasks: XS 1, S 2, M 3, L 5, XL 8                   |
+| XP and level             | The value points of finished tasks, which raise your level as the pilot          |
+| A streak                 | Working days in a row with a task done, for you and for each client              |
+
+A ship moves when something happens: a status change sends it to work, home
+or to its star, and an event from GitHub or another system lands
+on the task it names. The score counts finished tasks only, and no money.
+How it is counted is in [The Star Map's Stats](docs/architecture.md#the-star-maps-stats).
+
+## What Is There Today
+
+[![Atlas on a laptop: Missions for four invented clients, with an open story beside the list showing its place in the work breakdown, its acceptance criteria with a test each, and three pull requests, merged, open with checks passing, and draft](docs/images/console-missions.png)](https://lekman.github.io/atlas/?path=/story/pages-console-with-a-story--open-story)
+
+The screenshot uses invented clients. It opens its live story in
+[the Storybook](https://lekman.github.io/atlas/).
+
+## How the Harness Works
+
+You talk to one coordinating agent. It plans, briefs the other agents and
+answers what it may. The Atlas harness carries the questions, status, tasks,
+rules and handoffs between them, and the agents build on several machines.
+Solid boxes work today; dashed boxes are planned in the
+[roadmap](.github/wbs/shape.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/atlas-harness-dark.svg">
+  <img src="docs/images/atlas-harness-light.svg" width="420" alt="You talk to one coordinating agent, which plans, briefs and answers what it may. Below it, the Atlas harness carries questions to the coordinating agent, status, messages and tasks, rules, and handoffs to a session; a handoff ledger, a scheduler, budgets and an emergency stop are planned. Agents on three machines receive briefs and send results and evidence back.">
+</picture>
 
 Atlas is personal. Shared work stays in Jira, GitHub or Monday. Atlas keeps a
 pointer to each shared item together with your own grade, effort and notes. It
 runs on a computer you own and is reachable only inside your own private
 network.
 
-[![Atlas on a folding phone held open: the Missions list on the left of the fold and the selected task on the right](docs/images/console-folding-phone-open.png)](https://lekman.github.io/atlas/?path=/story/pages-console--folding-phone-open-with-a-task)
-
-The screenshots use invented clients. Each one opens its live story in
-[the Storybook](https://lekman.github.io/atlas/).
-
 ## What You Can Do
 
-The menu holds four sections, in this order:
+The menu holds five sections, in this order:
 
-| Section  | What it holds                                                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Missions | The day's progress and work, by saved filter, client or Covey quadrant, with Triage; meetings, tickets and finance beside it |
-| Agents   | Every agent by client: what it is doing, a live view of its work, and its messages to you                                    |
-| Shields  | Host health, the link to your server, and each integration                                                                   |
-| Log      | Finished work and its points, by day or by week                                                                              |
+| Section  | What it holds                                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Map      | Every client, its work and its agents as a star map, with your level and streak                                               |
+| Missions | Tasks, Meetings, Tickets and Finance; under Tasks, the day's progress, the stand-up and the work for today, tomorrow or later |
+| Agents   | Every agent by client: what it is doing, a live view of its work, and its messages to you                                     |
+| Shields  | Host health, the link to your server, and each integration                                                                    |
+| Log      | Finished work and its points, by day or by week                                                                               |
 
 In Missions you can:
 
@@ -59,9 +113,6 @@ them Atlas keeps your answers and does not send them. See
 [Agents' Questions](docs/architecture.md#agents-questions). The ai-toolkit page
 [Always-On Agents](https://github.com/lekman/ai-toolkit/blob/main/practices/always-on/README.md)
 checks a whole setup against the article.
-
-A star map of every client, its work and its agents is built but kept out of
-the menu until it has a clear use.
 
 On a phone away from your server, moves are queued and applied when the
 server is back. The top bar always says which state you are in: Live, Stored
@@ -220,3 +271,5 @@ See [Maintainers](MAINTAINERS.md).
 ## Licence
 
 [MIT](LICENSE)
+
+The picture at the top was made with AI (Higgsfield) for this repository. Its words are drawn from [the banner page](docs/banner/banner.html); run `bun docs/banner/render.ts` after a change.
