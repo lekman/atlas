@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 650" width="420" height="650" role="img" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+<title>How the Atlas harness works</title>
+<desc>You talk to one coordinating agent. It plans, briefs and answers what it may. The Atlas harness carries questions, status, messages, tasks, rules and handoffs; a handoff ledger, a scheduler, budgets and an emergency stop are planned. Agents build on several machines and send results, questions and evidence back.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e7681"/></marker></defs>
+<rect width="100%" height="100%" fill="#0d1117"/>
+<rect x="110" y="16" width="200" height="52" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5"/>
+<text x="210" y="40" font-size="16" font-weight="bold" fill="#e6edf3" text-anchor="middle">You</text>
+<text x="210" y="58" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="middle">decide and approve</text>
+<line x1="150" y1="68" x2="150" y2="114" stroke="#6e7681" stroke-width="1.5" marker-end="url(#a)"/><line x1="270" y1="118" x2="270" y2="72" stroke="#6e7681" stroke-width="1.5" marker-end="url(#a)"/><text x="140" y="98" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="end">goals, answers</text><text x="280" y="98" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="start">only what needs you</text>
+<rect x="60" y="118" width="300" height="56" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5"/>
+<text x="210" y="142" font-size="16" font-weight="bold" fill="#e6edf3" text-anchor="middle">Coordinating agent</text>
+<text x="210" y="161" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="middle">plans, briefs, answers what it may</text>
+<line x1="150" y1="174" x2="150" y2="220" stroke="#6e7681" stroke-width="1.5" marker-end="url(#a)"/><line x1="270" y1="224" x2="270" y2="178" stroke="#6e7681" stroke-width="1.5" marker-end="url(#a)"/><text x="140" y="204" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="end">briefs, answers</text><text x="280" y="204" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="start">questions, results</text>
+<rect x="16" y="224" width="388" height="262" rx="10" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.5"/>
+<text x="210" y="250" font-size="16" font-weight="bold" fill="#e6edf3" text-anchor="middle">Atlas harness</text>
+<rect x="32" y="264" width="356" height="30" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5"/>
+<text x="48" y="284" font-size="13" font-weight="normal" fill="#e6edf3" text-anchor="start">Questions reach the coordinating agent</text>
+<rect x="32" y="300" width="356" height="30" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5"/>
+<text x="48" y="320" font-size="13" font-weight="normal" fill="#e6edf3" text-anchor="start">Status, messages and tasks</text>
+<rect x="32" y="336" width="356" height="30" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5"/>
+<text x="48" y="356" font-size="13" font-weight="normal" fill="#e6edf3" text-anchor="start">Rules: hooks and the client boundary</text>
+<rect x="32" y="372" width="356" height="30" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5"/>
+<text x="48" y="392" font-size="13" font-weight="normal" fill="#e6edf3" text-anchor="start">Handoffs delivered to a session</text>
+<rect x="32" y="408" width="356" height="30" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="48" y="428" font-size="13" font-weight="normal" fill="#9198a1" text-anchor="start">Handoff ledger and scheduler (planned)</text>
+<rect x="32" y="444" width="356" height="30" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="48" y="464" font-size="13" font-weight="normal" fill="#9198a1" text-anchor="start">Budgets, emergency stop, approved work (planned)</text>
+<line x1="150" y1="486" x2="150" y2="532" stroke="#6e7681" stroke-width="1.5" marker-end="url(#a)"/><line x1="270" y1="536" x2="270" y2="490" stroke="#6e7681" stroke-width="1.5" marker-end="url(#a)"/><text x="140" y="516" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="end">briefs, handoffs</text><text x="280" y="516" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="start">results, evidence</text>
+<rect x="16" y="536" width="124" height="64" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5"/>
+<text x="78" y="560" font-size="13" font-weight="bold" fill="#e6edf3" text-anchor="middle">Machine 1</text>
+<text x="78" y="580" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="middle">agents build</text>
+<rect x="148" y="536" width="124" height="64" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5"/>
+<text x="210" y="560" font-size="13" font-weight="bold" fill="#e6edf3" text-anchor="middle">Machine 2</text>
+<text x="210" y="580" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="middle">agents build</text>
+<rect x="280" y="536" width="124" height="64" rx="10" fill="#161b22" stroke="#6e7681" stroke-width="1.5"/>
+<text x="342" y="560" font-size="13" font-weight="bold" fill="#e6edf3" text-anchor="middle">Machine 3</text>
+<text x="342" y="580" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="middle">agents build</text>
+<line x1="40" y1="628" x2="80" y2="628" stroke="#6e7681" stroke-width="1.5"/>
+<text x="88" y="632" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="start">works today</text>
+<line x1="220" y1="628" x2="260" y2="628" stroke="#6e7681" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="268" y="632" font-size="12" font-weight="normal" fill="#9198a1" text-anchor="start">planned</text>
+</svg>

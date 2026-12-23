@@ -1,30 +1,51 @@
 # Atlas
 
-Atlas is a personal console for someone who works across several clients with
-AI agents. It shows your work for the day, the agents doing part of it, and
-what is waiting for your answer, in one dark view built for a phone, a laptop
-or a sidebar.
+<img src="docs/images/atlas-banner.svg" width="100%" alt="Atlas, a Titan, stands on a mountain and holds up a glass sphere full of stars and orbits">
+
+**Atlas holds up the sky, so your agents can work in it.**
+
+In Greek mythology, Atlas is a Titan. He fought on the Titans' side against
+Zeus, and his punishment was to hold up the heavens for ever.
+
+This Atlas carries a different sky. Inside the sphere are your AI agents,
+each in its own orbit, working for its own client. Atlas keeps them in place.
+It knows who is doing what, passes messages between them, and brings you only
+the questions that need a human. You look up and see one sky, not twenty
+windows.
+
+[![Atlas on a laptop: Missions with the day's progress, the folded stand-up and today's tasks for invented clients](docs/images/console-missions.png)](https://lekman.github.io/atlas/?path=/story/pages-console-app--missions)
+
+The screenshot uses invented clients. It opens its live story in
+[the Storybook](https://lekman.github.io/atlas/).
+
+## How the Harness Works
+
+You talk to one coordinating agent. It plans, briefs the other agents and
+answers what it may. The Atlas harness carries the questions, status, tasks,
+rules and handoffs between them, and the agents build on several machines.
+Solid boxes work today; dashed boxes are planned in the
+[roadmap](.github/wbs/shape.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/atlas-harness-dark.svg">
+  <img src="docs/images/atlas-harness-light.svg" width="420" alt="You talk to one coordinating agent, which plans, briefs and answers what it may. Below it, the Atlas harness carries questions to the coordinating agent, status, messages and tasks, rules, and handoffs to a session; a handoff ledger, a scheduler, budgets and an emergency stop are planned. Agents on three machines receive briefs and send results and evidence back.">
+</picture>
 
 Atlas is personal. Shared work stays in Jira, GitHub or Monday. Atlas keeps a
 pointer to each shared item together with your own grade, effort and notes. It
 runs on a computer you own and is reachable only inside your own private
 network.
 
-[![Atlas on a folding phone held open: the Missions list on the left of the fold and the selected task on the right](docs/images/console-folding-phone-open.png)](https://lekman.github.io/atlas/?path=/story/pages-console--folding-phone-open-with-a-task)
-
-The screenshots use invented clients. Each one opens its live story in
-[the Storybook](https://lekman.github.io/atlas/).
-
 ## What You Can Do
 
 The menu holds four sections, in this order:
 
-| Section  | What it holds                                                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Missions | The day's progress and work, by saved filter, client or Covey quadrant, with Triage; meetings, tickets and finance beside it |
-| Agents   | Every agent by client: what it is doing, a live view of its work, and its messages to you                                    |
-| Shields  | Host health, the link to your server, and each integration                                                                   |
-| Log      | Finished work and its points, by day or by week                                                                              |
+| Section  | What it holds                                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Missions | Tasks, Meetings, Tickets and Finance; under Tasks, the day's progress, the stand-up and the work for today, tomorrow or later |
+| Agents   | Every agent by client: what it is doing, a live view of its work, and its messages to you                                     |
+| Shields  | Host health, the link to your server, and each integration                                                                    |
+| Log      | Finished work and its points, by day or by week                                                                               |
 
 In Missions you can:
 
