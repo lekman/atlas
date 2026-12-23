@@ -61,7 +61,7 @@ export function MissionsSection({ state }: MissionsSectionProps) {
         <MissionsAside
           scopeName={scope.scope ? state.systemName(scope.scope) : null}
           onScope={() => scope.setPicking(true)}
-          top={<MissionsDayStripSection state={state} />}
+          top={<MissionsDayStripSection state={state} pane={pane} />}
         >
           <MissionsPaneSection state={state} pane={pane} />
         </MissionsAside>
@@ -112,7 +112,7 @@ export function MissionsSection({ state }: MissionsSectionProps) {
             if (ask) void askDone.done(ask.item);
           }}
           completing={askDone.pending}
-          strip={<MissionsDayStripSection state={state} />}
+          strip={<MissionsDayStripSection state={state} pane={pane} />}
         />
       )}
     </>

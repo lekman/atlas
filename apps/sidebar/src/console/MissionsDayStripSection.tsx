@@ -8,6 +8,8 @@ import type { ConsoleState } from "./useConsole";
 export interface MissionsDayStripSectionProps {
   /** The console's state, from `useConsole`. */
   state: ConsoleState;
+  /** The pane shown, after a pane that is gone falls back to the tasks. */
+  pane: ConsoleState["missions"]["pane"];
 }
 
 /**
@@ -19,17 +21,18 @@ export interface MissionsDayStripSectionProps {
  */
 export function MissionsDayStripSection({
   state,
+  pane,
 }: MissionsDayStripSectionProps) {
   const { scope, radar } = state;
   const inScope = (client: string) => !scope.scope || client === scope.scope;
   return (
     <>
       <MissionsPaneSwitch
-        pane={state.missions.pane}
+        pane={pane}
         onPane={state.missions.setPane}
         finance={Boolean(radar.finance)}
       />
-      {state.missions.pane !== "tasks" ? null : (
+      {pane !== "tasks" ? null : (
         <MissionsDayStrip
           day={RadarInputs.scopeDay(
             radar.day,

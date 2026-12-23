@@ -112,7 +112,7 @@ export function MissionsList({
         inRange={inRange.length}
         tasks={tasks}
         groups={groups}
-        ordered={false}
+        ordered={range === "today" && Boolean(brief)}
         empty=""
         folded={folded}
         systemName={systemName}
