@@ -21,6 +21,7 @@ import {
   tailscaleNodeLookup,
   tailscaleNodeNameLookup,
 } from "./identity";
+import { QuestionRelay } from "./question-relay";
 import { ShipNames } from "./ship-names";
 import {
   appendEvent,
@@ -68,11 +69,21 @@ export function createApiContext(options: ApiOptions): ApiContext {
     return stored;
   }
   // Agents' questions record their signals and answers through the same path.
-  const questions = createQuestionService({
+  const service = createQuestionService({
     database,
     record,
     ...(options.messages ? { messages: options.messages } : {}),
   });
+  // New questions also reach Commander, when the messages name it.
+  const relayTo = QuestionRelay.target(options.messages);
+  const questions =
+    options.messages && relayTo
+      ? QuestionRelay.wrap(service, {
+          database,
+          messages: options.messages,
+          to: relayTo,
+        })
+      : service;
   return {
     ...options,
     requireTokens: options.requireTokens ?? false,
