@@ -6,10 +6,12 @@ import { CaptionBanner } from "../CaptionBanner";
 import { StarMapCarriers, StarMapCompanies, StarMapDesigns } from "../designs";
 import { CanvasFit } from "../fit";
 import { LabelOverlay } from "../LabelOverlay";
+import { LabelRoom } from "../label-room";
 import { LabelPlaces } from "../labels";
 import { type Live, LiveEngine } from "../live";
 import { FrameMeter } from "../meter";
 import { Motion } from "../motion";
+import { PanelBoxes } from "../panel-boxes";
 import { StarMapCanvas } from "../StarMapCanvas";
 import { StarMapScenes } from "../scenes";
 import { useCanvasInput } from "../useCanvasInput";
@@ -25,7 +27,8 @@ const EMPTY: Overlay = { labels: [], caption: null };
  * the canvas, with the mouse or one finger, turns and tilts the 3D view
  * around what it shows; two fingers and the wheel zoom it, and `onMove`
  * hears of it. A click on the canvas does nothing: the Fleet panel follows
- * and opens agents.
+ * and opens agents. Labels keep apart from each other and clear of the
+ * panels the screen draws over the map.
  */
 export function StarMapView(props: StarMapViewProps) {
   const { dataset, palette, settings } = props;
@@ -65,7 +68,13 @@ export function StarMapView(props: StarMapViewProps) {
           Motion.reduced(),
         );
         made.draw(frame);
-        const labels = LabelPlaces.place(frame.labels, (p) => made.project(p));
+        const labels = LabelRoom.settle(
+          LabelPlaces.place(frame.labels, (p) => made.project(p)),
+          PanelBoxes.of(
+            canvas.current!.parentElement?.parentElement ?? null,
+            box,
+          ),
+        );
         setOverlay({ labels, caption: frame.caption });
         const cap = DETAIL_LEVELS[state.engine.settings.detail].pixelRatio;
         const reading = meter.tick(at, {

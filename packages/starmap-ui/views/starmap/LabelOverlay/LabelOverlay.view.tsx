@@ -21,22 +21,27 @@ const LEADER_GAP = 6;
 /** The horizontal offset `LabelPlaces.transform` sets between a body and its label. */
 const LABEL_OFFSET = 14;
 
+/** A hairline in the HUD's stroke. */
+const HAIRLINE = "var(--hud-stroke-width) solid var(--hud-hairline)";
+
 /**
- * The leader: a hairline down the label's left edge, then a short elbow
- * towards the body it names, ending before the body so its status colour
- * and ring stay clear. Its height is 30% of the label's, because
- * `LabelPlaces.transform` lifts a label by 130% of its height.
+ * The leader: a hairline down the label's edge nearest its body, then a
+ * short elbow towards the body it names, ending before the body so its
+ * status colour and ring stay clear. Its height is 30% of the label's,
+ * because `LabelPlaces.transform` lifts a label by 130% of its height. A
+ * label on the left of its body mirrors it.
  */
-const leader = {
-  position: "absolute",
-  right: "100%",
-  top: "100%",
-  width: LABEL_OFFSET - LEADER_GAP,
-  height: "30%",
-  borderRight: "var(--hud-stroke-width) solid var(--hud-hairline)",
-  borderBottom: "var(--hud-stroke-width) solid var(--hud-hairline)",
-  ...HudShape.glow,
-} as const;
+const leader = (left: boolean) =>
+  ({
+    position: "absolute",
+    [left ? "left" : "right"]: "100%",
+    top: "100%",
+    width: LABEL_OFFSET - LEADER_GAP,
+    height: "30%",
+    [left ? "borderLeft" : "borderRight"]: HAIRLINE,
+    borderBottom: HAIRLINE,
+    ...HudShape.glow,
+  }) as const;
 
 /**
  * The names beside each body on the Star Map, with the world's noun and the
@@ -44,7 +49,9 @@ const leader = {
  * leader to its body. A system's name is set in tracked caps; a planet's,
  * a ship's and a task's stay in sentence case, so a long title reads as a
  * sentence. Text is at least 13 px, and the caps line at least 11 px.
- * A long title wraps and stops at three lines. Hidden from screen
+ * A long title wraps and stops at three lines. Where a crowd leaves no
+ * room on the right, a label hangs on the left of its body, set flush
+ * right. Hidden from screen
  * readers: the canvas has its own name, and the panels list the same
  * things as text. Colours and faces come from the theme's `--hud-*`
  * variables.
@@ -62,6 +69,7 @@ export function LabelOverlay({ labels }: LabelOverlayProps) {
     >
       {labels.map((label) => {
         const system = label.kind === "system";
+        const left = label.side === "left";
         return (
           <div
             key={LabelPlaces.key(label)}
@@ -72,8 +80,9 @@ export function LabelOverlay({ labels }: LabelOverlayProps) {
               top: 0,
               width: "max-content",
               maxWidth: LABEL_WIDTH,
-              paddingLeft: 8,
-              borderLeft: "var(--hud-stroke-width) solid var(--hud-hairline)",
+              [left ? "paddingRight" : "paddingLeft"]: 8,
+              [left ? "borderRight" : "borderLeft"]: HAIRLINE,
+              textAlign: left ? "right" : undefined,
               transform: LabelPlaces.transform(label),
               opacity: label.opacity,
               color: "var(--hud-text)",
@@ -83,7 +92,7 @@ export function LabelOverlay({ labels }: LabelOverlayProps) {
               textShadow: "0 0 4px var(--map-ground, #000)",
             }}
           >
-            <span aria-hidden="true" style={leader} />
+            <span aria-hidden="true" style={leader(left)} />
             <span
               className="starmap-label-title"
               style={{

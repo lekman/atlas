@@ -33,6 +33,9 @@ describe("LabelPlaces", () => {
     expect(LabelPlaces.transform(placed[0]!)).toBe(
       "translate(10.0px, 20.0px) translate(14px, -130%)",
     );
+    expect(LabelPlaces.transform({ ...placed[0]!, side: "left" })).toBe(
+      "translate(10.0px, 20.0px) translate(calc(-100% - 14px), -130%)",
+    );
   });
 
   it("keys a label by its kind and id, so an agent named like its client keeps its own label", () => {

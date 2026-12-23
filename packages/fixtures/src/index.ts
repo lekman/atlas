@@ -3,6 +3,7 @@ export { SampleCommanderDay } from "./commander-day";
 export { crowdedClientId, crowdedDataset } from "./crowded";
 export { sampleDataset } from "./dataset";
 export { sampleDayPlan, sampleImportReport, sampleToday } from "./day-plan";
+export { fleetClientId, fleetDataset } from "./fleet";
 export {
   sampleItemLogLoader,
   sampleItemLogs,
