@@ -41,7 +41,7 @@ const noteOf = (item: WaitingItem, asker: string, holding: boolean) => {
   if (herdr?.mode === "permission")
     return `It waits on a permission prompt in ${herdr.address}. Your answer picks its row there.`;
   if ((item.parts?.length ?? 0) > 1)
-    return `It asks several things at once. Answer it ${herdr ? `in its terminal, ${herdr.address}` : "through Commander"}.`;
+    return `It asks several things at once. Answer it ${herdr ? `in its terminal, ${herdr.address}` : "through your coordinating agent"}.`;
   if (herdr?.mode === "question")
     return `It paused mid-turn. Your answer goes into its prompt in ${herdr.address}.`;
   const to = herdr
