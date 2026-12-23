@@ -1,8 +1,6 @@
 # Atlas
 
-<img src="docs/images/atlas-banner.jpg" width="100%" alt="An AI-generated picture: Atlas, a stone Titan, kneels on the edge of a planet and holds up a glass sphere of orbits and lights, while a small person stands on a hill and looks up at it">
-
-**Atlas holds up the sky, so your agents can work in it.**
+<img src="docs/images/atlas-banner.jpg" width="100%" alt="Atlas. Atlas holds up the sky, so your agents can work in it. Every agent in one view, and only the questions that need a human. Behind the words, an AI-generated picture: a stone Titan kneels on the edge of a planet and holds up a glass sphere of orbits and lights, while a small person stands on a hill and looks up at it.">
 
 In Greek mythology, Atlas is a Titan. He fought on the Titans' side against
 Zeus, and his punishment was to hold up the heavens for ever.
@@ -13,7 +11,7 @@ It knows who is doing what, passes messages between them, and brings you only
 the questions that need a human. You look up and see one sky, not twenty
 windows.
 
-[![Atlas on a laptop: Missions with the day's progress, the folded stand-up and today's tasks for invented clients](docs/images/console-missions.png)](https://lekman.github.io/atlas/?path=/story/pages-console-app--missions)
+[![Atlas on a laptop: Missions for four invented clients, with an open story beside the list showing its place in the work breakdown, its acceptance criteria with a test each, and three pull requests, merged, open with checks passing, and draft](docs/images/console-missions.png)](https://lekman.github.io/atlas/?path=/story/pages-console-with-a-story--open-story)
 
 The screenshot uses invented clients. It opens its live story in
 [the Storybook](https://lekman.github.io/atlas/).
@@ -242,4 +240,4 @@ See [Maintainers](MAINTAINERS.md).
 
 [MIT](LICENSE)
 
-The picture at the top was made with AI (Higgsfield) for this repository.
+The picture at the top was made with AI (Higgsfield) for this repository. Its words are drawn from [the banner page](docs/banner/banner.html); run `bun docs/banner/render.ts` after a change.
