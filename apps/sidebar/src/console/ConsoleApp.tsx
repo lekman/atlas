@@ -49,7 +49,6 @@ export function ConsoleApp({ runtime, config, now, section }: ConsoleAppProps) {
       section={state.section}
       counts={{
         shields: shieldAlerts(shieldRows(state.shields.data)),
-        beam: state.beam.unanswered,
       }}
       settingsOpen={frame.settingsOpen}
       settings={<SettingsPanel state={state} />}

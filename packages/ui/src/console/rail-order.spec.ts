@@ -21,10 +21,10 @@ describe("RailOrder.settle", () => {
   });
 
   it("drops unknown and repeated sections, and adds missing ones at the end", () => {
-    expect(RailOrder.settle(["log", "nowhere", "log", "beam"])).toEqual([
+    expect(RailOrder.settle(["log", "nowhere", "log", "shields"])).toEqual([
       "log",
-      "beam",
-      ...railSections.filter((s) => s !== "log" && s !== "beam"),
+      "shields",
+      ...railSections.filter((s) => s !== "log" && s !== "shields"),
     ]);
   });
 
@@ -36,15 +36,15 @@ describe("RailOrder.settle", () => {
 
 describe("RailOrder.move", () => {
   it("moves a section one place up or down", () => {
-    expect(RailOrder.move(["map", "beam", "log"], "beam", -1)).toEqual([
-      "beam",
+    expect(RailOrder.move(["map", "shields", "log"], "shields", -1)).toEqual([
+      "shields",
       "map",
       "log",
     ]);
-    expect(RailOrder.move(["map", "beam", "log"], "beam", 1)).toEqual([
+    expect(RailOrder.move(["map", "shields", "log"], "shields", 1)).toEqual([
       "map",
       "log",
-      "beam",
+      "shields",
     ]);
   });
 

@@ -12,7 +12,7 @@ const meta = {
   args: {
     current: "missions",
     side: "left",
-    counts: { beam: 3 },
+    counts: { shields: 3 },
     onSelect: fn(),
     onSettings: fn(),
   },
@@ -26,7 +26,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The rail with Missions current and three beams waiting. */
+/** The rail with Missions current and three shield alerts. */
 export const Default: Story = {};
 
 /** Picking a section reports it; there is no swap button, the edge is a setting. */
@@ -34,8 +34,8 @@ export const PickASection: Story = {
   name: "Pick a Section",
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: /Beam/ }));
-    await expect(args.onSelect).toHaveBeenCalledWith("beam");
+    await userEvent.click(canvas.getByRole("button", { name: /Shields/ }));
+    await expect(args.onSelect).toHaveBeenCalledWith("shields");
     await expect(
       canvas.queryByRole("button", { name: /^Move the menu/ }),
     ).toBeNull();

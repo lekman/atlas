@@ -44,7 +44,7 @@ export const MoveASection: Story = {
       "map",
       "missions",
       "agents",
-      "beam",
+      "shields",
       "shields",
       "log",
     ]);
@@ -54,7 +54,7 @@ export const MoveASection: Story = {
 /** A changed order, so Reset puts back the menu's own. */
 export const Reordered: Story = {
   args: {
-    order: ["beam", "missions", "map", "agents", "shields", "log"],
+    order: ["shields", "missions", "map", "agents", "log"],
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

@@ -86,7 +86,6 @@ function Aside({ state, agent }: AgentDetailSectionProps) {
             note={conversation.feedNote}
             showClosed={state.agent.showClosed}
             onShowClosed={state.agent.setShowClosed}
-            onOpenQuestion={state.go.openQuestion}
             now={state.now}
           />
         </div>

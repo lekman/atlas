@@ -15,8 +15,8 @@ const store = (value: string | null) => {
 
 describe("RailHidden.settle", () => {
   it("keeps known sections once each, in the menu's order", () => {
-    expect(RailHidden.settle(["log", "nowhere", "beam", "log"])).toEqual([
-      "beam",
+    expect(RailHidden.settle(["log", "nowhere", "shields", "log"])).toEqual([
+      "shields",
       "log",
     ]);
   });
@@ -42,16 +42,16 @@ describe("RailHidden.set", () => {
 
 describe("RailHidden.opening", () => {
   it("opens the remembered section unless it is hidden", () => {
-    expect(RailHidden.opening("beam", ["map", "beam"])).toBe("beam");
-    expect(RailHidden.opening("agents", ["map", "beam"])).toBe("map");
+    expect(RailHidden.opening("shields", ["map", "shields"])).toBe("shields");
+    expect(RailHidden.opening("agents", ["map", "shields"])).toBe("map");
   });
 });
 
 describe("RailHidden.visible", () => {
   it("keeps the order and drops the hidden sections", () => {
-    expect(RailHidden.visible(["log", "map", "beam"], ["map"])).toEqual([
+    expect(RailHidden.visible(["log", "map", "shields"], ["map"])).toEqual([
       "log",
-      "beam",
+      "shields",
     ]);
   });
 });

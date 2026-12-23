@@ -30,8 +30,6 @@ const recorder = (section: Section = "missions") => {
     setTask: say("task"),
     setAgent: say("agent"),
     openAgent: say("open agent"),
-    setAsk: say("ask"),
-    openAsk: say("open ask"),
     closeShield: say("close shield"),
     closeSettings: say("close settings"),
     closeTriage: say("close triage"),
@@ -82,36 +80,10 @@ describe("ConsoleNavigation", () => {
     ]);
   });
 
-  it("opens the agent that asked from Beam fresh, closing the ask", () => {
-    const { did, go } = recorder("beam");
-    go.openAgentOfAsk("field");
-    expect(did).toEqual(["section agents", "ask null", "open agent field"]);
-  });
-
-  it("opens an agent's question in Beam, and an ask's task in Missions", () => {
-    const { did, go } = recorder("agents");
-    go.openQuestion("q-open");
-    go.openTaskOfAsk("db:1");
-    expect(did).toEqual([
-      "section beam",
-      "open ask ask:atlas:q-open",
-      "close triage",
-      "section missions",
-      "tasks",
-      "task db:1",
-      "ask null",
-    ]);
-  });
-
-  it("keeps the task and the agent on a section change, and closes the shield, the ask and settings", () => {
+  it("keeps the task and the agent on a section change, and closes the shield and settings", () => {
     const { did, go } = recorder("missions");
     go.selectSection("agents");
-    expect(did).toEqual([
-      "section agents",
-      "close shield",
-      "ask null",
-      "close settings",
-    ]);
+    expect(did).toEqual(["section agents", "close shield", "close settings"]);
   });
 
   it("closes only the open section's detail on Back, and the triage pane", () => {
@@ -123,7 +95,6 @@ describe("ConsoleNavigation", () => {
     expect(backIn("missions")).toEqual(["close triage", "task null"]);
     expect(backIn("agents")).toEqual(["close triage", "agent null"]);
     expect(backIn("shields")).toEqual(["close triage", "close shield"]);
-    expect(backIn("beam")).toEqual(["close triage", "ask null"]);
     expect(backIn("log")).toEqual(["close triage"]);
   });
 });

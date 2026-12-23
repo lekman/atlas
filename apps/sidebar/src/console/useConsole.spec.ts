@@ -23,12 +23,12 @@ describe("useConsole", () => {
     await withStorage(
       () => {
         const state = probe(() => useConsole(runtime, config, now));
-        expect(state.section).toBe("beam");
+        expect(state.section).toBe("log");
         expect(state.detail).toBeNull();
         expect(state.scope.picking).toBe(false);
         expect(state.frame.settingsOpen).toBe(false);
       },
-      { "atlas.console.section": "beam" },
+      { "atlas.console.section": "log" },
     );
   });
 
@@ -38,8 +38,22 @@ describe("useConsole", () => {
     expect(probe(() => useConsole(runtime, config, now)).section).toBe(
       "missions",
     );
-    expect(probe(() => useConsole(runtime, config, now, "beam")).section).toBe(
-      "beam",
+    expect(probe(() => useConsole(runtime, config, now, "log")).section).toBe(
+      "log",
+    );
+  });
+});
+
+describe("useConsole without Beam", () => {
+  it("opens on Missions when the reader last left Beam open", async () => {
+    const { runtime } = fakeRuntime();
+    await withStorage(
+      () => {
+        expect(probe(() => useConsole(runtime, config, now)).section).toBe(
+          "missions",
+        );
+      },
+      { "atlas.console.section": "beam" },
     );
   });
 });

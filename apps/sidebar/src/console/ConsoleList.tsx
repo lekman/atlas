@@ -6,7 +6,6 @@ import {
 } from "@atlas/ui/console";
 
 import { AgentsSection } from "./AgentsSection";
-import { BeamSection } from "./BeamSection";
 import { LogSection } from "./LogSection";
 import { MapSection } from "./MapSection";
 import { MissionsSection } from "./MissionsSection";
@@ -36,8 +35,6 @@ export function ConsoleList({ state }: ConsoleListProps) {
       return <MissionsSection state={state} />;
     case "agents":
       return <AgentsSection state={state} />;
-    case "beam":
-      return <BeamSection state={state} />;
     case "log":
       return <LogSection state={state} />;
     case "map":
