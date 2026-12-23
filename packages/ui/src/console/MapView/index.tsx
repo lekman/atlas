@@ -9,11 +9,6 @@ import {
 import { astronomer } from "@atlas/worlds";
 import { useCallback, useContext, useMemo, useState } from "react";
 
-import type { WaitingItem } from "../../sidebar/waiting/model";
-import type { HerdrAskForm } from "../herdr-ask-form";
-import { MapBeamRows, type MapBeamSource } from "../map-beams";
-import { MapForms } from "../map-forms";
-
 /** Props of the console's Map. */
 export interface MapViewProps {
   /** The map's data from Atlas, or null before the host answered. */
@@ -33,10 +28,6 @@ export interface MapViewProps {
   onOpenTask(ref: string): void;
   /** Atlas's events as they arrive, oldest first: beams on the map, and the log's lines. */
   events?: readonly MapEvent[];
-  /** The asks agents wait on, with Beam's own answer calls, for the Beams panel. */
-  beams?: MapBeamSource;
-  /** The answer form of an ask's terminal, a question or a permission prompt, or null for the answer box. */
-  formOf?(item: WaitingItem): HerdrAskForm | null;
   /** The figures for the stats cards at the top of the map; without them, or with null, there are none. */
   stats?: MapStatsView | null;
 }
@@ -49,9 +40,8 @@ const UNAVAILABLE =
  * The Map: the Star Map of every system, its workstreams as planets, its
  * tasks as rocks and its agents as ships, in 3D on Atlas's live data. It
  * stays inside the system the console is narrowed to, and its panels
- * narrow the console too. Clicking a ship opens that agent, or its beam
- * when it asks something, answered with the answer form Beam and the
- * Terminal view use. The renderer comes from the app, through StarMapScenes.
+ * narrow the console too. Clicking a ship opens that agent, where its
+ * questions are answered. The renderer comes from the app, through StarMapScenes.
  */
 export function MapView({
   dataset,
@@ -60,8 +50,6 @@ export function MapView({
   scope,
   onScope,
   onOpenAgent,
-  beams,
-  formOf,
   events,
   stats,
 }: MapViewProps) {
@@ -76,13 +64,6 @@ export function MapView({
         .filter((c) => systemOf(c.id) !== null)
         .map((c) => ({ id: c.id, name: c.name })),
     [dataset, systemOf],
-  );
-  const feed = useMemo(
-    () =>
-      beams && dataset
-        ? MapForms.feed(MapBeamRows.feed(beams, dataset), beams, formOf)
-        : undefined,
-    [beams, dataset, formOf],
   );
   const [unavailable, setUnavailable] = useState(false);
   const markUnavailable = useCallback(() => setUnavailable(true), []);
@@ -135,7 +116,6 @@ export function MapView({
           }
           onOpenAgent={onOpenAgent}
           onUnavailable={markUnavailable}
-          beams={feed}
           events={events}
           stats={stats}
         />

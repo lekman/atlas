@@ -46,46 +46,6 @@ export const Dataset: Story = {
   },
 };
 
-/** Beams on the Map: the console's open asks, answered through Beam's own call to Commander. */
-export const Beams: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole("button", {
-        name: /^Show Beams\s*,\s*\d+ waiting on you$/,
-      }),
-    );
-    await userEvent.click(
-      canvas.getByRole("button", {
-        name: /kestrel planner asks/,
-        pressed: false,
-      }),
-    );
-    const window = within(canvas.getByRole("region", { name: "Beam details" }));
-    await userEvent.click(window.getByRole("button", { name: "Thursday" }));
-    await userEvent.click(window.getByRole("button", { name: "Send" }));
-    await waitFor(() =>
-      expect(canvas.getByText("Sent to kestrel planner.")).toBeVisible(),
-    );
-    await expect(canvas.queryByText("kestrel planner asks")).toBeNull();
-  },
-};
-
-/** An Atlas question whose session went offline after it asked is over: Beam still lists it, the Map's Beams leaves it out. */
-export const EndedSessionLeftOut: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole("button", { name: /^Show Beams/ }),
-    );
-    const panel = within(canvas.getByRole("region", { name: "Beams" }));
-    await expect(
-      await panel.findByText("kestrel planner asks"),
-    ).toBeInTheDocument();
-    await expect(panel.queryByText(/^lab.notes asks$/i)).toBeNull();
-  },
-};
-
 /** Opens the XP window from its level pill, where the map is small enough to start with the pill. */
 const openXpWindow = async (page: ReturnType<typeof within>) => {
   await waitFor(() =>
