@@ -78,3 +78,29 @@ export class QuestionRefs {
     );
   }
 }
+
+/**
+ * One client's question refs, kept for five minutes: the worklist and the
+ * Log both ask, and each search takes several calls to the task database.
+ */
+export class KeptQuestionRefs {
+  readonly #kept = new Map<string, { at: number; refs: Set<string> }>();
+
+  /** @param now the clock, in milliseconds */
+  constructor(private readonly now: () => number = Date.now) {}
+
+  /** The refs from the last five minutes, or a new search. */
+  async of(
+    search: TaskSearch,
+    clientId: string,
+    today: string,
+  ): Promise<Set<string>> {
+    const key = `${clientId} ${today}`;
+    const kept = this.#kept.get(key);
+    if (kept !== undefined && this.now() - kept.at < 5 * 60_000)
+      return kept.refs;
+    const refs = await QuestionRefs.of(search, clientId, today);
+    this.#kept.set(key, { at: this.now(), refs });
+    return refs;
+  }
+}

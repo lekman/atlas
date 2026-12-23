@@ -31,8 +31,41 @@ describe("the dashboard cache", () => {
     clock.now = 9_999;
     expect(await cache.call("worklist", {})).toEqual(good(1));
     clock.now = 10_000;
+    // An old copy is served at once, and one read refreshes it behind.
+    expect(await cache.call("worklist", {})).toEqual(good(1));
+    await Bun.sleep(0);
     expect(await cache.call("worklist", {})).toEqual(good(2));
     expect(calls).toHaveLength(2);
+  });
+
+  test("reads with the same arguments share one call while it runs", async () => {
+    const { cache, calls } = setUp();
+    const both = [
+      cache.call("herdr_changes", { since: 4 }),
+      cache.call("herdr_changes", { since: 4 }),
+      cache.call("herdr_changes", { since: 5 }),
+    ];
+    expect(await Promise.all(both)).toEqual([good(1), good(1), good(2)]);
+    expect(calls).toHaveLength(2);
+  });
+
+  test("a page with no copy waits only to the limit, and the read goes on for the next page", async () => {
+    const call = Promise.withResolvers<DashboardAnswer>();
+    let started = 0;
+    const host: DashboardHost = {
+      call: () => {
+        started += 1;
+        return call.promise;
+      },
+      close: async () => undefined,
+    };
+    const cache = new DashboardCache(host, () => 0, 5);
+    const first = await cache.call("worklist", {});
+    expect(first).toMatchObject({ ok: false, code: "server_unavailable" });
+    const second = cache.call("worklist", {});
+    call.resolve(good(1));
+    expect(await second).toEqual(good(1));
+    expect(started).toBe(1);
   });
 
   test("a call slower than its answer's time is still shared, and a call that breaks is not kept", async () => {

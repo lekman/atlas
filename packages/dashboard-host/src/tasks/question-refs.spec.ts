@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { QuestionRefs } from "./question-refs";
+import { KeptQuestionRefs, QuestionRefs } from "./question-refs";
 
 describe("QuestionRefs", () => {
   test("finds open questions at any date and closed ones from two weeks back to a month ahead", async () => {
@@ -58,5 +58,22 @@ describe("QuestionRefs", () => {
       "2026-10-01",
     );
     expect(found).toHaveLength(200);
+  });
+
+  test("keeps a client's refs for five minutes, so the worklist and the Log search once", async () => {
+    const clock = { now: 0 };
+    let searches = 0;
+    const kept = new KeptQuestionRefs(() => clock.now);
+    const search = async () => {
+      searches += 1;
+      return [{ id: "q1" }];
+    };
+    await kept.of(search, "kestrel", "2026-10-19");
+    clock.now = 299_999;
+    await kept.of(search, "kestrel", "2026-10-19");
+    expect(searches).toBe(2);
+    clock.now = 300_000;
+    await kept.of(search, "kestrel", "2026-10-19");
+    expect(searches).toBe(4);
   });
 });
