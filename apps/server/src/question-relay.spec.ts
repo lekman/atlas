@@ -108,3 +108,30 @@ test("a question Commander was sent is recorded, and the question row is untouch
   expect(QuestionRelay.relayed(database, "q-1")).toBe(true);
   expect(questions.get("q-1")?.state).toBe("open");
 });
+
+test("a pass that fails does not stop the passes after it", async () => {
+  const inner = createQuestionService({
+    database,
+    record: (event) => appendEvent(database, event, new Date()),
+    messages,
+    newId: () => "q-1",
+    log: () => undefined,
+  });
+  let broken = true;
+  const questions = QuestionRelay.wrap(
+    {
+      ...inner,
+      get: (id) => {
+        if (broken) throw new Error("the database is locked");
+        return inner.get(id);
+      },
+    },
+    { database, messages, to: "commander", log: () => undefined },
+  );
+  questions.ask(asked, sampleDataset, () => true);
+  await questions.deliver();
+  expect(sent).toHaveLength(0);
+  broken = false;
+  await questions.deliver();
+  expect(sent).toHaveLength(1);
+});

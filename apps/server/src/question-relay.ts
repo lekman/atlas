@@ -53,8 +53,16 @@ export class QuestionRelay {
   ): QuestionService {
     // One pass at a time, so a question asked during a pass is not sent twice.
     let running: Promise<void> = Promise.resolve();
+    const log = options.log ?? console.error;
+    // A pass that fails is logged, so the next one still runs.
     const pass = () => {
-      running = running.then(() => QuestionRelay.pass(service, options));
+      running = running
+        .then(() => QuestionRelay.pass(service, options))
+        .catch((error: unknown) => {
+          const reason =
+            error instanceof Error ? error.message.slice(0, 120) : "unknown";
+          log(`questions: Commander was not told (${reason})`);
+        });
       return running;
     };
     let timer: ReturnType<typeof setInterval> | undefined;
