@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.4](https://github.com/lekman/atlas/compare/v0.66.3...v0.66.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **starmap:** names on the map keep apart and clear of the panels ([#570](https://github.com/lekman/atlas/issues/570)) ([41752e3](https://github.com/lekman/atlas/commit/41752e3b5f3cbd4f300d1aba9c4d03a84bad6fb0))
+
 ## [0.66.3](https://github.com/lekman/atlas/compare/v0.66.2...v0.66.3) (2026-12-23)
 
 
