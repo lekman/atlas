@@ -13,7 +13,7 @@ windows.
 
 ## The Map
 
-[![The Atlas console on the Map, with invented clients: the star systems of Larchwood Studio and Meridian Bank, a planet for a workstream, the Invoices agent's ship working on the task Send October invoices, drawn as a rock, the Fleet list with each agent's status and Follow and Open agent buttons, and the level card showing level 3, 340 of 500 XP, a two-day streak and today's 14 XP, 5 ore and 1 task done](docs/images/console-star-map.jpg)](https://lekman.github.io/atlas/?path=/story/pages-console-on-the-map--star-map)
+[![The Atlas console on the Map, with invented clients: the star systems of Larchwood Studio and Meridian Bank, a large planet for a workstream, the Invoices agent's ship working on the task Send October invoices, drawn as a rock, the Tracker sync ship at another rock, the Fleet list with each agent's status and Follow and Open agent buttons, and the level card showing level 3, 340 of 500 XP, a two-day streak and today's 14 XP, 5 ore and 1 task done](docs/images/console-star-map.jpg)](https://lekman.github.io/atlas/?path=/story/pages-console-on-the-map--star-map)
 
 The Map is the first section in the console's menu, and Settings can hide it.
 The picture is the console drawing invented clients. It opens its live
