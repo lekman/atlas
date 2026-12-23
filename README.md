@@ -11,6 +11,40 @@ It knows who is doing what, passes messages between them, and brings you only
 the questions that need a human. You look up and see one sky, not twenty
 windows.
 
+## The Map
+
+[![The Atlas console on the Map, with invented clients: a client's star, a workstream drawn as a planet, two agents' ships working on task rocks with a beam each, the Fleet list with each agent's status and Follow and Open agent buttons, and the level card showing level 3, 340 of 500 XP, a two-day streak and today's 14 XP, 5 ore and 1 task done](docs/images/console-star-map.jpg)](https://lekman.github.io/atlas/?path=/story/pages-console-on-the-map--star-map)
+
+The Map is the first section in the console's menu, and Settings can hide it.
+The picture is the console drawing invented clients. It opens its live
+story, which needs a browser with WebGL.
+
+## Why a Game
+
+A list of forty tasks across five clients reads as a wall. A map shows at a
+glance where the work is, which agents are on it, and which of them wait on
+you. Finishing work also shows: it adds to a score that you can see grow.
+
+| On the map               | Stands for                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| A star system            | A client                                                                         |
+| A planet                 | One of the client's workstreams                                                  |
+| A rock                   | A task, beside its workstream's planet, or in the client's belt when it has none |
+| A ship                   | An agent; its hull shows what kind of worker it is                               |
+| A small craft            | A subagent, launched beside its parent ship and gone when it returns             |
+| A beam between ships     | A message between agents                                                         |
+| A ship's colour and ring | Its status, in the same colours as the rest of the console                       |
+| Ore                      | The effort points of finished tasks: XS 1, S 2, M 3, L 5, XL 8                   |
+| XP and level             | The value points of finished tasks, which raise your level as the pilot          |
+| A streak                 | Working days in a row with a task done, for you and for each client              |
+
+A ship moves when something happens: a status change sends it to work, home
+or to its star, and an event from GitHub or another system lands
+on the task it names. The score counts finished tasks only, and no money.
+How it is counted is in [The Star Map's Stats](docs/architecture.md#the-star-maps-stats).
+
+## What Is There Today
+
 [![Atlas on a laptop: Missions for four invented clients, with an open story beside the list showing its place in the work breakdown, its acceptance criteria with a test each, and three pull requests, merged, open with checks passing, and draft](docs/images/console-missions.png)](https://lekman.github.io/atlas/?path=/story/pages-console-with-a-story--open-story)
 
 The screenshot uses invented clients. It opens its live story in
@@ -36,10 +70,11 @@ network.
 
 ## What You Can Do
 
-The menu holds four sections, in this order:
+The menu holds five sections, in this order:
 
 | Section  | What it holds                                                                                                                 |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Map      | Every client, its work and its agents as a star map, with your level and streak                                               |
 | Missions | Tasks, Meetings, Tickets and Finance; under Tasks, the day's progress, the stand-up and the work for today, tomorrow or later |
 | Agents   | Every agent by client: what it is doing, a live view of its work, and its messages to you                                     |
 | Shields  | Host health, the link to your server, and each integration                                                                    |
@@ -78,9 +113,6 @@ them Atlas keeps your answers and does not send them. See
 [Agents' Questions](docs/architecture.md#agents-questions). The ai-toolkit page
 [Always-On Agents](https://github.com/lekman/ai-toolkit/blob/main/practices/always-on/README.md)
 checks a whole setup against the article.
-
-A star map of every client, its work and its agents is built but kept out of
-the menu until it has a clear use.
 
 On a phone away from your server, moves are queued and applied when the
 server is back. The top bar always says which state you are in: Live, Stored
