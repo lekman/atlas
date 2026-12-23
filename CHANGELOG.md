@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.2](https://github.com/lekman/atlas/compare/v0.66.1...v0.66.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **server:** a slow dashboard read is shared, limited and never stops the page ([#566](https://github.com/lekman/atlas/issues/566)) ([64edb5f](https://github.com/lekman/atlas/commit/64edb5f60729b3b84e02294f4a0d3994b2544265))
+
 ## [0.66.1](https://github.com/lekman/atlas/compare/v0.66.0...v0.66.1) (2026-12-23)
 
 
