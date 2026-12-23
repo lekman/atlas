@@ -76,3 +76,13 @@ export const DoneRunning: Story = {
     await expect(args.onDoneAsk).not.toHaveBeenCalled();
   },
 };
+
+/** An agent's question waits on the task: its card says so, beside its place in the order. */
+export const WaitingForAnAnswer: Story = {
+  name: "Waiting for an Answer",
+  args: { answering: [task.ref ?? "db:2"] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Waiting for an answer/)).toBeVisible();
+  },
+};

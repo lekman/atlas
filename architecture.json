@@ -623,7 +623,6 @@
       "apps/sidebar/tests/console-harness/missions.ts",
       "apps/sidebar/tests/console-harness/triage.ts",
       "apps/sidebar/tests/console-harness/without-host.ts",
-      "apps/sidebar/tests/sidebar-harness/asks.ts",
       "apps/sidebar/tests/sidebar-harness/boards.ts",
       "apps/sidebar/tests/sidebar-harness/details.ts",
       "apps/sidebar/tests/sidebar-harness/monday.ts",

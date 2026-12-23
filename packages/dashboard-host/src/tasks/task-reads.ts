@@ -26,12 +26,15 @@ export class TaskReads {
     const out: Record<string, unknown>[] = [];
     let order = 100000; // after Dashboard.md's own order numbers
     const clients = PythonData.entries(configuration.clients);
-    for (const [clientId, customer] of clients)
+    for (const [clientId, customer] of clients) {
+      // An agent's to-do for the operator is a question, so it is not listed as work.
+      const questions = await this.questionRefs(configuration, clientId);
       for (const states of [null, ["done"]]) {
         const args: Record<string, unknown> = { clientId, limit: 200 };
         if (states) args.states = states;
         for (const task of await this.search(configuration, args)) {
           if (states && PythonData.get(task, "doneOn") !== today) continue; // only today's done items
+          if (questions.has(TaskItems.ref(task))) continue;
           order += 1;
           const details = await this.details.path(
             PythonData.get(task, "detailsId"),
@@ -39,6 +42,7 @@ export class TaskReads {
           out.push(TaskItems.item(task, customer, today, order, details));
         }
       }
+    }
     return [
       out,
       { ok: true, clients: clients.map(([, customer]) => customer) },
@@ -60,7 +64,7 @@ export class TaskReads {
     for (const [clientId, customer] of PythonData.entries(
       configuration.clients,
     )) {
-      const questions = await this.answeredQuestions(configuration, clientId);
+      const questions = await this.questionRefs(configuration, clientId);
       for (const task of await this.search(configuration, {
         clientId,
         limit: 200,
@@ -94,18 +98,18 @@ export class TaskReads {
   }
 
   /**
-   * The refs of one client's done tasks that are answered questions: to-dos
+   * The refs of one client's tasks, open or done, that are questions: to-dos
    * an agent raised for the operator, whose summary starts "A to-do for".
    * The search does not return summaries, so it asks for that text.
    */
-  private async answeredQuestions(
+  private async questionRefs(
     configuration: TasksConfiguration,
     clientId: string,
   ): Promise<Set<string>> {
     const found = await this.search(configuration, {
       clientId,
       limit: 200,
-      states: ["done"],
+      states: ["todo", "doing", "review", "approved", "merged", "done"],
       text: "A to-do for",
     });
     return new Set(found.map((task) => TaskItems.ref(task)));

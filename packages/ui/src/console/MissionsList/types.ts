@@ -73,6 +73,8 @@ export interface MissionsListProps {
   states?: DayStates;
   /** The asks that wait on the reader and are tasks. */
   waiting?: readonly WorkItem[];
+  /** The refs of the tasks an agent's question waits on; each card says so. */
+  answering?: readonly string[];
   /** Called when the reader marks an ask done; each ask's row gets Done. */
   onDoneAsk?(task: WorkItem): void;
   /** The ref of the ask being marked done now, or null; every Done waits while one runs. */

@@ -50,10 +50,8 @@ export function MissionsSection({ state }: MissionsSectionProps) {
   // The Finance pane goes back to the tasks when the pack is gone.
   const pane =
     missions.pane === "finance" && !radar.finance ? "tasks" : missions.pane;
-  const waiting = (beam.rows ?? []).flatMap((r) => {
-    const task = AskDone.task(r.item);
-    return task ? [task] : [];
-  });
+  const waiting = AskDone.tasks(beam.rows);
+  const answering = AskDone.answering(beam.rows);
   return (
     <>
       <Notes
@@ -113,6 +111,7 @@ export function MissionsSection({ state }: MissionsSectionProps) {
           brief={radar.day?.brief ?? null}
           states={radar.states}
           waiting={waiting}
+          answering={answering}
           onDoneAsk={(task) => {
             const ask = (beam.rows ?? []).find(
               (r) => r.item.kind === "task" && r.item.ref === task.ref,

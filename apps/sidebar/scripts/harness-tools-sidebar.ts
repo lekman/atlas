@@ -16,6 +16,7 @@ export const sidebarTools = `
         cpuPct: 10 + ((i * 37) % 60), memFreePct: 60 + ((i * 13) % 20), diskFreeGb: 80 - i * 0.2 })),
       breaches: [{ metric: "cpuPct", level: "warn" }] }] } }),
     "host:dashboard/waiting_on_you": () => ({ structuredContent: { items: [
+      { kind: "task", ref: "db:harness-blocked", title: "Sign the harness cut-over", ask: "Sign the harness cut-over", customer: "kestrel" },
       { kind: "question", id: "q1", ask: "Which day suits the review?", options: [
         { label: "Thursday", description: "The team is free all afternoon.", recommended: true },
         { label: "Friday" }] },

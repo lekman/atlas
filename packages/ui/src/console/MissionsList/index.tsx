@@ -61,6 +61,7 @@ export function MissionsList({
   brief = null,
   states = {},
   waiting = [],
+  answering = [],
   onDoneAsk,
   completing = null,
   strip = null,
@@ -85,6 +86,7 @@ export function MissionsList({
       saved={saved}
       order={order}
       asks={asks}
+      answering={answering}
       selectedKey={selectedKey}
       mondayPrefix={mondayPrefix}
       actionsFor={actionsFor}
