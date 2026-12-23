@@ -42,6 +42,8 @@ const NAMES: Record<TaskStanding, string> = {
  * colours for both; the rest stay grey, because they need nothing from the reader. The load verdict is
  * a judgement and takes no status hue. The bar redraws whenever a task's
  * state changes, so it follows the day without the brief running again.
+ * When the states were last read shows at the top right, on the title's
+ * line.
  */
 export function RadarDayProgress({
   load,
@@ -57,7 +59,12 @@ export function RadarDayProgress({
       aria-label="Progress on the brief"
     >
       <div className="console-radar-progress-head">
-        <h2>Progress</h2>
+        <div className="console-radar-progress-title">
+          <h2>Progress</h2>
+          <span className="console-radar-live">
+            {time ? `Updated ${time}` : "Task states not read lately"}
+          </span>
+        </div>
         <p>
           <strong>{RadarProgress.words(progress)}</strong>
           <span>
@@ -88,9 +95,6 @@ export function RadarDayProgress({
             {NAMES[standing]} {progress[standing]}
           </li>
         ))}
-        <li className="console-radar-live">
-          {time ? `Updated ${time}` : "Task states not read lately"}
-        </li>
       </ul>
     </section>
   );

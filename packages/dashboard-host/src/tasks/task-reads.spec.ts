@@ -17,16 +17,20 @@ const reads = (database: FakeDatabase) => {
 describe("TaskReads", () => {
   test("reads open items and today's done items, after Dashboard.md's order numbers", async () => {
     const database = new FakeDatabase(TASKS, (_tool, args) =>
-      args.states
-        ? {
-            items: [
-              { id: "d1", state: "done", doneOn: TODAY },
-              { id: "d2", state: "done", doneOn: "2026-12-10" },
-            ],
-          }
-        : {
-            items: [{ id: "o1", title: "Depot feed", detailsId: "depot-feed" }],
-          },
+      args.text
+        ? { items: [] }
+        : args.states
+          ? {
+              items: [
+                { id: "d1", state: "done", doneOn: TODAY },
+                { id: "d2", state: "done", doneOn: "2026-12-10" },
+              ],
+            }
+          : {
+              items: [
+                { id: "o1", title: "Depot feed", detailsId: "depot-feed" },
+              ],
+            },
     );
     const [items, status] = await reads(database).items(TODAY);
     expect(items.map((item) => [item.ref, item.order, item.details])).toEqual([
@@ -35,6 +39,20 @@ describe("TaskReads", () => {
     ]);
     expect(status).toEqual({ ok: true, clients: ["kestrel"] });
     expect(database.calls).toEqual([
+      [
+        "task_search",
+        { clientId: "kestrel-freight", limit: 200, text: "A to-do for" },
+      ],
+      [
+        "task_search",
+        {
+          clientId: "kestrel-freight",
+          limit: 200,
+          text: "A to-do for",
+          states: ["done", "dropped"],
+          scheduledFrom: "2026-11-27",
+        },
+      ],
       ["task_search", { clientId: "kestrel-freight", limit: 200 }],
       [
         "task_search",
@@ -43,11 +61,25 @@ describe("TaskReads", () => {
     ]);
   });
 
+  test("leaves out an agent's to-do for the operator, open or done today", async () => {
+    const database = new FakeDatabase(TASKS, (_tool, args) =>
+      args.text
+        ? { items: [{ id: "q1" }, { id: "q2" }] }
+        : args.states
+          ? { items: [{ id: "q2", state: "done", doneOn: TODAY }] }
+          : { items: [{ id: "o1", title: "Depot feed" }, { id: "q1" }] },
+    );
+    const [items, , questions] = await reads(database).items(TODAY);
+    expect(items.map((item) => item.ref)).toEqual(["db:o1"]);
+    expect(questions).toEqual(["db:q1", "db:q2"]);
+  });
+
   test("has nothing without tasks.json", async () => {
     const database = new FakeDatabase(null);
     expect(await reads(database).items(TODAY)).toEqual([
       [],
       { ok: true, clients: [] },
+      [],
     ]);
     expect(await reads(database).doneLog(TODAY)).toEqual({
       items: [],

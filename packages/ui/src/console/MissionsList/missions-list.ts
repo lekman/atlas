@@ -1,6 +1,5 @@
 import { isWaiting, type WorkItem } from "../../sidebar/worklist/model";
 import { type DayScope, dayScope, type Range } from "../missions";
-import type { SavedView } from "./saved-views";
 import type { MissionsFilter } from "./types";
 
 /** Which of a range's tasks the Missions list shows, and how it names them. */
@@ -33,9 +32,7 @@ export class MissionsListRules {
   /**
    * The tasks the filter and the search let through. Done tasks show only
    * with `filter.done`, and open tasks waiting on a merge or a release only
-   * with `filter.waiting`. Today's order passes the filter as all on,
-   * because a task done since the brief is the day's progress and keeps
-   * its place.
+   * with `filter.waiting`.
    */
   static visible(
     tasks: readonly WorkItem[],
@@ -52,21 +49,17 @@ export class MissionsListRules {
   }
 
   /**
-   * The day's scope under the switches: today's for today's order, the
-   * range's for all open, and none for the asks, which span every day.
+   * The range's scope under the switches.
    */
   static dayScope(
-    saved: SavedView,
     items: readonly WorkItem[],
     range: Range,
     today: string,
     tomorrow: string,
   ): { scope: DayScope; title: string } | null {
-    if (saved === "waiting") return null;
-    const shown = saved === "order" ? "today" : range;
     return {
-      scope: dayScope(items, shown, today, tomorrow),
-      title: MissionsListRules.scopeTitle(shown),
+      scope: dayScope(items, range, today, tomorrow),
+      title: MissionsListRules.scopeTitle(range),
     };
   }
 

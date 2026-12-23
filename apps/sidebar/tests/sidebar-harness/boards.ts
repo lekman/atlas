@@ -3,16 +3,26 @@ import type { Check } from "../console-harness/page";
 import { docOf } from "./docs";
 
 /**
- * The boards: waiting on you above the worklist, release status and the
+ * The boards: the tasks waiting on you above the worklist, release status and the
  * Monday board in a client's tab, GitHub issues with their links, Jira from
  * the sync, and the hosts tab. Each board's copy for other devices is
  * stored in the previous page's shape.
  */
 export async function checkBoards({ tab, at, problems }: Check): Promise<void> {
+  const waitingList = tab.getByRole("region", { name: /waiting on you/i });
   if (
-    !(await tab.getByRole("region", { name: /waiting on you/i }).isVisible())
+    !(await waitingList
+      .getByText("Sign the harness cut-over")
+      .first()
+      .isVisible())
   ) {
-    problems.push(`${at}: waiting on you is not shown`);
+    problems.push(`${at}: a task waiting on you is not shown`);
+  }
+  // An agent's question goes to Commander, so the list holds work only.
+  if (
+    await waitingList.getByText("Keep the Friday retro?").first().isVisible()
+  ) {
+    problems.push(`${at}: waiting on you lists a question`);
   }
   // Release status sits above its client's tracker with every client shown.
   await tab.getByRole("tab", { name: "Kestrel Freight" }).click();
@@ -72,7 +82,7 @@ export async function checkBoards({ tab, at, problems }: Check): Promise<void> {
     tab,
     "board/waiting",
   );
-  if (!waiting?.storedAt || waiting.items?.length !== 4) {
+  if (!waiting?.storedAt || waiting.items?.length !== 5) {
     problems.push(`${at}: board/waiting was not stored with storedAt`);
   }
 }

@@ -80,6 +80,13 @@ describe("RadarInputs", () => {
     expect(scoped?.wrap?.done).toHaveLength(1);
     expect(scoped?.wrap?.moved).toEqual([]);
     expect(RadarInputs.scopeDay(null, () => true)).toBeNull();
+    // A question for the operator is not work, so progress leaves it out.
+    const work = RadarInputs.scopeDay(day, () => true, ["db:b"]);
+    expect(work?.brief?.planned.map((t) => t.id)).toEqual(["a"]);
+    expect(
+      RadarInputs.questions({ items: [], questions: ["db:b", 3] }),
+    ).toEqual(["db:b"]);
+    expect(RadarInputs.questions(null)).toEqual([]);
   });
 
   it("turns events into meetings with ids that stay apart", () => {

@@ -1,22 +1,27 @@
 import type { DayView } from "@atlas/starmap-ui";
 import { DayWords } from "@atlas/starmap-ui";
 
+import { FoldCard } from "../FoldCard";
+
 /** What the RadarStandup component draws from, and what it reports. */
 export interface RadarStandupProps {
   /** The day's stand-up, as the reader confirmed it. */
   standup: NonNullable<DayView["standup"]>;
+  /** Where the open or closed choice is kept; left out, the browser's storage, and null keeps nothing. */
+  storage?: Pick<Storage, "getItem" | "setItem"> | null;
 }
 
 /**
- * The morning stand-up, in the five parts the reader answered: yesterday's
- * good, today's intention and its virtue, whether yesterday's promise was
- * kept, the impediment and who to coordinate with. Today's promises close
- * it, because the wrap checks them in the evening.
+ * The morning stand-up, folded. Closed, it shows today's intention with
+ * its virtue as a badge, which is what the reader looks back at during
+ * the day. The button at the top right opens the other parts: yesterday's
+ * good, whether yesterday's promise was kept, the impediment, who to
+ * coordinate with, and today's promises, which the wrap checks in the
+ * evening. The virtue badge is grey, because it is not a status.
  */
-export function RadarStandup({ standup }: RadarStandupProps) {
+export function RadarStandup({ standup, storage }: RadarStandupProps) {
   const rows: Array<[string, string]> = [
     ["Yesterday's good", standup.yesterdaysGood],
-    ["Intention", `${standup.intention} (${DayWords.virtue(standup.virtue)})`],
     [
       "Yesterday's promise",
       `${DayWords.kept(standup.promiseKept.answer)}. ${standup.promiseKept.evidence}`,
@@ -24,12 +29,24 @@ export function RadarStandup({ standup }: RadarStandupProps) {
     ["Impediment", standup.impediment],
     ["Coordination", standup.coordination],
   ];
-  return (
-    <section className="console-radar-card" aria-labelledby="radar-standup">
-      <h2 id="radar-standup">Stand-up</h2>
+  const summary = (
+    <>
       {standup.confirmed ? null : (
         <p className="console-radar-quiet">Not confirmed yet.</p>
       )}
+      <p className="console-standup-intention">
+        {standup.intention}{" "}
+        <span className="console-badge">{DayWords.virtue(standup.virtue)}</span>
+      </p>
+    </>
+  );
+  return (
+    <FoldCard
+      title="Stand-up"
+      memoryKey="atlas.console.standupDetails"
+      summary={summary}
+      {...(storage === undefined ? {} : { storage })}
+    >
       <dl className="console-radar-facts">
         {rows.map(([term, text]) => (
           <div key={term}>
@@ -48,6 +65,6 @@ export function RadarStandup({ standup }: RadarStandupProps) {
           </ul>
         </>
       ) : null}
-    </section>
+    </FoldCard>
   );
 }

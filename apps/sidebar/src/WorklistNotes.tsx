@@ -60,7 +60,8 @@ function askRows(s: SidebarState) {
 }
 
 /**
- * What shows above the worklist: the asks waiting on the operator, then
+ * What shows above the worklist: the tasks waiting on the operator (an
+ * agent's question goes to Commander, and is not listed here), then
  * the notes and errors from copying, planning, task actions, Commander,
  * the worklist and the task database.
  */
@@ -71,7 +72,7 @@ export function WorklistNotes({ s }: { s: SidebarState }) {
       <WaitingOnYou
         operator={s.config.operator ?? "you"}
         errors={s.waiting.data?.errors}
-        rows={askRows(s)}
+        rows={askRows(s).filter((row) => row.item.kind === "task")}
       />
       {s.workNote && <Note onClose={s.clearWorkNote}>{s.workNote}</Note>}
       {planning.note && (

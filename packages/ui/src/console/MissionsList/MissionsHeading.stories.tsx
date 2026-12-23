@@ -14,8 +14,6 @@ const meta = {
     triage: "send",
     ungraded: 2,
     onTriage: fn(),
-    saved: "order",
-    onSaved: fn(),
     range: "today",
     view: "list",
     onRangeChange: fn(),
@@ -41,9 +39,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Today's order with today's scope under the switches. */
-export const TodaysOrder: Story = {
-  name: "Today's Order",
+/** Today with today's scope under the switches. */
+export const Today: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole("region", { name: "Today's scope" }),
@@ -51,10 +48,9 @@ export const TodaysOrder: Story = {
   },
 };
 
-/** Waiting on me has no day's scope. */
-export const WaitingOnMe: Story = {
-  name: "Waiting on Me",
-  args: { saved: "waiting", dayScope: null },
+/** Without a scope, as before the worklist is read, no scope panel shows. */
+export const NoScope: Story = {
+  args: { dayScope: null },
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).queryByRole("region", { name: "Today's scope" }),

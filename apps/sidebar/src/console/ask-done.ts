@@ -24,6 +24,24 @@ export class AskDone {
     };
   }
 
+  /** The asks that are tasks, as tasks. */
+  static tasks(rows: readonly BeamRow[] | null): WorkItem[] {
+    return (rows ?? []).flatMap((r) => {
+      const task = AskDone.task(r.item);
+      return task ? [task] : [];
+    });
+  }
+
+  /**
+   * The refs of the tasks a question waits on. A question about a task
+   * shows on the task's card, never as a row of its own.
+   */
+  static answering(rows: readonly BeamRow[] | null): string[] {
+    return (rows ?? []).flatMap((r) =>
+      r.item.kind !== "task" && r.item.ref ? [r.item.ref] : [],
+    );
+  }
+
   /**
    * Which asks marked done here stay hidden, from when each Done went out
    * (by task ref) and Commander's requests. From the phone, Done is queued

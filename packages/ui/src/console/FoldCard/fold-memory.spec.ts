@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { HaulDetails } from "./haul-details";
+import { FoldMemory } from "./fold-memory";
+
+const KEY = "atlas.console.standupDetails";
 
 const memory = () => {
   const kept = new Map<string, string>();
@@ -10,14 +12,14 @@ const memory = () => {
   };
 };
 
-describe("HaulDetails", () => {
+describe("FoldMemory", () => {
   test("is closed until the reader opens it, and remembers both choices", () => {
     const storage = memory();
-    expect(HaulDetails.read(storage)).toBe(false);
-    HaulDetails.write(true, storage);
-    expect(HaulDetails.read(storage)).toBe(true);
-    HaulDetails.write(false, storage);
-    expect(HaulDetails.read(storage)).toBe(false);
+    expect(FoldMemory.read(KEY, storage)).toBe(false);
+    FoldMemory.write(KEY, true, storage);
+    expect(FoldMemory.read(KEY, storage)).toBe(true);
+    FoldMemory.write(KEY, false, storage);
+    expect(FoldMemory.read(KEY, storage)).toBe(false);
   });
 
   test("stays closed and does not throw when storage is missing or blocked", () => {
@@ -29,9 +31,9 @@ describe("HaulDetails", () => {
         throw new Error("blocked");
       },
     };
-    expect(HaulDetails.read(blocked)).toBe(false);
-    expect(() => HaulDetails.write(true, blocked)).not.toThrow();
-    expect(HaulDetails.read(null)).toBe(false);
-    expect(() => HaulDetails.write(true, null)).not.toThrow();
+    expect(FoldMemory.read(KEY, blocked)).toBe(false);
+    expect(() => FoldMemory.write(KEY, true, blocked)).not.toThrow();
+    expect(FoldMemory.read(KEY, null)).toBe(false);
+    expect(() => FoldMemory.write(KEY, true, null)).not.toThrow();
   });
 });

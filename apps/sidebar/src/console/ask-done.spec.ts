@@ -84,3 +84,23 @@ describe("AskDone", () => {
     expect(AskDone.open(null, new Set(["db:01aa"]))).toBeNull();
   });
 });
+
+describe("AskDone lists", () => {
+  const row = (item: WaitingItem): BeamRow => ({ item, client: null });
+  const rows = [
+    row({ kind: "task", ref: "db:1", ask: "Sign the cut-over" }),
+    row({ kind: "atlas", id: "q-1", ref: "db:2", ask: "Which region?" }),
+    row({ kind: "atlas", id: "q-2", ask: "No task" }),
+    row({ kind: "herdr", id: "laptop/t2", ask: "Approve?" }),
+  ];
+
+  it("keeps the asks that are tasks as work", () => {
+    expect(AskDone.tasks(rows).map((t) => t.ref)).toEqual(["db:1"]);
+    expect(AskDone.tasks(null)).toEqual([]);
+  });
+
+  it("names the tasks a question waits on, for their cards", () => {
+    expect(AskDone.answering(rows)).toEqual(["db:2"]);
+    expect(AskDone.answering(null)).toEqual([]);
+  });
+});

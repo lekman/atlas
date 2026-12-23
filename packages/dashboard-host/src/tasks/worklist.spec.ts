@@ -38,7 +38,7 @@ const worklist = (database: FakeDatabase) => {
 describe("Worklist", () => {
   test("merges Dashboard.md with the database's clients, which replace their groups", async () => {
     const database = new FakeDatabase(TASKS, (_tool, args) =>
-      args.states
+      args.states || args.text
         ? { items: [] }
         : {
             items: [
@@ -47,6 +47,7 @@ describe("Worklist", () => {
           },
     );
     const document = await worklist(database).source.document();
+    expect(document.questions).toEqual([]);
     expect(document.vault).toBe("vault");
     expect(document.syncedAt).toBe(`${at.toISOString().slice(0, 19)}+00:00`);
     expect(document.sourceModifiedAt).toBe("2025-12-06T05:46:40+00:00");

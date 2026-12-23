@@ -1,9 +1,8 @@
 import type { DayStates, DayView } from "@atlas/starmap-ui";
 
 import { RadarDayProgress } from "../RadarDayProgress";
-import { RadarDaysHaul } from "../RadarDaysHaul";
 import { RadarStandup } from "../RadarStandup";
-import { type LiveHaul, RadarProgress } from "../radar-day";
+import { RadarProgress } from "../radar-day";
 import { IntentionButton, type IntentionButtonProps } from "./IntentionButton";
 
 /** What the strip at the top of Missions draws from. */
@@ -14,10 +13,6 @@ export interface MissionsDayStripProps {
   states: DayStates;
   /** When the task states were last read, or null when no read is recent. */
   statesAt: Date | null;
-  /** The haul so far from the task log, until the wrap runs; null while it is read. */
-  live: LiveHaul | null;
-  /** A client's name, by its key. */
-  clientName(client: string): string;
   /** True when the strip is narrowed to one client, so the brief's sentence on the whole day's load is left out. */
   scoped?: boolean;
   /** What shows in place of progress before the day report has answered or when it failed, and above a kept brief when a new read failed; null when it has answered. */
@@ -27,18 +22,15 @@ export interface MissionsDayStripProps {
 }
 
 /**
- * The day at the top of Missions: progress on the morning brief with its
- * load sentence across the width, then the stand-up beside the day's
- * haul. The haul counts from the task log during the day and shows the
- * wrap once it has run. Without a brief, the progress is left out and the
- * stand-up and the haul still show; on a phone the cards stack.
+ * The day at the top of the task list: progress on the morning brief with
+ * its load sentence, then the stand-up, folded to its intention. Without a
+ * brief, the progress is left out and the stand-up still shows. The day's
+ * finished work is in the list itself, with done tasks shown.
  */
 export function MissionsDayStrip({
   day,
   states,
   statesAt,
-  live,
-  clientName,
   scoped = false,
   dayNote = null,
   intention = null,
@@ -68,22 +60,8 @@ export function MissionsDayStrip({
           {dayNote ?? "The morning brief has not run today."}
         </p>
       )}
-      <div className="console-radar-columns">
-        {day?.standup ? (
-          <div>
-            <RadarStandup standup={day.standup} />
-            {ask}
-          </div>
-        ) : (
-          ask
-        )}
-        <RadarDaysHaul
-          wrap={day?.wrap ?? null}
-          clientName={clientName}
-          live={live}
-          states={states}
-        />
-      </div>
+      {day?.standup ? <RadarStandup standup={day.standup} /> : null}
+      {ask}
     </div>
   );
 }

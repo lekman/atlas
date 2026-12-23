@@ -12,11 +12,11 @@ const meta = {
   title: "Components/Console App/Missions Day Strip Section",
   tags: ["autodocs"],
   component: MissionsDayStripSection,
-  args: fromConsole,
+  args: { ...fromConsole, pane: "tasks" },
   argTypes: consoleArgTypes,
   render: () => (
     <StoryConsole section="missions">
-      {(state) => <MissionsDayStripSection state={state} />}
+      {(state) => <MissionsDayStripSection state={state} pane="tasks" />}
     </StoryConsole>
   ),
 } satisfies Meta<typeof MissionsDayStripSection>;
@@ -24,7 +24,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The day on the invented data: progress on the brief, the stand-up and the haul. */
+/** The day on the invented data: the pane switch, then progress on the brief and the stand-up. */
 export const OnTheDay: Story = {
   name: "On the Day",
   play: async ({ canvasElement }) => {

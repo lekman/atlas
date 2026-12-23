@@ -1,7 +1,6 @@
 import type { Runtime } from "@atlas/runtime";
 import {
   type MissionsFilter,
-  type MissionsListProps,
   type MissionsPane,
   type MissionsView,
   type Range,
@@ -17,14 +16,11 @@ import { useStored } from "../useStored";
 import { ConsoleStorage } from "./console-storage";
 import { useKeptText } from "./useKeptText";
 
-/** A saved filter on Missions: today's order, waiting on me, or all open. */
-type SavedFilter = NonNullable<MissionsListProps["saved"]>;
-
 /** The filter Missions opens with: open tasks only, none done or waiting on a merge. */
 const OPEN_ONLY: MissionsFilter = { done: false, waiting: false };
 
 /**
- * Missions' state: the saved filter, the pane, the range and view shown, the search, the filter and
+ * Missions' state: the pane, the range and view shown, the search, the filter and
  * the folded groups, and the task open with its details page, its pull
  * requests, Jira's statuses and Commander's latest word on it. The task
  * open is kept on this device, so a reload opens it again; a kept task
@@ -39,7 +35,6 @@ export function useMissions(
 ) {
   const jira = useStored(runtime, "board/jira", jiraStatuses);
   const detailsIndex = useStored(runtime, "board/details", readDetailsIndex);
-  const [saved, setSaved] = useState<SavedFilter>("open");
   const [range, setRange] = useState<Range>("today");
   const [pane, setPane] = useState<MissionsPane>("tasks");
   const [view, setView] = useState<MissionsView>("list");
@@ -53,9 +48,6 @@ export function useMissions(
   const pulls = usePullRequests(runtime, reading);
   const latest = task ? commander.latest(task.ref) : null;
   return {
-    /** The saved filter: today's order, waiting on me, or all open. */
-    saved,
-    setSaved,
     /** The pane shown: the task list, or the meetings, tickets or finance. */
     pane,
     setPane,

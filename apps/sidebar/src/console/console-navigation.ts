@@ -10,8 +10,6 @@ export interface NavigationTargets {
   section: Section;
   setSection: (section: Section) => void;
   setRange: (range: Range) => void;
-  /** Puts Missions on All open, where the range shows every task. */
-  showAllOpen: () => void;
   /** Puts Missions on its task list, from any other pane. */
   showTasks: () => void;
   /** Opens a task in Missions by its key, or closes it. */
@@ -39,11 +37,10 @@ export interface NavigationTargets {
 export class ConsoleNavigation {
   /** The moves, bound to the state they change. */
   static of(to: NavigationTargets) {
-    /** Missions on All open and the range that shows the task, with the task open in front of triage. */
+    /** Missions on the range that shows the task, with the task open in front of triage. */
     const showTask = (task: WorkItem) => {
       to.closeTriage();
       to.showTasks();
-      to.showAllOpen();
       to.setRange(TaskMenu.rangeOf(task.band));
       to.setSection("missions");
       to.setTask(taskKey(task));

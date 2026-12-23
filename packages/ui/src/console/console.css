@@ -4206,8 +4206,8 @@ button.console-chat-ask-option:hover:not(:disabled) {
   flex: none;
 }
 
-/* The haul's heading row: the heading at the start, the fold button at the end, on one line even at 320 px. */
-.console-haul-head {
+/* A folded card's heading row: the heading at the start, the fold button at the top right, on one line even at 320 px. */
+.console-fold-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4215,11 +4215,11 @@ button.console-chat-ask-option:hover:not(:disabled) {
   min-width: 0;
 }
 
-.console-haul-head h2 {
+.console-fold-head h2 {
   min-width: 0;
 }
 
-.console-haul-toggle {
+.console-fold-toggle {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -4235,32 +4235,42 @@ button.console-chat-ask-option:hover:not(:disabled) {
   cursor: pointer;
 }
 
-.console-haul-toggle:hover {
+.console-fold-toggle:hover {
   text-decoration: underline;
 }
 
-.console-haul-toggle svg {
+.console-fold-toggle svg {
   transition: transform 150ms ease;
 }
 
-.console-haul-toggle[aria-expanded="true"] svg {
+.console-fold-toggle[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .console-haul-toggle svg {
+  .console-fold-toggle svg {
     transition: none;
   }
 }
 
-.console-haul-details {
+.console-fold-details {
   display: grid;
   gap: 8px;
   min-width: 0;
 }
 
-.console-haul-details[hidden] {
+.console-fold-details[hidden] {
   display: none;
+}
+
+/* The stand-up's intention, with its virtue as a badge that wraps with the words on a phone. */
+.console-standup-intention {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.console-standup-intention .console-badge {
+  display: inline-block;
 }
 
 .console-radar-card h3 {
@@ -4296,6 +4306,21 @@ button.console-chat-ask-option:hover:not(:disabled) {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
+}
+
+/* The title's line: Progress at the start, when the states were read at the top right. */
+.console-radar-progress-title {
+  display: flex;
+  flex-basis: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.console-radar-progress-title .console-radar-live {
+  color: var(--label);
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .console-radar-progress-head p {
@@ -4361,15 +4386,6 @@ button.console-chat-ask-option:hover:not(:disabled) {
   height: 8px;
   margin-right: 6px;
   border-radius: 2px;
-}
-
-.console-radar-legend .console-radar-live {
-  margin-left: auto;
-  color: var(--label);
-}
-
-.console-radar-legend .console-radar-live::before {
-  display: none;
 }
 
 .console-radar-order,

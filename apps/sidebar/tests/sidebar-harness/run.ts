@@ -15,7 +15,6 @@
 import { chromium } from "playwright";
 
 import { wrapPage } from "../../scripts/harness-runtime";
-import { checkAsks } from "./asks";
 import { checkBoards } from "./boards";
 import { readBuild } from "./build";
 import { checkDetails } from "./details";
@@ -38,7 +37,6 @@ try {
     const check = { tab, at: `${width}px`, problems };
     await checkRender(check);
     await checkSettings(check);
-    await checkAsks(check);
     await checkDetails(check);
     await checkBoards(check);
     await checkWrites(check);

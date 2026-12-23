@@ -1,9 +1,8 @@
-import type { DayStates, DayView } from "@atlas/starmap-ui";
+import type { DayView } from "@atlas/starmap-ui";
 import type { ReactNode } from "react";
 import type { WorkItem } from "../../sidebar/worklist/model";
 import type { MenuItem } from "../ConsoleMenu";
 import type { MissionsView, Range } from "../missions";
-import type { SavedView } from "./saved-views";
 
 /** What the filter menu shows or hides. Both start off, as in the sidebar. */
 export interface MissionsFilter {
@@ -64,15 +63,12 @@ export interface MissionsListProps {
   onFilter?(filter: MissionsFilter): void;
   /** Called with the systems to fold: all of them, or none to expand all. */
   onFold?(folded: ReadonlySet<string>): void;
-  /** The saved filter shown: today's order, waiting on me, or all open. All open when left out. */
-  saved?: SavedView;
-  onSaved?(saved: SavedView): void;
-  /** The morning brief, for today's order, or null when it has not run. */
+  /** The morning brief, whose order Today keeps, or null when it has not run. */
   brief?: DayView["brief"] | null;
-  /** Each task's state now, by task id, for where each task of the order stands. */
-  states?: DayStates;
   /** The asks that wait on the reader and are tasks. */
   waiting?: readonly WorkItem[];
+  /** The refs of the tasks an agent's question waits on; each card says so. */
+  answering?: readonly string[];
   /** Called when the reader marks an ask done; each ask's row gets Done. */
   onDoneAsk?(task: WorkItem): void;
   /** The ref of the ask being marked done now, or null; every Done waits while one runs. */

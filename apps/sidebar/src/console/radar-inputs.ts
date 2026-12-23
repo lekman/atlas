@@ -38,21 +38,35 @@ export class RadarInputs {
     return out;
   }
 
+  /** The refs of the tasks the worklist left out as questions, or none when it names none. */
+  static questions(doc: unknown): string[] {
+    const list = (doc as { questions?: unknown } | null)?.questions;
+    return Array.isArray(list)
+      ? list.filter((ref): ref is string => typeof ref === "string")
+      : [];
+  }
+
   /**
    * The day narrowed to the clients kept: the order and the wrap's lists
-   * hold only their tasks. The brief's load and the stand-up are the whole
-   * day's, so they stay as they are.
+   * hold only their tasks. The order also leaves out the tasks that are
+   * questions for the operator (`questions`, by ref), so progress counts
+   * work only. The brief's load and the stand-up are the whole day's, so
+   * they stay as they are.
    */
   static scopeDay(
     day: DayView | null,
     keep: (clientId: string) => boolean,
+    questions: readonly string[] = [],
   ): DayView | null {
     if (!day) return null;
     const out: DayView = { ...day };
+    const asked = new Set(questions);
     if (day.brief)
       out.brief = {
         ...day.brief,
-        planned: day.brief.planned.filter((t) => keep(t.clientId)),
+        planned: day.brief.planned.filter(
+          (t) => keep(t.clientId) && !asked.has(`db:${t.id}`),
+        ),
       };
     if (day.wrap)
       out.wrap = {

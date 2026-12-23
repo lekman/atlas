@@ -11,6 +11,8 @@ export interface MissionsSearchProps {
   counts: { done: number; waiting: number };
   /** The grid has no system groups, so folding is off there. */
   view: MissionsView;
+  /** True when the list keeps one order with no system groups, as Today does with a brief. */
+  flat?: boolean;
   /** The systems shown in the list, for "Collapse to systems". */
   systems: readonly string[];
   onQuery?(query: string): void;
@@ -25,6 +27,7 @@ export function MissionsSearch({
   filter,
   counts,
   view,
+  flat = false,
   systems,
   onQuery,
   onFilter,
@@ -45,13 +48,18 @@ export function MissionsSearch({
     {
       label: "Collapse to systems",
       divider: true,
-      disabled: view === "grid",
-      hint: view === "grid" ? "The grid has no system groups" : undefined,
+      disabled: view === "grid" || flat,
+      hint:
+        view === "grid"
+          ? "The grid has no system groups"
+          : flat
+            ? "Today keeps the brief's order, with no system groups"
+            : undefined,
       onSelect: () => onFold?.(new Set(systems)),
     },
     {
       label: "Expand all",
-      disabled: view === "grid",
+      disabled: view === "grid" || flat,
       onSelect: () => onFold?.(new Set()),
     },
   ];
