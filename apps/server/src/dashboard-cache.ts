@@ -43,15 +43,15 @@ export class DashboardCache implements DashboardHost {
     if (!kept || this.now() >= kept.until + STALE_FOR)
       return this.#waited(fresh);
     fresh.then(
-      (answer) => answer.ok || this.#failed(tool, answer.message),
-      (error: unknown) => this.#failed(tool, String(error)),
+      (answer) => answer.ok || this.#failed(tool, kept, answer.message),
+      (error: unknown) => this.#failed(tool, kept, String(error)),
     );
     return kept.answer;
   }
 
-  /** Drops the old copy after a refresh fails, so the next page sees the error. */
-  #failed(tool: DashboardTool, reason: string): void {
-    this.#kept.delete(tool);
+  /** Drops the old copy after a refresh fails, so the next page sees the error; a newer copy stays. */
+  #failed(tool: DashboardTool, old: unknown, reason: string): void {
+    if (this.#kept.get(tool) === old) this.#kept.delete(tool);
     console.error(`dashboard ${tool} refresh failed: ${reason}`);
   }
 

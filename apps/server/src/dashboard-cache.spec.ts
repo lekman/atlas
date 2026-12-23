@@ -141,4 +141,27 @@ describe("the dashboard cache", () => {
     clock.now = 10_000 + 10_000 + 5 * 60_000;
     expect(await cache.call("worklist", {})).toEqual(good(4));
   });
+
+  test("a refresh that fails after a write leaves the newer copy", async () => {
+    const refresh = Promise.withResolvers<DashboardAnswer>();
+    let call = 0;
+    const host: DashboardHost = {
+      call: async (tool) => {
+        call += 1;
+        if (tool === "worklist" && call === 2) return refresh.promise;
+        return good(call);
+      },
+      close: async () => undefined,
+    };
+    const clock = { now: 0 };
+    const cache = new DashboardCache(host, () => clock.now);
+    await cache.call("worklist", {});
+    clock.now = 10_000;
+    expect(await cache.call("worklist", {})).toEqual(good(1));
+    await cache.call("task_done", { id: "one" });
+    expect(await cache.call("worklist", {})).toEqual(good(4));
+    refresh.resolve(failed);
+    await Bun.sleep(0);
+    expect(await cache.call("worklist", {})).toEqual(good(4));
+  });
 });

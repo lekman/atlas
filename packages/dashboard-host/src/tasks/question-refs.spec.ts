@@ -101,4 +101,22 @@ describe("QuestionRefs", () => {
     await kept.of(search, "kestrel", "2026-10-19", "db-b");
     expect(searches).toBeGreaterThan(afterRetry);
   });
+
+  test("drops an old day's refs once they are past their time", async () => {
+    const clock = { now: 0 };
+    const kept = new KeptQuestionRefs(() => clock.now);
+    let searches = 0;
+    const search = async () => {
+      searches += 1;
+      return [];
+    };
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
+    clock.now = 300_000;
+    await kept.of(search, "kestrel", "2026-10-20", "db-a");
+    clock.now = 300_001;
+    const before = searches;
+    await kept.of(search, "kestrel", "2026-10-20", "db-a");
+    expect(searches).toBe(before);
+    expect(kept.size).toBe(1);
+  });
 });
