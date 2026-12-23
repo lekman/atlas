@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.64.0](https://github.com/lekman/atlas/compare/v0.63.0...v0.64.0) (2026-12-23)
+
+
+### Features
+
+* **server:** every new agent question reaches Commander as a message ([#556](https://github.com/lekman/atlas/issues/556)) ([2828986](https://github.com/lekman/atlas/commit/2828986a6db9ee8687eb38333f0238fb35e5d17a))
+
 ## [0.63.0](https://github.com/lekman/atlas/compare/v0.62.0...v0.63.0) (2026-12-22)
 
 
