@@ -1,7 +1,7 @@
 import type { TaskDatabase, TasksConfiguration } from "../core/types";
 import type { DetailsIndex } from "./details-index";
 import { PythonData } from "./python-data";
-import { QuestionRefs } from "./question-refs";
+import { KeptQuestionRefs } from "./question-refs";
 import { TaskItems } from "./task-items";
 
 /** The database's status as the worklist names it. */
@@ -12,11 +12,18 @@ export class TaskReads {
   /**
    * @param database the task database
    * @param details the details pages' index, for each item's page
+   * @param now the clock, in milliseconds
    */
   constructor(
     private readonly database: TaskDatabase,
     private readonly details: DetailsIndex,
-  ) {}
+    now: () => number = Date.now,
+  ) {
+    this.asked = new KeptQuestionRefs(now);
+  }
+
+  /** Each client's question refs, kept for a few minutes. */
+  private readonly asked: KeptQuestionRefs;
 
   /** Every configured client's items in the page's shape, the database's status, and the refs of the questions left out. */
   async items(
@@ -30,10 +37,11 @@ export class TaskReads {
     const clients = PythonData.entries(configuration.clients);
     for (const [clientId, customer] of clients) {
       // An agent's to-do for the operator is a question, so it is not listed as work.
-      const questions = await QuestionRefs.of(
+      const questions = await this.asked.of(
         (args) => this.search(configuration, args),
         clientId,
         today,
+        configuration.url,
       );
       asked.push(...questions);
       for (const states of [null, ["done"]]) {
@@ -72,10 +80,11 @@ export class TaskReads {
     for (const [clientId, customer] of PythonData.entries(
       configuration.clients,
     )) {
-      const questions = await QuestionRefs.of(
+      const questions = await this.asked.of(
         (args) => this.search(configuration, args),
         clientId,
         today,
+        configuration.url,
       );
       for (const task of await this.search(configuration, {
         clientId,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { QuestionRefs } from "./question-refs";
+import { KeptQuestionRefs, QuestionRefs } from "./question-refs";
 
 describe("QuestionRefs", () => {
   test("finds open questions at any date and closed ones from two weeks back to a month ahead", async () => {
@@ -58,5 +58,65 @@ describe("QuestionRefs", () => {
       "2026-10-01",
     );
     expect(found).toHaveLength(200);
+  });
+
+  test("keeps a client's refs for five minutes, so the worklist and the Log search once", async () => {
+    const clock = { now: 0 };
+    let searches = 0;
+    const kept = new KeptQuestionRefs(() => clock.now);
+    const search = async () => {
+      searches += 1;
+      return [{ id: "q1" }];
+    };
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
+    clock.now = 299_999;
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
+    expect(searches).toBe(2);
+    clock.now = 300_000;
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
+    expect(searches).toBe(4);
+  });
+
+  test("shares a search that is running, keeps databases apart and forgets a failed search", async () => {
+    let searches = 0;
+    let fail = true;
+    const kept = new KeptQuestionRefs(() => 0);
+    const search = async () => {
+      searches += 1;
+      if (fail) throw new Error("the database did not answer");
+      return [];
+    };
+    const both = [
+      kept.of(search, "kestrel", "2026-10-19", "db-a"),
+      kept.of(search, "kestrel", "2026-10-19", "db-a"),
+    ];
+    expect((await Promise.allSettled(both)).map((r) => r.status)).toEqual([
+      "rejected",
+      "rejected",
+    ]);
+    expect(searches).toBe(1);
+    fail = false;
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
+    const afterRetry = searches;
+    await kept.of(search, "kestrel", "2026-10-19", "db-b");
+    expect(searches).toBeGreaterThan(afterRetry);
+  });
+
+  test("drops an old day's refs once they are past their time", async () => {
+    const clock = { now: 0 };
+    const kept = new KeptQuestionRefs(() => clock.now);
+    let searches = 0;
+    const search = async () => {
+      searches += 1;
+      return [];
+    };
+    await kept.of(search, "kestrel", "2026-10-19", "db-a");
+    clock.now = 300_000;
+    await kept.of(search, "kestrel", "2026-10-20", "db-a");
+    clock.now = 300_001;
+    const before = searches;
+    await kept.of(search, "kestrel", "2026-10-20", "db-a");
+    expect(searches).toBe(before);
+    expect(kept.size).toBe(1);
   });
 });

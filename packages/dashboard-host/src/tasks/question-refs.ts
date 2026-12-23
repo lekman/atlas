@@ -78,3 +78,54 @@ export class QuestionRefs {
     );
   }
 }
+
+/** How long a client's question refs are kept. */
+const KEPT_FOR = 5 * 60_000;
+
+/**
+ * One client's question refs, kept for five minutes: the worklist and the
+ * Log both ask, and each search takes several calls to the task database.
+ * Reads that ask together share one search, and a failed search is not kept.
+ */
+export class KeptQuestionRefs {
+  readonly #kept = new Map<
+    string,
+    { at: number; refs: Promise<Set<string>> }
+  >();
+
+  /** How many clients' refs are kept now. */
+  get size(): number {
+    return this.#kept.size;
+  }
+
+  /** Drops the entries older than KEPT_FOR; a search that is still running is younger. */
+  #forgetOld(): void {
+    for (const [key, entry] of this.#kept)
+      if (this.now() - entry.at >= KEPT_FOR) this.#kept.delete(key);
+  }
+
+  /** @param now the clock, in milliseconds */
+  constructor(private readonly now: () => number = Date.now) {}
+
+  /** The refs from the last five minutes in this database, or a new search. */
+  of(
+    search: TaskSearch,
+    clientId: string,
+    today: string,
+    database: string,
+  ): Promise<Set<string>> {
+    const key = `${database} ${clientId} ${today}`;
+    const kept = this.#kept.get(key);
+    if (kept !== undefined && this.now() - kept.at < KEPT_FOR) return kept.refs;
+    this.#forgetOld();
+    const entry = {
+      at: this.now(),
+      refs: QuestionRefs.of(search, clientId, today),
+    };
+    this.#kept.set(key, entry);
+    entry.refs.catch(() => {
+      if (this.#kept.get(key) === entry) this.#kept.delete(key);
+    });
+    return entry.refs;
+  }
+}
