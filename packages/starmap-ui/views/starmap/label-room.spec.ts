@@ -29,17 +29,17 @@ describe("LabelRoom", () => {
 
   it("moves a label to the left of its body when the right is taken", () => {
     const settled = LabelRoom.settle([
-      label("first", "ship", 100, 100),
-      label("second", "ship", 120, 100),
+      label("first", "ship", 300, 100),
+      label("second", "ship", 320, 100),
     ]);
     expect(settled.map((l) => l.side)).toEqual(["right", "left"]);
   });
 
   it("leaves out a label with no room on either side, and keeps the client's name", () => {
     const settled = LabelRoom.settle([
-      label("task", "task", 100, 100),
-      label("Meridian Bank", "system", 100, 100),
-      label("ship", "ship", 100, 100),
+      label("task", "task", 400, 100),
+      label("Meridian Bank", "system", 400, 100),
+      label("ship", "ship", 400, 100),
     ]);
     expect(settled.map((l) => `${l.kind} ${l.side}`)).toEqual([
       "system right",
@@ -49,9 +49,9 @@ describe("LabelRoom", () => {
 
   it("puts the clearer of two labels of one kind first", () => {
     const settled = LabelRoom.settle([
-      label("faint", "planet", 100, 100, 0.3),
-      label("clear", "planet", 100, 100, 1),
-      label("third", "planet", 100, 100, 0.6),
+      label("faint", "planet", 400, 100, 0.3),
+      label("clear", "planet", 400, 100, 1),
+      label("third", "planet", 400, 100, 0.6),
     ]);
     expect(settled.map((l) => l.id)).toEqual(["clear", "third"]);
     expect(settled.find((l) => l.id === "clear")?.side).toBe("right");
@@ -63,6 +63,22 @@ describe("LabelRoom", () => {
     expect(LabelRoom.settle([meridian], [controls])).toEqual([
       { ...meridian, side: "left" },
     ]);
+  });
+
+  it("leaves out a label whose left side would cross the map's left edge", () => {
+    const settled = LabelRoom.settle([
+      label("Meridian Bank", "system", 50, 100),
+      label("Invoices", "ship", 50, 100),
+    ]);
+    expect(settled.map((l) => l.id)).toEqual(["Meridian Bank"]);
+  });
+
+  it("counts the lines a title wraps to at its spaces", () => {
+    const word = "w".repeat(20);
+    expect(LabelRoom.lines(`${word} ${word} ${word}`, 7)).toBe(3);
+    expect(LabelRoom.lines("Send October invoices", 7)).toBe(1);
+    expect(LabelRoom.lines("x".repeat(80), 7)).toBe(3);
+    expect(LabelRoom.lines(`go ${"x".repeat(40)}`, 7)).toBe(3);
   });
 
   it("sizes a long title to the wrap width and at most three lines", () => {

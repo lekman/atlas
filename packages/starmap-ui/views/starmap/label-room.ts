@@ -50,7 +50,8 @@ const SPACE = 4;
 /**
  * Keeps the labels on the Star Map apart, and clear of the panels over it.
  * Each label tries its own side first, then the other side of its body;
- * a label with room on neither side is left out for this frame. Clients
+ * a label with room on neither side is left out for this frame. The
+ * left side counts only when the label fits inside the map's left edge. Clients
  * are placed first, then agents, workstreams and tasks, and within a kind
  * the clearest label first, so a crowd drops tasks before it drops a
  * client. Sizes are estimated from the text, as the real ones are known
@@ -63,13 +64,36 @@ export class LabelRoom {
     height: number;
   } {
     const system = label.kind === "system";
-    const title = label.text.length * CHARACTER[system ? "system" : "title"];
+    const character = CHARACTER[system ? "system" : "title"];
+    const title = label.text.length * character;
     const detail = label.detail.length * CHARACTER.detail;
-    const lines = Math.min(LINES, Math.max(1, Math.ceil(title / WIDTH)));
+    const lines = Math.min(LINES, LabelRoom.lines(label.text, character));
     return {
       width: Math.min(WIDTH, Math.max(title, detail)) + PAD,
       height: lines * LINE[system ? "system" : "title"] + LINE.detail,
     };
+  }
+
+  /**
+   * How many lines a title takes when it wraps at spaces within the wrap
+   * width, as the browser wraps it; a word wider than a line breaks
+   * anywhere, so it takes as many lines as its width needs.
+   */
+  static lines(text: string, character: number): number {
+    const across = Math.floor(WIDTH / character);
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(" ")) {
+      const needed = used ? used + 1 + word.length : word.length;
+      if (needed <= across) {
+        used = needed;
+        continue;
+      }
+      const start = used ? 1 : 0;
+      lines += start + Math.ceil(word.length / across) - 1;
+      used = word.length % across || across;
+    }
+    return lines;
   }
 
   /** The box a label covers on one side of its body. */
@@ -106,10 +130,11 @@ export class LabelRoom {
           a.index - b.index,
       );
     for (const { label, index } of order) {
-      const side = (["right", "left"] as const).find(
-        (s) =>
-          !taken.some((t) => LabelRoom.overlap(t, LabelRoom.box(label, s))),
-      );
+      const side = (["right", "left"] as const).find((s) => {
+        const box = LabelRoom.box(label, s);
+        const inside = s === "right" || box.left >= 0;
+        return inside && !taken.some((t) => LabelRoom.overlap(t, box));
+      });
       if (!side) continue;
       taken.push(LabelRoom.box(label, side));
       kept.set(index, { ...label, side });

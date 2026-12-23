@@ -24,6 +24,13 @@ const scenes = (canvas: HTMLCanvasElement) => {
   }
 };
 
+/** The map's tools answered with the fleet of five clients and twenty agents, and the pilot's stats. */
+const fleet = () => storyRuntime(mapAnswering(storyMapStats, fleetDataset));
+
+/** A settings store that opens the map in one view, fresh for each story. */
+const opening = (view: StarMapSettings["view"]) =>
+  new MemorySettingsStore({ ...Settings.defaults(), view });
+
 /**
  * The whole console opened on the Map, drawn with the real renderer. It is
  * left out of the story tests for the reason the Star Map's Backdrop
@@ -31,23 +38,6 @@ const scenes = (canvas: HTMLCanvasElement) => {
  * map takes longer than a test may run. The Map Section's own stories test
  * the same console with a renderer that draws nothing.
  */
-/** The map's tools answered with the fleet of five clients and twenty agents. */
-const fleet = () =>
-  storyRuntime({
-    ...mapAnswering(storyMapStats),
-    "host:dashboard/atlas_map": () => ({
-      structuredContent: {
-        dataset: fleetDataset,
-        fetchedAt: STORY_NOW.toISOString(),
-        systems: {},
-      },
-    }),
-  });
-
-/** A settings store that opens the map in one view, fresh for each story. */
-const opening = (view: StarMapSettings["view"]) =>
-  new MemorySettingsStore({ ...Settings.defaults(), view });
-
 const meta = {
   title: "Pages/Console on the Map",
   tags: ["autodocs", "!test"],
