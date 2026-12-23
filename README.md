@@ -1,6 +1,6 @@
 # Atlas
 
-<img src="docs/images/atlas-banner.jpg" width="100%" alt="Atlas. Atlas holds up the sky, so your agents can work in it. Every agent in one view, and only the questions that need a human. Behind the words, an AI-generated picture: a stone Titan kneels on the edge of a planet and holds up a glass sphere of orbits and lights, while a small person stands on a hill and looks up at it.">
+<img src="docs/images/atlas-banner.jpg" width="100%" alt="Atlas. All your agents. One map. You only get the questions that need a human. Behind the words, an AI-generated picture: a stone Titan kneels on the edge of a planet and holds up a glass sphere of orbits and lights, while a small person stands on a hill and looks up at it.">
 
 In Greek mythology, Atlas is a Titan. He fought on the Titans' side against
 Zeus, and his punishment was to hold up the heavens for ever.
