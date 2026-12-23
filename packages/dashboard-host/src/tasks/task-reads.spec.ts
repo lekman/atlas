@@ -51,6 +51,7 @@ describe("TaskReads", () => {
           text: "A to-do for",
           states: ["done", "dropped"],
           scheduledFrom: "2026-11-27",
+          scheduledTo: "2027-01-10",
         },
       ],
       ["task_search", { clientId: "kestrel-freight", limit: 200 }],
