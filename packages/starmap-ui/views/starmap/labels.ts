@@ -1,5 +1,7 @@
 import type { LabelDraw, Vector } from "@atlas/starmap";
 
+import type { LabelSide } from "./label-room";
+
 /** A label where it shows on the canvas. */
 export interface PlacedLabel {
   id: string;
@@ -9,6 +11,8 @@ export interface PlacedLabel {
   x: number;
   y: number;
   opacity: number;
+  /** The side of its body the label hangs on; the right unless a crowd moved it. */
+  side?: LabelSide;
 }
 
 /** Places a frame's labels on the canvas, beside and above the body they name. */
@@ -45,8 +49,9 @@ export class LabelPlaces {
     return `${label.kind}:${label.id}`;
   }
 
-  /** The CSS transform that puts a label's corner beside its point. */
+  /** The CSS transform that puts a label's corner beside its point, on its side. */
   static transform(label: PlacedLabel): string {
-    return `translate(${label.x.toFixed(1)}px, ${label.y.toFixed(1)}px) translate(14px, -130%)`;
+    const across = label.side === "left" ? "calc(-100% - 14px)" : "14px";
+    return `translate(${label.x.toFixed(1)}px, ${label.y.toFixed(1)}px) translate(${across}, -130%)`;
   }
 }

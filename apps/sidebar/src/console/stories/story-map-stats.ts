@@ -42,12 +42,15 @@ export const storyMapStats: MapStatsView = {
   ],
 };
 
-/** The map tool's answer with `stats` as given. */
-export function mapAnswering(stats: unknown): Record<string, ToolHandler> {
+/** The map tool's answer with `stats` as given, on the sample dataset or another. */
+export function mapAnswering(
+  stats: unknown,
+  dataset: typeof sampleDataset = sampleDataset,
+): Record<string, ToolHandler> {
   return {
     "host:dashboard/atlas_map": () => ({
       structuredContent: {
-        dataset: sampleDataset,
+        dataset,
         fetchedAt: STORY_NOW.toISOString(),
         systems: {
           kestrel: "kestrel",
