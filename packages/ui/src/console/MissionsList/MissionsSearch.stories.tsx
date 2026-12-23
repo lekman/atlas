@@ -54,6 +54,21 @@ export const CollapseToSystems: Story = {
   },
 };
 
+/** Today in the brief's order has no system groups, so the fold actions are off. */
+export const FlatToday: Story = {
+  name: "Flat Today",
+  args: { flat: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Filter for the task list" }),
+    );
+    await expect(
+      canvas.getByRole("menuitem", { name: /^Collapse to systems/ }),
+    ).toHaveAttribute("aria-disabled", "true");
+  },
+};
+
 /** Done tasks shown, with words in the box. */
 export const ShowingDone: Story = {
   name: "Showing Done",

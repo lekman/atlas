@@ -61,6 +61,7 @@ export function MissionsList({
   const inScope = scoped(items);
   const inRange = TodayOrder.tasks(inScope, range, today, tomorrow, brief);
   const tasks = MissionsListRules.visible(inRange, filter, query, systemName);
+  const flat = range === "today" && Boolean(brief);
   const groups = groupBySystem(tasks);
   const asks = new Set(waiting.map((t) => t.ref));
   const row = (task: WorkItem) => (
@@ -101,6 +102,7 @@ export function MissionsList({
         filter={filter}
         counts={MissionsListRules.counts(inRange)}
         view={view}
+        flat={flat}
         systems={groups.map((g) => g.system)}
         onQuery={onQuery}
         onFilter={onFilter}
@@ -112,7 +114,7 @@ export function MissionsList({
         inRange={inRange.length}
         tasks={tasks}
         groups={groups}
-        ordered={range === "today" && Boolean(brief)}
+        ordered={flat}
         empty=""
         folded={folded}
         systemName={systemName}
