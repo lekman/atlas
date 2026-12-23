@@ -57,7 +57,7 @@ export function MissionsSection({ state }: MissionsSectionProps) {
   return (
     <>
       <Notes
-        alerts={[state.actions.error, askDone.error]}
+        alerts={[state.actions.error, askDone.error, triage.error]}
         notes={[menu.note]}
       />
       {pane !== "tasks" ? (

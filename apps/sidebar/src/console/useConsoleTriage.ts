@@ -19,13 +19,16 @@ export interface Grade {
 /**
  * Triage: Commander suggests a value and an effort for each ungraded
  * database task; the pane opens when the suggestions arrive, and saving
- * them closes it until something needs a triage again. The request saved
+ * them closes it until something needs a triage again. A request that
+ * fails, or waits for Commander longer than the time out, ends with a note
+ * and the button asks again. The request saved
  * is kept on this device, so its pane stays closed after a reload.
  */
 export function useConsoleTriage(
   runtime: Runtime,
   worklist: Worklist,
   commander: Commander,
+  now: Date = new Date(),
 ) {
   const ungraded = Triage.ungraded(worklist.doc?.items ?? []);
   const request = commander.latest("triage");
@@ -36,7 +39,7 @@ export function useConsoleTriage(
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const rows = Triage.rows(request, saved, ungraded);
-  const state = Triage.state(request, rows, ungraded);
+  const state = Triage.state(request, rows, ungraded, now);
   // Open the pane once, when this page sees the suggestions arrive.
   const [seenPending, setSeenPending] = useState<string | null>(null);
   useEffect(() => {
@@ -71,6 +74,8 @@ export function useConsoleTriage(
     request,
     rows,
     state,
+    /** Why the last triage did not arrive, or null. */
+    error: Triage.failure(request, state),
     /** Whether the pane shows, which needs suggestions to show. */
     showing: open && rows.length > 0,
     setOpen,
@@ -84,7 +89,8 @@ export function useConsoleTriage(
         setOpen(true);
         return true;
       }
-      if (state === "send") void commander.triage(ungraded.length);
+      if (state === "send" || state === "failed")
+        void commander.triage(ungraded.length);
       return false;
     },
   };

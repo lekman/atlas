@@ -41,7 +41,7 @@ export function useConsole(
 ) {
   const core = useConsoleCore(runtime, config, fixedNow);
   const { worklist, commander, items, relay, now } = core;
-  const triage = useConsoleTriage(runtime, worklist, commander);
+  const triage = useConsoleTriage(runtime, worklist, commander, now);
   const shields = useShields(runtime, worklist, relay, now);
   const log = useLogFeed(runtime);
   const frame = useFrameSettings();

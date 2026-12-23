@@ -60,11 +60,51 @@ describe("Triage", () => {
   it("offers to wait, to open, to send, or nothing", () => {
     const ungraded = [task("db:1")];
     const rows = Triage.rows(request(), null, ungraded);
-    expect(Triage.state(request({ state: "received" }), [], ungraded)).toBe(
-      "pending",
-    );
+    expect(
+      Triage.state(
+        request({ state: "received" }),
+        [],
+        ungraded,
+        new Date("2026-10-19T08:05:00Z"),
+      ),
+    ).toBe("pending");
     expect(Triage.state(request(), rows, ungraded)).toBe("ready");
     expect(Triage.state(request(), [], ungraded)).toBe("send");
     expect(Triage.state(null, [], [])).toBe("none");
+  });
+});
+
+describe("Triage that gets no answer", () => {
+  const ungraded = [task("db:1")];
+  const asked = request({
+    state: "received",
+    requestedAt: "2026-10-19T08:00:00Z",
+    suggestions: [],
+  });
+
+  it("waits for ten minutes, then fails and asks again", () => {
+    expect(
+      Triage.state(asked, [], ungraded, new Date("2026-10-19T08:09:00Z")),
+    ).toBe("pending");
+    const late = Triage.state(
+      asked,
+      [],
+      ungraded,
+      new Date("2026-10-19T08:11:00Z"),
+    );
+    expect(late).toBe("failed");
+    expect(Triage.failure(asked, late)).toContain("did not answer");
+  });
+
+  it("fails on a failed request, with its reason, while tasks wait", () => {
+    const failed = request({
+      state: "failed",
+      summary: "the bridge is down",
+      suggestions: [],
+    });
+    expect(Triage.state(failed, [], ungraded)).toBe("failed");
+    expect(Triage.failure(failed, "failed")).toContain("the bridge is down");
+    expect(Triage.state(failed, [], [])).toBe("none");
+    expect(Triage.failure(failed, "none")).toBeNull();
   });
 });

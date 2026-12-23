@@ -46,3 +46,14 @@ export const NothingToTriage: Story = {
   name: "Nothing to Triage",
   args: { triage: "none", ungraded: 0 },
 };
+
+/** The last triage got no answer in time: a red dot, and a press asks again. */
+export const Failed: Story = {
+  args: { triage: "failed", ungraded: 83 },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: /press to try again/ });
+    await userEvent.click(button);
+    await expect(args.onTriage).toHaveBeenCalled();
+  },
+};

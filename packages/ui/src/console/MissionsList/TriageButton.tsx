@@ -14,12 +14,14 @@ const triageHint: Record<TriageButtonState, string> = {
   pending:
     "Commander is suggesting grades; the Triage pane opens when they arrive",
   ready: "Open the Triage pane with Commander's suggestions",
+  failed: "Commander did not answer the last triage; press to ask again",
   none: "Nothing to triage: every open task has a value and an effort",
 };
 
 /**
  * The Triage button in the Missions heading, with the ungraded count. It
- * spins while Commander is suggesting grades.
+ * spins while Commander is suggesting grades, and shows a red dot when the
+ * last request failed or timed out, so a press asks again.
  */
 export function TriageButton({
   triage,
@@ -47,6 +49,10 @@ export function TriageButton({
         <span className="console-visually-hidden">, waiting for Commander</span>
       ) : triage === "ready" ? (
         <span className="console-visually-hidden">, suggestions ready</span>
+      ) : triage === "failed" ? (
+        <span className="console-visually-hidden">
+          , no answer, press to try again
+        </span>
       ) : null}
     </button>
   );
