@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { QuestionRefs } from "./question-refs";
 
 describe("QuestionRefs", () => {
-  test("finds open questions at any date and closed ones from the last two weeks", async () => {
+  test("finds open questions at any date and closed ones from two weeks back to a month ahead", async () => {
     const asked: Record<string, unknown>[] = [];
     const refs = await QuestionRefs.of(
       async (args) => {
@@ -22,7 +22,41 @@ describe("QuestionRefs", () => {
         text: "A to-do for",
         states: ["done", "dropped"],
         scheduledFrom: "2026-10-05",
+        scheduledTo: "2026-11-18",
       },
     ]);
+  });
+
+  test("asks a full answer again in two halves, so no closed question is cut off", async () => {
+    // 300 closed questions over ten days, 30 a day.
+    const all = Array.from({ length: 300 }, (_, i) => ({
+      id: `q${i}`,
+      day: `2026-10-${String(1 + Math.floor(i / 30)).padStart(2, "0")}`,
+    }));
+    const found = await QuestionRefs.closed(
+      async (args) =>
+        all
+          .filter(
+            (q) =>
+              q.day >= String(args.scheduledFrom) &&
+              q.day <= String(args.scheduledTo),
+          )
+          .slice(0, 200),
+      { limit: 200 },
+      "2026-10-01",
+      "2026-10-10",
+    );
+    expect(found).toHaveLength(300);
+  });
+
+  test("keeps what one day returns, even when it is full", async () => {
+    const day = Array.from({ length: 200 }, (_, i) => ({ id: `q${i}` }));
+    const found = await QuestionRefs.closed(
+      async () => day,
+      {},
+      "2026-10-01",
+      "2026-10-01",
+    );
+    expect(found).toHaveLength(200);
   });
 });
