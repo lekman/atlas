@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 440" width="1024" height="440" role="img" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
-<title>Placeholder for the Atlas picture</title>
-<rect width="1024" height="440" fill="#0d1117"/>
-<circle cx="512" cy="200" r="150" fill="none" stroke="#4493f8" stroke-width="3"/>
-<ellipse cx="512" cy="200" rx="150" ry="50" fill="none" stroke="#6e7681" stroke-width="1.5"/>
-<ellipse cx="512" cy="200" rx="60" ry="150" fill="none" stroke="#6e7681" stroke-width="1.5"/>
-<text x="512" y="400" font-size="22" fill="#9198a1" text-anchor="middle">Placeholder: the picture of Atlas holding up the sky goes here</text>
-</svg>

@@ -1,6 +1,6 @@
 # Atlas
 
-<img src="docs/images/atlas-banner.svg" width="100%" alt="Atlas, a Titan, stands on a mountain and holds up a glass sphere full of stars and orbits">
+<img src="docs/images/atlas-banner.jpg" width="100%" alt="An AI-generated picture: Atlas, a stone Titan, kneels on the edge of a planet and holds up a glass sphere of orbits and lights, while a small person stands on a hill and looks up at it">
 
 **Atlas holds up the sky, so your agents can work in it.**
 
@@ -241,3 +241,5 @@ See [Maintainers](MAINTAINERS.md).
 ## Licence
 
 [MIT](LICENSE)
+
+The picture at the top was made with AI (Higgsfield) for this repository.
