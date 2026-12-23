@@ -1,25 +1,18 @@
 import type { WorkItem } from "../../sidebar/worklist/model";
 import { TaskRow } from "../TaskRow";
 import { MissionsListRules } from "./missions-list";
-import { type OrderPlace, SavedViews } from "./saved-views";
 import type { MissionsListProps } from "./types";
 
-/** One task of the Missions list, with what the saved filter adds to its row. */
+/** One task of the Missions list, with what Missions adds to its row. */
 export interface MissionsTaskRowProps
   extends Pick<MissionsListProps, "mondayPrefix" | "onSelect" | "onDoneAsk">,
     Required<
       Pick<
         MissionsListProps,
-        | "saved"
-        | "selectedKey"
-        | "actionsFor"
-        | "actionsFooterFor"
-        | "completing"
+        "selectedKey" | "actionsFor" | "actionsFooterFor" | "completing"
       >
     > {
   task: WorkItem;
-  /** Today's order, or null when the morning brief has not run. */
-  order: readonly OrderPlace[] | null;
   /** The refs of the asks that wait on the reader. */
   asks: ReadonlySet<string | undefined>;
   /** The refs of the tasks an agent's question waits on. */
@@ -27,15 +20,12 @@ export interface MissionsTaskRowProps
 }
 
 /**
- * A Missions task row. In today's order the task's place, standing and
- * reason sit under its title, and "Waiting for an answer" when an agent's
- * question waits on it; an ask that waits on the reader has Done beside
- * the menu, which completes its task today.
+ * A Missions task row. "Waiting for an answer" sits under its title when
+ * an agent's question waits on it; a task that waits on the reader has
+ * Done beside the menu, which completes it today.
  */
 export function MissionsTaskRow({
   task,
-  saved,
-  order,
   asks,
   answering = [],
   selectedKey,
@@ -47,13 +37,8 @@ export function MissionsTaskRow({
   completing,
 }: MissionsTaskRowProps) {
   const key = MissionsListRules.taskKey(task);
-  const place = saved === "order" ? SavedViews.place(order, task) : null;
-  const note = [
-    place ? SavedViews.note(place) : null,
-    task.ref && answering.includes(task.ref) ? "Waiting for an answer" : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const note =
+    task.ref && answering.includes(task.ref) ? "Waiting for an answer" : null;
   return (
     <TaskRow
       task={task}

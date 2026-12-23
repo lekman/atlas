@@ -339,7 +339,6 @@
       "packages/ui/src/console/QuestionForm/QuestionField.stories.tsx",
       "packages/ui/src/console/QuestionForm/index.stories.tsx",
       "packages/ui/src/console/RadarDayProgress/index.stories.tsx",
-      "packages/ui/src/console/RadarDaysHaul/index.stories.tsx",
       "packages/ui/src/console/RadarMeetingDetail/index.stories.tsx",
       "packages/ui/src/console/RadarStandup/index.stories.tsx",
       "packages/ui/src/console/ShieldDetail/index.stories.tsx",

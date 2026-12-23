@@ -36,11 +36,10 @@ function Notes({
 }
 
 /**
- * Missions: the worklist by saved filter or range, with a failed action or
- * copy above it. Today's order comes from the day report and Waiting on me
- * from the asks that are tasks, with Done on each, as Radar has them.
- * The day's strip sits under the heading: progress on the brief, the
- * stand-up and the haul, counted from the task log until the wrap runs.
+ * Missions: the worklist by range, with a failed action or copy above it.
+ * Today keeps the day report's order, and a task that waits on the reader
+ * has Done. Under the heading come the pane switch and, on the task list,
+ * the day: progress on the brief, counting work only, and the stand-up.
  * Opening a task closes the triage pane and the copy note; the Triage
  * button opens Commander's suggestions or asks for them. The meetings,
  * the tickets and the finance pack show in place of the list on their panes.
@@ -103,13 +102,7 @@ export function MissionsSection({ state }: MissionsSectionProps) {
           onQuery={missions.setQuery}
           onFilter={missions.setFilter}
           onFold={missions.setFolded}
-          saved={missions.saved}
-          onSaved={(next) => {
-            missions.setSaved(next);
-            missions.setSelected(null);
-          }}
           brief={radar.day?.brief ?? null}
-          states={radar.states}
           waiting={waiting}
           answering={answering}
           onDoneAsk={(task) => {

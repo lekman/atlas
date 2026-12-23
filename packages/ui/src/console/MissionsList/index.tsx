@@ -6,17 +6,11 @@ import { MissionsSearch } from "./MissionsSearch";
 import { MissionsTaskRow } from "./MissionsTaskRow";
 import { MissionsTasks } from "./MissionsTasks";
 import { MissionsListRules } from "./missions-list";
-import { SavedViews } from "./saved-views";
+import { TodayOrder } from "./today-order";
 import type { MissionsListProps } from "./types";
 
 export { matchesQuery, taskKey } from "./missions-list";
-export {
-  type OrderPlace,
-  type SavedView,
-  SavedViews,
-  savedViewNames,
-  savedViews,
-} from "./saved-views";
+export { TodayOrder } from "./today-order";
 export type {
   MissionsFilter,
   MissionsListProps,
@@ -24,12 +18,11 @@ export type {
 } from "./types";
 
 /**
- * The Missions list: the saved filter, range, view, today's scope and the
- * Triage button, then a search box and the filter menu, then the tasks by
- * system (each group can fold) or in the four Covey quadrants. Today's
- * order keeps the brief's order in the list, with each task's place and
- * reason under it; an ask that waits on the reader has Done. The search
- * and the filter work the same in every saved filter.
+ * The Missions list: the Triage button, the pane switch and the day, the
+ * range, view and the range's scope, then a search box and the filter
+ * menu, then the tasks by system (each group can fold) or in the four
+ * Covey quadrants. Today keeps the order the morning brief computed; a
+ * task that waits on the reader has Done. Done tasks show with the filter.
  */
 export function MissionsList({
   items,
@@ -56,35 +49,24 @@ export function MissionsList({
   onQuery,
   onFilter,
   onFold,
-  saved = "open",
-  onSaved = () => undefined,
   brief = null,
-  states = {},
   waiting = [],
   answering = [],
   onDoneAsk,
   completing = null,
   strip = null,
 }: MissionsListProps) {
-  const order = SavedViews.orderOf(brief, states);
   const scoped = (list: readonly WorkItem[]) =>
     scope ? list.filter((t) => t.customer === scope) : list;
   const inScope = scoped(items);
-  const sources = { items: inScope, range, today, tomorrow, order };
-  const inRange = SavedViews.tasks(saved, {
-    ...sources,
-    waiting: scoped(waiting),
-  });
-  const shown = saved === "order" ? { done: true, waiting: true } : filter;
-  const tasks = MissionsListRules.visible(inRange, shown, query, systemName);
+  const inRange = TodayOrder.tasks(inScope, range, today, tomorrow, brief);
+  const tasks = MissionsListRules.visible(inRange, filter, query, systemName);
   const groups = groupBySystem(tasks);
   const asks = new Set(waiting.map((t) => t.ref));
   const row = (task: WorkItem) => (
     <MissionsTaskRow
       key={MissionsListRules.taskKey(task)}
       task={task}
-      saved={saved}
-      order={order}
       asks={asks}
       answering={answering}
       selectedKey={selectedKey}
@@ -106,19 +88,11 @@ export function MissionsList({
         ungraded={ungradedCount(inScope)}
         onTriage={onTriage}
         {...(onTriageCancel ? { onTriageCancel } : {})}
-        saved={saved}
-        onSaved={onSaved}
         range={range}
         view={view}
         onRangeChange={onRangeChange}
         onViewChange={onViewChange}
-        dayScope={MissionsListRules.dayScope(
-          saved,
-          inScope,
-          range,
-          today,
-          tomorrow,
-        )}
+        dayScope={MissionsListRules.dayScope(inScope, range, today, tomorrow)}
       >
         {strip}
       </MissionsHeading>
@@ -138,8 +112,8 @@ export function MissionsList({
         inRange={inRange.length}
         tasks={tasks}
         groups={groups}
-        ordered={saved === "order"}
-        empty={SavedViews.empty(saved, order)}
+        ordered={false}
+        empty=""
         folded={folded}
         systemName={systemName}
         row={row}

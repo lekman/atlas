@@ -45,9 +45,11 @@ export class Worklist implements WorklistSource {
       (await configuration.clients()).headings,
     );
     let database: Record<string, unknown>;
+    let questions: string[] = [];
     try {
       const moved = await reads.customers();
-      const [found, status] = await reads.items(today);
+      const [found, status, asked] = await reads.items(today);
+      questions = asked;
       items = items.filter((item) => !moved.has(item.customer)).concat(found);
       database = status;
     } catch (error) {
@@ -70,6 +72,7 @@ export class Worklist implements WorklistSource {
       sourceModifiedAt: Times.isoSeconds(modified),
       items,
       database,
+      questions,
     };
   }
 

@@ -129,6 +129,8 @@ export interface WorklistDocument {
   items: Record<string, unknown>[];
   /** {ok, clients} or {ok: false, error}. */
   database: Record<string, unknown>;
+  /** The refs of tasks that are questions for the operator, left out of the items, so the day's progress can leave them out too. */
+  questions?: string[];
 }
 
 /** Reads the worklist now (Python's `tasks_doc(host_config.DASHBOARD)`). */

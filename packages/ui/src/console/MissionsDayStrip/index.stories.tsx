@@ -2,29 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { STORY_NOW } from "../stories/agents";
 import { ConsoleComponentFrame } from "../stories/ConsoleComponentFrame";
-import {
-  storyClientName,
-  storyEvening,
-  storyMorning,
-  storyStates,
-} from "../stories/radar-day";
+import { storyMorning, storyStates } from "../stories/radar-day";
 import { MissionsDayStrip } from ".";
-
-const live = {
-  done: [
-    {
-      ref: "db:31",
-      title: "Cut the depots over to the new scanner API",
-      customer: "kestrel",
-      doneOn: "2026-03-12",
-      value: "high",
-      pullRequests: ["kestrel/depots#41"],
-    },
-  ],
-  xp: 3,
-  pullRequests: 1,
-  questions: 0,
-};
 
 const meta = {
   title: "Components/Console/Missions Day Strip",
@@ -34,11 +13,9 @@ const meta = {
     day: storyMorning,
     states: storyStates,
     statesAt: new Date("2026-03-12T10:42:00"),
-    live,
-    clientName: storyClientName,
   },
   render: (args) => (
-    <ConsoleComponentFrame width={720}>
+    <ConsoleComponentFrame width={390}>
       <MissionsDayStrip {...args} />
     </ConsoleComponentFrame>
   ),
@@ -47,7 +24,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Mid-morning: progress with the load sentence, the stand-up and the haul counting from the task log. */
+/** Mid-morning at phone width: progress with the load sentence, and the stand-up folded to its intention. */
 export const DuringTheDay: Story = {
   name: "During the Day",
   play: async ({ canvasElement }) => {
@@ -55,9 +32,8 @@ export const DuringTheDay: Story = {
     await expect(
       canvas.getByRole("region", { name: "Progress on the brief" }),
     ).toBeVisible();
-    await expect(
-      canvas.getByText("1 task closed · 3 XP · 1 pull request linked"),
-    ).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Expand" })).toBeVisible();
+    await expect(canvas.queryByText(/Day's haul/)).toBeNull();
     await expect(
       canvas.getByText(storyMorning.brief?.load.reason ?? ""),
     ).toBeVisible();
@@ -138,13 +114,7 @@ export const IntentionSet: Story = {
   },
 };
 
-/** After the wrap, the haul shows what the wrap found. */
-export const AfterTheWrap: Story = {
-  name: "After the Wrap",
-  args: { day: storyEvening },
-};
-
-/** Before the brief runs, the strip says so and the haul still counts. */
+/** Before the brief runs, the strip says so and the stand-up still shows. */
 export const NoBrief: Story = {
   name: "No Brief",
   args: { day: null },

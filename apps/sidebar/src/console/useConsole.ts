@@ -89,7 +89,6 @@ export function useConsole(
     section,
     setSection,
     setRange: missions.setRange,
-    showAllOpen: () => missions.setSaved("open"),
     showTasks: () => missions.setPane("tasks"),
     setTask: missions.setSelected,
     setAgent: agent.setSelected,

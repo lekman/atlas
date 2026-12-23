@@ -41,11 +41,16 @@ describe("TaskReads", () => {
     expect(database.calls).toEqual([
       [
         "task_search",
+        { clientId: "kestrel-freight", limit: 200, text: "A to-do for" },
+      ],
+      [
+        "task_search",
         {
           clientId: "kestrel-freight",
           limit: 200,
-          states: ["todo", "doing", "review", "approved", "merged", "done"],
           text: "A to-do for",
+          states: ["done", "dropped"],
+          scheduledFrom: "2026-11-27",
         },
       ],
       ["task_search", { clientId: "kestrel-freight", limit: 200 }],
@@ -64,8 +69,9 @@ describe("TaskReads", () => {
           ? { items: [{ id: "q2", state: "done", doneOn: TODAY }] }
           : { items: [{ id: "o1", title: "Depot feed" }, { id: "q1" }] },
     );
-    const [items] = await reads(database).items(TODAY);
+    const [items, , questions] = await reads(database).items(TODAY);
     expect(items.map((item) => item.ref)).toEqual(["db:o1"]);
+    expect(questions).toEqual(["db:q1", "db:q2"]);
   });
 
   test("has nothing without tasks.json", async () => {
@@ -73,6 +79,7 @@ describe("TaskReads", () => {
     expect(await reads(database).items(TODAY)).toEqual([
       [],
       { ok: true, clients: [] },
+      [],
     ]);
     expect(await reads(database).doneLog(TODAY)).toEqual({
       items: [],

@@ -20,13 +20,14 @@ export default meta;
 // The stories render from the sidebar's state, so they take no args.
 type Story = StoryObj;
 
-/** The asks waiting on the operator, each with copy, dismiss and open. */
+/** The tasks waiting on the operator, each with copy, dismiss and open; an agent's question goes to Commander and is not listed. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(await canvas.findByText(/two-year term/)).toBeInTheDocument();
     await expect(
-      await canvas.findByText(/Which day suits the Kestrel depot review/),
-    ).toBeInTheDocument();
+      canvas.queryByText(/Which day suits the Kestrel depot review/),
+    ).toBeNull();
   },
 };
 

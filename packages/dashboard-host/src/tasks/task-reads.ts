@@ -1,6 +1,7 @@
 import type { TaskDatabase, TasksConfiguration } from "../core/types";
 import type { DetailsIndex } from "./details-index";
 import { PythonData } from "./python-data";
+import { QuestionRefs } from "./question-refs";
 import { TaskItems } from "./task-items";
 
 /** The database's status as the worklist names it. */
@@ -17,18 +18,24 @@ export class TaskReads {
     private readonly details: DetailsIndex,
   ) {}
 
-  /** Every configured client's items in the page's shape, and the database's status. */
+  /** Every configured client's items in the page's shape, the database's status, and the refs of the questions left out. */
   async items(
     today: string,
-  ): Promise<[Record<string, unknown>[], DatabaseStatus]> {
+  ): Promise<[Record<string, unknown>[], DatabaseStatus, string[]]> {
     const configuration = await this.database.configuration();
-    if (configuration === null) return [[], { ok: true, clients: [] }];
+    if (configuration === null) return [[], { ok: true, clients: [] }, []];
     const out: Record<string, unknown>[] = [];
+    const asked: string[] = [];
     let order = 100000; // after Dashboard.md's own order numbers
     const clients = PythonData.entries(configuration.clients);
     for (const [clientId, customer] of clients) {
       // An agent's to-do for the operator is a question, so it is not listed as work.
-      const questions = await this.questionRefs(configuration, clientId);
+      const questions = await QuestionRefs.of(
+        (args) => this.search(configuration, args),
+        clientId,
+        today,
+      );
+      asked.push(...questions);
       for (const states of [null, ["done"]]) {
         const args: Record<string, unknown> = { clientId, limit: 200 };
         if (states) args.states = states;
@@ -46,6 +53,7 @@ export class TaskReads {
     return [
       out,
       { ok: true, clients: clients.map(([, customer]) => customer) },
+      asked,
     ];
   }
 
@@ -64,7 +72,11 @@ export class TaskReads {
     for (const [clientId, customer] of PythonData.entries(
       configuration.clients,
     )) {
-      const questions = await this.questionRefs(configuration, clientId);
+      const questions = await QuestionRefs.of(
+        (args) => this.search(configuration, args),
+        clientId,
+        today,
+      );
       for (const task of await this.search(configuration, {
         clientId,
         limit: 200,
@@ -95,24 +107,6 @@ export class TaskReads {
           : 0,
     );
     return { items: out, days, since: from };
-  }
-
-  /**
-   * The refs of one client's tasks, open or done, that are questions: to-dos
-   * an agent raised for the operator, whose summary starts "A to-do for".
-   * The search does not return summaries, so it asks for that text.
-   */
-  private async questionRefs(
-    configuration: TasksConfiguration,
-    clientId: string,
-  ): Promise<Set<string>> {
-    const found = await this.search(configuration, {
-      clientId,
-      limit: 200,
-      states: ["todo", "doing", "review", "approved", "merged", "done"],
-      text: "A to-do for",
-    });
-    return new Set(found.map((task) => TaskItems.ref(task)));
   }
 
   /** The customer keys the database holds, whose Dashboard.md groups it replaces. */

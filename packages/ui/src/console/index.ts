@@ -94,7 +94,7 @@ export {
   radarTickets,
   ticketGroups,
 } from "./radar";
-export { CalendarDays, FinanceWords, LiveHauls } from "./radar-day";
+export { CalendarDays, FinanceWords } from "./radar-day";
 export type * from "./radar-day/types";
 export {
   type ScopeChoice,
