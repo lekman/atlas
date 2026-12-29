@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
 import { openDatabase } from "./database";
 import { createDeliveryScheduler } from "./question-scheduler";
@@ -35,8 +35,20 @@ describe("delivery scheduler", () => {
       record: () => undefined,
       log: () => undefined,
     });
-    scheduler.start(3600);
-    scheduler.start(3600);
-    scheduler.stop();
+    const set = spyOn(globalThis, "setInterval");
+    const clear = spyOn(globalThis, "clearInterval");
+    try {
+      scheduler.start(3600);
+      scheduler.start(3600);
+      expect(set).toHaveBeenCalledTimes(1);
+      const timer = set.mock.results[0]?.value;
+      scheduler.stop();
+      expect(clear).toHaveBeenCalledTimes(1);
+      expect(clear).toHaveBeenCalledWith(timer);
+    } finally {
+      scheduler.stop();
+      set.mockRestore();
+      clear.mockRestore();
+    }
   });
 });

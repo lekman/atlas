@@ -50,4 +50,22 @@ describe("stream replay", () => {
     replay.live("event: atlas\n\n");
     expect(frames.at(-1)).toBe("event: atlas\n\n");
   });
+  test("holds a frame that is not in the log, and drops an event frame, until caught up", () => {
+    const database = openDatabase(":memory:");
+    const frames: string[] = [];
+    const replay = replayTo(
+      database,
+      undefined,
+      undefined,
+      (frame) => frames.push(frame),
+      () => "",
+    );
+    const document =
+      'event: sidebar-doc\ndata: {"path":"a.md","version":2}\n\n';
+    replay.live("id: 9\nevent: atlas\ndata: {}\n\n");
+    replay.live(document);
+    expect(frames).toEqual([]);
+    replay.pull();
+    expect(frames).toEqual([document, ": connected\n\n"]);
+  });
 });

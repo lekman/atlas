@@ -9,9 +9,11 @@ import { listEvents, type StoredEvent } from "./store";
 const replayPageSize = 256;
 
 /**
- * Replays the log after `cursor` one page per `pull`. New events are also in
- * SQLite during the replay, so only the latest refresh is held back until
- * the stream is live. `toFrame` turns a stored event into its frame.
+ * Replays the log after `cursor` one page per `pull`. A new event is also in
+ * SQLite during the replay, so its frame is dropped and a later page sends
+ * it. Frames that are not in the log are held until the stream is live: the
+ * latest refresh, and every other frame, such as a sidebar document's, in
+ * the order it came. `toFrame` turns a stored event into its frame.
  */
 export function replayTo(
   database: AtlasDatabase,
@@ -21,11 +23,14 @@ export function replayTo(
   toFrame: (stored: StoredEvent) => string,
 ) {
   let refresh: string | undefined;
+  const held: string[] = [];
   let caughtUp = false;
   return {
     live(frame: string) {
       if (caughtUp) write(frame);
+      else if (frame.startsWith("id: ")) return;
       else if (frame.startsWith("event: refresh")) refresh = frame;
+      else held.push(frame);
     },
     pull() {
       if (caughtUp) return;
@@ -40,6 +45,7 @@ export function replayTo(
       caughtUp = true;
       if (build) write(`event: build\ndata: ${JSON.stringify({ build })}\n\n`);
       if (refresh) write(refresh);
+      for (const frame of held.splice(0)) write(frame);
       write(": connected\n\n");
     },
   };
