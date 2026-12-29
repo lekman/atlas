@@ -62,11 +62,7 @@ export class ShipPose {
     const flicker = still ? 1 : 0.92 + 0.08 * Math.sin(time * 9 + motion.phase);
     parts.plume.scale.set(1, 0.01 + motion.thrust * 4.2 * flicker, 1);
     parts.plume.visible = motion.thrust > 0.02;
-    parts.plume.material.opacity = PLUME_OPACITY * (1 - parts.close);
     parts.thrust = motion.thrust;
-    // Close up each bell glows by itself, so the one glow that stands for them from afar fades.
-    parts.glow.material.opacity =
-      (0.15 + motion.thrust * 0.85) * (1 - CLOSE_GLOW * parts.close);
     parts.glow.scale.setScalar(0.9 + motion.thrust * 1.6);
     const colour = Colours.parse(palette?.[ship.status] ?? "");
     parts.band = colour;
@@ -81,5 +77,17 @@ export class ShipPose {
     parts.ring.material.color.setHex(colour);
     parts.ring.material.opacity = needs ? (1 - pulse) * 0.9 : 0;
     parts.ring.scale.setScalar(RING[0] + pulse * RING[1]);
+  }
+
+  /**
+   * Fades a ship's plume and engine glow as its close-up fittings rise, from
+   * this frame's `close`. Close up each bell glows by itself, so the one glow
+   * that stands for them from afar fades. `ShipHulls` calls it once it knows
+   * `close`.
+   */
+  static fade(parts: ShipParts): void {
+    parts.plume.material.opacity = PLUME_OPACITY * (1 - parts.close);
+    parts.glow.material.opacity =
+      (0.15 + parts.thrust * 0.85) * (1 - CLOSE_GLOW * parts.close);
   }
 }

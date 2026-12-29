@@ -6,6 +6,7 @@ import { HullClose } from "./hull/fittings/hull-close";
 import { FleetHulls, type HullSlot } from "./hull/fleet-hulls";
 import { HullDetail, type HullLevel } from "./hull/hull-detail";
 import type { ShipParts } from "./ship-model";
+import { ShipPose } from "./ship-pose";
 import { SHIP_LENGTH, type ShipView } from "./ship-size";
 
 /** A sphere this many hull lengths across holds every class, the carrier's deck included. */
@@ -37,17 +38,7 @@ export class ShipHulls {
 
   /** Draws the hulls of `ships`, posed for this frame and named by id. */
   draw(ships: Iterable<ShipParts>): void {
-    const camera = this.view?.camera;
-    if (camera) {
-      camera.updateMatrixWorld();
-      camera.getWorldDirection(this.facing);
-      this.frustum.setFromProjectionMatrix(
-        new Matrix4().multiplyMatrices(
-          camera.projectionMatrix,
-          camera.matrixWorldInverse,
-        ),
-      );
-    }
+    const camera = this.aim();
     const slots: HullSlot[] = [];
     const seen = new Set<string>();
     for (const ship of ships) {
@@ -55,7 +46,11 @@ export class ShipHulls {
       seen.add(group.name);
       const length = SHIP_LENGTH * group.scale.x;
       this.sphere.set(group.position, length * REACH);
-      if (camera && !this.frustum.intersectsSphere(this.sphere)) continue;
+      if (camera && !this.frustum.intersectsSphere(this.sphere)) {
+        ship.close = 0;
+        ShipPose.fade(ship);
+        continue;
+      }
       const pixels = camera
         ? HullDetail.pixels(
             length,
@@ -69,6 +64,7 @@ export class ShipHulls {
       const level = HullDetail.level(pixels, this.levels.get(group.name));
       this.levels.set(group.name, level);
       ship.close = camera && level === 0 ? HullClose.grow(pixels) : 0;
+      ShipPose.fade(ship);
       group.updateMatrix();
       hull.updateMatrix();
       const matrix = new Matrix4().multiplyMatrices(group.matrix, hull.matrix);
@@ -86,6 +82,22 @@ export class ShipHulls {
       if (!seen.has(id)) this.levels.delete(id);
     this.fleet.draw(slots);
     this.fittings.draw(slots);
+  }
+
+  /** The view's camera, with the facing and frustum this frame measures against; none without a view. */
+  private aim() {
+    const camera = this.view?.camera;
+    if (camera) {
+      camera.updateMatrixWorld();
+      camera.getWorldDirection(this.facing);
+      this.frustum.setFromProjectionMatrix(
+        new Matrix4().multiplyMatrices(
+          camera.projectionMatrix,
+          camera.matrixWorldInverse,
+        ),
+      );
+    }
+    return camera;
   }
 
   /** How many hulls drew at each level last frame, as `kind:level`. */

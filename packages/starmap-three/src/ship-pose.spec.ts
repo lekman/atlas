@@ -89,13 +89,14 @@ describe("ShipPose", () => {
     const parts = ShipModel.build("a", 1);
     const motion = { thrust: 1, phase: 0, fresh: false };
     ShipPose.apply(parts, ship(), motion, 1 / 60, 0, true, palette);
+    ShipPose.fade(parts);
     const [glow, plume] = [
       parts.glow.material.opacity,
       parts.plume.material.opacity,
     ];
     expect(parts.thrust).toBe(motion.thrust);
     parts.close = 1;
-    ShipPose.apply(parts, ship(), motion, 1 / 60, 0, true, palette);
+    ShipPose.fade(parts);
     expect(parts.glow.material.opacity).toBeCloseTo(glow * 0.15, 6);
     expect(parts.plume.material.opacity).toBe(0);
     expect(plume).toBeGreaterThan(0.5);

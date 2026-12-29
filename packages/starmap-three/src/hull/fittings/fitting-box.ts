@@ -1,5 +1,4 @@
 import type { FittingMesh } from "./fitting-mesh";
-import { FittingShapes } from "./fitting-shapes";
 import type { Point } from "./points";
 
 /**
@@ -32,9 +31,70 @@ export class FittingBox {
           );
         const face = ring(b, 0);
         mesh.quad(...(face as [Point, Point, Point, Point]));
-        if (b > 0) FittingShapes.skirt(mesh, face, ring(0, b));
       }
-    if (b > 0) FittingBox.corners(mesh, at, half, b);
+    if (b > 0) {
+      FittingBox.edges(mesh, at, half, b);
+      FittingBox.corners(mesh, at, half, b);
+    }
+  }
+
+  /**
+   * The twelve bevels, one quad for each edge, between the inset edges of
+   * the two faces that meet there. Each is turned to face outwards.
+   */
+  private static edges(
+    mesh: FittingMesh,
+    at: Point,
+    half: Point,
+    b: number,
+  ): void {
+    for (const [i, j] of [
+      [0, 1],
+      [1, 2],
+      [2, 0],
+    ] as const)
+      for (const si of [-1, 1])
+        for (const sj of [-1, 1]) {
+          const k = 3 - i - j;
+          // On face `i` the edge sits `b` in along `j`; on face `j`, along `i`.
+          const point = (onI: boolean, sk: number): Point => {
+            const p = [0, 0, 0];
+            p[i] =
+              (at[i] as number) + si * ((half[i] as number) - (onI ? 0 : b));
+            p[j] =
+              (at[j] as number) + sj * ((half[j] as number) - (onI ? b : 0));
+            p[k] = (at[k] as number) + sk * ((half[k] as number) - b);
+            return p as unknown as Point;
+          };
+          const quad: [Point, Point, Point, Point] = [
+            point(true, -1),
+            point(true, 1),
+            point(false, 1),
+            point(false, -1),
+          ];
+          const outward = [0, 0, 0];
+          outward[i] = si;
+          outward[j] = sj;
+          if (
+            FittingBox.facing(quad).reduce(
+              (sum, n, axis) => sum + n * (outward[axis] as number),
+              0,
+            ) < 0
+          )
+            quad.reverse();
+          mesh.quad(...quad);
+        }
+  }
+
+  /** The direction a quad faces when its corners run anticlockwise. */
+  private static facing([a, b, c]: readonly Point[]): number[] {
+    const u = [0, 1, 2].map((n) => (b?.[n] ?? 0) - (a?.[n] ?? 0));
+    const v = [0, 1, 2].map((n) => (c?.[n] ?? 0) - (a?.[n] ?? 0));
+    return [
+      (u[1] ?? 0) * (v[2] ?? 0) - (u[2] ?? 0) * (v[1] ?? 0),
+      (u[2] ?? 0) * (v[0] ?? 0) - (u[0] ?? 0) * (v[2] ?? 0),
+      (u[0] ?? 0) * (v[1] ?? 0) - (u[1] ?? 0) * (v[0] ?? 0),
+    ];
   }
 
   /** The eight small triangles where three bevels of a box meet. */

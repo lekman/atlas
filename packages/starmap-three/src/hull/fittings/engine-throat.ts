@@ -106,7 +106,7 @@ export class EngineThroat {
         p(b, l * 0.3, side),
         p(a, l * 0.22, side),
       ];
-      if (side < 0) face.reverse();
+      if (side > 0) face.reverse();
       mesh.quad(...face);
     }
     mesh.quad(
