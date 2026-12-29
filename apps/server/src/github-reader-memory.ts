@@ -59,6 +59,8 @@ export function loadMemory(database: AtlasDatabase): ReaderMemory {
     closedIssues: new Map(),
     pullRequests: new Map(),
   };
+  for (const row of database.select().from(schema.githubFinished).all())
+    remember(memory, row);
   for (const row of database
     .select()
     .from(schema.githubEvents)

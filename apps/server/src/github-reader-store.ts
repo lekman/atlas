@@ -7,6 +7,7 @@ import { and, desc, eq, lte, sql } from "drizzle-orm";
 import type { AtlasDatabase } from "./database";
 import type { RegistryItem } from "./github-contract";
 import { referenceKey } from "./github-matching";
+import { finishedEvents } from "./github-reader-memory";
 import type { Cursor, ReaderState } from "./github-reader-state";
 import * as schema from "./schema";
 
@@ -75,11 +76,20 @@ export function pruneKeys(database: AtlasDatabase, keptKeys: number): void {
     .limit(1)
     .offset(keptKeys)
     .get();
-  if (boundary)
-    database
+  if (!boundary) return;
+  database.transaction((transaction) => {
+    // Keep the latest fact for each finished item, not its deduplication key.
+    transaction.run(sql`
+      INSERT OR REPLACE INTO github_finished (repository, number, event, client)
+      SELECT lower(repository), number, event, client FROM github_events
+      WHERE sequence <= ${boundary.sequence} AND event IN ${[...finishedEvents]}
+      ORDER BY sequence
+    `);
+    transaction
       .delete(schema.githubEvents)
       .where(lte(schema.githubEvents.sequence, boundary.sequence))
       .run();
+  });
 }
 
 /** When the newest event that matched a backlog item happened, or `null`. */

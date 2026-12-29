@@ -73,6 +73,39 @@ describe("createGithubReader", () => {
     expect(logged).toContain("GitHub reader: a listener failed (TypeError)");
   });
 
+  test("S7: a merge outlives its read key across a restart", () => {
+    const path = join(directory, "restart.db");
+    writeFileSync(
+      join(directory, "events.jsonl"),
+      eventLine("merged", 20) + eventLine("merged", 21),
+    );
+    function read() {
+      const database = openDatabase(path);
+      const source = createGithubReader({
+        directory,
+        database,
+        keptKeys: 1,
+        log: () => undefined,
+      });
+      try {
+        source.connect({
+          dataset: () => matchingData,
+          record: () => undefined,
+        });
+        source.poll();
+        return source
+          .overlay(matchingData)
+          .items.find((item) => item.id === matchingItems.pull.id)?.development
+          ?.pullRequest?.state;
+      } finally {
+        source.stop();
+        database.$client.close();
+      }
+    }
+    expect(read()).toBe("merged");
+    expect(read()).toBe("merged");
+  });
+
   test("overlays real tracking on a matched item", () => {
     writeFileSync(
       join(directory, "registry.json"),
