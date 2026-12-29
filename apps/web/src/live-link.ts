@@ -7,9 +7,10 @@
  * comes back on the stream like every other event. The echo is recognised
  * and skipped, so the log shows it once.
  */
-import { AtlasEvent, applyEvent, type Dataset } from "@atlas/core";
+import { AtlasEvent, type Dataset } from "@atlas/core";
 
 import type { Fetcher, Snapshot } from "./live";
+import { eventHistory } from "./live-history";
 import { followStream } from "./live-stream";
 
 /** JSON with every object's keys sorted, so two equal events compare equal. */
@@ -39,9 +40,10 @@ export interface LiveLink {
   report(event: AtlasEvent): void;
   /**
    * A snapshot loaded again, with the events this page received after the
-   * server read it applied on top.
+   * server read it applied on top. Undefined asks the page to keep its
+   * current view while another snapshot loads.
    */
-  catchUp(snapshot: Snapshot): Dataset;
+  catchUp(snapshot: Snapshot): Dataset | undefined;
 }
 
 /** The console warning the link gives a problem by default. */
@@ -49,9 +51,6 @@ function warn(message: string, cause?: unknown) {
   if (cause === undefined) console.warn(message);
   else console.warn(message, cause);
 }
-
-/** How many received events the link keeps for `catchUp`. */
-const keptEvents = 200;
 
 /**
  * A live link that starts after the event `after`. `onProblem` hears what
@@ -64,15 +63,15 @@ export function createLiveLink(
     fetch: (url, init) => fetch(url, init),
   },
   onProblem: (message: string, cause?: unknown) => void = warn,
-  /** Called when the server says the task database changed. */
+  /** Reload after a source change or a refused local edit. */
   onRefresh?: () => void,
   /** Called when the stream reconnects to a newer build of the server. */
   onNewBuild?: () => void,
 ): LiveLink {
   let build: string | undefined;
   const fromServer = new WeakSet<AtlasEvent>();
-  const sentFromHere: string[] = [];
-  const received: { sequence: number; event: AtlasEvent }[] = [];
+  const sentFromHere = new Set<{ key: string; event: AtlasEvent }>();
+  const history = eventHistory(onProblem, onRefresh);
 
   return {
     subscribe(fire) {
@@ -86,12 +85,12 @@ export function createLiveLink(
         }
         if (message.lastEventId) {
           after = Number(message.lastEventId);
-          received.push({ sequence: after, event });
-          if (received.length > keptEvents) received.shift();
+          history.add(after, event);
         }
-        const echo = sentFromHere.indexOf(canonical(event));
-        if (echo !== -1) {
-          sentFromHere.splice(echo, 1);
+        const key = canonical(event);
+        for (const pending of sentFromHere) {
+          if (pending.key !== key) continue;
+          sentFromHere.delete(pending);
           return;
         }
         fromServer.add(event);
@@ -117,19 +116,16 @@ export function createLiveLink(
       );
     },
 
-    catchUp(snapshot) {
-      while (received[0] && received[0].sequence <= snapshot.sequence)
-        received.shift();
-      return received.reduce(
-        (dataset, { event }) => applyEvent(dataset, event),
-        snapshot.dataset,
-      );
-    },
+    catchUp: (snapshot) =>
+      history.catchUp(
+        snapshot,
+        [...sentFromHere].map((pending) => pending.event),
+      ),
 
     report(event) {
       if (fromServer.has(event)) return;
-      const key = canonical(event);
-      sentFromHere.push(key);
+      const pending = { key: canonical(event), event };
+      sentFromHere.add(pending);
       environment
         .fetch("/api/events", {
           method: "POST",
@@ -138,13 +134,15 @@ export function createLiveLink(
         })
         .then((response) => {
           if (response.ok) return;
-          const index = sentFromHere.indexOf(key);
-          if (index !== -1) sentFromHere.splice(index, 1);
+          sentFromHere.delete(pending);
           onProblem(`the server refused the event (${response.status})`);
+          onRefresh?.();
         })
-        .catch((error: unknown) =>
-          onProblem("the event did not reach the server", error),
-        );
+        .catch((error: unknown) => {
+          sentFromHere.delete(pending);
+          onProblem("the event did not reach the server", error);
+          onRefresh?.();
+        });
     },
   };
 }

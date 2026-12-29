@@ -158,6 +158,14 @@ transaction too, and the views hear of either only after it commits. The MCP end
 the same events as `POST /api/events`, so a tool call reaches the log and
 every open view.
 
+The web app keeps the last 200 events it received and lays them over a
+reloaded dataset. A dataset older than the oldest kept event is set aside
+and loaded once more, and the page keeps its current view meanwhile; a
+second one that is still too old gives a warning and no further reload.
+When the server refuses an event this page sent, or the request fails, the
+page loads the dataset again, so an answer it showed early does not stay
+on screen. Of two reloads, only the newer one is shown.
+
 | Tool                  | What it does                                                           |
 | --------------------- | ---------------------------------------------------------------------- |
 | `list_agents`         | Every agent with its id, client, host and status, and unknown claimers |

@@ -63,10 +63,18 @@ loadSnapshot()
       );
     // The task database changed: load the dataset again. AtlasShell resets
     // its scene when the dataset it is given changes.
-    const reload = () =>
+    let latest = 0;
+    const reload = () => {
+      // Two overlay changes can have the same event sequence.
+      const request = ++latest;
       loadSnapshot()
-        .then((snapshot) => show(link.catchUp(snapshot)))
+        .then((snapshot) => {
+          if (request !== latest) return;
+          const current = link.catchUp(snapshot);
+          if (current) show(current);
+        })
         .catch(() => console.warn("the dataset did not reload"));
+    };
     // A new build after a deploy: reload, after a moment so the server is
     // fully up. Preferences such as sound come back from the browser.
     const link = createLiveLink(sequence, undefined, undefined, reload, () =>
