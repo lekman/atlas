@@ -36,7 +36,7 @@ varying vec3  vSfTanX;
 varying vec3  vSfTanY;
 varying vec4  vSfMask;
 varying vec4  vSfBand;
-varying vec2  vSfShip;
+varying vec3  vSfShip;
 
 ${GlslNoise.SOURCE}
 

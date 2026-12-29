@@ -14,16 +14,15 @@ import {
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
+  UniformsLib,
+  UniformsUtils,
 } from "three";
 
+import { AirGlsl } from "./air-glsl";
 import { GlowTexture } from "./glow";
 import { HullPainter } from "./hull";
 import type { Painted } from "./painter";
-
-const ATMOSPHERE_VERTEX = `varying vec3 vN; varying vec3 vV;
-void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
-const ATMOSPHERE_FRAGMENT = `precision highp float; uniform vec3 uCol; varying vec3 vN; varying vec3 vV;
-void main(){ float f = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 3.0); gl_FragColor = vec4(uCol * f * 0.9, f); }`;
+import { PlateShader } from "./plate-shader";
 
 const GLOW = GlowTexture.texture;
 
@@ -76,14 +75,18 @@ export class Textures {
     return material;
   }
 
-  /** A thin shell of air that glows at the planet's rim. */
+  /** A thin shell of air that glows at the planet's rim, brightest where the star lights it. */
   static atmosphere(radius: number, colour: number): Mesh {
     return new Mesh(
       new SphereGeometry(radius, 48, 32),
       new ShaderMaterial({
-        uniforms: { uCol: { value: new Color(colour) } },
-        vertexShader: ATMOSPHERE_VERTEX,
-        fragmentShader: ATMOSPHERE_FRAGMENT,
+        uniforms: UniformsUtils.merge([
+          UniformsLib.lights,
+          { uCol: { value: new Color(colour) } },
+        ]),
+        lights: true,
+        vertexShader: AirGlsl.VERTEX,
+        fragmentShader: AirGlsl.FRAGMENT,
         transparent: true,
         blending: AdditiveBlending,
         depthWrite: false,
@@ -117,18 +120,20 @@ export class Textures {
     });
   }
 
-  /** Plated hull with lit ports, repeated `x` by `y` times. */
+  /** Plated hull with lit ports, repeated `x` by `y` times, on a world of `radius`. */
   static hull(
     seed: number,
     x: number,
     y: number,
     colours: PlanetColours,
+    radius = 10,
   ): MeshStandardMaterial {
-    return Textures.surface(HullPainter.paint(seed, colours), {
+    const material = Textures.surface(HullPainter.paint(seed, colours), {
       roughness: 0.5,
       metalness: 0.6,
       glow: 1,
       repeat: [x, y],
     });
+    return PlateShader.apply(material, radius, colours);
   }
 }

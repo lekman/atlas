@@ -14,6 +14,10 @@ export interface HullSlot {
   matrix: Matrix4;
   band: number;
   seed: number;
+  /** How far its close-up fittings have risen, 0 to 1; none without it. `FleetFittings` draws them. */
+  grow?: number;
+  /** How hard its engines burn, 0 to 1, which brightens its drives. */
+  thrust?: number;
 }
 
 /** Room for this many hulls of one class and level before the mesh grows. */
@@ -49,6 +53,7 @@ export class FleetHulls {
       mesh.setMatrixAt(index, slot.matrix);
       HullInstances.paint(mesh, index, slot.band);
       HullInstances.seed(mesh, index, slot.seed);
+      HullInstances.live(mesh, index, 0, slot.thrust ?? 0);
       used.set(key, index + 1);
     }
     for (const [key, mesh] of this.meshes) {

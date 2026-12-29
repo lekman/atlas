@@ -42,7 +42,7 @@ export class Ships {
   /** `view` sizes ships for the screen; without one they keep their true scale. */
   constructor(private readonly view?: ShipView) {
     this.hullDraw = new ShipHulls(view);
-    this.group.add(this.hullDraw.fleet.group);
+    this.group.add(this.hullDraw.fleet.group, this.hullDraw.fittings.group);
   }
 
   /** The status colours to paint with. */

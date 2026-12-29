@@ -6,15 +6,16 @@ import type { HullKit } from "./hull-kit";
 export const FLANK = { x: 62, z0: -262, z1: 132 } as const;
 
 /** The armour's three rows up the flank: the middle of each and its half height. */
-const ROWS = [
+export const ROWS = [
   [-11, 4.5],
   [-0.5, 4.5],
   [9.5, 3.5],
 ] as const;
 
-/** The armour plates along each row, and the gap between two, where a frame shows. */
-const PLATES = 8;
-const GAP = 5;
+/** The armour plates along each row. */
+export const PLATES = 8;
+/** The gap between two plates of a row, where a frame shows. */
+export const GAP = 5;
 
 /**
  * The carrier's flanks: three rows of armour plates stand off the hull,

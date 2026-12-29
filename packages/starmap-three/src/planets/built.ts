@@ -6,14 +6,14 @@ import {
   BoxGeometry,
   CylinderGeometry,
   Group,
-  IcosahedronGeometry,
   Mesh,
-  MeshStandardMaterial,
   RingGeometry,
   TorusGeometry,
 } from "three";
 
+import { BuiltDetail } from "./built-detail";
 import { Painter } from "./painter";
+import { SurfaceShader } from "./surface-shader";
 import { Textures } from "./textures";
 
 /** A built world and how it turns with time. */
@@ -41,16 +41,26 @@ export class BuiltWorlds {
       new Mesh(
         new CylinderGeometry(r, r, wide, 128, 1, true),
         Object.assign(
-          Textures.surface(Painter.strip(seed, colours), {
-            roughness: 0.8,
-            glow: 0.8,
-          }),
+          SurfaceShader.apply(
+            Textures.surface(Painter.strip(seed, colours), {
+              roughness: 0.8,
+              glow: 0.8,
+            }),
+            {
+              design: "settled",
+              seed,
+              radius: r,
+              textureWidth: 512,
+              strip: true,
+            },
+            colours,
+          ),
           { side: BackSide },
         ),
       ),
       new Mesh(
         new CylinderGeometry(r * 1.035, r * 1.035, wide * 1.08, 128, 1, true),
-        hull(seed, 14, 1, colours),
+        hull(seed, 14, 1, colours, radius),
       ),
     );
     for (const sign of [-1, 1]) {
@@ -62,6 +72,7 @@ export class BuiltWorlds {
       wall.position.y = sign * wide * 0.54;
       band.add(wall);
     }
+    band.add(BuiltDetail.girders(r, wide, colours));
     group.add(
       band,
       Textures.glow(colours.looks["ring-habitat"].halo, radius * 3.4, 0.13),
@@ -77,19 +88,12 @@ export class BuiltWorlds {
     colours: PlanetColours,
   ): Built {
     const group = new Group();
-    const core = new Mesh(
-      new IcosahedronGeometry(1, 1),
-      new MeshStandardMaterial({
-        color: colours.surface.stationRock,
-        roughness: 1,
-        flatShading: true,
-      }),
-    );
+    const core = BuiltDetail.rock(seed, colours);
     core.scale.set(radius * 0.4, radius * 0.32, radius * 0.48);
     const wheel = new Group();
     const torus = new Mesh(
       new TorusGeometry(radius * 0.82, radius * 0.085, 10, 72),
-      hull(seed, 16, 1, colours),
+      hull(seed, 16, 1, colours, radius),
     );
     torus.rotation.x = Math.PI / 2;
     wheel.add(torus);
@@ -101,6 +105,7 @@ export class BuiltWorlds {
       spoke.rotation[axis === "x" ? "z" : "x"] = Math.PI / 2;
       wheel.add(spoke);
     }
+    wheel.add(BuiltDetail.bracing(radius, colours));
     group.add(
       core,
       wheel,
@@ -112,7 +117,7 @@ export class BuiltWorlds {
     for (const sign of [-1, 1]) {
       const dock = new Mesh(
         new BoxGeometry(radius * 0.3, radius * 0.08, radius * 0.3),
-        hull(seed + 7, 1, 0.3, colours),
+        hull(seed + 7, 1, 0.3, colours, radius),
       );
       dock.position.y = sign * radius * 0.75;
       group.add(dock);

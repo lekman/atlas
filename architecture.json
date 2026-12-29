@@ -635,7 +635,6 @@
       "packages/dashboard-host/src/tasks/task-tools.ts",
       "packages/fixtures/src/busy.ts",
       "packages/runtime/src/server/mcp.ts",
-      "packages/starmap-three/src/hull/corvette-hull.ts",
       "packages/starmap-three/src/hull/macro-bake.ts",
       "packages/starmap-three/src/hull/plate-bake.ts",
       "packages/starmap-three/src/planets/built.ts",

@@ -20,9 +20,13 @@ const SLIM = [
 /** Half the hull's length. */
 const HALF = 54;
 
-/** The hull's sections from tail (0) to nose (1): half width, half height, and how far down it sits. */
+/**
+ * The hull's sections from tail (0) to nose (1): half width, half height,
+ * and how far down it sits. The tail narrows and drops, so the three
+ * drives stand clear of it and show from behind.
+ */
 const KEYS = [
-  [0, 9.5, 7.6, -1],
+  [0, 3.4, 4.6, -3.2],
   [0.08, 11.5, 9.2, -0.8],
   [0.3, 12.4, 9.8, -0.5],
   [0.52, 11, 8.6, -0.6],
@@ -44,16 +48,18 @@ export class FrigateHull {
   /** Nose to tail, in metres. */
   static readonly LENGTH = 108;
 
+  /** The hull's cross section, for what is laid over its skin. */
+  static readonly SECTION = SLIM;
+
+  /** The hull's cross sections from tail to nose, in metres. */
+  static stations(): Station[] {
+    return KEYS.map(([t, w, h, y]) => ({ z: (t * 2 - 1) * HALF, w, h, y }));
+  }
+
   /** The hull in metres, nose along +z. */
   static geometry(level: HullLevel = 0): BufferGeometry {
     const kit = new HullKit(level, FrigateHull.LENGTH);
-    const stations: Station[] = KEYS.map(([t, w, h, y]) => ({
-      z: (t * 2 - 1) * HALF,
-      w,
-      h,
-      y,
-    }));
-    kit.loft(stations, "plate", 1, SLIM);
+    kit.loft(FrigateHull.stations(), "plate", 1, SLIM);
     kit.tube([0, 2.6], [-29.7, 36], [5.4, 4.4], "plate", 0.9, { sides: 14 });
     for (let k = 0; k < 7; k++) {
       const z = -21.7 + (k / 6) * 57.7;

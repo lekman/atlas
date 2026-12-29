@@ -19,7 +19,7 @@ export const PYLONS = {
  * A rounded section, so the pod reads as a capsule. Its faces are narrow,
  * so no one face is wide enough to mirror the star as a blown-out patch.
  */
-const ROUND: Profile = [
+export const ROUND: Profile = [
   [0.38, -1],
   [0.72, -0.86],
   [0.94, -0.52],
@@ -39,7 +39,7 @@ const COARSE: Profile = [
 ];
 
 /** The pod's sections from tail to nose: where each sits between the pod's ends, and its share of the pod's full width and height. */
-const KEYS = [
+export const KEYS = [
   [0, 0.55],
   [0.035, 0.86],
   [0.08, 1],

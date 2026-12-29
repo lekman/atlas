@@ -16,6 +16,9 @@ import { ShipHull } from "./hull/ship-hull";
 import { Textures } from "./planets";
 import { RingTexture } from "./ring-texture";
 
+/** How solid a ship's plume is from afar; `ShipPose` thins it close up. */
+export const PLUME_OPACITY = 0.75;
+
 /** The parts of a ship the renderer moves and lights each frame. */
 export interface ShipParts {
   group: Group;
@@ -27,8 +30,12 @@ export interface ShipParts {
   seed: number;
   /** The band's colour this frame, sRGB hex, set from the ship's status. */
   band: number;
+  /** How hard its engines burn this frame, 0 to 1, smoothed. */
+  thrust: number;
+  /** How far its close-up fittings have risen, 0 to 1, as `ShipHulls` last drew it. */
+  close: number;
   glow: Sprite;
-  plume: Mesh;
+  plume: Mesh<ConeGeometry, MeshBasicMaterial>;
   beacon: Sprite;
   ring: Sprite;
 }
@@ -54,7 +61,7 @@ export class ShipModel {
       new MeshBasicMaterial({
         color: ENGINE_GLOW,
         transparent: true,
-        opacity: 0.75,
+        opacity: PLUME_OPACITY,
         blending: AdditiveBlending,
         depthWrite: false,
         side: DoubleSide,
@@ -76,6 +83,18 @@ export class ShipModel {
     group.add(glow, plume, beacon, ring);
     group.traverse((o) => void (o.name = id));
     group.scale.setScalar(scale);
-    return { group, hull, kind, seed, band: 0, glow, plume, beacon, ring };
+    return {
+      group,
+      hull,
+      kind,
+      seed,
+      band: 0,
+      thrust: 0,
+      close: 0,
+      glow,
+      plume,
+      beacon,
+      ring,
+    };
   }
 }

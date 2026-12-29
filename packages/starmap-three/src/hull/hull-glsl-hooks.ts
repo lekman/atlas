@@ -14,6 +14,14 @@ export interface Hook {
 const include = (name: string) => `#include <${name}>`;
 
 /**
+ * A little light of the hull's own, as the rocks have: a flat share of its
+ * colour and more toward its outline. A ship is lit by one star, and its
+ * metal takes little from the dark sky, so without this a hull seen from
+ * its shadowed side drew as a dark tube with no form.
+ */
+export const FILL = { flat: 0.05, rim: 0.12 } as const;
+
+/**
  * Where the hull shader joins three.js's standard material, as Starfall's
  * master hull shader joins it (MIT, e01.ai). The surface is worked out in
  * place of the colour map, then handed to the roughness, metalness, normal,
@@ -27,7 +35,10 @@ const include = (name: string) => `#include <${name}>`;
 export class HullGlslHooks {
   /** The vertex shader's changes. */
   static readonly VERTEX: readonly Hook[] = [
-    { step: include("common"), code: HullGlslVertex.PARS },
+    {
+      step: include("common"),
+      code: `${HullGlslVertex.PARS}${HullGlslVertex.CLOSE}`,
+    },
     { step: include("beginnormal_vertex"), code: HullGlslVertex.NORMAL },
     { step: include("defaultnormal_vertex"), code: HullGlslVertex.BASIS },
     { step: include("begin_vertex"), code: HullGlslVertex.LOCAL },
@@ -76,7 +87,11 @@ export class HullGlslHooks {
     },
     {
       step: include("emissivemap_fragment"),
-      code: "  totalEmissiveRadiance += sfEmissive;",
+      code: /* glsl */ `
+  {
+    float sfRim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.5);
+    totalEmissiveRadiance += sfEmissive + sfAlbedo * sfAO * (${FILL.flat.toFixed(3)} + ${FILL.rim.toFixed(3)} * sfRim);
+  }`,
     },
     {
       step: include("aomap_fragment"),

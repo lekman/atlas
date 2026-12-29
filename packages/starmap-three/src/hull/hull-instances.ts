@@ -7,7 +7,7 @@ import {
 } from "three";
 
 /** The per-ship attributes the hull shader reads, and how many numbers each holds. */
-const ATTRIBUTES = { aBand: 3, aSeed: 1, aHullR: 1 } as const;
+const ATTRIBUTES = { aBand: 3, aSeed: 1, aHullR: 1, aLive: 2 } as const;
 
 /**
  * Hulls drawn as instances of one geometry, with the per-ship values
@@ -53,6 +53,24 @@ export class HullInstances {
     ) as InstancedBufferAttribute;
     if (attribute.getX(index) === Math.fround(seed)) return;
     attribute.setX(index, seed);
+    attribute.needsUpdate = true;
+  }
+
+  /** Sets how far instance `index`'s fittings have risen and how hard its engines burn, each 0 to 1; uploads only new values. */
+  static live(
+    mesh: InstancedMesh,
+    index: number,
+    grow: number,
+    thrust: number,
+  ): void {
+    const attribute = mesh.geometry.getAttribute(
+      "aLive",
+    ) as InstancedBufferAttribute;
+    const same =
+      attribute.getX(index) === Math.fround(grow) &&
+      attribute.getY(index) === Math.fround(thrust);
+    if (same) return;
+    attribute.setXY(index, grow, thrust);
     attribute.needsUpdate = true;
   }
 

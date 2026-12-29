@@ -9,26 +9,11 @@ import {
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 import { HULL_LEVELS, type HullLevel } from "./hull-detail";
+import { FINISH, type Finish } from "./hull-finish";
 import { HullLoft, type Profile, type Station } from "./hull-loft";
 
+export { FINISH, type Finish } from "./hull-finish";
 export type { Station } from "./hull-loft";
-
-/**
- * What a part is made of, as the hull shader reads it from each vertex:
- * how dark, how bright it glows (a window at 0.25, a drive at 0.9), and how
- * much metal and roughness it adds to the plating. Gunmetal is a darker
- * grey plate, for frames and armour that stand apart from the bare plating.
- */
-export const FINISH = {
-  plate: [0, 0, 0, 0],
-  gunmetal: [0.42, 0, 0.22, 0.04],
-  dark: [0.8, 0, 0.1, 0.2],
-  metal: [0.3, 0, 0.35, -0.1],
-  window: [0, 0.25, 0, 0],
-  drive: [0, 0.9, 0, 0],
-} as const;
-/** The name of a finish a part can have. */
-export type Finish = keyof typeof FINISH;
 
 /**
  * A small kit for building hulls in metres, nose along +z, after the

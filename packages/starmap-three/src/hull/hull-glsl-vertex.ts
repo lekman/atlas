@@ -1,8 +1,11 @@
 /**
  * The hull shader's vertex half, as Starfall's master hull shader writes it
  * (MIT, e01.ai). Per ship, from instanced attributes: the band's colour, a
- * seed, and the hull's radius in metres. Per vertex: the mask that marks
- * windows, drive glow and finish, and the baked cavity shading. The
+ * seed, the hull's radius in metres, and `aLive`: how far its close-up
+ * fittings have risen and how hard its engines burn. Per vertex: the mask
+ * that marks windows, drive glow and finish, the baked cavity shading, and
+ * for a fitting `aSink`, the way down to where it hides in the hull until
+ * its ship comes near (a hull's own vertices have none, and stay). The
  * fragment half shades in the hull's own space, in metres, so the plating
  * stays welded to the hull as it turns and scales.
  */
@@ -20,7 +23,17 @@ varying vec3  vSfTanX;
 varying vec3  vSfTanY;
 varying vec4  vSfMask;
 varying vec4  vSfBand;
-varying vec2  vSfShip;
+varying vec3  vSfShip;
+`;
+
+  /**
+   * What the close-up fittings add, after `<common>`: per ship `aLive`, how
+   * far its fittings have risen and how hard its engines burn, and per
+   * vertex `aSink`, the way down to where a fitting hides in the hull.
+   */
+  static readonly CLOSE = /* glsl */ `
+attribute vec2  aLive;
+attribute vec4  aSink;
 `;
 
   /** The hull's own normal, after `<beginnormal_vertex>`. */
@@ -47,8 +60,9 @@ varying vec2  vSfShip;
   /** The hull's own position and the per-ship values, after `<begin_vertex>`. */
   static readonly LOCAL = /* glsl */ `
   vSfLocal = transformed;
+  transformed += aSink.xyz * (1.0 - smoothstep(aSink.w, aSink.w + 0.5, aLive.x));
   vSfMask  = aMask;
   vSfBand  = vec4(aBand, aAO);
-  vSfShip  = vec2(aSeed, aHullR);
+  vSfShip  = vec3(aSeed, aHullR, aLive.y);
 `;
 }
