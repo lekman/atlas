@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.6](https://github.com/lekman/atlas/compare/v0.66.5...v0.66.6) (2026-12-29)
+
+
+### Bug Fixes
+
+* **dependabot:** Bump @vitejs/plugin-react from 6.3.1 to 6.4.0 ([#575](https://github.com/lekman/atlas/issues/575)) ([2d5cce1](https://github.com/lekman/atlas/commit/2d5cce1a12e9645ae44f4dc6628978eb3b3f95f9))
+
 ## [0.66.5](https://github.com/lekman/atlas/compare/v0.66.4...v0.66.5) (2026-12-29)
 
 
