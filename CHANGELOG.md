@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.7](https://github.com/lekman/atlas/compare/v0.66.6...v0.66.7) (2026-12-29)
+
+
+### Bug Fixes
+
+* **dependabot:** Bump @types/react from 19.3.3 to 19.3.4 ([#577](https://github.com/lekman/atlas/issues/577)) ([e40cdbd](https://github.com/lekman/atlas/commit/e40cdbd8e4e8222343ac310dd9d0652576697a3c))
+
 ## [0.66.6](https://github.com/lekman/atlas/compare/v0.66.5...v0.66.6) (2026-12-29)
 
 
