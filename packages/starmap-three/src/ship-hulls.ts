@@ -1,6 +1,8 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 import { Frustum, Matrix4, Sphere, Vector3 } from "three";
 
+import { FleetFittings } from "./hull/fittings/fleet-fittings";
+import { HullClose } from "./hull/fittings/hull-close";
 import { FleetHulls, type HullSlot } from "./hull/fleet-hulls";
 import { HullDetail, type HullLevel } from "./hull/hull-detail";
 import type { ShipParts } from "./ship-model";
@@ -16,10 +18,14 @@ const REACH = 0.6;
  * view, as a perspective projection scales it, so a hull at the edge of
  * the view is not measured smaller than it draws.
  * Without a view, as in tests, every hull draws at full detail.
+ * A hull at the closest level and long enough on screen also draws its
+ * close-up fittings, in `FleetFittings`.
  */
 export class ShipHulls {
   /** The instanced meshes every hull draws in. */
   readonly fleet = new FleetHulls();
+  /** The instanced meshes the close-up fittings draw in. */
+  readonly fittings = new FleetFittings();
   private readonly levels = new Map<string, HullLevel>();
   private readonly frustum = new Frustum();
   private readonly sphere = new Sphere();
@@ -62,6 +68,7 @@ export class ShipHulls {
         : Number.POSITIVE_INFINITY;
       const level = HullDetail.level(pixels, this.levels.get(group.name));
       this.levels.set(group.name, level);
+      ship.close = camera && level === 0 ? HullClose.grow(pixels) : 0;
       group.updateMatrix();
       hull.updateMatrix();
       const matrix = new Matrix4().multiplyMatrices(group.matrix, hull.matrix);
@@ -71,11 +78,14 @@ export class ShipHulls {
         matrix,
         band: ship.band,
         seed: ship.seed,
+        grow: ship.close,
+        thrust: ship.thrust,
       });
     }
     for (const id of this.levels.keys())
       if (!seen.has(id)) this.levels.delete(id);
     this.fleet.draw(slots);
+    this.fittings.draw(slots);
   }
 
   /** How many hulls drew at each level last frame, as `kind:level`. */

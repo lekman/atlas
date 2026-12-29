@@ -5,14 +5,14 @@ import type { Finish, HullKit } from "./hull-kit";
 import type { Profile } from "./hull-loft";
 
 /** The spine's section: upright sides under a chamfered top. */
-const RIDGE: Profile = [
+export const RIDGE: Profile = [
   [1, -1],
   [1, 0.3],
   [0.55, 1],
 ];
 
 /** The spine's sections from tail to nose: where each sits, its half width and height, and how high its middle is. */
-const STATIONS = [
+export const STATIONS = [
   { z: -262, w: 10, h: 6, y: 38 },
   { z: -240, w: 17, h: 11, y: 42 },
   { z: 110, w: 17, h: 11, y: 42 },
@@ -21,7 +21,7 @@ const STATIONS = [
 ];
 
 /** The spine's top, where the fittings stand. */
-const TOP = 53;
+export const TOP = 53;
 
 /** The finishes a fitting on the spine takes, in turn. */
 const FITTINGS: readonly Finish[] = ["metal", "gunmetal", "plate", "gunmetal"];

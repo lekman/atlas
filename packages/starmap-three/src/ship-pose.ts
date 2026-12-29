@@ -4,7 +4,7 @@ import type { StatusPalette } from "@atlas/starmap-scene";
 import { Quaternion, Vector3 } from "three";
 
 import { Colours } from "./colours";
-import type { ShipParts } from "./ship-model";
+import { PLUME_OPACITY, type ShipParts } from "./ship-model";
 
 /** Statuses that need the reader, and so light the beacon and pulse the ring. */
 const NEEDS: readonly AgentStatus[] = ["waiting", "blocked", "error"];
@@ -15,6 +15,9 @@ const NEEDS: readonly AgentStatus[] = ["waiting", "blocked", "error"];
  * little over twice that, so the ring reads wherever the ship does.
  */
 const RING = [3.2, 4.2] as const;
+
+/** How much of the engine glow goes once a ship's close-up fittings stand; the plume goes whole. */
+const CLOSE_GLOW = 0.85;
 
 /** The way a ship's nose points before it turns. */
 export const FORWARD = new Vector3(0, 0, 1);
@@ -59,7 +62,11 @@ export class ShipPose {
     const flicker = still ? 1 : 0.92 + 0.08 * Math.sin(time * 9 + motion.phase);
     parts.plume.scale.set(1, 0.01 + motion.thrust * 4.2 * flicker, 1);
     parts.plume.visible = motion.thrust > 0.02;
-    parts.glow.material.opacity = 0.15 + motion.thrust * 0.85;
+    parts.plume.material.opacity = PLUME_OPACITY * (1 - parts.close);
+    parts.thrust = motion.thrust;
+    // Close up each bell glows by itself, so the one glow that stands for them from afar fades.
+    parts.glow.material.opacity =
+      (0.15 + motion.thrust * 0.85) * (1 - CLOSE_GLOW * parts.close);
     parts.glow.scale.setScalar(0.9 + motion.thrust * 1.6);
     const colour = Colours.parse(palette?.[ship.status] ?? "");
     parts.band = colour;

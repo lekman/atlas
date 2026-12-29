@@ -8,7 +8,7 @@ import { HullKit, type Station } from "./hull-kit";
 import type { Profile } from "./hull-loft";
 
 /** The main hull's section: a flat belly, upright flanks for the armour, and a shoulder up to a flat back. */
-const ARMOUR: Profile = [
+export const ARMOUR: Profile = [
   [0.58, -1],
   [0.88, -0.82],
   [1, -0.5],
@@ -24,7 +24,7 @@ const ARMOUR: Profile = [
  * section along most of its length, then narrows and drops to a blunt
  * wedge at the bow.
  */
-const STATIONS: Station[] = [
+export const STATIONS: Station[] = [
   { z: -300, w: 50, h: 26, y: 0 },
   { z: -288, w: 58, h: 31, y: 0 },
   { z: -274, w: 62, h: 34, y: 0 },
@@ -36,13 +36,18 @@ const STATIONS: Station[] = [
 ];
 
 /** The main drives at the stern: where each sits across the stern, and its radius. */
-const DRIVES = [
+export const DRIVES = [
   [-28, 10, 10],
   [0, 10, 11],
   [28, 10, 10],
   [-15, -12, 9],
   [15, -12, 9],
 ] as const;
+
+/** Where the hull ends: the tips of the two shrouds that flank the main drives. */
+export const AFT = -324.4;
+/** Where each main drive's mount ends and its throat glows, sheltered between the shrouds. */
+export const THROAT = -318;
 
 /**
  * The commander's hull: the Anvil, a 630-metre battle carrier. A long,
@@ -66,10 +71,13 @@ export class CarrierHull {
     CarrierSpine.add(kit, level);
     CarrierPods.add(kit, level);
     kit.box([0, 0, -304], [46, 26, 8], "gunmetal", 0.7);
+    kit.mirror(() =>
+      kit.box([47, 0, AFT + 10], [1.2, 24, 10], "gunmetal", 0.7),
+    );
     for (const [x, y, r] of DRIVES)
       kit
-        .tube([x, y], [-324, -312], [r + 2, r], "dark", 0.6, { sides: 14 })
-        .tube([x, y], [-324.4, -324], [r - 0.6, r - 0.6], "drive", 1, {
+        .tube([x, y], [THROAT, -312], [r + 1, r], "dark", 0.6, { sides: 14 })
+        .tube([x, y], [THROAT - 0.4, THROAT], [r * 0.6, r * 0.6], "drive", 1, {
           sides: 14,
         });
     return kit.build();

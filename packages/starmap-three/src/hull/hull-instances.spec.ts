@@ -49,4 +49,20 @@ describe("HullInstances", () => {
     HullInstances.seed(made, 2, 0.25);
     expect(attribute(made, "aSeed").version).toBe(version);
   });
+
+  it("tells one instance how far its fittings have risen and how hard it burns, and uploads only new values", () => {
+    const made = mesh();
+    expect(attribute(made, "aLive").itemSize).toBe(2);
+    HullInstances.live(made, 1, 0.5, 0.25);
+    expect([
+      attribute(made, "aLive").getX(1),
+      attribute(made, "aLive").getY(1),
+    ]).toEqual([0.5, 0.25]);
+    expect(attribute(made, "aLive").getX(0)).toBe(0);
+    const version = attribute(made, "aLive").version;
+    HullInstances.live(made, 1, 0.5, 0.25);
+    expect(attribute(made, "aLive").version).toBe(version);
+    HullInstances.live(made, 1, 0.6, 0.25);
+    expect(attribute(made, "aLive").version).toBeGreaterThan(version);
+  });
 });

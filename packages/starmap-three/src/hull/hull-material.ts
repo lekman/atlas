@@ -83,7 +83,7 @@ export class HullMaterial {
         console.warn(`Hull material: three.js has no ${missing.join(", ")}`);
       }
     };
-    material.customProgramCacheKey = () => "atlas-hull-1";
+    material.customProgramCacheKey = () => "atlas-hull-2";
     material.userData = { shared: true, ownShader: true };
     return material;
   }

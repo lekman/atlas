@@ -1,16 +1,11 @@
 // biome-ignore-all lint/suspicious/noAssignInExpressions: baseline in architecture.json
 import type { PlanetColours, PlanetPlace } from "@atlas/starmap";
-import {
-  DoubleSide,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  RingGeometry,
-  SphereGeometry,
-} from "three";
+import { Group, Mesh, RingGeometry, SphereGeometry } from "three";
 
 import { type Built, BuiltWorlds } from "./built";
 import { Painter } from "./painter";
+import { RingBands } from "./ring-bands";
+import { SurfaceShader } from "./surface-shader";
 import type { SphereDesign } from "./surfaces";
 import { Textures } from "./textures";
 
@@ -41,11 +36,15 @@ export class Worlds {
     const group = new Group();
     const radius =
       design === "gas-giant" ? planet.radius : planet.radius * 0.85;
-    const surface = Textures.surface(
-      Painter.sphere(design, seed, detail.textureWidth, colours),
-      {
-        roughness: design === "ocean" || design === "ice" ? 0.55 : 0.9,
-      },
+    const surface = SurfaceShader.apply(
+      Textures.surface(
+        Painter.sphere(design, seed, detail.textureWidth, colours),
+        {
+          roughness: design === "ocean" || design === "ice" ? 0.55 : 0.9,
+        },
+      ),
+      { design, seed, radius, textureWidth: detail.textureWidth },
+      colours,
     );
     const ball = new Mesh(
       new SphereGeometry(
@@ -61,14 +60,8 @@ export class Worlds {
       group.add(Textures.atmosphere(radius * 1.035, look.air));
     if (design === "gas-giant") {
       const rings = new Mesh(
-        new RingGeometry(radius * 1.3, radius * 1.9, 96),
-        new MeshBasicMaterial({
-          color: colours.surface.rings,
-          side: DoubleSide,
-          transparent: true,
-          opacity: 0.28,
-          depthWrite: false,
-        }),
+        new RingGeometry(radius * 1.3, radius * 1.9, 96, 1),
+        RingBands.material(colours.surface.rings, radius * 1.3, radius * 1.9),
       );
       rings.rotation.x = Math.PI / 2 - 0.3;
       group.add(rings);

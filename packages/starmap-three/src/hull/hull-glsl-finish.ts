@@ -21,13 +21,19 @@ void sfFinish(vec3 base) {
   float band = smoothstep(uSfBand.x - uSfBand.z, uSfBand.x, bz)
              * (1.0 - smoothstep(uSfBand.y, uSfBand.y + uSfBand.z, bz));
   float wear = clamp(sfSC.b * sfCoarse * 1.20 + sfCurv * 0.95 - 0.14, 0.0, 1.0);
-  sfPaint = band * (1.0 - sfSeam * 0.25) * (1.0 - sfEdge * 0.20);
+  float wornK = 13.0 / max(vSfShip.y, 1.0);
+  float streak = smoothstep(0.50, 0.82, sf_noise(vec3(p.xy, p.z * 0.14) * wornK + vSfShip.x * 5.0)) * sfCoarse;
+  float chip = smoothstep(0.60, 0.74, sf_noise(p * wornK * 3.1 + vSfShip.x * 9.0)) * sfCoarse;
+  sfPaint = band * (1.0 - sfSeam * 0.25) * (1.0 - sfEdge * 0.20) * (1.0 - chip * 0.30);
   base = mix(base, uSfHullDark, vSfMask.x * 0.75);
+  base *= 1.0 - 0.86 * smoothstep(0.85, 1.0, vSfMask.x);
+  base *= 1.0 - 0.30 * streak * (1.0 - sfPaint);
   base = mix(base, vSfBand.rgb * uSfBandLit, sfPaint);
   base = mix(base, uSfHullMetal, wear * 0.30 * (1.0 - sfPaint) * 0.72);
 
   float em = vSfMask.y;
-  vec3 emis = vSfBand.rgb * (sfPaint * uSfBand.w);
+  float bandShade = mix(1.0, 0.5, sfPanel) * mix(0.4, 1.0, clamp(vSfBand.a, 0.0, 1.0));
+  vec3 emis = vSfBand.rgb * (sfPaint * uSfBand.w) * bandShade;
   float winMask = 0.0;
   if (em > 0.04) {
     float win   = smoothstep(0.05, 0.14, em) * (1.0 - smoothstep(0.34, 0.44, em));
@@ -42,10 +48,17 @@ void sfFinish(vec3 base) {
     vec3 fc = abs(fract(p / uSfWindowCell + 0.5) - 0.5);
     float fcm = max(max(fc.x, fc.y), fc.z);
     float pane = mix(0.58, 1.0 - smoothstep(0.28, 0.40, fcm), winRes);
-    winMask = win * pane;
-    emis += uSfWindow * (winMask * lit * winI * 0.45);
+    float rowH = max(uSfWindowCell, vSfShip.y * 0.13);
+    vec3 rc = p / vec3(rowH * 3.0, rowH, rowH * 3.0);
+    vec3 rf = abs(fract(rc) - 0.5);
+    float deckLit = step(0.40, sf_hash11(dot(floor(rc), vec3(7.0, 131.0, 311.0)) + vSfShip.x * 19.0));
+    float deck = (1.0 - smoothstep(0.24, 0.32, rf.y)) * (1.0 - smoothstep(0.40, 0.46, max(rf.x, rf.z)));
+    float rowRes = 1.0 - smoothstep(rowH * 0.22, rowH * 0.80, sfFoot);
+    winMask = win * pane * mix(1.0, deck, rowRes);
+    emis += uSfWindow * (winMask * lit * winI * 0.45 * mix(1.0, deckLit * 1.5, rowRes));
     base = mix(base, uSfGlass, winMask * 0.85);
-    emis += uSfDrive * drive;
+    emis += uSfDrive * drive * (0.75 + 3.0 * vSfShip.z);
+    emis += uSfWindow * (smoothstep(0.50, 0.56, em) * (1.0 - smoothstep(0.64, 0.70, em)) * 0.9);
   }
   sfEmissive = emis;
 
