@@ -124,6 +124,33 @@ describe("the live link", () => {
     expect(fired).toEqual([answer]);
   });
 
+  test("a reload keeps this page's answer that the server has not echoed yet", async () => {
+    const { environment } = harness();
+    const answer = sampleAnswer();
+    let calls = 0;
+    const link = createLiveLink(
+      0,
+      {
+        ...environment,
+        // The answer's request stays in flight; the next one fails.
+        fetch: () =>
+          ++calls === 1
+            ? new Promise<Response>(() => undefined)
+            : Promise.reject(new Error("offline")),
+      },
+      () => undefined,
+    );
+    link.subscribe(() => undefined);
+    link.report(answer);
+    link.report(statusChange);
+    await Bun.sleep(0);
+    const reloaded = link.catchUp({ dataset: sampleDataset, sequence: 0 });
+    expect(
+      reloaded?.questions.find((question) => question.id === answer.questionId)
+        ?.state,
+    ).toBe("answered");
+  });
+
   test("reports an event that did not reach the server, with the error", async () => {
     const { environment } = harness();
     const offline = new TypeError("offline");

@@ -70,7 +70,7 @@ export function createLiveLink(
 ): LiveLink {
   let build: string | undefined;
   const fromServer = new WeakSet<AtlasEvent>();
-  const sentFromHere = new Set<{ key: string }>();
+  const sentFromHere = new Set<{ key: string; event: AtlasEvent }>();
   const history = eventHistory(onProblem, onRefresh);
 
   return {
@@ -116,11 +116,15 @@ export function createLiveLink(
       );
     },
 
-    catchUp: history.catchUp,
+    catchUp: (snapshot) =>
+      history.catchUp(
+        snapshot,
+        [...sentFromHere].map((pending) => pending.event),
+      ),
 
     report(event) {
       if (fromServer.has(event)) return;
-      const pending = { key: canonical(event) };
+      const pending = { key: canonical(event), event };
       sentFromHere.add(pending);
       environment
         .fetch("/api/events", {

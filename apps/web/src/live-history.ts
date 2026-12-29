@@ -24,7 +24,8 @@ export function eventHistory(
       if (received.length > keptEvents)
         evictedThrough = received.shift()?.sequence ?? evictedThrough;
     },
-    catchUp(snapshot: Snapshot) {
+    /** `pending` are this page's events the server has not echoed yet; they lie on top. */
+    catchUp(snapshot: Snapshot, pending: readonly AtlasEvent[] = []) {
       if (snapshot.sequence < evictedThrough) {
         if (!retryingGap) {
           retryingGap = true;
@@ -39,9 +40,13 @@ export function eventHistory(
       evictedThrough = 0;
       while (received[0] && received[0].sequence <= snapshot.sequence)
         received.shift();
-      return received.reduce(
+      const caughtUp = received.reduce(
         (dataset, { event }) => applyEvent(dataset, event),
         snapshot.dataset,
+      );
+      return pending.reduce(
+        (dataset, event) => applyEvent(dataset, event),
+        caughtUp,
       );
     },
   };
