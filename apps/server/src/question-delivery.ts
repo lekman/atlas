@@ -3,7 +3,7 @@
  * through the tasks server, then reads delivery back so the question can
  * move to `delivered`.
  */
-import { type AgentQuestion, deliveryText, markDelivered } from "@atlas/core";
+import { type AgentQuestion, markDelivered } from "@atlas/core";
 import { and, asc, eq } from "drizzle-orm";
 
 import type { AtlasDatabase } from "./database";
@@ -14,6 +14,10 @@ import {
   type RecordEvent,
 } from "./question-record";
 import { toQuestion } from "./question-rows";
+import { failureName, sendAnswer } from "./question-send";
+
+export { failureName };
+
 import * as schema from "./schema";
 
 const table = schema.agentQuestions;
@@ -31,33 +35,6 @@ function secondBefore(instant: string): string {
   return new Date(new Date(instant).getTime() - 1000)
     .toISOString()
     .replace(/\.\d{3}Z$/, "Z");
-}
-
-/** A short, safe reason to put in a log line. */
-export function failureName(error: unknown): string {
-  return error instanceof Error ? error.message.slice(0, 120) : "unknown";
-}
-
-/** Sends one answered question's message and keeps its id. A failure is logged. */
-async function sendAnswer(context: DeliveryContext, question: AgentQuestion) {
-  const { database, messages, log } = context;
-  if (!messages) return;
-  try {
-    const message = await messages.send({
-      to: question.session.address,
-      clientId: question.clientId,
-      text: deliveryText(question),
-    });
-    database
-      .update(table)
-      .set({ messageId: message.id, messageSentAt: message.createdAt })
-      .where(eq(table.id, question.id))
-      .run();
-  } catch (error) {
-    log(
-      `question ${question.id}: the answer was not sent (${failureName(error)})`,
-    );
-  }
 }
 
 /** Reads delivery back for the answered questions of one session. */
@@ -121,8 +98,17 @@ function answeredQuestions(database: AtlasDatabase): AgentQuestion[] {
 /** One delivery pass: sends the answers not yet sent, then reads delivery back. */
 export async function deliveryPass(context: DeliveryContext): Promise<void> {
   const answered = answeredQuestions(context.database);
-  for (const question of answered.filter((item) => !item.messageId))
-    await sendAnswer(context, question);
+  const { database, messages, log } = context;
+  if (messages)
+    for (const question of answered.filter((item) => !item.messageId)) {
+      try {
+        await sendAnswer(database, messages, log, question);
+      } catch (error) {
+        log(
+          `question ${question.id}: send state not saved (${failureName(error)})`,
+        );
+      }
+    }
   const bySession = new Map<string, AgentQuestion[]>();
   for (const question of answeredQuestions(context.database)) {
     if (!question.messageId) continue;

@@ -1,6 +1,9 @@
 // biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
 
 import { beforeEach, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { AgentQuestionInput, AtlasEvent } from "@atlas/core";
 import { sampleDataset } from "@atlas/fixtures";
 
@@ -82,6 +85,20 @@ beforeEach(() => {
     newId: () => `q-${++next}`,
     log: () => undefined,
   });
+});
+
+test("S6: delivery finds waiting rows without scanning or sorting history", () => {
+  for (const order of [" ORDER BY answered_at", ""]) {
+    const plan = database.$client
+      .query<{ detail: string }, []>(
+        `EXPLAIN QUERY PLAN SELECT * FROM agent_questions WHERE state = 'answered'${order}`,
+      )
+      .all()
+      .map((row) => row.detail)
+      .join(" ");
+    expect(plan).not.toContain("SCAN agent_questions");
+    expect(plan).not.toContain("TEMP B-TREE");
+  }
 });
 
 describe("asking", () => {
@@ -218,6 +235,32 @@ describe("answering", () => {
     expect(service.get("q-1")?.answers).toEqual({
       "Which region should the cut-over use?": "West",
     });
+  });
+
+  test("S2: a lost receipt write retries storage, not the send", async () => {
+    database.$client.run(`CREATE TRIGGER fail_receipt BEFORE UPDATE OF message_id
+      ON agent_questions WHEN NEW.message_id IS NOT NULL
+      BEGIN SELECT RAISE(ABORT, 'receipt unavailable'); END`);
+    service.answer("q-1", { answer: "West", by: "you" }, everyClient);
+    await service.deliver();
+    database.$client.run("DROP TRIGGER fail_receipt");
+    const directory = mkdtempSync(join(tmpdir(), "atlas-receipt-"));
+    const path = join(directory, "restart.db");
+    writeFileSync(path, database.$client.serialize());
+    const reopened = openDatabase(path);
+    try {
+      const restarted = createQuestionService({
+        database: reopened,
+        messages,
+        record: (event) => appendEvent(reopened, event, clock),
+      });
+      await restarted.deliver();
+      expect(sent).toHaveLength(1);
+      expect(restarted.get("q-1")?.messageId).toBe("m-1");
+    } finally {
+      reopened.$client.close();
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   test("keeps an answer whose message could not be sent, and sends it on the next pass", async () => {

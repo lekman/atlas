@@ -205,6 +205,15 @@ moves its question to `delivered`. Set `ATLAS_TASKS_API_URL` and
 `ATLAS_TASKS_API_TOKEN_COMMAND` to turn this on; without them answers are
 kept and not sent.
 
+Before it sends, the server reserves the question in `question_sends`, and
+it keeps the receipt there until the question row holds it. A failed
+update or a restart then copies the kept receipt instead of sending again.
+A reservation with no receipt means the server stopped during a send. It is
+not sent again, and the log says to check the inbox. To settle one, pause
+delivery and back up the database. If the tasks server has the message, put
+its `id` and `createdAt` as JSON in that row's `receipt`. If it does not,
+delete the reservation. Delivery then goes on by itself.
+
 A card is a question from a client whose boundary keeps the text in its
 own tools. It holds a title written for outside use, the task and a link
 back (the task's ticket when the session gives none), and no question or
@@ -477,7 +486,10 @@ reaches the log, the item's log column, the animation and the sound. The
 reader follows the file by inode and byte offset, reads only whole lines,
 and reads a new file from the start. It keeps the cursor and the keys of
 the last 5,000 lines in SQLite, so a restart neither replays a line nor
-skips one.
+skips one. When older keys are removed, the last finished state of each
+pull request and issue they named moves to `github_finished` in the same
+transaction, so a merged pull request still shows as merged after a
+restart.
 
 `GET /api/health` reports `github` as counts only: `source` (`gh-events` or
 `none`), `ok`, `stale` (the registry is older than three poll intervals),

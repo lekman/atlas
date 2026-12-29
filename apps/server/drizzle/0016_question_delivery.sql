@@ -1,0 +1,1 @@
+CREATE INDEX `agent_questions_state_answered_at` ON `agent_questions` (`state`,`answered_at`);
