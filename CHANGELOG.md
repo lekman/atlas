@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.66.5](https://github.com/lekman/atlas/compare/v0.66.4...v0.66.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* **dependabot:** Bump @modelcontextprotocol/sdk from 1.32.2 to 1.32.3 ([#576](https://github.com/lekman/atlas/issues/576)) ([d012b0e](https://github.com/lekman/atlas/commit/d012b0e446cfdc0cc030de95d4f7849de5ee7081))
+* **dependabot:** Bump vite from 8.4.2 to 8.4.6 ([#574](https://github.com/lekman/atlas/issues/574)) ([ddba22c](https://github.com/lekman/atlas/commit/ddba22c6b7538c532cecbad80248684c8567b4a5))
+
 ## [0.66.4](https://github.com/lekman/atlas/compare/v0.66.3...v0.66.4) (2026-12-23)
 
 
