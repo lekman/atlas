@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.67.0](https://github.com/lekman/atlas/compare/v0.66.11...v0.67.0) (2026-12-29)
+
+
+### Features
+
+* **starmap:** close-up ship fittings and per-pixel planet surfaces ([#586](https://github.com/lekman/atlas/issues/586)) ([812e4a9](https://github.com/lekman/atlas/commit/812e4a9846e0b9c3e10feb10be63fcd87cc44b3e))
+
 ## [0.66.11](https://github.com/lekman/atlas/compare/v0.66.10...v0.66.11) (2026-12-29)
 
 
