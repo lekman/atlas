@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.10](https://github.com/lekman/atlas/compare/v0.66.9...v0.66.10) (2026-12-29)
+
+
+### Bug Fixes
+
+* **server:** publish only committed events, replay every page, keep ids apart ([#583](https://github.com/lekman/atlas/issues/583)) ([ac94f13](https://github.com/lekman/atlas/commit/ac94f13ced12c85ababef63630986d9e11d7df2d))
+
 ## [0.66.9](https://github.com/lekman/atlas/compare/v0.66.8...v0.66.9) (2026-12-29)
 
 
