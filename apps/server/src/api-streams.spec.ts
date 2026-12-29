@@ -82,6 +82,28 @@ describe("createStreams", () => {
     expect(streams.count()).toBe(0);
   });
 
+  test("S3: replays past the first page before live events", async () => {
+    const event = {
+      type: "status-change",
+      agentId: "invoices",
+      to: "waiting",
+      text: "Review",
+    };
+    for (let i = 0; i < 513; i++) appendEvent(database, event);
+    const streams = createStreams(database);
+    const response = streams.open(
+      new Request("http://atlas.test/api/stream?after=0"),
+    );
+    streams.broadcast(streamFrame(appendEvent(database, event)));
+    streams.broadcast(refreshFrame(null));
+    const frames = await readUntil(response, "event: refresh");
+    streams.closeAll();
+    const ids = [...frames.matchAll(/^id: (\d+)/gm)];
+    expect(ids.map((match) => Number(match[1]))).toEqual(
+      Array.from({ length: 514 }, (_, i) => i + 1),
+    );
+  });
+
   test("a reader that cancels ends its stream", async () => {
     const streams = createStreams(database);
     const response = streams.open(new Request("http://atlas.test/api/stream"));

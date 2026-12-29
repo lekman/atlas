@@ -31,11 +31,11 @@ export function openEvents(state: ReaderState): OpenFile | undefined {
   }
 }
 
-/** The rotated events file with this inode, opened, if there is one. */
-export function openRotated(
+/** From the saved file onwards, in rotation order. The caller closes each file. */
+export function* openRotated(
   state: ReaderState,
   inode: string,
-): OpenFile | undefined {
+): Generator<OpenFile> {
   let names: string[];
   try {
     names = readdirSync(state.directory);
@@ -44,21 +44,22 @@ export function openRotated(
     state.log(
       `GitHub events: the folder could not be listed to find the rotated file (${failureName(error)})`,
     );
-    return undefined;
+    return;
   }
-  for (const name of names) {
+  let reached = false;
+  for (const name of names.sort()) {
     if (!/^events\.\d{8}T\d{6}Z\.jsonl$/.test(name)) continue;
     let descriptor: number | undefined;
     try {
       descriptor = openSync(join(state.directory, name), "r");
       const found = String(fstatSync(descriptor, { bigint: true }).ino);
-      if (found === inode) return { descriptor, inode: found };
-      closeSync(descriptor);
+      if (found === inode) reached = true;
+      if (reached) yield { descriptor, inode: found };
+      else closeSync(descriptor);
     } catch {
       if (descriptor !== undefined) closeSync(descriptor);
     }
   }
-  return undefined;
 }
 
 /** Closes the open events file, if there is one. */

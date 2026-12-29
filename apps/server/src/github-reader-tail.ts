@@ -84,19 +84,31 @@ export function readEvents(state: ReaderState): boolean {
   state.derived = [];
   for (const happening of waiting) handle(state, happening, dataset);
   const opened = openEvents(state);
-  // After a restart nothing is open, so a file rotated since the last read
-  // is found by its stored inode among the rotated names and finished first.
-  if (
-    !state.file &&
-    state.cursor &&
-    opened &&
-    state.cursor.inode !== opened.inode
-  ) {
-    const rotated = openRotated(state, state.cursor.inode);
-    if (rotated) {
-      state.file = rotated;
-      changed = drain(state, dataset) || changed;
-      closeFile(state);
+  // Finish the saved file and every later rotation before the live file.
+  if (state.cursor && opened && state.cursor.inode !== opened.inode) {
+    const saved = state.cursor.inode;
+    try {
+      if (state.file) {
+        changed = drain(state, dataset) || changed;
+        closeFile(state);
+      }
+      for (const file of openRotated(state, saved)) {
+        state.file = file;
+        try {
+          // The live file may itself have rotated since openEvents.
+          if (file.inode === opened.inode) break;
+          if (file.inode !== saved) {
+            state.discarding = false;
+            saveCursor(state, { inode: file.inode, offset: 0 }, undefined);
+          }
+          changed = drain(state, dataset) || changed;
+        } finally {
+          closeFile(state);
+        }
+      }
+    } catch (error) {
+      closeSync(opened.descriptor);
+      throw error;
     }
   }
   if (state.file && state.file.inode === opened?.inode)

@@ -6,8 +6,10 @@ import {
   type ReaderHarness,
   readerHarness,
 } from "../tests/fixtures/github-reader";
+import { createApiContext } from "./api-context";
 import type { Dispatcher } from "./dispatcher";
 import { handle, openPullRequest, readLine } from "./github-reader-lines";
+import { listEvents } from "./store";
 
 let harness: ReaderHarness;
 afterEach(() => harness.remove());
@@ -24,6 +26,27 @@ describe("readLine", () => {
     ]);
     expect(harness.state.counts).toMatchObject({ signals: 1, applied: 1 });
     expect(harness.state.memory.merged.size).toBe(1);
+  });
+
+  test("S8: a failed signal never broadcasts its rolled-back task event", async () => {
+    harness = readerHarness();
+    const { database } = harness.state;
+    const api = createApiContext({ database, version: "test" });
+    harness.state.connection = { dataset: api.read, record: api.record };
+    database.$client.run(`CREATE TRIGGER fail_signal BEFORE INSERT ON events
+      WHEN NEW.type = 'signal' BEGIN SELECT RAISE(ABORT, 'signal failed'); END`);
+    const response = api.streams.open(
+      new Request("http://atlas.test/api/stream"),
+    );
+    try {
+      expect(() =>
+        readLine(harness.state, eventLine("merged", 20), matchingData),
+      ).toThrow("signal failed");
+    } finally {
+      api.streams.closeAll();
+    }
+    expect(listEvents(database)).toHaveLength(0);
+    expect(await response.text()).not.toContain("event: atlas");
   });
 
   test("records an unmatched line as a signal only", () => {

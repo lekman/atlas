@@ -9,12 +9,8 @@ import { type AgentActivity, createAgentActivity } from "./agent-activity";
 import { createQuestionService, type QuestionService } from "./agent-questions";
 import type { ApiOptions } from "./api";
 import { mergedNow, servedDataset, taskOverlay } from "./api-dataset";
-import {
-  type ApiStreams,
-  createStreams,
-  refreshFrame,
-  streamFrame,
-} from "./api-streams";
+import { type ApiStreams, createStreams, refreshFrame } from "./api-streams";
+import { eventRecorder } from "./event-recorder";
 import {
   type NodeLookup,
   type NodeNameLookup,
@@ -23,12 +19,7 @@ import {
 } from "./identity";
 import { QuestionRelay } from "./question-relay";
 import { ShipNames } from "./ship-names";
-import {
-  appendEvent,
-  type Overlay,
-  readDataset,
-  type StoredEvent,
-} from "./store";
+import { type Overlay, readDataset, type StoredEvent } from "./store";
 import type { MergedDataset } from "./task-source";
 
 /** The options with their defaults, and what the routes share. */
@@ -45,7 +36,7 @@ export interface ApiContext extends ApiOptions {
   /** Questions agents ask the person. */
   questions: QuestionService;
   /** Stores an event and streams it to every open view. */
-  record(event: AtlasEvent): StoredEvent;
+  record(event: AtlasEvent, afterCommit?: Array<() => void>): StoredEvent;
   /** Tells every open page to reload the dataset. */
   refresh(): void;
   /** The SQLite dataset with the overlay. */
@@ -63,11 +54,7 @@ export function createApiContext(options: ApiOptions): ApiContext {
   const streams = createStreams(database, options.build);
   const overlay = taskOverlay(tasks);
   const activity = createAgentActivity();
-  function record(event: AtlasEvent): StoredEvent {
-    const stored = appendEvent(database, event, new Date(), overlay);
-    streams.broadcast(streamFrame(stored));
-    return stored;
-  }
+  const record = eventRecorder(database, overlay, streams, activity);
   // Agents' questions record their signals and answers through the same path.
   const service = createQuestionService({
     database,

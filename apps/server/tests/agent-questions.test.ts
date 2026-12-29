@@ -85,6 +85,17 @@ beforeEach(() => {
 });
 
 describe("asking", () => {
+  test("S1: a failed event insert leaves the answer open", () => {
+    service.ask(asked, read(), everyClient);
+    database.$client.run(`CREATE TRIGGER fail_log BEFORE INSERT ON events
+      BEGIN SELECT RAISE(ABORT, 'log unavailable'); END`);
+    expect(() =>
+      service.answer("q-1", { answer: "West", by: "you" }, everyClient),
+    ).toThrow("log unavailable");
+    expect(events()).toHaveLength(1);
+    expect(service.get("q-1")?.state).toBe("open");
+  });
+
   test("stores an open question and records a question signal", () => {
     const result = service.ask(asked, read(), everyClient);
     if ("refusal" in result) throw new Error(result.refusal.message);

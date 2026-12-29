@@ -1,7 +1,8 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /** How an event changes the dataset. */
+
+import { idTaken } from "../id-taken";
 import { type Agent, type Dataset, isVessel } from "../model";
-import { findRecord } from "../records";
 import type { AtlasEvent, LaunchEvent } from "./atlas-event";
 
 /** Why an event was refused: it names something missing, or clashes. */
@@ -37,7 +38,7 @@ export class EventApplication {
           message: `${event.parentId} is a launched vessel and cannot launch another`,
         },
       };
-    if (findRecord(dataset, event.agentId))
+    if (idTaken(dataset, event.agentId))
       return {
         refusal: {
           reason: "conflict",
@@ -89,6 +90,7 @@ export class EventApplication {
           (record) => record.id === event.questionId,
         );
         if (!question || question.state === "answered") return dataset;
+        if (idTaken(dataset, event.decision.id)) return dataset;
         return {
           ...dataset,
           questions: dataset.questions.map((record) =>

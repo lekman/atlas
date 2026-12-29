@@ -15,12 +15,15 @@ export interface ActivityReading {
   contextTokens: number | null;
 }
 
+/** The store of live readings, and what it can do with them. */
 export interface AgentActivity {
   /**
    * Stores a reading. Returns true when it changes what a view shows: a
    * new activity, or a context size that moved by a tenth or more.
    */
   set(agentId: string, reading: ActivityReading): boolean;
+  /** Forget a vessel as soon as it returns, before its ID can be reused. */
+  forget(agentId: string): void;
   /** The agents with their fresh readings laid over them. */
   overlay(dataset: Dataset): Dataset;
   /**
@@ -43,6 +46,7 @@ function contextMoved(before: number | null, after: number | null): boolean {
   return larger > 0 && Math.abs(after - before) / larger >= 0.1;
 }
 
+/** Creates an empty store. `now` and `freshFor` let a test set the clock and the window. */
 export function createAgentActivity({
   now = () => new Date(),
   freshFor = ACTIVITY_FRESH_MS,
@@ -53,8 +57,12 @@ export function createAgentActivity({
   const readings = new Map<string, ActivityReading & { at: number }>();
   const tallies = new Map<string, Partial<Record<Activity, number>>>();
   const fresh = (at: number) => now().getTime() - at < freshFor;
-
+  function forget(agentId: string) {
+    readings.delete(agentId);
+    tallies.delete(agentId);
+  }
   return {
+    forget,
     set(agentId, reading) {
       const before = readings.get(agentId);
       const tally =
@@ -71,16 +79,12 @@ export function createAgentActivity({
       );
     },
     overlay(dataset) {
+      for (const [id, reading] of readings) if (!fresh(reading.at)) forget(id);
       if (readings.size === 0) return dataset;
       let changed = false;
       const agents = dataset.agents.map((agent): Agent => {
         const reading = readings.get(agent.id);
         if (!reading) return agent;
-        if (!fresh(reading.at)) {
-          readings.delete(agent.id);
-          tallies.delete(agent.id);
-          return agent;
-        }
         changed = true;
         return {
           ...agent,

@@ -4,6 +4,7 @@ export * from "./day";
 export * from "./events";
 export * from "./herdr-asks";
 export * from "./herdr-join";
+export * from "./id-taken";
 export * from "./item-log";
 export * from "./markdown";
 export * from "./model";
