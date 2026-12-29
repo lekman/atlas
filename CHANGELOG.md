@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.9](https://github.com/lekman/atlas/compare/v0.66.8...v0.66.9) (2026-12-29)
+
+
+### Bug Fixes
+
+* **dependabot:** Bump the all-actions group with 3 updates ([#573](https://github.com/lekman/atlas/issues/573)) ([593f0b8](https://github.com/lekman/atlas/commit/593f0b8f71b6b04712c09a02e261d4ed63f73bf7))
+
 ## [0.66.8](https://github.com/lekman/atlas/compare/v0.66.7...v0.66.8) (2026-12-29)
 
 
