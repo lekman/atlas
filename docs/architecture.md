@@ -214,6 +214,11 @@ delivery and back up the database. If the tasks server has the message, put
 its `id` and `createdAt` as JSON in that row's `receipt`. If it does not,
 delete the reservation. Delivery then goes on by itself.
 
+When the call to the tasks server fails, the reservation is removed and
+the next pass sends again. That covers a refused or unreachable server, but
+a response lost after the tasks server took the message also counts as a
+failure, so that answer can reach its session twice.
+
 A card is a question from a client whose boundary keeps the text in its
 own tools. It holds a title written for outside use, the task and a link
 back (the task's ticket when the session gives none), and no question or
