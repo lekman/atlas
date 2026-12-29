@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.67.1](https://github.com/lekman/atlas/compare/v0.67.0...v0.67.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **server:** send each answer once, keep finished GitHub state, index delivery ([#588](https://github.com/lekman/atlas/issues/588)) ([30c9985](https://github.com/lekman/atlas/commit/30c998544f540af7280fdb2180951b1f64e8e7eb))
+
 ## [0.67.0](https://github.com/lekman/atlas/compare/v0.66.11...v0.67.0) (2026-12-29)
 
 
