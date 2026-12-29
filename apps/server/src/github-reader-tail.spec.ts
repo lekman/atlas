@@ -41,6 +41,22 @@ describe("readEvents", () => {
     expect(signals()).toBe(2);
   });
 
+  test("S9: resumes through every rotation during downtime", () => {
+    harness = readerHarness();
+    const { state, write } = harness;
+    const path = join(state.directory, "events.jsonl");
+    write("events.jsonl", eventLine("merged", 31));
+    readEvents(state);
+    closeFile(state);
+    renameSync(path, join(state.directory, "events.20261024T100100Z.jsonl"));
+    write("events.jsonl", eventLine("merged", 32));
+    renameSync(path, join(state.directory, "events.20261024T100200Z.jsonl"));
+    write("events.jsonl", eventLine("merged", 33));
+    readEvents(state);
+    readEvents(state);
+    expect(signals()).toBe(3);
+  });
+
   test("leaves a partial last line for the next read", () => {
     harness = readerHarness();
     const text = eventLine("merged", 20);

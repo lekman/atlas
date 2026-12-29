@@ -57,6 +57,34 @@ describe("eventsAfter", () => {
 });
 
 describe("postEvent", () => {
+  test("S4: decisions cannot take an agent ID", async () => {
+    const event = {
+      type: "question-answered",
+      questionId: "day-rate",
+      answer: "Yes",
+      decision: { ...sampleDataset.decisions[0], id: "invoices" },
+    };
+    expect((await postEvent(post(JSON.stringify(event)), record)).status).toBe(
+      409,
+    );
+    expect(listEvents(database)).toHaveLength(0);
+  });
+
+  test("S4: vessels cannot take a client or account ID", async () => {
+    for (const agentId of ["halcyon", "claude-personal"]) {
+      const event = {
+        type: "agent-launched",
+        parentId: "invoices",
+        agentId,
+        name: "Probe",
+        text: "Checking",
+      };
+      const response = await postEvent(post(JSON.stringify(event)), record);
+      expect(response.status).toBe(409);
+    }
+    expect(listEvents(database)).toHaveLength(0);
+  });
+
   test("stores an event and answers 201", async () => {
     const response = await postEvent(
       post(JSON.stringify(statusChange)),

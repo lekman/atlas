@@ -98,8 +98,11 @@ subagent another agent started. `agent-launched` adds it in its parent's
 group, account and host, running, with no way to reach it, working the
 items it names. `agent-returned` removes it. A launch is refused when the
 parent is missing or is itself a vessel, when the new id is already taken
-by any record, or when an item it names is missing. A return is refused
-for an agent that is not a vessel.
+by any record, client or account, or when an item it names is missing. A
+return is refused for an agent that is not a vessel. A returned vessel's
+activity readings are forgotten, so a new vessel with the same id starts
+clean. A decision is refused, with a 409, when its id is taken in the same
+way.
 
 A Claude Code session with the plugin in `apps/plugin` launches and
 returns its subagents' vessels itself, from the `SubagentStart` and
@@ -147,8 +150,11 @@ origin. Machine tokens and the import are still to come.
 
 The dataset response names the last event it includes in the
 `x-atlas-sequence` header, and the web app opens the stream from there, so
-no event falls between the two. An event and its effect are written in one transaction, so the log and the
-records never disagree. The MCP endpoint is stateless and answers in JSON. Its tools write through
+no event falls between the two. A stream that reconnects gets what it
+missed in pages of 256 events, read as it is sent, and new events wait
+until it has caught up. An event and its effect are written in one transaction, so the log and the
+records never disagree. A question's row and its event are written in one
+transaction too, and the views hear of either only after it commits. The MCP endpoint is stateless and answers in JSON. Its tools write through
 the same events as `POST /api/events`, so a tool call reaches the log and
 every open view.
 
@@ -453,10 +459,12 @@ signal, unless an `opened` line was read for it.
 Each new line that matches an item also becomes an `external` event from
 GitHub about that item, such as "Pull request #148: checks failed" or
 "Issue #391 closed". gh-events rotates the log to
-`events.<YYYYMMDDTHHMMSSZ>.jsonl`; after a restart the reader finds the file
-it was reading by its stored inode under that name and finishes it before
-the new `events.jsonl`. The text holds only the event and the
-number. The event goes through the same path as `POST /api/events`, so it
+`events.<YYYYMMDDTHHMMSSZ>.jsonl`; the reader finds the file it was
+reading by its stored inode under that name, finishes it, then reads every
+later rotated file in name order before the new `events.jsonl`. The text
+holds only the event and the number. A line's events reach the open views
+only after the transaction that stores them commits. The event goes
+through the same path as `POST /api/events`, so it
 reaches the log, the item's log column, the animation and the sound. The
 reader follows the file by inode and byte offset, reads only whole lines,
 and reads a new file from the start. It keeps the cursor and the keys of

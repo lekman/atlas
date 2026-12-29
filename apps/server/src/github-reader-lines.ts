@@ -72,17 +72,22 @@ export function handle(
   const signal = signalOf(happening, items);
   // The key and the events it becomes are stored together, so a line is
   // never half applied.
+  const afterCommit: Array<() => void> = [];
   database.transaction((transaction) => {
     transaction.insert(schema.githubEvents).values(row).run();
     for (const recordId of items)
-      connection?.record({
-        type: "external",
-        source: "github",
-        recordId,
-        text: eventText(happening),
-      });
-    connection?.record(signal);
+      connection?.record(
+        {
+          type: "external",
+          source: "github",
+          recordId,
+          text: eventText(happening),
+        },
+        afterCommit,
+      );
+    connection?.record(signal, afterCommit);
   });
+  for (const notify of afterCommit) notify();
   counts.signals += 1;
   if (items.length) counts.applied += 1;
   else counts.unmatched += 1;

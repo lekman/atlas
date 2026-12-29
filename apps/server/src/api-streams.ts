@@ -1,14 +1,11 @@
-// biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 /**
  * The event stream: server-sent events each open page reads. A new event
  * goes to every open stream, and a change in what views show sends a
  * `refresh` so pages reload the dataset.
  */
 import type { AtlasDatabase } from "./database";
-import { listEvents, type StoredEvent } from "./store";
-
-/** How often an idle stream sends a comment, so proxies keep it open. */
-const keepAliveMilliseconds = 25_000;
+import type { StoredEvent } from "./store";
+import { openStream, type StreamRegistry } from "./stream-open";
 
 /** One stored event as a server-sent event, with its sequence as the id. */
 export function streamFrame(stored: StoredEvent): string {
@@ -51,78 +48,22 @@ export function createStreams(
   database: AtlasDatabase,
   build?: string,
 ): ApiStreams {
-  const writers = new Set<(text: string) => void>();
-  const closers = new Set<() => void>();
-
-  function open(request: Request): Response {
-    const after = lastSeen(request);
-    const encoder = new TextEncoder();
-    // Set once the stream starts. A write that fails before then ends nothing.
-    let finish: (() => void) | undefined;
-    const body = new ReadableStream<Uint8Array>({
-      start(controller) {
-        // A client that left before the stream started gets nothing, and
-        // the stream is never registered.
-        if (request.signal.aborted) {
-          controller.close();
-          return;
-        }
-        const write = (text: string) => {
-          try {
-            controller.enqueue(encoder.encode(text));
-          } catch {
-            finish?.();
-          }
-        };
-        // A browser that reconnects names the last event it saw; send what
-        // it missed before anything new.
-        if (after !== undefined)
-          for (const missed of listEvents(database, after))
-            write(streamFrame(missed));
-        if (build)
-          write(`event: build\ndata: ${JSON.stringify({ build })}\n\n`);
-        write(": connected\n\n");
-        const timer = setInterval(
-          () => write(": keep-alive\n\n"),
-          keepAliveMilliseconds,
-        );
-        const end = () => {
-          clearInterval(timer);
-          writers.delete(write);
-          closers.delete(end);
-          request.signal.removeEventListener("abort", end);
-          try {
-            controller.close();
-          } catch {
-            // Already closed by the client.
-          }
-        };
-        finish = end;
-        writers.add(write);
-        closers.add(end);
-        request.signal.addEventListener("abort", end);
-      },
-      cancel() {
-        finish?.();
-      },
-    });
-    return new Response(body, {
-      headers: {
-        "content-type": "text/event-stream; charset=utf-8",
-        "cache-control": "no-store",
-        "x-content-type-options": "nosniff",
-      },
-    });
-  }
-
+  const registry: StreamRegistry = { writers: new Set(), closers: new Set() };
   return {
     broadcast(frame) {
-      for (const write of writers) write(frame);
+      for (const write of registry.writers) write(frame);
     },
-    open,
-    count: () => writers.size,
+    open: (request) =>
+      openStream(request, {
+        registry,
+        database,
+        build,
+        after: lastSeen(request),
+        toFrame: streamFrame,
+      }),
+    count: () => registry.writers.size,
     closeAll() {
-      for (const finish of [...closers]) finish();
+      for (const finish of [...registry.closers]) finish();
     },
   };
 }

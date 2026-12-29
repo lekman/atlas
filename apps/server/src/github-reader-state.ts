@@ -17,7 +17,7 @@ export interface GithubConnection {
   /** The dataset events are matched against, as the API serves it. */
   dataset(): Dataset;
   /** Records an event the way `POST /api/events` does: stored, then streamed. */
-  record(event: AtlasEvent): void;
+  record(event: AtlasEvent, afterCommit?: Array<() => void>): void;
 }
 
 /** The options of `createGithubReader`. */

@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { sampleDataset } from "@atlas/fixtures";
 
+import { createAgentActivity } from "./agent-activity";
 import { connectSources, createApiContext } from "./api-context";
 import type { BackupWatcher } from "./backup-watcher";
 import { type AtlasDatabase, openDatabase } from "./database";
@@ -48,6 +49,35 @@ describe("createApiContext", () => {
     expect(context.overlay).toBeUndefined();
     expect(context.merged()).toBeUndefined();
     expect(context.read()).toEqual(sampleDataset);
+  });
+
+  test("S5: a new vessel does not inherit its predecessor's activity", () => {
+    const api = createApiContext({ database, version: "test" });
+    const launch = {
+      type: "agent-launched",
+      agentId: "probe",
+      parentId: "invoices",
+      name: "Probe",
+      text: "Checking",
+    } as const;
+    api.record(launch);
+    api.activity.set("probe", { activity: "editing", contextTokens: 456 });
+    api.record({ type: "agent-returned", agentId: "probe", text: "Done" });
+    api.record({ ...launch, name: "Replacement" });
+    const vessel = api.served(api.read()).agents.find((a) => a.id === "probe");
+    expect(vessel?.contextTokens).toBeUndefined();
+    expect(api.activity.counts("probe")).toEqual({});
+  });
+
+  test("S5: expiry removes readings even for agents no longer listed", () => {
+    let time = 0;
+    const activity = createAgentActivity({ now: () => new Date(time) });
+    activity.set("departed", { activity: "editing", contextTokens: 456 });
+    time = 3_600_000;
+    activity.overlay(sampleDataset);
+    // A clock correction distinguishes deletion from hiding a stale value.
+    time = 0;
+    expect(activity.counts("departed")).toEqual({});
   });
 
   test("record stores an event and streams it", async () => {

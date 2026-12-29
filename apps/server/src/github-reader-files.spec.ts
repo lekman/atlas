@@ -36,11 +36,11 @@ describe("openRotated", () => {
     harness = readerHarness();
     harness.write("events.20261024T100000Z.jsonl", "");
     harness.write("notes.jsonl", "");
-    expect(openRotated(harness.state, "1")).toBeUndefined();
+    expect([...openRotated(harness.state, "1")]).toEqual([]);
     harness.write("events.jsonl", "");
     const current = openEvents(harness.state);
     harness.state.file = current;
-    expect(openRotated(harness.state, current?.inode ?? "")).toBeUndefined();
+    expect([...openRotated(harness.state, current?.inode ?? "")]).toEqual([]);
   });
 });
 
@@ -48,7 +48,7 @@ describe("openRotated when the folder cannot be listed", () => {
   test("logs why, and finds no rotated file", () => {
     harness = readerHarness();
     harness.remove();
-    expect(openRotated(harness.state, "1")).toBeUndefined();
+    expect([...openRotated(harness.state, "1")]).toEqual([]);
     expect(harness.logged).toEqual([
       "GitHub events: the folder could not be listed to find the rotated file (ENOENT)",
     ]);
