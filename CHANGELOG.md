@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.11](https://github.com/lekman/atlas/compare/v0.66.10...v0.66.11) (2026-12-29)
+
+
+### Bug Fixes
+
+* **web:** keep a live answer when a reload is stale, refused or late ([#585](https://github.com/lekman/atlas/issues/585)) ([662a5c3](https://github.com/lekman/atlas/commit/662a5c3ffc9c1ed016a7d69837e7757c45eb2647))
+
 ## [0.66.10](https://github.com/lekman/atlas/compare/v0.66.9...v0.66.10) (2026-12-29)
 
 
