@@ -46,4 +46,20 @@ describe("WaitingAge", () => {
       true,
     ]);
   });
+
+  test("counts a date with no time from the end of that day, so it is never early", () => {
+    const items = WaitingAge.mark(
+      [
+        { kind: "task", ask: "Which depot?", since: "2026-12-23" },
+        { kind: "task", ask: "Which depot?", since: "2026-12-22" },
+        { kind: "task", ask: "Which depot?", since: "2026-12-23T07:00:00Z" },
+      ],
+      NOW,
+    );
+    expect(items.map((item) => item.stale ?? false)).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  });
 });

@@ -1,7 +1,12 @@
 import { type PythonDict, PythonValues } from "../python-values";
 
+const DAY_MS = 86_400_000;
+
 /** How long an ask waits before it goes stale. */
-const STALE_AFTER_MS = 7 * 86_400_000;
+const STALE_AFTER_MS = 7 * DAY_MS;
+
+/** A `since` that holds a date and no time, as Commander asks give it. */
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Words that make an ask about money: any currency symbol, a currency code, a bill, a payment. */
 const MONEY =
@@ -24,10 +29,15 @@ export class WaitingAge {
     return MONEY.test(text) || OWNER_ONLY.test(text);
   }
 
-  /** Marks each ask that started waiting more than seven days before `now`. */
+  /**
+   * Marks each ask that started waiting more than seven days before `now`.
+   * A `since` with only a date counts from the end of that day, so an ask
+   * never goes stale early.
+   */
   static mark(items: PythonDict[], now: Date): PythonDict[] {
     for (const item of items) {
-      const since = Date.parse(PythonValues.text(item.since));
+      const text = PythonValues.text(item.since);
+      const since = Date.parse(text) + (DATE_ONLY.test(text) ? DAY_MS : 0);
       if (Number.isNaN(since) || WaitingAge.keeps(item)) continue;
       if (now.getTime() - since > STALE_AFTER_MS) item.stale = true;
     }
