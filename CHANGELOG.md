@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.67.2](https://github.com/lekman/atlas/compare/v0.67.1...v0.67.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **sidebar:** read Waiting on you again after an answer, every minute while asks are open ([#592](https://github.com/lekman/atlas/issues/592)) ([7804a79](https://github.com/lekman/atlas/commit/7804a79a061ed09592df08c8a87dea8ed53b5c94))
+
 ## [0.67.1](https://github.com/lekman/atlas/compare/v0.67.0...v0.67.1) (2026-12-29)
 
 
