@@ -5,6 +5,7 @@ import { CommanderArgs } from "./commander-args";
 import type { CommanderDeps } from "./commander-inbox";
 import { CommanderSend } from "./commander-send";
 import type { Commander } from "./useCommander";
+import { WaitingRefresh } from "./waiting-refresh";
 
 /** The requests a person makes from a task, a tracker item or an ask. */
 export type CommanderActionSet = Pick<
@@ -90,7 +91,10 @@ export class CommanderActions {
         // This request's own record, read from the live copy: a newer
         // request for the same ask must not answer for it.
         const sent = deps.held()[own];
-        return sent?.action === "answer" && sent.state !== "failed";
+        const went = sent?.action === "answer" && sent.state !== "failed";
+        // An answer or a dismiss changes what waits, so read it again now.
+        if (went) WaitingRefresh.notify();
+        return went;
       },
     };
   }
