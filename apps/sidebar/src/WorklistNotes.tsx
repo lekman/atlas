@@ -8,6 +8,7 @@ import {
   WaitingOnYou,
 } from "@atlas/ui/sidebar";
 
+import { AskAnswer } from "./ask-answer";
 import { Failure } from "./failure";
 import type { SidebarState } from "./useSidebar";
 import { waitingRows } from "./waiting";
@@ -22,9 +23,10 @@ function askRows(s: SidebarState) {
   const operator = config.operator ?? "you";
   return waitingRows(s.waiting.data?.items ?? [], s.focus, config, s.clientOf)
     .flatMap((row) => {
-      const key = askKey(row.item);
-      const sent = key ? commander.latest(key) : null;
-      const view = answeredView(sent?.action === "answer" ? sent : null, s.now);
+      // A stale ask leaves the list; the console's search still finds it.
+      if (row.item.stale) return [];
+      const sent = AskAnswer.latest(commander.records, row.item);
+      const view = answeredView(sent, s.now);
       if (view === "hide") return [];
       return [
         view === "late" ? { ...row, answeredAt: sent!.requestedAt } : row,

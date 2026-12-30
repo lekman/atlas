@@ -1,9 +1,10 @@
 // biome-ignore-all lint/plugin/@lekman/biome-config/function-length-warning: baseline in architecture.json
 import type { Runtime } from "@atlas/runtime";
 import { type AgentRecord, beamKey, type HerdrDoc } from "@atlas/ui/console";
-import { askKey, DISMISS_CHOICE, type WaitingItem } from "@atlas/ui/sidebar";
+import { DISMISS_CHOICE, type WaitingItem } from "@atlas/ui/sidebar";
 import { useEffect, useMemo, useState } from "react";
 
+import { AskAnswer } from "../ask-answer";
 import { askClient, type SidebarConfig } from "../config";
 import type { Commander } from "../useCommander";
 import { useWaiting } from "../useWaiting";
@@ -57,8 +58,7 @@ export function useBeam(
   );
   /** "Answered" or "Dismissed" once an answer went out, and not for a failed one. */
   const isAnswered = (item: WaitingItem) => {
-    const sent = commander.latest(askKey(item) ?? undefined);
-    const last = sent?.action === "answer" ? sent : null;
+    const last = AskAnswer.latest(commander.records, item);
     if (!last || last.state === "failed") return null;
     return last.answer?.choice === DISMISS_CHOICE ? "Dismissed" : "Answered";
   };

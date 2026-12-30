@@ -1,0 +1,36 @@
+import { type PythonDict, PythonValues } from "../python-values";
+
+/** How long an ask waits before it goes stale. */
+const STALE_AFTER_MS = 7 * 86_400_000;
+
+/** Words that make an ask about money: a currency, a bill, a payment. */
+const MONEY =
+  /[£$€]|\((money)\b|(?<![\p{L}\p{N}_])(sek|eur|usd|gbp|kr|invoice|bill|payment|pay|money)(?![\p{L}\p{N}_])/iu;
+
+/** Marks an ask only the operator can do, as a To do item's reason does. */
+const OWNER_ONLY = /\(identity\b|owner-only|owner only/iu;
+
+/**
+ * Which asks have waited too long to stay on the lists. A stale ask is
+ * kept, marked, so a search still finds it; one about money, or one only
+ * the operator can do, never goes stale.
+ */
+export class WaitingAge {
+  /** Whether an ask stays on the lists however long it waits. */
+  static keeps(item: PythonDict): boolean {
+    const text = ["ask", "title", "reason", "detail"]
+      .map((key) => PythonValues.text(item[key]))
+      .join(" ");
+    return MONEY.test(text) || OWNER_ONLY.test(text);
+  }
+
+  /** Marks each ask that started waiting more than seven days before `now`. */
+  static mark(items: PythonDict[], now: Date): PythonDict[] {
+    for (const item of items) {
+      const since = Date.parse(PythonValues.text(item.since));
+      if (Number.isNaN(since) || WaitingAge.keeps(item)) continue;
+      if (now.getTime() - since > STALE_AFTER_MS) item.stale = true;
+    }
+    return items;
+  }
+}

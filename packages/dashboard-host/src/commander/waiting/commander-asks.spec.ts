@@ -16,6 +16,26 @@ describe("CommanderAsks.answered", () => {
   });
 });
 
+describe("CommanderAsks.answered by ask", () => {
+  test("keeps an answer under the task and the ask's words, so a new ask is not answered", () => {
+    const got = CommanderAsks.answered([
+      {
+        action: "answer",
+        ref: "db:t-1",
+        ask: { kind: "task", ask: "Tobias:  which depot?" },
+        requestedAt: "2026-12-10T10:00:00Z",
+      },
+    ]);
+    expect(got.get(CommanderAsks.key("db:t-1", "Tobias: which depot?"))).toBe(
+      "2026-12-10",
+    );
+    expect(got.get(CommanderAsks.key("db:t-1", "Tobias: which van?"))).toBe(
+      undefined,
+    );
+    expect(got.get("db:t-1")).toBe(undefined);
+  });
+});
+
 describe("CommanderAsks.requests", () => {
   const request = (state: string, summary: string) => ({
     id: `dash-${state}-0000`,

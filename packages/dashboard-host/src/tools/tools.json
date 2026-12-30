@@ -958,7 +958,7 @@
   {
     "name": "waiting_on_you",
     "title": "Waiting on you",
-    "description": "Questions and decisions that wait on Tobias: blocked tasks whose waitingFor starts with his name, Commander requests that ask him, and Commander's pending questions. {items: [{kind: task|commander|question, ref|id, customer|worker, title, ask, reason, detail?, since, options?}], errors}. detail is a task's summary (1000 chars), the context for judging the ask. options is on commander and question items that offer choices: [{label, description?, recommended?}], at most 4. Oldest first. Changes nothing.",
+    "description": "Questions and decisions that wait on Tobias: blocked tasks whose waitingFor starts with his name, Commander requests that ask him, and Commander's pending questions. {items: [{kind: task|commander|question, ref|id, customer|worker, title, ask, reason, detail?, since, options?, act?, stale?}], errors}. act is true on a task that waits on Tobias to do something (waitingFor is his name alone, or his name and \"to\"), which is chased, not answered. stale is true on an ask waiting more than seven days, unless it is about money or only Tobias can do it (identity, owner-only). A task answered since it was blocked stays off the list only for the ask that was answered. detail is a task's summary (1000 chars), the context for judging the ask. options is on commander and question items that offer choices: [{label, description?, recommended?}], at most 4. Oldest first. Changes nothing.",
     "inputSchema": {
       "type": "object",
       "properties": {},

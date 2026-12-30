@@ -159,6 +159,28 @@ claude.ai connectors (Google Calendar, Microsoft 365, monday.com, GitHub,
 Cloudflare D1). A panel that needs a connector says it "isn't connected"
 until that account connects it, even when `dashboard` works.
 
+## Waiting on You
+
+`waiting_on_you` lists what waits on the operator: blocked tasks whose
+`waitingFor` starts with the operator's name, Commander's requests and
+questions that ask them, and Atlas questions. Three rules shape the list.
+
+- **An answer counts for the ask it answered.** A blocked task stays off
+  the list once it was answered since it was blocked, and the answer is
+  matched by the task and the ask's words. A new ask on the same task is
+  listed even after an old answer. Only answers count: a status request
+  on the task never brings an answered ask back.
+- **Something to do is not a question.** A task whose `waitingFor` is the
+  operator's name alone ("Tobias"), or the name and "to" ("Tobias to sign
+  the lease"), comes with `act: true`. The sidebar shows a note in place of
+  the answer form, so it is done and never answered.
+- **An old ask leaves the lists.** An ask that has waited more than seven
+  days comes with `stale: true`. The sidebar leaves it out of Waiting on
+  you, and the console's Beam list shows it only in a search, so it can
+  still be found. Nothing is deleted. An ask about money (a currency, a
+  bill, an invoice, a payment) or one only the operator can do
+  ("(identity", "owner-only") never goes stale.
+
 ## Herdr Agents
 
 `herdr_agents`, `herdr_thread`, `herdr_screen` and `herdr_commands` read,

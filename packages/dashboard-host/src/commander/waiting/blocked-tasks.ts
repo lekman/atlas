@@ -2,6 +2,7 @@ import { PythonText } from "../../core/python-text";
 import type { TaskDatabase, TasksConfiguration } from "../../core/types";
 import { CommanderRecords } from "../commander-records";
 import { type PythonDict, PythonValues } from "../python-values";
+import { CommanderAsks } from "./commander-asks";
 import { WaitingRules } from "./waiting-rules";
 
 /**
@@ -49,27 +50,47 @@ export class BlockedTasks {
         10,
       );
       const ref = BlockedTasks.ref(taskId);
-      const last = answered.get(ref) ?? "";
+      const asked = PythonText.cut(ask, 300);
+      const last =
+        answered.get(CommanderAsks.key(ref, asked)) ?? answered.get(ref) ?? "";
       if (!WaitingRules.waitsOnMe(ask) || (last && since && last >= since))
         continue;
-      items.push({
-        kind: "task",
-        ref,
-        customer,
-        title: PythonValues.either(
-          PythonValues.get(full, "title"),
-          PythonValues.get(summary, "title"),
-        ),
-        ask: PythonText.cut(ask, 300),
-        reason:
-          CommanderRecords.clean(PythonValues.get(blocked, "reason"), 300) ||
-          null,
-        detail:
-          CommanderRecords.clean(PythonValues.get(full, "summary"), 1000) ||
-          null,
-        since: PythonValues.get(blocked, "since"),
-      });
+      items.push(BlockedTasks.item(ref, customer, asked, full, summary));
     }
+  }
+
+  /**
+   * One blocked task in the waiting list's shape. A task that waits on
+   * Tobias to act, not to answer, is marked `act`.
+   */
+  static item(
+    ref: string,
+    customer: string,
+    ask: string,
+    full: unknown,
+    summary: unknown,
+  ): PythonDict {
+    const blocked = PythonValues.either(
+      PythonValues.get(full, "blockedOn"),
+      {},
+    );
+    return {
+      kind: "task",
+      ref,
+      customer,
+      title: PythonValues.either(
+        PythonValues.get(full, "title"),
+        PythonValues.get(summary, "title"),
+      ),
+      ask,
+      ...(WaitingRules.isAction(ask) ? { act: true } : {}),
+      reason:
+        CommanderRecords.clean(PythonValues.get(blocked, "reason"), 300) ||
+        null,
+      detail:
+        CommanderRecords.clean(PythonValues.get(full, "summary"), 1000) || null,
+      since: PythonValues.get(blocked, "since"),
+    };
   }
 
   /** `(found or {}).get("items", [])`, iterated. */
