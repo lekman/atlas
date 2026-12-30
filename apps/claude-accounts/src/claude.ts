@@ -1,24 +1,23 @@
 // biome-ignore-all lint/suspicious/noImplicitAnyLet: baseline in architecture.json
 /**
- * Runs `claude` for one account folder, with `CLAUDE_CONFIG_DIR` set to it,
- * and reads who the folder is signed in as. The status output is parsed,
+ * Runs `claude` for one account folder, with `CLAUDE_CONFIG_DIR` set to it
+ * (see DefaultFolder for `~/.claude`), and reads who the folder is signed in as. The status output is parsed,
  * never printed, and a folder's `.claude.json` is read for its account
  * only.
  */
 import { existsSync } from "node:fs";
-import { join } from "node:path";
-
 import {
   type AuthStatus,
   type Identity,
   readAccountId,
   readAuthStatus,
 } from "./accounts";
+import { DefaultFolder } from "./default-folder";
 import { readIfPresent } from "./files";
 import { Stop } from "./stop";
 
 function folderEnvironment(folder: string) {
-  return { ...process.env, CLAUDE_CONFIG_DIR: folder };
+  return DefaultFolder.environment(folder, DefaultFolder.home());
 }
 
 function claudeMissing(error: unknown): never {
@@ -65,7 +64,7 @@ export function interactive(folder: string, args: string[]): number {
  * so one damaged folder does not stop `doctor` for every account.
  */
 export function folderFile(folder: string): string | null {
-  const path = join(folder, ".claude.json");
+  const path = DefaultFolder.file(folder, DefaultFolder.home());
   try {
     return readIfPresent(path);
   } catch (error) {

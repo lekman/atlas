@@ -108,6 +108,12 @@ reads it. `projects/` is shared, so a transcript alone does not say which
 account wrote it. A limit hit before that session's process started is
 ignored, because it belongs to an earlier run.
 
+The default folder, `~/.claude`, keeps its settings in `~/.claude.json`
+in the home folder, as Claude Code does when `CLAUDE_CONFIG_DIR` is not
+set. So for that folder `status` reads `~/.claude.json` and runs `claude`
+without `CLAUDE_CONFIG_DIR`. Every other folder keeps its own
+`.claude.json` inside it.
+
 The shares used come from `cachedUsageUtilization` in the folder's own
 `.claude.json`, which Claude Code writes each time it reads the account's
 usage. So they show with no session running, as of the time Claude Code
