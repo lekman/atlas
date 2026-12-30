@@ -1,7 +1,7 @@
 /**
  * A stand-in for the `claude` command in the command-line tests. It never
  * signs in to anything: `auth login` writes a marker file in
- * `CLAUDE_CONFIG_DIR`, `auth status --json` reads it, `auth logout` removes
+ * `CLAUDE_CONFIG_DIR`, or `~/.claude` when it is not set, `auth status --json` reads it, `auth logout` removes
  * it. Every call is appended to `FAKE_CLAUDE_LOG`.
  *
  * - `FAKE_CLAUDE_LOGIN_EMAIL`: the address the login ends up on, as if the
@@ -25,7 +25,9 @@ import { basename, join } from "node:path";
 
 export const FAKE_SECRET = "fake-secret-that-must-never-be-printed";
 
-const folder = process.env.CLAUDE_CONFIG_DIR ?? "";
+// As Claude Code: without CLAUDE_CONFIG_DIR, the folder is ~/.claude and its settings ~/.claude.json.
+const home = process.env.HOME ?? "";
+const folder = process.env.CLAUDE_CONFIG_DIR ?? join(home, ".claude");
 const args = process.argv.slice(2);
 if (process.env.FAKE_CLAUDE_LOG)
   appendFileSync(
@@ -34,7 +36,9 @@ if (process.env.FAKE_CLAUDE_LOG)
   );
 
 const marker = join(folder, ".fake-login");
-const settingsPath = join(folder, ".claude.json");
+const settingsPath = process.env.CLAUDE_CONFIG_DIR
+  ? join(folder, ".claude.json")
+  : join(home, ".claude.json");
 
 function settings(): Record<string, unknown> {
   return existsSync(settingsPath)

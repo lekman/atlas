@@ -17,6 +17,7 @@ import {
 } from "./accounts";
 import { CachedUsage } from "./cached-usage";
 import { authStatus, identityOf } from "./claude";
+import { DefaultFolder } from "./default-folder";
 import { readJsonObject, requireAccounts } from "./files";
 import { linkedItems, observe, sharedFolder, wanted } from "./folder";
 import { readSessions } from "./sessions";
@@ -45,7 +46,7 @@ export function status(
       const sessions = readSessions(directory);
       // What Claude Code last read for the account, so it shows with no session running.
       const usage = CachedUsage.read(
-        readJsonObject(join(directory, ".claude.json")),
+        readJsonObject(DefaultFolder.file(directory, home)),
         now,
       );
       return {
