@@ -27,17 +27,28 @@ import {
   writeAtomically,
 } from "./files";
 import { makeLinks } from "./folder";
+import { OnboardingKeys } from "./onboarding-keys";
 import { signIn } from "./sign-in";
 import { Stop } from "./stop";
 
-/** Step 4 of add: the user-scope MCP servers, from `~/.claude.json` into the folder's own file. */
+/**
+ * Step 4 of add: the user-scope MCP servers and the first-run keys (see
+ * OnboardingKeys), from `~/.claude.json` into the folder's own file, so
+ * Claude Code starts there past onboarding.
+ */
 export function copyServers(folder: string, home: string): string {
   const homeFile = readJsonObject(join(home, ".claude.json"));
   const path = join(folder, ".claude.json");
   const own = readJsonObject(path) ?? {};
-  const { file, copied } = copyMcpServers(own, homeFile?.mcpServers);
-  if (copied > 0) writeAtomically(path, `${JSON.stringify(file, null, 2)}\n`);
-  return `${copied} MCP server${copied === 1 ? "" : "s"} copied`;
+  const servers = copyMcpServers(own, homeFile?.mcpServers);
+  const { file, carried } = OnboardingKeys.carry(servers.file, homeFile);
+  const copied = servers.copied;
+  if (copied > 0 || carried > 0)
+    writeAtomically(path, `${JSON.stringify(file, null, 2)}\n`);
+  const onboarding = carried
+    ? `, ${carried} first-run setting${carried === 1 ? "" : "s"} carried`
+    : "";
+  return `${copied} MCP server${copied === 1 ? "" : "s"} copied${onboarding}`;
 }
 
 /** `claude-accounts add`: registers one account and prints a line per step. */

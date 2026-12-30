@@ -89,4 +89,20 @@ describe("status report", () => {
       ),
     );
   });
+
+  test("the line gives the share used that Claude Code last read, with no session", () => {
+    expect(
+      statusLine(
+        account("ultra-a", {
+          usage: {
+            at: "2026-11-09T11:30:00.000Z",
+            session: null,
+            weekly: { percent: 44, resetsAt: "2026-11-10T18:00:00.000Z" },
+          },
+        }),
+      ),
+    ).toBe(
+      "ultra-a: logged in as you@example.com; no usage limit; weekly 44% used, as of 2026-11-09 11:30 UTC; 0 live sessions",
+    );
+  });
 });
