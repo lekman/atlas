@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.68.0](https://github.com/lekman/atlas/compare/v0.67.2...v0.68.0) (2026-12-30)
+
+
+### Features
+
+* **claude-accounts:** show usage with no session, carry first-run keys to a new folder ([#595](https://github.com/lekman/atlas/issues/595)) ([473bb6d](https://github.com/lekman/atlas/commit/473bb6d3ff30958ed82b55d0763f21a2213a1b05))
+
+
+### Bug Fixes
+
+* **waiting:** match answers to their ask, show holds as things to do, age out old asks ([#593](https://github.com/lekman/atlas/issues/593)) ([ea9d480](https://github.com/lekman/atlas/commit/ea9d480b014201a970e2e4f30ac8db0b8ee81550))
+
 ## [0.67.2](https://github.com/lekman/atlas/compare/v0.67.1...v0.67.2) (2026-12-30)
 
 
