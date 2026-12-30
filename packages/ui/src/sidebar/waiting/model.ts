@@ -7,75 +7,17 @@
  * Commander requests that ask the operator, and Commander's own questions.
  */
 import { formatDay } from "../format";
+import type { WaitingDoc, WaitingItem } from "./types";
 
-/** One answer the asker offers, as AskUserQuestion offers its options. */
-export interface AskOption {
-  label: string;
-  /** What choosing it does. */
-  description?: string;
-  /** The asker's recommendation; listed first. */
-  recommended?: boolean;
-  /** The answer stands for all future asks like this one, not only this time. */
-  always?: boolean;
-}
-
-export interface WaitingItem {
-  /**
-   * `atlas`: a question an agent asked through Atlas, answered back through it.
-   * `herdr`: an agent in a Herdr terminal that waits on the reader, read by the console.
-   */
-  kind: "task" | "commander" | "question" | "atlas" | "herdr";
-  /** A task's reference, to open its details. */
-  ref?: string;
-  /** A Commander request's or question's id. */
-  id?: string;
-  /** The answers the asker offers, when it offered any. */
-  options?: AskOption[];
-  /** A task's client key. */
-  customer?: string;
-  /** The Commander worker that asks. */
-  worker?: string;
-  /** What is asked, as the source wrote it. */
-  ask?: string;
-  /** The latest state behind the ask, in a line or two. */
-  reason?: string;
-  /** A task's summary, so the ask can be judged without opening it. */
-  detail?: string;
-  /** A task's title. */
-  title?: string;
-  /** When it started waiting, ISO 8601. */
-  since?: string;
-  /**
-   * An Atlas question of several parts: each with its own choices. The
-   * answer names each part by its question text, exactly as here.
-   */
-  parts?: AskPart[];
-  /**
-   * For a Herdr ask: the terminal, and whether the agent paused mid-turn on
-   * a question or a permission prompt, or finished its turn in a holding
-   * pattern, with the items its last message hands the reader.
-   */
-  herdr?: {
-    address: string;
-    mode: "question" | "permission" | "holding";
-    items?: string[];
-  };
-}
-
-/** One part of a question that asks several things. */
-export interface AskPart {
-  question: string;
-  header?: string;
-  options: AskOption[];
-}
-
-/** The tool's answer, and the stored copy (`board/waiting`) with `storedAt`. */
-export interface WaitingDoc {
-  items: WaitingItem[];
-  /** Sources that couldn't be read, each "<source>: <message>". */
-  errors?: string[];
-  storedAt?: string;
-}
+export {
+  ANSWER_GRACE_MS,
+  answeredView,
+  answerOptions,
+  askOptions,
+  DISMISS_CHOICE,
+  YES_NO_OPTIONS,
+} from "./answers";
+export type { AskOption, AskPart, WaitingDoc, WaitingItem } from "./types";
 
 /** The sources that failed, by name, from `errors`. */
 export function failedSources(errors: readonly string[] | undefined): string[] {
@@ -86,6 +28,7 @@ export function failedSources(errors: readonly string[] | undefined): string[] {
   ];
 }
 
+/** Whether a tool answer or a stored copy is a waiting document: an object with an items list. */
 export function isWaitingDoc(value: unknown): value is WaitingDoc {
   return (
     typeof value === "object" &&
@@ -124,8 +67,10 @@ export function askText(
         new RegExp(`^\\s*(${name}|you)\\b\\s*[:,–-]?\\s*`, "i"),
         "",
       );
+  // A task that waits on the operator's name alone says nothing more; its title does.
+  const shown = said.trim() || item.title || "";
   return {
-    ask: said.charAt(0).toUpperCase() + said.slice(1),
+    ask: shown.charAt(0).toUpperCase() + shown.slice(1),
     tooltip: item.reason ?? (fromCommander ? raw : ""),
   };
 }
@@ -152,91 +97,11 @@ export function waitingSource(item: WaitingItem, clientName: string): string[] {
   ];
 }
 
-/** At most four options the asker offered, trimmed, the recommended one first. */
-export function askOptions(item: WaitingItem): AskOption[] {
-  const seen = new Set<string>();
-  const valid = (item.options ?? []).flatMap((o) => {
-    const label =
-      typeof o?.label === "string" ? o.label.trim().slice(0, 80) : "";
-    if (!label || seen.has(label.toLowerCase())) return [];
-    seen.add(label.toLowerCase());
-    const description =
-      typeof o.description === "string"
-        ? o.description.trim().slice(0, 300)
-        : "";
-    return [
-      {
-        label,
-        ...(description ? { description } : {}),
-        ...(o.recommended === true ? { recommended: true } : {}),
-      },
-    ];
-  });
-  return [
-    ...valid.filter((o) => o.recommended),
-    ...valid.filter((o) => !o.recommended),
-  ].slice(0, 4);
-}
-
 /** The key an answer to this ask is kept under: the task's ref, or the ask's own id. */
 export function askKey(item: WaitingItem): string | null {
   if (item.kind === "task") return item.ref ?? null;
   return item.id ? `ask:${item.kind}:${item.id}` : null;
 }
-
-/**
- * The yes and no answers for a closed question the asker gave no options
- * for: once, or for all future asks like it.
- */
-export const YES_NO_OPTIONS: readonly AskOption[] = [
-  { label: "Yes, and for all future requests", always: true },
-  { label: "Yes, once" },
-  { label: "No, and for all future requests", always: true },
-  { label: "No, once" },
-];
-
-const OPEN_QUESTION = /^\s*(which|what|who|whom|whose|when|where|why|how)\b/i;
-/** An ask for a go-ahead, which is a yes or no without the question mark. */
-const GO_AHEAD =
-  /^\s*(your\s+(go|approval|ok|okay|sign-off)|approval\b|approve\b|ok\s+to\b|okay\s+to\b|go\s+ahead\b|confirm\b)/i;
-
-/**
- * The options the answer form offers: the asker's own, or the yes and no
- * answers when it asked a closed question ("Restart the waiter?") or for a
- * go-ahead ("Your go to import the tickets") without any. An open question ("Which client…?") or a request for a name gets
- * none, so it is answered in your own words.
- */
-export function answerOptions(item: WaitingItem, ask: string): AskOption[] {
-  const own = askOptions(item);
-  if (own.length) return own;
-  const text = ask.trim();
-  return (text.endsWith("?") && !OPEN_QUESTION.test(text)) ||
-    GO_AHEAD.test(text)
-    ? [...YES_NO_OPTIONS]
-    : [];
-}
-
-/** How long an answered ask stays hidden while its asker hasn't replied. */
-export const ANSWER_GRACE_MS = 10 * 60_000;
-
-/**
- * What to do with an ask after an answer was sent: show it as usual when
- * none was sent or sending failed, hide it for ten minutes, then show it
- * again marked late when it is still waiting.
- */
-export function answeredView(
-  sent: { state: string; requestedAt: string } | null,
-  now: Date,
-): "show" | "hide" | "late" {
-  if (!sent || sent.state === "failed" || sent.state === "sending")
-    return "show";
-  const at = Date.parse(sent.requestedAt);
-  if (Number.isNaN(at)) return "show";
-  return now.getTime() - at < ANSWER_GRACE_MS ? "hide" : "late";
-}
-
-/** The choice that removes an ask as redundant; the Commander bridge acts on it itself. */
-export const DISMISS_CHOICE = "Dismiss as redundant";
 
 /**
  * The line to paste into a session to discuss an ask: the task's reference

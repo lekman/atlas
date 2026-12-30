@@ -84,4 +84,19 @@ describe("CommanderArgs", () => {
       answer: { choice: "y".repeat(200), text: "Go ahead" },
     });
   });
+
+  it("cuts the ask by code points, as the host does, so an emoji is not split", () => {
+    const ask = {
+      kind: "task",
+      ref: "tasks/42",
+      ask: `🚚${"x".repeat(299)}`,
+    } satisfies WaitingItem;
+    const args = CommanderArgs.answer(
+      ask,
+      "tasks/42",
+      { text: "Go" },
+      "dash-2",
+    );
+    expect((args.ask as { ask: string }).ask).toBe(ask.ask);
+  });
 });

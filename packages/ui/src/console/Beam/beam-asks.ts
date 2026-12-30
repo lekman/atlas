@@ -67,7 +67,7 @@ export class BeamAsks {
   /**
    * The asks in scope, the ones the search and the filter let through, how
    * many of them were answered and how many are hidden. An ask that names
-   * no client is in every scope.
+   * no client is in every scope. A stale ask shows only in a search.
    */
   static visible(
     rows: readonly BeamRow[] | null,
@@ -81,8 +81,10 @@ export class BeamAsks {
     const inScope = (rows ?? []).filter(
       (r) => !filter.scope || r.client === filter.scope || r.client === null,
     );
+    const searching = filter.query.trim() !== "";
     const shown = inScope.filter(
       (r) =>
+        (searching || !r.item.stale) &&
         (filter.showAnswered || !filter.answered(r.item)) &&
         BeamAsks.matches(
           r,

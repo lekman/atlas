@@ -65,7 +65,10 @@ export class CommanderArgs {
         ...(item.ref ? { ref: item.ref } : {}),
         ...(item.worker ? { worker: item.worker } : {}),
         ...(item.customer ? { customer: item.customer } : {}),
-        ask: String(item.ask ?? "").slice(0, 300),
+        // Code points, as the host cuts the ask it matches an answer by.
+        ask: Array.from(String(item.ask ?? ""))
+          .slice(0, 300)
+          .join(""),
         ...(item.title ? { title: item.title } : {}),
       },
       answer: {

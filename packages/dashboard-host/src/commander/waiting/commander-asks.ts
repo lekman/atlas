@@ -7,9 +7,20 @@ import { WaitingRules } from "./waiting-rules";
 /** The asks from Commander in the waiting list's shape, and the answers already given. */
 export class CommanderAsks {
   /**
-   * The latest day Tobias answered each task ref, from Commander's raw
-   * requests, so a task answered since it was blocked is not listed again
-   * while its block waits to be cleared.
+   * Where an answer is kept: the task's ref and the ask's words, so a new
+   * ask on the same task does not take an old answer. An answer that kept
+   * no words is under the ref alone.
+   */
+  static key(ref: string, ask: unknown): string {
+    const words = CommanderRecords.clean(ask, 300);
+    return words ? `${ref}\n${words}` : ref;
+  }
+
+  /**
+   * The latest day Tobias answered each task ask, from Commander's raw
+   * requests, so an ask answered since its task was blocked is not listed
+   * again while its block waits to be cleared. Other requests, a status
+   * question among them, never count as an answer.
    */
   static answered(rows: unknown[]): Map<string, string> {
     const answered = new Map<string, string>();
@@ -22,9 +33,10 @@ export class CommanderAsks {
         ),
         10,
       );
-      const ref = row.ref as string;
-      const before = answered.get(ref) ?? "";
-      answered.set(ref, at > before ? at : before);
+      const asked = PythonValues.isDict(row.ask) ? row.ask.ask : null;
+      const key = CommanderAsks.key(row.ref as string, asked);
+      const before = answered.get(key) ?? "";
+      answered.set(key, at > before ? at : before);
     }
     return answered;
   }

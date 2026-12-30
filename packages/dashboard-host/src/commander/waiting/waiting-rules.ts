@@ -29,6 +29,18 @@ export class WaitingRules {
     return WaitingRules.WAITS_ON_ME.test(waitingFor);
   }
 
+  /**
+   * Whether a blocked task waits on Tobias to do something, not to answer:
+   * its waitingFor is his name alone ("Tobias"), or his name and "to"
+   * ("Tobias to sign the contract").
+   */
+  static isAction(waitingFor: string): boolean {
+    const rest = waitingFor
+      .replace(WaitingRules.WAITS_ON_ME, "")
+      .replace(/^[\s:,.;-]+/, "");
+    return !rest || /^to(?![\p{L}\p{N}_])/iu.test(rest);
+  }
+
   /** Whether a request's summary puts Tobias next to act. */
   static asksMe(summary: string): boolean {
     return WaitingRules.ASKS_ME.test(summary);

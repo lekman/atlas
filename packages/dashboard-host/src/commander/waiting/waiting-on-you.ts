@@ -8,18 +8,20 @@ import type { CommanderToolPorts } from "../types";
 import { AtlasQuestions } from "./atlas-questions";
 import { BlockedTasks } from "./blocked-tasks";
 import { CommanderAsks } from "./commander-asks";
+import { WaitingAge } from "./waiting-age";
 import { WaitingRules } from "./waiting-rules";
 
 /** The ports the waiting list reads. */
 export type WaitingPorts = Pick<
   CommanderToolPorts,
-  "commander" | "atlas" | "tasks"
+  "commander" | "atlas" | "tasks" | "clock"
 >;
 
 /**
  * `waiting_on_you`: questions and decisions that wait on Tobias, from the
  * task database, Commander and the Atlas server. Read-only. Each source
- * that fails adds a line to `errors`, and the others still show.
+ * that fails adds a line to `errors`, and the others still show. An ask
+ * waiting more than seven days comes marked `stale` (see WaitingAge).
  */
 export class WaitingOnYou {
   private readonly blocked: BlockedTasks;
@@ -78,6 +80,7 @@ export class WaitingOnYou {
       );
     });
     items.sort((a, b) => WaitingOnYou.order(a, b));
+    WaitingAge.mark(items, this.ports.clock.now());
     return { items, errors };
   }
 

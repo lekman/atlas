@@ -73,3 +73,24 @@ export const NotSent: Story = {
     ).toBeVisible();
   },
 };
+
+/** A task on hold for the operator to do: a note instead of an answer form, so nothing collects answers. */
+export const SomethingToDo: Story = {
+  name: "Something To Do",
+  args: {
+    item: {
+      kind: "task",
+      ref: "db:t-9",
+      title: "Sign the depot lease",
+      ask: "Robin",
+      act: true,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "something to do, not a question",
+    );
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+  },
+};

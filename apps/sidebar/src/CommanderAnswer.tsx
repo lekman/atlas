@@ -9,6 +9,7 @@ import {
   type WaitingItem,
 } from "@atlas/ui/sidebar";
 
+import { AskAnswer } from "./ask-answer";
 import type { Commander } from "./useCommander";
 
 /** What the answer form for an ask needs: the ask, Commander, and what to do after. */
@@ -31,7 +32,10 @@ export interface CommanderAnswerProps {
 /** How long the sent answer stays in view before the view goes back. */
 export const BACK_AFTER_ANSWER_MS = 1000;
 
-/** The answer form for an ask, with what happened to the last answer sent. */
+/**
+ * The answer form for an ask, with what happened to the last answer sent.
+ * A task on hold for the operator to do gets a note in its place.
+ */
 export function CommanderAnswer({
   item,
   commander,
@@ -39,8 +43,14 @@ export function CommanderAnswer({
   onAnswered,
   onCopy,
 }: CommanderAnswerProps) {
-  const sent = commander.latest(askKey(item) ?? undefined);
-  const last = sent?.action === "answer" ? sent : null;
+  if (item.act)
+    return (
+      <div className="note" role="status">
+        This is something to do, not a question to answer. Once it is done, its
+        task leaves Waiting on you.
+      </div>
+    );
+  const last = AskAnswer.latest(commander.records, item);
   const from =
     item.kind === "commander" && item.worker ? item.worker : "Commander";
   const ask = askText(item, operator).ask;

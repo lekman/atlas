@@ -97,4 +97,21 @@ describe("BlockedTasks", () => {
       'can only concatenate str (not "int") to str',
     );
   });
+
+  test("marks a task that waits on Tobias to act, and lists a new ask after an old answer", async () => {
+    const tasks = database();
+    const items: Record<string, unknown>[] = [];
+    const settings = (await tasks.configuration()) ?? { url: "", clients: {} };
+    await new BlockedTasks(tasks).list(
+      settings,
+      "c",
+      "other",
+      new Map([["db:t-1\nTobias: which helpdesk?", "2026-12-10"]]),
+      items,
+    );
+    expect(items.map((item) => [item.ref, item.act ?? false])).toEqual([
+      ["db:t-1", false],
+      ["db:t-3", true],
+    ]);
+  });
 });

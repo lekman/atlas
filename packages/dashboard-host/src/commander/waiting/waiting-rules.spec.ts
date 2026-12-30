@@ -68,4 +68,12 @@ describe("WaitingRules on a long word", () => {
     );
     expect([...words]).toEqual(["harbour"]);
   });
+
+  test("tells an action from a question", () => {
+    expect(WaitingRules.isAction("Tobias")).toBe(true);
+    expect(WaitingRules.isAction("Tobias to sign the contract")).toBe(true);
+    expect(WaitingRules.isAction("you: ")).toBe(true);
+    expect(WaitingRules.isAction("Tobias: which support system?")).toBe(false);
+    expect(WaitingRules.isAction("Tobias tomorrow, which van?")).toBe(false);
+  });
 });
