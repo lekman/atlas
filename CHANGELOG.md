@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.68.1](https://github.com/lekman/atlas/compare/v0.68.0...v0.68.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **claude-accounts:** read the default folder from ~/.claude.json ([#597](https://github.com/lekman/atlas/issues/597)) ([9092e8b](https://github.com/lekman/atlas/commit/9092e8b5bbba6193b3ff69dbaf2880de211bb3fc))
+
 ## [0.68.0](https://github.com/lekman/atlas/compare/v0.67.2...v0.68.0) (2026-12-30)
 
 
