@@ -4,6 +4,8 @@
  */
 import type { UsageLimit } from "@atlas/collector";
 
+import { CachedUsage, type CachedUsageReport } from "./cached-usage";
+
 /** Why an account needs the owner. */
 export const accountProblems = [
   "folder-missing",
@@ -24,6 +26,11 @@ export interface AccountStatus {
   email: string | null;
   /** The usage limit that holds now, or null. */
   usageLimit: UsageLimit | null;
+  /**
+   * The share of each window used, as Claude Code last read it into the
+   * folder's `.claude.json`; absent when it never did. Read with no session.
+   */
+  usage?: CachedUsageReport;
   /** Sessions whose record is in this folder and whose process is alive. */
   liveSessions: number;
   /** Why this account needs the owner, or null. */
@@ -108,6 +115,7 @@ export function statusLine(account: AccountStatus): string {
   const limit = account.usageLimit
     ? `${LIMIT_WORDS[account.usageLimit.kind]}, ${resetText(account.usageLimit.resetsAt)}`
     : "no usage limit";
+  const used = account.usage ? `${CachedUsage.words(account.usage)}; ` : "";
   const sessions = `${account.liveSessions} live session${account.liveSessions === 1 ? "" : "s"}`;
-  return `${account.name}: ${login}; ${limit}; ${sessions}`;
+  return `${account.name}: ${login}; ${limit}; ${used}${sessions}`;
 }

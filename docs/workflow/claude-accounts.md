@@ -66,7 +66,14 @@ unless you give one. In order:
    account id) as another folder in the accounts file. If it is, the login
    is undone with `claude auth logout` and nothing is written.
 4. Copies the user-scope MCP servers from `~/.claude.json` into the folder's
-   own `.claude.json`. The folder's login (`oauthAccount`) is not touched.
+   own `.claude.json`, with the keys that get Claude Code past its
+   first-run screens: `hasCompletedOnboarding`, `lastOnboardingVersion`,
+   `installMethod`, `autoUpdates`, `autoUpdatesProtectedForNative`,
+   `migrationVersion`, each `…MigrationComplete` flag, and each project's
+   trust answers (`hasTrustDialogAccepted` and the two
+   `hasClaudeMdExternalIncludes…` flags). A key the folder already has is
+   kept. Nothing bound to an account or a machine is copied: not the login
+   (`oauthAccount`), `userID`, `machineID`, `anonymousId`, or any cache.
 5. Adds the account to the accounts file, or updates its folder. Other
    accounts and every other field stay, the switch mode included. A new
    file has `"switch": "off"`. The file is written whole, through a
@@ -91,17 +98,25 @@ folder was signed in as before.
 ### `status [--json]`
 
 One line per account: signed in or not and as which address, the usage
-limit that holds now and when it resets, and how many live sessions use the
-folder. It exits 1 when an account needs you: a folder is missing or signed
+limit that holds now and when it resets, the share of the week and of the
+five-hour window used, and how many live sessions use the folder. It exits 1 when an account needs you: a folder is missing or signed
 out, or every account is at a usage limit.
 
 The limit comes from the end of the transcript of each session whose record
 is in the folder's `sessions/`, read with `@atlas/collector` as the server
 reads it. `projects/` is shared, so a transcript alone does not say which
 account wrote it. A limit hit before that session's process started is
-ignored, because it belongs to an earlier run. When no session record is
-left in a folder, `status` cannot see that account's limit; the server keeps
-each account's newest limit for that.
+ignored, because it belongs to an earlier run.
+
+The shares used come from `cachedUsageUtilization` in the folder's own
+`.claude.json`, which Claude Code writes each time it reads the account's
+usage. So they show with no session running, as of the time Claude Code
+read them. They are used only when the cache names the account the folder
+is signed in to, and a window that has reset since is left out. A window
+the cache shows fully used counts as a usage limit when no transcript gives
+one. The cache's shape is Claude Code's own and not documented; anything
+unexpected reads as no usage. An account where Claude Code has never run
+shows none.
 
 `--json` prints this shape. `version` changes only when a field is removed
 or changes meaning; new fields can be added without it.
@@ -140,6 +155,10 @@ or changes meaning; new fields can be added without it.
 | `usageLimit.kind`     | `session` (the five-hour limit), `weekly` or `other`                                       |
 | `usageLimit.resetsAt` | When it resets, or null when Claude Code gave no time                                      |
 | `usageLimit.at`       | When a session hit it                                                                      |
+| `usage`               | Absent when the folder has no usage cache; otherwise `at`, `session` and `weekly`          |
+| `usage.at`            | When Claude Code read the usage                                                            |
+| `usage.weekly`        | `{percent, resetsAt}` for the week, all models, or null when it has reset                  |
+| `usage.session`       | `{percent, resetsAt}` for the five-hour window, or null when it has reset                  |
 | `liveSessions`        | Session records in the folder whose process is alive                                       |
 | `problem`             | `folder-missing`, `logged-out`, `status-failed` or null                                    |
 
@@ -154,7 +173,8 @@ account.
 
 It never reads, prints or copies a login token. From `claude auth status
 --json` it keeps `loggedIn` and `email`; from a folder's `.claude.json` it
-reads `oauthAccount.accountUuid` and `oauthAccount.emailAddress` only. It
+reads `oauthAccount.accountUuid`, `oauthAccount.emailAddress` and
+`cachedUsageUtilization` only. It
 never opens `.credentials.json` or the Keychain. The MCP server list it
 copies can hold a server's own key in its settings; it is written into the
 folder's `.claude.json` (mode 0600) and never printed.
