@@ -52,14 +52,21 @@ export class CachedUsage {
         : undefined;
       if (!isObject(found)) return null;
       const { percent, resets_at: resetsAt } = found;
-      if (typeof percent !== "number" || typeof resetsAt !== "string")
+      if (
+        typeof percent !== "number" ||
+        !Number.isFinite(percent) ||
+        percent < 0 ||
+        typeof resetsAt !== "string"
+      )
         return null;
       const resets = Date.parse(resetsAt);
       if (Number.isNaN(resets) || resets <= now.getTime()) return null;
       return { percent, resetsAt: new Date(resets).toISOString() };
     };
+    const fetched = new Date(cache.fetchedAtMs);
+    if (Number.isNaN(fetched.getTime())) return null;
     return {
-      at: new Date(cache.fetchedAtMs).toISOString(),
+      at: fetched.toISOString(),
       session: window("session"),
       weekly: window("weekly_all"),
     };

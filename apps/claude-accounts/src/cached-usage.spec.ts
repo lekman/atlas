@@ -65,6 +65,21 @@ describe("CachedUsage", () => {
       CachedUsage.read(file([{ kind: "weekly_all", percent: "lots" }]), NOW)
         ?.weekly,
     ).toBeNull();
+    expect(
+      CachedUsage.read(
+        file([
+          {
+            kind: "weekly_all",
+            percent: -5,
+            resets_at: "2027-01-02T00:00:00Z",
+          },
+        ]),
+        NOW,
+      )?.weekly,
+    ).toBeNull();
+    const broken = file([]);
+    broken.cachedUsageUtilization.fetchedAtMs = 1e20;
+    expect(CachedUsage.read(broken, NOW)).toBeNull();
   });
 
   it("calls a used-up window a limit, the weekly one first", () => {
