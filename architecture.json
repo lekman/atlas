@@ -80,7 +80,6 @@
       "packages/ui/src/sidebar/GitHubList/index.tsx",
       "packages/ui/src/sidebar/ItemActions/index.tsx",
       "packages/ui/src/sidebar/ReleaseStatus/index.tsx",
-      "packages/ui/src/sidebar/WaitingOnYou/index.tsx",
       "packages/ui/src/sidebar/WorklistPanel/index.tsx"
     ],
     "complexity/noCommaOperator": ["apps/server/src/herdr-waiting.spec.ts"],
@@ -387,7 +386,6 @@
       "packages/ui/src/sidebar/TriageView/index.stories.tsx",
       "packages/ui/src/sidebar/TriageView/index.tsx",
       "packages/ui/src/sidebar/WaitingOnYou/index.stories.tsx",
-      "packages/ui/src/sidebar/WaitingOnYou/index.tsx",
       "packages/ui/src/sidebar/calendar/model.ts",
       "packages/ui/src/sidebar/decisions/model.ts",
       "packages/ui/src/sidebar/details/pulls.ts",
@@ -562,7 +560,6 @@
       "packages/ui/src/sidebar/JiraList/index.tsx",
       "packages/ui/src/sidebar/ReleaseStatus/index.tsx",
       "packages/ui/src/sidebar/TriageView/index.tsx",
-      "packages/ui/src/sidebar/WaitingOnYou/index.tsx",
       "packages/ui/src/sidebar/WorklistPanel/index.tsx",
       "packages/ui/src/sidebar/stories/SidebarPage.stories.tsx",
       "packages/worlds/src/astronomer/canvas.ts",

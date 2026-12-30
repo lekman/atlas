@@ -1,38 +1,12 @@
-// biome-ignore-all lint/a11y/useSemanticElements: baseline in architecture.json
-// biome-ignore-all lint/style/noNonNullAssertion: baseline in architecture.json
-// biome-ignore-all lint/plugin/@lekman/biome-config/function-length: baseline in architecture.json
-import { type CSSProperties, useId, useState } from "react";
+import { useId } from "react";
 
-import { ActionMenu } from "../ActionMenu";
-
-import { formatTime } from "../format";
 import { Icon } from "../Icon";
-import {
-  askText,
-  failedSources,
-  type WaitingItem,
-  waitingSource,
-} from "../waiting/model";
+import { WaitingAsk, type WaitingRow } from "../WaitingAsk";
+import { failedSources } from "../waiting/model";
 
-export interface WaitingRow {
-  item: WaitingItem;
-  /** The client it belongs to, for the colour and the source line. */
-  client: { name: string; colour: string };
-  /** Opens the task's details; without it the ask is plain text. */
-  onOpen?: () => void;
-  /** A rule Commander would follow to answer it, in words. */
-  rule?: string;
-  /**
-   * Answered, and still waiting ten minutes later: the time it was answered.
-   * The source line then says so, with a warning icon, instead of who asks.
-   */
-  answeredAt?: string;
-  /** Copies a line to discuss the ask in a session. */
-  onCopy?: () => void;
-  /** Removes the ask as redundant, after the operator confirms. */
-  onDismiss?: () => void;
-}
+export type { WaitingRow } from "../WaitingAsk";
 
+/** The props of Waiting on you: the asks, the operator, and what failed. */
 export interface WaitingOnYouProps {
   rows: readonly WaitingRow[];
   /** The operator's name, as the asks begin with it. */
@@ -51,7 +25,8 @@ export interface WaitingOnYouProps {
 
 /**
  * Amber, above the worklist: questions and decisions that wait on the
- * operator. It only shows and links; nothing here approves or answers.
+ * operator. A row opens where the ask is answered, copies its reference, or
+ * dismisses it after a second click; the parent decides what each does.
  * Absent when nothing waits.
  */
 export function WaitingOnYou({
@@ -61,7 +36,6 @@ export function WaitingOnYou({
   onTeach,
 }: WaitingOnYouProps) {
   const heading = useId();
-  const [confirming, setConfirming] = useState<string | null>(null);
   if (!rows.length) {
     const failed = failedSources(errors);
     if (!failed.length) return null;
@@ -90,106 +64,13 @@ export function WaitingOnYou({
         )}
       </div>
       <ul>
-        {rows.map((row, i) => {
-          const { ask, tooltip } = askText(row.item, operator);
-          const key = row.item.ref ?? row.item.id ?? `${row.item.kind}-${i}`;
-          return (
-            <li
-              key={key}
-              className="wy"
-              style={{ "--c": row.client.colour } as CSSProperties}
-              title={tooltip || undefined}
-            >
-              <div className="wy-top">
-                {row.onOpen ? (
-                  <button
-                    type="button"
-                    className="tlink ask"
-                    onClick={row.onOpen}
-                  >
-                    {ask}
-                  </button>
-                ) : (
-                  <span className="ask">{ask}</span>
-                )}
-                {(row.onCopy || row.onDismiss) && (
-                  <ActionMenu
-                    what={ask}
-                    actions={[
-                      ...(row.onCopy
-                        ? [
-                            {
-                              label: "Copy reference",
-                              icon: "clip" as const,
-                              onSelect: row.onCopy,
-                            },
-                          ]
-                        : []),
-                      ...(row.onDismiss
-                        ? [
-                            {
-                              label: "Dismiss as redundant",
-                              icon: "badc" as const,
-                              hint: "Removes the ask for good",
-                              divider: Boolean(row.onCopy),
-                              onSelect: () => setConfirming(key),
-                            },
-                          ]
-                        : []),
-                    ]}
-                  />
-                )}
-              </div>
-              {confirming === key && row.onDismiss && (
-                <div
-                  className="wy-confirm"
-                  role="group"
-                  aria-label="Dismiss this ask?"
-                >
-                  <span>Dismiss this ask for good?</span>
-                  <button
-                    type="button"
-                    className="sec-btn"
-                    onClick={() => {
-                      setConfirming(null);
-                      row.onDismiss!();
-                    }}
-                  >
-                    Dismiss
-                  </button>
-                  <button
-                    type="button"
-                    className="sec-btn"
-                    onClick={() => setConfirming(null)}
-                  >
-                    Keep
-                  </button>
-                </div>
-              )}
-              <div className="sub">
-                {waitingSource(row.item, row.client.name).map((part, j) =>
-                  j === 0 && row.answeredAt ? (
-                    <span key={part} className="late">
-                      <Icon name="gapc" />
-                      Answered {formatTime(new Date(row.answeredAt))}, no reply
-                      yet
-                    </span>
-                  ) : (
-                    <span key={part} className={j === 0 ? "cust" : undefined}>
-                      {part}
-                    </span>
-                  ),
-                )}
-              </div>
-              {row.item.detail && (
-                <div className="detail-line">{row.item.detail}</div>
-              )}
-              {row.rule && (
-                <div className="rule">Commander's rule: {row.rule}</div>
-              )}
-            </li>
-          );
-        })}
+        {rows.map((row, i) => (
+          <WaitingAsk
+            key={row.item.ref ?? row.item.id ?? `${row.item.kind}-${i}`}
+            row={row}
+            operator={operator}
+          />
+        ))}
       </ul>
     </section>
   );
