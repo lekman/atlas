@@ -3,9 +3,9 @@ import { type PythonDict, PythonValues } from "../python-values";
 /** How long an ask waits before it goes stale. */
 const STALE_AFTER_MS = 7 * 86_400_000;
 
-/** Words that make an ask about money: a currency, a bill, a payment. */
+/** Words that make an ask about money: any currency symbol, a currency code, a bill, a payment. */
 const MONEY =
-  /[£$€]|\((money)\b|(?<![\p{L}\p{N}_])(sek|eur|usd|gbp|kr|invoice|bill|payment|pay|money)(?![\p{L}\p{N}_])/iu;
+  /\p{Sc}|\((money)\b|(?<![\p{L}\p{N}_])(sek|eur|usd|gbp|kr|invoice|bill|payment|pay|money)(?![\p{L}\p{N}_])/iu;
 
 /** Marks an ask only the operator can do, as a To do item's reason does. */
 const OWNER_ONLY = /\(identity\b|owner-only|owner only/iu;

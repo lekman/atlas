@@ -26,6 +26,7 @@ describe("WaitingAge", () => {
       [
         { kind: "task", title: "Approve the £165.00 bill", since: old },
         { kind: "task", title: "Pay the hosting invoice", since: old },
+        { kind: "task", ask: "Tobias: approve ¥500?", since: old },
         {
           kind: "task",
           title: "Key into the vault (identity: yours)",
@@ -37,6 +38,7 @@ describe("WaitingAge", () => {
       NOW,
     );
     expect(items.map((item) => item.stale ?? false)).toEqual([
+      false,
       false,
       false,
       false,
