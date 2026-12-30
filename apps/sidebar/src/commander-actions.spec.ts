@@ -5,6 +5,7 @@ import type { WaitingItem } from "@atlas/ui/sidebar";
 import { CommanderActions } from "./commander-actions";
 import { fakeRuntime } from "./console/tests/probe";
 import { commanderDeps, record } from "./tests/commander-deps";
+import { WaitingRefresh } from "./waiting-refresh";
 
 const task = { ref: "tasks/42", title: "Depot alerts", customer: "halcyon" };
 const ask: WaitingItem = { kind: "task", ref: "tasks/42", ask: "Ship it?" };
@@ -86,6 +87,23 @@ describe("CommanderActions", () => {
         { choice: "Yes, once" },
       ),
     ).toBe(false);
+  });
+
+  it("asks Waiting on you to read again after an answer goes out, not after a refusal", async () => {
+    let reads = 0;
+    const stop = WaitingRefresh.subscribe(() => reads++);
+    const { runtime } = fakeRuntime({
+      "host:dashboard/commander_answer": () => ({}),
+    });
+    await CommanderActions.of(commanderDeps(runtime).deps).answer(ask, {
+      choice: "Yes, once",
+    });
+    await CommanderActions.of(commanderDeps(fakeRuntime().runtime).deps).answer(
+      ask,
+      { choice: "Yes, once" },
+    );
+    stop();
+    expect(reads).toBe(1);
   });
 
   it("answers nothing for an ask with no key", async () => {

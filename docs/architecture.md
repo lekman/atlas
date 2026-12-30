@@ -1077,6 +1077,11 @@ page for a short time: `worklist` 10 seconds, `waiting_on_you` and
 same moment share one call, and any tool that writes drops the kept answers
 (`apps/server/src/dashboard-cache.ts`).
 
+The sidebar asks for `waiting_on_you` every minute while any ask is open
+and every five minutes while nothing waits. An answer or a dismiss that
+goes out makes every open page ask again at once
+(`apps/sidebar/src/waiting-refresh.ts`).
+
 | Variable                      | What it sets                                                                                   | Default |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- | ------- |
 | `ATLAS_SIDEBAR_FILE`          | The built page, `apps/sidebar/dist/index.html` built with this machine's `sidebar.config.json` | Off     |
